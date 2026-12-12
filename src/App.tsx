@@ -754,13 +754,17 @@ const STR_ZH_TW = {
   soundTitle: "音效與音樂",
   musicLabel: "背景音樂",
   trackLabel: "曲目",
-  trackJazz: "深夜 lofi",
-  trackWa: "午后 lofi",
-  trackLight: "輕快 lofi",
+  trackJazz: "深夜爵士鋼琴",
+  trackWa: "和風木吉他",
+  trackLight: "輕快小調",
   creditsTitle: "素材出處",
-  creditsIntro: "音樂、音效與特效使用 CC0 免費素材，可商用與再散布，謝謝原作者。",
+  creditsIntro: "音樂與音效為本遊戲原創程序化演奏（木吉他、鋼琴、貝斯與溫暖音效即時合成），無第三方音檔；特效圖片使用 CC0 素材，謝謝原作者。",
   creditsMusic: "背景音樂",
   creditsSfx: "音效與特效",
+  creditsSub: "原創音樂 · CC0 特效",
+  creditsMusicLine: "「和風木吉他」「深夜爵士鋼琴」「輕快小調」— 本遊戲原創作曲，木吉他／鋼琴／貝斯即時演奏合成",
+  creditsSfxLine: "音效 — 本遊戲原創合成（木質敲擊、陶盤、柔鈴、茶水、貓叫）",
+  creditsFxLine: "Kenney — Particle Pack（特效圖片）",
   spawnRare: (name: string) => `稀有食材！${name}`,
   spawnFee: (fee: string) => `食材費 -${fee}`,
   buyTitle: "進貨",
@@ -1267,13 +1271,17 @@ const STR_ZH_CN: Strings = {
   soundTitle: "音效与音乐",
   musicLabel: "背景音乐",
   trackLabel: "曲目",
-  trackJazz: "深夜 lofi",
-  trackWa: "午后 lofi",
-  trackLight: "轻快 lofi",
+  trackJazz: "深夜爵士钢琴",
+  trackWa: "和风木吉他",
+  trackLight: "轻快小调",
   creditsTitle: "素材出处",
-  creditsIntro: "音乐、音效与特效使用 CC0 免费素材，可商用与再散布，谢谢原作者。",
+  creditsIntro: "音乐与音效为本游戏原创程序化演奏（木吉他、钢琴、贝斯与温暖音效实时合成），无第三方音频；特效图片使用 CC0 素材，谢谢原作者。",
   creditsMusic: "背景音乐",
   creditsSfx: "音效与特效",
+  creditsSub: "原创音乐 · CC0 特效",
+  creditsMusicLine: "「和风木吉他」「深夜爵士钢琴」「轻快小调」— 本游戏原创作曲，木吉他／钢琴／贝斯实时演奏合成",
+  creditsSfxLine: "音效 — 本游戏原创合成（木质敲击、陶盘、柔铃、茶水、猫叫）",
+  creditsFxLine: "Kenney — Particle Pack（特效图片）",
   spawnRare: (name) => `稀有食材！${name}`,
   spawnFee: (fee) => `食材费 -${fee}`,
   buyTitle: "进货",
@@ -1751,13 +1759,17 @@ const STR_EN: Strings = {
   soundTitle: "Sound & Music",
   musicLabel: "Background music",
   trackLabel: "Track",
-  trackJazz: "Late-night lofi",
-  trackWa: "Afternoon lofi",
-  trackLight: "Breezy lofi",
+  trackJazz: "Late-night jazz piano",
+  trackWa: "Japanese guitar",
+  trackLight: "Breezy tune",
   creditsTitle: "Asset credits",
-  creditsIntro: "Music, sounds and effects use CC0 assets — free for commercial use and redistribution. Thanks to the original authors.",
+  creditsIntro: "Music and sounds are original procedural performances for this game (guitar, piano, bass and warm effects synthesized live) with no third-party audio; effect images use CC0 assets. Thanks to their authors.",
   creditsMusic: "Music",
   creditsSfx: "Sounds & effects",
+  creditsSub: "Original music · CC0 effects",
+  creditsMusicLine: "\"Japanese guitar\" \"Late-night jazz piano\" \"Breezy tune\" — original compositions for this game, performed live by synthesized guitar, piano and bass",
+  creditsSfxLine: "Sounds — original synthesis for this game (wood, ceramic, soft bells, tea, cat)",
+  creditsFxLine: "Kenney — Particle Pack (effect images)",
   spawnRare: (name) => `Rare catch! ${name}`,
   spawnFee: (fee) => `Ingredient fee -${fee}`,
   buyTitle: "Buy ingredients",
@@ -2252,13 +2264,17 @@ const STR_JA: Strings = {
   soundTitle: "サウンドと音楽",
   musicLabel: "BGM",
   trackLabel: "曲",
-  trackJazz: "深夜 lofi",
-  trackWa: "午後 lofi",
-  trackLight: "軽やか lofi",
+  trackJazz: "深夜ジャズピアノ",
+  trackWa: "和風ギター",
+  trackLight: "軽やかな小調",
   creditsTitle: "素材クレジット",
-  creditsIntro: "音楽・効果音・エフェクトは CC0 素材を使用しています。商用利用と再配布が可能です。作者の皆さまに感謝します。",
+  creditsIntro: "音楽と効果音は本ゲームのオリジナル演奏（ギター・ピアノ・ベースと温かい効果音のリアルタイム合成）で、第三者の音声素材は使っていません。エフェクト画像は CC0 素材です。作者の皆さまに感謝します。",
   creditsMusic: "BGM",
   creditsSfx: "効果音とエフェクト",
+  creditsSub: "オリジナル音楽 · CC0 エフェクト",
+  creditsMusicLine: "「和風ギター」「深夜ジャズピアノ」「軽やかな小調」— 本ゲームのオリジナル曲、ギター／ピアノ／ベースのリアルタイム合成演奏",
+  creditsSfxLine: "効果音 — 本ゲームのオリジナル合成（木・陶器・柔らかい鈴・お茶・猫）",
+  creditsFxLine: "Kenney — Particle Pack（エフェクト画像）",
   spawnRare: (name) => `レア食材！${name}`,
   spawnFee: (fee) => `食材費 -${fee}`,
   buyTitle: "仕入れ",
@@ -2753,13 +2769,17 @@ const STR_KO: Strings = {
   soundTitle: "효과음과 음악",
   musicLabel: "배경 음악",
   trackLabel: "곡",
-  trackJazz: "심야 lofi",
-  trackWa: "오후 lofi",
-  trackLight: "경쾌 lofi",
+  trackJazz: "심야 재즈 피아노",
+  trackWa: "일본풍 기타",
+  trackLight: "경쾌한 소조",
   creditsTitle: "소재 출처",
-  creditsIntro: "음악, 효과음, 이펙트는 CC0 소재를 사용합니다. 상업적 이용과 재배포가 가능합니다. 원작자분들께 감사드립니다.",
+  creditsIntro: "음악과 효과음은 이 게임의 오리지널 연주(기타·피아노·베이스와 따뜻한 효과음 실시간 합성)이며 제3자 오디오는 없습니다. 이펙트 이미지는 CC0 소재입니다. 작가분들께 감사드립니다.",
   creditsMusic: "배경 음악",
   creditsSfx: "효과음과 이펙트",
+  creditsSub: "오리지널 음악 · CC0 이펙트",
+  creditsMusicLine: "「일본풍 기타」「심야 재즈 피아노」「경쾌한 소조」— 이 게임의 오리지널 곡, 기타／피아노／베이스 실시간 합성 연주",
+  creditsSfxLine: "효과음 — 이 게임의 오리지널 합성(나무·도자기·부드러운 종·차·고양이)",
+  creditsFxLine: "Kenney — Particle Pack(이펙트 이미지)",
   spawnRare: (name) => `희귀 재료! ${name}`,
   spawnFee: (fee) => `재료비 -${fee}`,
   buyTitle: "재료 구매",
@@ -10379,7 +10399,7 @@ export function App() {
                     ["help", t.helpTitle, t.served(g.served), 0, false],
                     ["auto", t.autoTitle, autoUnlocked(g) ? `${t.autoSpawn} ${g.auto.spawnOn ? t.autoOn : t.autoOff}・${t.autoMerge} ${g.auto.mergeOn ? t.autoOn : t.autoOff}` : t.autoLocked(Math.max(0, 100 - g.served)), 0, autoUnlocked(g) && !g.auto.seen],
                     ["expand", t.expandTitle, `${t.expandStage(g.expand.level)}・${t.waiterTitle} ${g.expand.waiters}/3`, 0, expandCost(g) !== null && g.coins >= (expandCost(g) as number)],
-                    ["credits", t.creditsTitle, "CC0 · Kenney · Holizna", 0, false],
+                    ["credits", t.creditsTitle, t.creditsSub, 0, false],
                     [
                       "language",
                       t.langTitle,
@@ -10479,8 +10499,8 @@ export function App() {
                     <div className="flex min-w-0 flex-1 gap-1.5" role="group" aria-label={t.trackLabel}>
                       {(
                         [
-                          ["jazz", t.trackJazz],
                           ["wa", t.trackWa],
+                          ["jazz", t.trackJazz],
                           ["light", t.trackLight],
                         ] as [MusicTrack, string][]
                       ).map(([track, label]) => (
@@ -10892,21 +10912,16 @@ export function App() {
                 <div className="rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
                   <p className="font-black">{t.creditsMusic}</p>
                   <ul className="mt-1.5 space-y-1 font-bold text-[#c9d6f2]">
-                    <li>「First Snow」「Laundry On The Wire」「Keeping Cool」— Holizna (HoliznaCC0)</li>
-                    <li>
-                      <a className="text-[#f0b84a] underline" href="https://opengameart.org/content/lo-fi-and-chill-collection" target="_blank" rel="noreferrer">
-                        Lo-Fi and Chill (Collection) · OpenGameArt
-                      </a>{" "}
-                      · CC0 1.0
-                    </li>
+                    <li>{t.creditsMusicLine}</li>
                   </ul>
                 </div>
                 <div className="rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
                   <p className="font-black">{t.creditsSfx}</p>
                   <ul className="mt-1.5 space-y-1 font-bold text-[#c9d6f2]">
-                    <li>Kenney — Interface Sounds / Impact Sounds / RPG Audio / Casino Audio / Music Jingles / Particle Pack</li>
+                    <li>{t.creditsSfxLine}</li>
+                    <li>{t.creditsFxLine}</li>
                     <li>
-                      <a className="text-[#f0b84a] underline" href="https://kenney.nl/assets/interface-sounds" target="_blank" rel="noreferrer">
+                      <a className="text-[#f0b84a] underline" href="https://kenney.nl/assets/particle-pack" target="_blank" rel="noreferrer">
                         kenney.nl
                       </a>{" "}
                       · CC0 1.0

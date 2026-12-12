@@ -159,3 +159,16 @@ body {
   .rec-glow { box-shadow: 0 0 0 2px #f0b84a, 0 3px 0 rgba(5, 9, 20, 0.55); }
   .popup-float { animation-duration: 0.01s; }
 }
+
+/* CC0 粒子特效（Kenney Particle Pack）：大浮字背後閃光爆開 */
+@keyframes fx-burst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+  25% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5) rotate(40deg); }
+}
+.fx-burst {
+  animation: fx-burst 1.15s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-burst { animation: none; opacity: 0; }
+}

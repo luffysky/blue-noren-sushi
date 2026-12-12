@@ -12,12 +12,14 @@ import {
   gateSpeedImg,
   gateTeaImg,
 } from "./gateImages";
+import { fxStarImg, fxSparkImg, fxFlareImg } from "./assets/fxAssets";
 import {
   getAudioPrefs,
   playSfx,
   setAudioPrefs,
   unlockAudio,
   type AudioPrefs,
+  type MusicTrack,
 } from "./audio";
 
 /* ============================== 資料定義 ============================== */
@@ -740,6 +742,21 @@ const STR_ZH_TW = {
   menuBtn: "選單",
   soundTitle: "音效與音樂",
   musicLabel: "背景音樂",
+  trackLabel: "曲目",
+  trackJazz: "深夜 lofi",
+  trackWa: "午后 lofi",
+  trackLight: "輕快 lofi",
+  creditsTitle: "素材出處",
+  creditsIntro: "音樂、音效與特效使用 CC0 免費素材，可商用與再散布，謝謝原作者。",
+  creditsMusic: "背景音樂",
+  creditsSfx: "音效與特效",
+  spawnRare: (name: string) => `稀有食材！${name}`,
+  spawnFee: (fee: string) => `食材費 -${fee}`,
+  buyTitle: "進貨",
+  buyIntro: "出餐會隨機出食材（越後期越容易出高級）；也可以在圖鑑直接進貨指定等級，貴一點但不用等合成。拼盤合成有 12% 暴擊跳兩級。",
+  buyBtn: (cost: string) => `進貨 ${cost}`,
+  mergeCrit: (name: string) => `暴擊合成！${name}`,
+  pathAltNote: "不想慢慢合成？出餐有機會隨機出到，或到圖鑑直接進貨這一貫。",
   sfxLabel: "音效",
   volumeLabel: "音量",
   soundOn: "開",
@@ -1195,6 +1212,21 @@ const STR_ZH_CN: Strings = {
   menuBtn: "菜单",
   soundTitle: "音效与音乐",
   musicLabel: "背景音乐",
+  trackLabel: "曲目",
+  trackJazz: "深夜 lofi",
+  trackWa: "午后 lofi",
+  trackLight: "轻快 lofi",
+  creditsTitle: "素材出处",
+  creditsIntro: "音乐、音效与特效使用 CC0 免费素材，可商用与再散布，谢谢原作者。",
+  creditsMusic: "背景音乐",
+  creditsSfx: "音效与特效",
+  spawnRare: (name) => `稀有食材！${name}`,
+  spawnFee: (fee) => `食材费 -${fee}`,
+  buyTitle: "进货",
+  buyIntro: "出餐会随机出食材（越后期越容易出高级）；也可以在图鉴直接进货指定等级，贵一点但不用等合成。拼盘合成有 12% 暴击跳两级。",
+  buyBtn: (cost) => `进货 ${cost}`,
+  mergeCrit: (name) => `暴击合成！${name}`,
+  pathAltNote: "不想慢慢合成？出餐有机会随机出到，或到图鉴直接进货这一贯。",
   sfxLabel: "音效",
   volumeLabel: "音量",
   soundOn: "开",
@@ -1620,6 +1652,21 @@ const STR_EN: Strings = {
   menuBtn: "Menu",
   soundTitle: "Sound & Music",
   musicLabel: "Background music",
+  trackLabel: "Track",
+  trackJazz: "Late-night lofi",
+  trackWa: "Afternoon lofi",
+  trackLight: "Breezy lofi",
+  creditsTitle: "Asset credits",
+  creditsIntro: "Music, sounds and effects use CC0 assets — free for commercial use and redistribution. Thanks to the original authors.",
+  creditsMusic: "Music",
+  creditsSfx: "Sounds & effects",
+  spawnRare: (name) => `Rare catch! ${name}`,
+  spawnFee: (fee) => `Ingredient fee -${fee}`,
+  buyTitle: "Buy ingredients",
+  buyIntro: "Serving rolls a random ingredient (better odds as you progress). Or buy a specific tier in the collection — pricier, but no merging. Merges have a 12% crit chance to jump two tiers.",
+  buyBtn: (cost) => `Buy ${cost}`,
+  mergeCrit: (name) => `Crit merge! ${name}`,
+  pathAltNote: "Don't want to merge slowly? Serving may roll it, or buy this piece in the collection.",
   sfxLabel: "Sound effects",
   volumeLabel: "Volume",
   soundOn: "On",
@@ -2063,6 +2110,21 @@ const STR_JA: Strings = {
   menuBtn: "メニュー",
   soundTitle: "サウンドと音楽",
   musicLabel: "BGM",
+  trackLabel: "曲",
+  trackJazz: "深夜 lofi",
+  trackWa: "午後 lofi",
+  trackLight: "軽やか lofi",
+  creditsTitle: "素材クレジット",
+  creditsIntro: "音楽・効果音・エフェクトは CC0 素材を使用しています。商用利用と再配布が可能です。作者の皆さまに感謝します。",
+  creditsMusic: "BGM",
+  creditsSfx: "効果音とエフェクト",
+  spawnRare: (name) => `レア食材！${name}`,
+  spawnFee: (fee) => `食材費 -${fee}`,
+  buyTitle: "仕入れ",
+  buyIntro: "配膳はランダムな食材が出ます（進むほど高級が出やすい）。図鑑で指定ランクを直接仕入れることもできます。合成は12%で2ランク跳ぶクリティカルがあります。",
+  buyBtn: (cost) => `仕入れ ${cost}`,
+  mergeCrit: (name) => `クリティカル合成！${name}`,
+  pathAltNote: "合成が面倒なら、配膳のランダムか図鑑の仕入れでも手に入ります。",
   sfxLabel: "効果音",
   volumeLabel: "音量",
   soundOn: "オン",
@@ -2506,6 +2568,21 @@ const STR_KO: Strings = {
   menuBtn: "메뉴",
   soundTitle: "효과음과 음악",
   musicLabel: "배경 음악",
+  trackLabel: "곡",
+  trackJazz: "심야 lofi",
+  trackWa: "오후 lofi",
+  trackLight: "경쾌 lofi",
+  creditsTitle: "소재 출처",
+  creditsIntro: "음악, 효과음, 이펙트는 CC0 소재를 사용합니다. 상업적 이용과 재배포가 가능합니다. 원작자분들께 감사드립니다.",
+  creditsMusic: "배경 음악",
+  creditsSfx: "효과음과 이펙트",
+  spawnRare: (name) => `희귀 재료! ${name}`,
+  spawnFee: (fee) => `재료비 -${fee}`,
+  buyTitle: "재료 구매",
+  buyIntro: "서빙하면 무작위 재료가 나옵니다(진행할수록 고급 확률 상승). 도감에서 원하는 등급을 바로 살 수도 있습니다. 합성은 12% 확률로 두 등급 점프합니다.",
+  buyBtn: (cost) => `구매 ${cost}`,
+  mergeCrit: (name) => `크리티컬 합성! ${name}`,
+  pathAltNote: "합성이 느리다면 서빙 랜덤이나 도감 구매로도 얻을 수 있습니다.",
   sfxLabel: "효과음",
   volumeLabel: "음량",
   soundOn: "켜기",
@@ -4935,7 +5012,34 @@ const mergePair = (g: Game): { tier: number; a: Sushi; b: Sushi } | null => {
   }
   return null;
 };
-const mergeCost = (tier: number) => Math.round(25 * Math.pow(2.0, tier - 1));
+const mergeCost = (tier: number) => Math.round(18 * Math.pow(1.9, tier - 1));
+/* 出餐隨機食材：進度越後（分店/聲望/圖鑑/阿福）機率與上限越高；
+   高級食材另收食材費，期望值不讓刷出餐取代經營與合成 */
+const unlockedTierCount = (g: Game) =>
+  TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length;
+const spawnTierCap = (g: Game) =>
+  Math.min(
+    MAX_TIER,
+    6 + g.maxBranch * 2 + g.prestige + Math.floor(Math.max(0, unlockedTierCount(g) - 1) / 2) + g.staff.server,
+  );
+const spawnLuck = (g: Game) =>
+  Math.min(0.58, 0.42 + g.maxBranch * 0.02 + g.prestige * 0.015 + unlockedTierCount(g) * 0.008 + g.staff.server * 0.01);
+function rollSpawnTier(g: Game, luckBonus = 0): number {
+  const cap = spawnTierCap(g);
+  const r = Math.max(0.3, Math.min(0.62, spawnLuck(g) + luckBonus));
+  let roll = Math.random();
+  let w = 1 - r;
+  for (let tier = 1; tier < cap; tier++) {
+    if (roll < w) return tier;
+    roll -= w;
+    w *= r;
+  }
+  return cap;
+}
+const spawnFee = (tier: number) =>
+  tier >= 4 ? Math.round(tierDef(tier).value * 0.35) : 0;
+/* 直接進貨：比合成省時間、比隨機貴，價格隨等級指數成長 */
+const buyCost = (tier: number) => Math.round(90 * Math.pow(2.05, tier - 1));
 const gateCost = (g: Game) =>
   Math.round(160 * Math.pow(2.4, Math.max(0, g.gates.length - 1)));
 const upgradeCost = (gate: Gate) => Math.round(80 * Math.pow(1.8, gate.level - 1));
@@ -6782,13 +6886,14 @@ function tickGame(g: Game, dt: number) {
     g.staffTimers.server -= dt;
     if (g.staffTimers.server <= 0) {
       if (g.sushi.length < Math.min(MAX_SUSHI, serverTarget(serverLv))) {
+        const st = rollSpawnTier(g, -0.06);
         g.sushi.push({
-          id: g.nextId++, tier: 1, t: Math.random(), fresh: 100,
+          id: g.nextId++, tier: st, t: Math.random(), fresh: 100,
           boostUntil: 0, boostMult: 1, bornAt: g.time,
         });
-        g.collection[1] = (g.collection[1] ?? 0) + 1;
+        g.collection[st] = (g.collection[st] ?? 0) + 1;
         const sp = staffPos(branch.shape, "server");
-        addPopup(g, sp.x, sp.y - 7, S().staffServerPopup, "#2fae9c");
+        addPopup(g, sp.x, sp.y - 7, st >= 4 ? S().spawnRare(tierName(st)) : S().staffServerPopup, st >= 4 ? "#f0b84a" : "#2fae9c", st >= 4);
         playSfx("pop");
         g.staffTimers.server = serverInterval(serverLv);
       } else {
@@ -6803,7 +6908,7 @@ function tickGame(g: Game, dt: number) {
       const pair = mergePair(g);
       if (pair) {
         g.sushi = g.sushi.filter((x) => x.id !== pair.b.id);
-        pair.a.tier += 1;
+        pair.a.tier = Math.min(MAX_TIER, pair.a.tier + (Math.random() < 0.12 ? 2 : 1));
         pair.a.fresh = 100;
         pair.a.warned = false;
         g.daily.merges += 1;
@@ -7101,7 +7206,7 @@ function tickGame(g: Game, dt: number) {
 
 /* ============================== 主畫面 ============================== */
 
-type Panel = "none" | "menu" | "collection" | "branch" | "gateType" | "gateDetail" | "help" | "language" | "achievements" | "path" | "daily" | "guests" | "event" | "shop" | "staff" | "special" | "reviews" | "chat" | "atelier";
+type Panel = "none" | "menu" | "collection" | "branch" | "gateType" | "gateDetail" | "help" | "language" | "achievements" | "path" | "daily" | "guests" | "event" | "shop" | "staff" | "special" | "reviews" | "chat" | "atelier" | "credits";
 
 function RecBadge() {
   return (
@@ -8304,12 +8409,24 @@ export function App() {
         bestT = (cur + nxt) / 2;
       }
     }
+    const tier = rollSpawnTier(g);
+    const fee = Math.min(g.coins, spawnFee(tier));
+    g.coins -= fee;
     g.sushi.push({
-      id: g.nextId++, tier: 1, t: bestT % 1, fresh: 100,
+      id: g.nextId++, tier, t: bestT % 1, fresh: 100,
       boostUntil: 0, boostMult: 1, bornAt: g.time,
     });
-    g.collection[1] = (g.collection[1] ?? 0) + 1;
-    playSfx("pop");
+    g.collection[tier] = (g.collection[tier] ?? 0) + 1;
+    const pos = posAt(belt, bestT % 1);
+    if (tier >= 4) {
+      playSfx("golden");
+      unlockTier(g, tier, pos.x, pos.y);
+      addPopup(g, pos.x, pos.y - 6, S().spawnRare(tierName(tier)), "#f0b84a", true);
+      if (fee > 0) addPopup(g, pos.x, pos.y + 4, S().spawnFee(fmt(fee)), "#a3b3d6");
+    } else {
+      playSfx("pop");
+      if (tier > 1) addPopup(g, pos.x, pos.y - 6, tierName(tier), "#3ec6a7");
+    }
     bump();
   }
 
@@ -8320,13 +8437,38 @@ export function App() {
     g.daily.merges += 1;
     const keep = pair.a;
     g.sushi = g.sushi.filter((s) => s.id !== pair.b.id);
-    keep.tier += 1;
+    const crit = Math.random() < 0.12 && keep.tier + 2 <= MAX_TIER;
+    keep.tier = Math.min(MAX_TIER, keep.tier + (crit ? 2 : 1));
     keep.fresh = 100;
     keep.warned = false;
     const pos = posAt(belt, keep.t);
     playSfx("merge");
     unlockTier(g, keep.tier, pos.x, pos.y);
-    addPopup(g, pos.x, pos.y - 5, S().tierBang(tierName(keep.tier)), "#ff7a59", true);
+    addPopup(g, pos.x, pos.y - 5, crit ? S().mergeCrit(tierName(keep.tier)) : S().tierBang(tierName(keep.tier)), crit ? "#f0b84a" : "#ff7a59", true);
+    if (crit) playSfx("golden");
+    bump();
+  }
+
+  function doBuyTier(tier: number) {
+    if (g.sushi.length >= MAX_SUSHI) return errToast(S().beltFull);
+    const cost = buyCost(tier);
+    if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
+    g.coins -= cost;
+    const ts = g.sushi.map((x) => x.t).sort((x, y) => x - y);
+    let bestT = 0.1;
+    let bestGap = -1;
+    for (let i = 0; i < ts.length; i++) {
+      const cur = ts[i] as number;
+      const nxt = i + 1 < ts.length ? (ts[i + 1] as number) : (ts[0] as number) + 1;
+      if (nxt - cur > bestGap) { bestGap = nxt - cur; bestT = (cur + nxt) / 2; }
+    }
+    g.sushi.push({ id: g.nextId++, tier, t: bestT % 1, fresh: 100, boostUntil: 0, boostMult: 1, bornAt: g.time });
+    g.collection[tier] = (g.collection[tier] ?? 0) + 1;
+    const pos = posAt(belt, bestT % 1);
+    playSfx("claim");
+    unlockTier(g, tier, pos.x, pos.y);
+    addPopup(g, pos.x, pos.y - 6, tierName(tier), "#3ec6a7", tier >= 4);
+    saveNow();
     bump();
   }
 
@@ -9257,6 +9399,14 @@ export function App() {
                   textShadow: "0 1px 0 #0d1526, 0 -1px 0 #0d1526, 1px 0 0 #0d1526, -1px 0 0 #0d1526",
                 }}
               >
+                {p.big && (
+                  <img
+                    src={p.id % 3 === 0 ? fxFlareImg : p.id % 3 === 1 ? fxStarImg : fxSparkImg}
+                    alt=""
+                    aria-hidden="true"
+                    className="fx-burst pointer-events-none absolute left-1/2 top-1/2 -z-10 h-16 w-16 max-w-none"
+                  />
+                )}
                 {p.text}
               </span>
             ))}
@@ -9334,7 +9484,7 @@ export function App() {
               <span className={navPriceClass}>{fmt(aCost)}</span>
             </span>
             <span className={navTitleClass}>{t.addTitle}</span>
-            <span className={navSubClass}>{t.addSub(tierName(1), g.sushi.length, MAX_SUSHI)}</span>
+            <span className={navSubClass}>{t.addSub(`${tierName(1)}~${tierName(spawnTierCap(g))}`, g.sushi.length, MAX_SUSHI)}</span>
           </button>
           <button
             type="button"
@@ -9492,6 +9642,7 @@ export function App() {
               : panel === "staff" ? t.staffTitle
               : panel === "special" ? t.specialTitle
               : panel === "reviews" ? t.reviewsTitle
+              : panel === "credits" ? t.creditsTitle
               : panel === "atelier" ? t.genTitle
               : panel === "chat" && chatGuestId && guestDef(chatGuestId)
                 ? t.chatTitle(lt((guestDef(chatGuestId) as GuestDef).names))
@@ -9516,6 +9667,7 @@ export function App() {
                 {panel === "staff" && t.staffTitle}
                 {panel === "special" && t.specialTitle}
                 {panel === "reviews" && t.reviewsTitle}
+                {panel === "credits" && t.creditsTitle}
                 {panel === "atelier" && t.genTitle}
                 {panel === "chat" && chatGuestId && guestDef(chatGuestId) &&
                   t.chatTitle(lt((guestDef(chatGuestId) as GuestDef).names))}
@@ -9612,6 +9764,7 @@ export function App() {
                       false,
                     ],
                     ["help", t.helpTitle, t.served(g.served), 0, false],
+                    ["credits", t.creditsTitle, "CC0 · Kenney · Holizna", 0, false],
                     [
                       "language",
                       t.langTitle,
@@ -9705,6 +9858,36 @@ export function App() {
                     <span className="w-10 shrink-0 text-right text-xs font-black tabular-nums text-[#a3b3d6]">
                       {Math.round(audioPrefs.volume * 100)}%
                     </span>
+                  </div>
+                  <div className="mt-2.5 flex items-center gap-2">
+                    <span className="shrink-0 text-sm font-black">{t.trackLabel}</span>
+                    <div className="flex min-w-0 flex-1 gap-1.5" role="group" aria-label={t.trackLabel}>
+                      {(
+                        [
+                          ["jazz", t.trackJazz],
+                          ["wa", t.trackWa],
+                          ["light", t.trackLight],
+                        ] as [MusicTrack, string][]
+                      ).map(([track, label]) => (
+                        <button
+                          key={track}
+                          type="button"
+                          aria-pressed={audioPrefs.track === track}
+                          aria-label={`${t.trackLabel} ${label}`}
+                          onClick={() => {
+                            updateAudio({ track, music: true, muted: false });
+                            unlockAudio();
+                          }}
+                          className={`chunky min-w-0 flex-1 truncate rounded-full px-2 py-1.5 text-xs font-black ring-1 ${
+                            audioPrefs.track === track
+                              ? "bg-gradient-to-b from-[#f0b84a] to-[#d99a26] text-[#4a3419] ring-[#ffd97a]/70"
+                              : "bg-[#16213a] text-[#a3b3d6] ring-[#33477a]"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
                 {/* 存檔備份：本機存檔 + 備份碼搬移（網站版/換裝置） */}
@@ -9889,6 +10072,14 @@ export function App() {
                         >
                           {t.tierPrice(tier, fmt(def.value * 7))}
                         </span>
+                        <button
+                          type="button"
+                          aria-label={`${t.buyTitle} ${tierName(tier)} ${fmt(buyCost(tier))}`}
+                          onClick={() => doBuyTier(tier)}
+                          className="chunky mt-1.5 w-full rounded-lg bg-[#2fae9c] px-1 py-1 text-[11px] font-black text-white"
+                        >
+                          {t.buyBtn(fmt(buyCost(tier)))}
+                        </button>
                         {(g.rep.signature.includes(tier) ||
                           (g.rep.praiseByTier[tier] ?? 0) > 0) && (
                           <span className="block text-[10px] font-black leading-tight text-[#f0b84a]">
@@ -9941,8 +10132,45 @@ export function App() {
               </div>
             )}
 
+            {panel === "credits" && (
+              <div className="space-y-3 text-sm">
+                <p className="font-bold leading-relaxed text-[#c9d6f2]">{t.creditsIntro}</p>
+                <div className="rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
+                  <p className="font-black">{t.creditsMusic}</p>
+                  <ul className="mt-1.5 space-y-1 font-bold text-[#c9d6f2]">
+                    <li>「First Snow」「Laundry On The Wire」「Keeping Cool」— Holizna (HoliznaCC0)</li>
+                    <li>
+                      <a className="text-[#f0b84a] underline" href="https://opengameart.org/content/lo-fi-and-chill-collection" target="_blank" rel="noreferrer">
+                        Lo-Fi and Chill (Collection) · OpenGameArt
+                      </a>{" "}
+                      · CC0 1.0
+                    </li>
+                  </ul>
+                </div>
+                <div className="rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
+                  <p className="font-black">{t.creditsSfx}</p>
+                  <ul className="mt-1.5 space-y-1 font-bold text-[#c9d6f2]">
+                    <li>Kenney — Interface Sounds / Impact Sounds / RPG Audio / Casino Audio / Music Jingles / Particle Pack</li>
+                    <li>
+                      <a className="text-[#f0b84a] underline" href="https://kenney.nl/assets/interface-sounds" target="_blank" rel="noreferrer">
+                        kenney.nl
+                      </a>{" "}
+                      · CC0 1.0
+                    </li>
+                  </ul>
+                </div>
+                <p className="text-xs font-bold text-[#a3b3d6]">
+                  CC0:{" "}
+                  <a className="text-[#f0b84a] underline" href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">
+                    creativecommons.org/publicdomain/zero/1.0
+                  </a>
+                </p>
+              </div>
+            )}
+
             {panel === "collection" && (
               <div>
+                <p className="mb-2 text-sm font-bold leading-relaxed text-[#a3b3d6]">{t.buyIntro}</p>
                 <div className="grid grid-cols-3 gap-2">
                   {TIERS.map((def, i) => {
                     const tier = i + 1;
@@ -9963,6 +10191,14 @@ export function App() {
                           {t.tierPrice(tier, fmt(def.value * 7))}
                           {unlocked ? t.madeCount(count) : t.mergeUnlock}
                         </p>
+                        <button
+                          type="button"
+                          aria-label={`${t.buyTitle} ${tierName(tier)} ${fmt(buyCost(tier))}`}
+                          onClick={() => doBuyTier(tier)}
+                          className="chunky mt-1.5 w-full rounded-lg bg-[#2fae9c] px-1 py-1 text-[11px] font-black text-white"
+                        >
+                          {t.buyBtn(fmt(buyCost(tier)))}
+                        </button>
                         {(g.rep.signature.includes(tier) ||
                           (g.rep.praiseByTier[tier] ?? 0) > 0) && (
                           <p className="mt-0.5 text-[11px] font-black leading-snug text-[#f0b84a]">
@@ -10692,7 +10928,7 @@ export function App() {
                 </div>
 
                 <p className="text-xs font-bold leading-relaxed text-[#a3b3d6]">
-                  {plan.target === 1 ? t.pathTier1Note : t.pathChainNote}
+                  {plan.target === 1 ? t.pathTier1Note : `${t.pathChainNote} ${t.pathAltNote}`}
                 </p>
 
                 <div>

@@ -276,7 +276,7 @@ function dailyTasks(dateKey: string): DailyTaskDef[] {
   return picked;
 }
 
-type CosmeticSlot = "lantern" | "plate" | "cat" | "belt";
+type CosmeticSlot = "lantern" | "plate" | "cat" | "belt" | "sushi" | "guest" | "boss";
 interface CosmeticDef {
   id: string; slot: CosmeticSlot; names: LText; swatch: string;
   priceCoins?: number; priceTokens?: number;
@@ -298,11 +298,40 @@ const COSMETICS: CosmeticDef[] = [
     names: { "zh-TW": "胡桃木櫃檯", "zh-CN": "胡桃木柜台", en: "Walnut Counter", ja: "クルミ材カウンター", ko: "호두나무 카운터" } },
   { id: "belt-mint", slot: "belt", swatch: "#2fae9c", priceTokens: 80,
     names: { "zh-TW": "薄荷綠櫃檯", "zh-CN": "薄荷绿柜台", en: "Mint Counter", ja: "ミントカウンター", ko: "민트 카운터" } },
+  /* 壽司風格（經典免費，可換回原樣） */
+  { id: "sushi-classic", slot: "sushi", swatch: "#f3e3bc", priceCoins: 0,
+    names: { "zh-TW": "經典壽司", "zh-CN": "经典寿司", en: "Classic Sushi", ja: "クラシック寿司", ko: "클래식 초밥" } },
+  { id: "sushi-bow", slot: "sushi", swatch: "#f28bb4", priceTokens: 50,
+    names: { "zh-TW": "蝴蝶結壽司", "zh-CN": "蝴蝶结寿司", en: "Bow Sushi", ja: "リボン寿司", ko: "리본 초밥" } },
+  { id: "sushi-neko", slot: "sushi", swatch: "#f4a259", priceTokens: 90,
+    names: { "zh-TW": "貓耳壽司", "zh-CN": "猫耳寿司", en: "Cat-ear Sushi", ja: "猫耳寿司", ko: "고양이귀 초밥" } },
+  { id: "sushi-crown", slot: "sushi", swatch: "#f0b84a", priceCoins: 60000,
+    names: { "zh-TW": "皇冠壽司", "zh-CN": "皇冠寿司", en: "Crown Sushi", ja: "王冠寿司", ko: "왕관 초밥" } },
+  /* 客人風格（人類客人配件；貓客人看貓欄位） */
+  { id: "guest-classic", slot: "guest", swatch: "#b9c8e8", priceCoins: 0,
+    names: { "zh-TW": "經典客人", "zh-CN": "经典客人", en: "Classic Guests", ja: "クラシック客", ko: "클래식 손님" } },
+  { id: "guest-flower", slot: "guest", swatch: "#f2a7bb", priceTokens: 45,
+    names: { "zh-TW": "櫻花髮夾", "zh-CN": "樱花发夹", en: "Sakura Hairpin", ja: "桜の髪飾り", ko: "벚꽃 머리핀" } },
+  { id: "guest-party", slot: "guest", swatch: "#8e6cc8", priceCoins: 25000,
+    names: { "zh-TW": "派對尖帽", "zh-CN": "派对尖帽", en: "Party Hats", ja: "パーティーハット", ko: "파티 모자" } },
+  { id: "guest-glasses", slot: "guest", swatch: "#5aa9e6", priceCoins: 45000,
+    names: { "zh-TW": "圓框眼鏡", "zh-CN": "圆框眼镜", en: "Round Glasses", ja: "丸メガネ", ko: "동그란 안경" } },
+  /* 老闆造型（站在輸送帶中央招呼客人） */
+  { id: "boss-classic", slot: "boss", swatch: "#33508c", priceCoins: 0,
+    names: { "zh-TW": "經典老闆", "zh-CN": "经典老板", en: "Classic Boss", ja: "クラシック店主", ko: "클래식 사장님" } },
+  { id: "boss-cat", slot: "boss", swatch: "#f4a259", priceTokens: 70,
+    names: { "zh-TW": "貓耳老闆", "zh-CN": "猫耳老板", en: "Cat-ear Boss", ja: "猫耳店主", ko: "고양이귀 사장님" } },
+  { id: "boss-sakura", slot: "boss", swatch: "#f2a7bb", priceTokens: 100,
+    names: { "zh-TW": "櫻花老闆", "zh-CN": "樱花老板", en: "Sakura Boss", ja: "桜の店主", ko: "벚꽃 사장님" } },
+  { id: "boss-gold", slot: "boss", swatch: "#c9a227", priceCoins: 120000,
+    names: { "zh-TW": "金裝老闆", "zh-CN": "金装老板", en: "Golden Boss", ja: "金ピカ店主", ko: "황금 사장님" } },
 ];
 const cosmeticName = (c: CosmeticDef) => lt(c.names);
 /* 目前裝備的外觀（壽司/客人 SVG 讀它，跟 LANG 同樣的模式） */
 let PLATE_SKIN = "";
 let CAT_SKIN = "";
+let SUSHI_SKIN = "";
+let GUEST_SKIN = "";
 
 const MAX_SUSHI = 18;
 const BELT_SPEED = 23; // units / sec in the 100x100 arena
@@ -542,7 +571,7 @@ const STR_ZH_TW = {
   eventEndsNote: "活動每月輪替。服務客人獲得活動代幣，可在商店換限定外觀。",
   eventGoShop: "去商店換外觀",
   shopTitle: "商店與裝潢",
-  shopIntro: "外觀只賣可愛、不賣強度：用金幣與活動代幣換店面裝潢、盤面與貓客人造型。",
+  shopIntro: "外觀只賣可愛、不賣強度：用金幣與活動代幣換老闆、壽司、客人的造型與店面裝潢，還能幫店取自己的名字。",
   giftTitle: "每日店長禮包",
   giftDesc: (n: string) => `免費領 ${n} 金幣，每天一次`,
   giftClaim: "免費領取",
@@ -555,6 +584,17 @@ const STR_ZH_TW = {
   boostStarted: "加速開始！10 分鐘收益 x2",
   tickets: (n: number) => `加速券 x${n}`,
   cosmeticTitle: "店面外觀",
+  slotBoss: "老闆造型",
+  slotSushi: "壽司風格",
+  slotGuest: "客人風格",
+  slotCat: "貓客人造型",
+  slotDecor: "店面裝潢",
+  freeLabel: "免費",
+  shopNameTitle: "店名",
+  shopNameDesc: "取一個自己的店名，會顯示在頂欄與老闆的招牌上；清空儲存就回到預設店名。",
+  shopNamePlaceholder: "輸入店名（最多 12 字）",
+  shopNameSave: "儲存店名",
+  shopNameSaved: "店名已更新",
   buyCoins: (n: string) => `${n} 金幣`,
   buyTokens: (n: number) => `${n} 代幣`,
   equip: "裝備",
@@ -816,7 +856,7 @@ const STR_ZH_CN: Strings = {
   eventEndsNote: "活动每月轮替。服务客人获得活动代币，可在商店换限定外观。",
   eventGoShop: "去商店换外观",
   shopTitle: "商店与装潢",
-  shopIntro: "外观只卖可爱、不卖强度：用金币与活动代币换店面装潢、盘面与猫客人造型。",
+  shopIntro: "外观只卖可爱、不卖强度：用金币与活动代币换老板、寿司、客人的造型与店面装潢，还能给店取自己的名字。",
   giftTitle: "每日店长礼包",
   giftDesc: (n) => `免费领 ${n} 金币，每天一次`,
   giftClaim: "免费领取",
@@ -829,6 +869,17 @@ const STR_ZH_CN: Strings = {
   boostStarted: "加速开始！10 分钟收益 x2",
   tickets: (n) => `加速券 x${n}`,
   cosmeticTitle: "店面外观",
+  slotBoss: "老板造型",
+  slotSushi: "寿司风格",
+  slotGuest: "客人风格",
+  slotCat: "猫客人造型",
+  slotDecor: "店面装潢",
+  freeLabel: "免费",
+  shopNameTitle: "店名",
+  shopNameDesc: "取一个自己的店名，会显示在顶栏与老板的招牌上；清空保存就回到预设店名。",
+  shopNamePlaceholder: "输入店名（最多 12 字）",
+  shopNameSave: "保存店名",
+  shopNameSaved: "店名已更新",
   buyCoins: (n) => `${n} 金币`,
   buyTokens: (n) => `${n} 代币`,
   equip: "装备",
@@ -1106,7 +1157,7 @@ const STR_EN: Strings = {
   eventEndsNote: "Events rotate monthly. Serving guests earns event tokens for limited decor in the shop.",
   eventGoShop: "Trade tokens in the shop",
   shopTitle: "Shop & Decor",
-  shopIntro: "Cosmetics sell cute, not power: trade coins and event tokens for decor, plates and cat-guest looks.",
+  shopIntro: "Cosmetics sell cute, not power: trade coins and event tokens for boss, sushi and guest looks, shop decor, and your own shop name.",
   giftTitle: "Daily manager gift",
   giftDesc: (n) => `Free ${n} coins, once a day`,
   giftClaim: "Claim free",
@@ -1119,6 +1170,17 @@ const STR_EN: Strings = {
   boostStarted: "Boost on! x2 earnings for 10 minutes",
   tickets: (n) => `Boost tickets x${n}`,
   cosmeticTitle: "Shop decor",
+  slotBoss: "Boss looks",
+  slotSushi: "Sushi styles",
+  slotGuest: "Guest styles",
+  slotCat: "Cat guest looks",
+  slotDecor: "Shop decor",
+  freeLabel: "Free",
+  shopNameTitle: "Shop name",
+  shopNameDesc: "Name your shop — it shows in the top bar and on the boss's sign. Save an empty name to restore the default.",
+  shopNamePlaceholder: "Shop name (up to 12 characters)",
+  shopNameSave: "Save name",
+  shopNameSaved: "Shop name updated",
   buyCoins: (n) => `${n} coins`,
   buyTokens: (n) => `${n} tokens`,
   equip: "Equip",
@@ -1396,7 +1458,7 @@ const STR_JA: Strings = {
   eventEndsNote: "イベントは月替わり。接客でイベントコインを集め、ショップで限定装飾と交換できます。",
   eventGoShop: "ショップで交換する",
   shopTitle: "ショップと装飾",
-  shopIntro: "見た目は可愛さだけ、強さは売りません。コインとイベントコインで装飾・皿・猫客の見た目を交換。",
+  shopIntro: "見た目は可愛さだけ、強さは売りません。コインとイベントコインで店主・寿司・客の見た目や装飾を交換し、店名も付けられます。",
   giftTitle: "毎日の店長ギフト",
   giftDesc: (n) => `${n} コインを無料で、1日1回`,
   giftClaim: "無料で受け取る",
@@ -1409,6 +1471,17 @@ const STR_JA: Strings = {
   boostStarted: "加速開始！10分間収益 x2",
   tickets: (n) => `加速券 x${n}`,
   cosmeticTitle: "店の装飾",
+  slotBoss: "店主の見た目",
+  slotSushi: "寿司スタイル",
+  slotGuest: "客の見た目",
+  slotCat: "猫客の見た目",
+  slotDecor: "店の装飾",
+  freeLabel: "無料",
+  shopNameTitle: "店名",
+  shopNameDesc: "自分の店名を付けられます。上部と店主の看板に表示され、空で保存すると既定に戻ります。",
+  shopNamePlaceholder: "店名を入力（12文字まで）",
+  shopNameSave: "店名を保存",
+  shopNameSaved: "店名を更新しました",
   buyCoins: (n) => `${n} コイン`,
   buyTokens: (n) => `${n} コイン`,
   equip: "装備",
@@ -1686,7 +1759,7 @@ const STR_KO: Strings = {
   eventEndsNote: "이벤트는 매달 바뀝니다. 손님을 접대해 토큰을 모아 상점에서 한정 장식과 교환하세요.",
   eventGoShop: "상점에서 교환하기",
   shopTitle: "상점과 장식",
-  shopIntro: "외형은 귀여움만, 강함은 팔지 않습니다. 코인과 이벤트 토큰으로 장식·접시·고양이 손님 모습을 교환하세요.",
+  shopIntro: "외형은 귀여움만, 강함은 팔지 않습니다. 코인과 이벤트 토큰으로 사장님·초밥·손님 스타일과 장식을 교환하고 가게 이름도 지을 수 있어요.",
   giftTitle: "매일 점장 선물",
   giftDesc: (n) => `${n} 코인 무료, 하루 한 번`,
   giftClaim: "무료로 받기",
@@ -1699,6 +1772,17 @@ const STR_KO: Strings = {
   boostStarted: "가속 시작! 10분간 수익 x2",
   tickets: (n) => `가속권 x${n}`,
   cosmeticTitle: "가게 장식",
+  slotBoss: "사장님 스타일",
+  slotSushi: "초밥 스타일",
+  slotGuest: "손님 스타일",
+  slotCat: "고양이 손님 스타일",
+  slotDecor: "가게 장식",
+  freeLabel: "무료",
+  shopNameTitle: "가게 이름",
+  shopNameDesc: "가게 이름을 지어보세요. 상단과 사장님 간판에 표시되고, 비워서 저장하면 기본 이름으로 돌아갑니다.",
+  shopNamePlaceholder: "가게 이름 입력 (최대 12자)",
+  shopNameSave: "이름 저장",
+  shopNameSaved: "가게 이름이 바뀌었어요",
   buyCoins: (n) => `${n} 코인`,
   buyTokens: (n) => `토큰 ${n}개`,
   equip: "장착",
@@ -2091,6 +2175,7 @@ interface Game {
   guests: Record<string, number>; // 客人故事 id -> 來訪次數
   cosmeticsOwned: string[];
   cosmeticsEquipped: Partial<Record<CosmeticSlot, string>>;
+  shopName: string; // 自取店名（空 = 用預設店名）
   boostUntilTs: number; // 加速券到期（epoch ms），期間收益 x2
   boostTickets: number;
   giftDate: string; // 每日禮包上次領取日期
@@ -2135,6 +2220,7 @@ function freshGame(): Game {
     guests: {},
     cosmeticsOwned: [],
     cosmeticsEquipped: {},
+    shopName: "",
     boostUntilTs: 0,
     boostTickets: 0,
     giftDate: "",
@@ -2266,6 +2352,7 @@ interface SaveData {
   guests?: Record<string, number>;
   cosmeticsOwned?: string[];
   cosmeticsEquipped?: Partial<Record<CosmeticSlot, string>>;
+  shopName?: string;
   boostUntilTs?: number;
   boostTickets?: number;
   giftDate?: string;
@@ -2302,6 +2389,7 @@ function serialize(g: Game): string {
     guests: g.guests,
     cosmeticsOwned: g.cosmeticsOwned,
     cosmeticsEquipped: g.cosmeticsEquipped,
+    shopName: g.shopName,
     boostUntilTs: g.boostUntilTs,
     boostTickets: g.boostTickets,
     giftDate: g.giftDate,
@@ -2326,6 +2414,8 @@ function deserialize(raw: string): Game | null {
       if (isLang(d.lang)) LANG = d.lang;
       PLATE_SKIN = "";
       CAT_SKIN = "";
+      SUSHI_SKIN = "";
+      GUEST_SKIN = "";
       return fresh;
     }
     const g = freshGame();
@@ -2400,6 +2490,7 @@ function deserialize(raw: string): Game | null {
         }
       }
     }
+    g.shopName = typeof d.shopName === "string" ? d.shopName.slice(0, 12) : "";
     g.boostUntilTs = Math.max(0, d.boostUntilTs ?? 0);
     g.boostTickets = Math.max(0, Math.floor(d.boostTickets ?? 0));
     g.giftDate = typeof d.giftDate === "string" ? d.giftDate : "";
@@ -2410,6 +2501,8 @@ function deserialize(raw: string): Game | null {
     g.adCooldownUntilTs = Math.max(0, d.adCooldownUntilTs ?? 0);
     PLATE_SKIN = g.cosmeticsEquipped.plate ?? "";
     CAT_SKIN = g.cosmeticsEquipped.cat ?? "";
+    SUSHI_SKIN = g.cosmeticsEquipped.sushi ?? "";
+    GUEST_SKIN = g.cosmeticsEquipped.guest ?? "";
     if (isLang(d.lang)) LANG = d.lang;
     return g;
   } catch {
@@ -2832,15 +2925,21 @@ function SushiFace({ tier }: { tier: number }) {
   );
 }
 
-function SushiShape({ tier, scale = 1, dull = 0 }: { tier: number; scale?: number; dull?: number }) {
+function SushiShape({
+  tier, scale = 1, dull = 0, skin, plateSkin,
+}: {
+  tier: number; scale?: number; dull?: number; skin?: string; plateSkin?: string;
+}) {
   const def = tierDef(tier);
+  const sushiSkin = skin ?? SUSHI_SKIN;
+  const plateId = plateSkin ?? PLATE_SKIN;
   const plate =
-    PLATE_SKIN === "plate-sakura" ? "#f2c4ce"
-    : PLATE_SKIN === "plate-gold" ? "#e8c85a"
+    plateId === "plate-sakura" ? "#f2c4ce"
+    : plateId === "plate-gold" ? "#e8c85a"
     : PLATE_COLORS[Math.min(MAX_TIER, Math.max(1, tier)) - 1] ?? "#e8e2d4";
   const plateDark =
-    PLATE_SKIN === "plate-sakura" ? "#d99aab"
-    : PLATE_SKIN === "plate-gold" ? "#b8912a"
+    plateId === "plate-sakura" ? "#d99aab"
+    : plateId === "plate-gold" ? "#b8912a"
     : PLATE_DARK[Math.min(MAX_TIER, Math.max(1, tier)) - 1] ?? "#c9bfa6";
   const sc = scale * (1 + (tier - 1) * 0.03);
   const clipId = `sushi-clip-${tier}`;
@@ -2934,6 +3033,33 @@ function SushiShape({ tier, scale = 1, dull = 0 }: { tier: number; scale?: numbe
         )}
         {/* 擬人臉（玉子燒的海苔帶在臉後方，臉仍置中） */}
         <SushiFace tier={tier} />
+        {/* 壽司風格配件（商城） */}
+        {sushiSkin === "sushi-bow" && (
+          <g transform="translate(2,-2.45) rotate(16)">
+            <ellipse cx="-0.95" cy="0" rx="1" ry="0.58" fill="#f28bb4" stroke="#d96a8a" strokeWidth="0.28" transform="rotate(-24 -0.95 0)" />
+            <ellipse cx="0.95" cy="0" rx="1" ry="0.58" fill="#f28bb4" stroke="#d96a8a" strokeWidth="0.28" transform="rotate(24 0.95 0)" />
+            <circle cx="0" cy="0" r="0.45" fill="#d96a8a" />
+            <circle cx="-0.14" cy="-0.14" r="0.14" fill="#ffd9e6" />
+          </g>
+        )}
+        {sushiSkin === "sushi-neko" && (
+          <g>
+            <path d="M-3.15,-1.35 L-3.6,-3.5 L-1.35,-2.45 Z" fill="#f4a259" stroke="#d97f36" strokeWidth="0.3" strokeLinejoin="round" />
+            <path d="M3.15,-1.35 L3.6,-3.5 L1.35,-2.45 Z" fill="#f4a259" stroke="#d97f36" strokeWidth="0.3" strokeLinejoin="round" />
+            <path d="M-3.05,-2.05 L-3.3,-3.05 L-2.05,-2.45 Z" fill="#ffd9ae" />
+            <path d="M3.05,-2.05 L3.3,-3.05 L2.05,-2.45 Z" fill="#ffd9ae" />
+          </g>
+        )}
+        {sushiSkin === "sushi-crown" && (
+          <g transform="translate(0,-2.75) rotate(-6)">
+            <path d="M-1.75,0.75 L-1.75,-0.75 L-0.88,0.12 L0,-1.05 L0.88,0.12 L1.75,-0.75 L1.75,0.75 Z"
+              fill="#f6c453" stroke="#c98a1b" strokeWidth="0.3" strokeLinejoin="round" />
+            <rect x="-1.75" y="0.42" width="3.5" height="0.42" fill="#e8a91c" />
+            <circle cx="-0.88" cy="0.05" r="0.3" fill="#e4572e" />
+            <circle cx="0" cy="-0.18" r="0.34" fill="#2fae9c" />
+            <circle cx="0.88" cy="0.05" r="0.3" fill="#d96a8a" />
+          </g>
+        )}
       </g>
       {/* 山葵與薑片小點綴 */}
       <circle cx="3.45" cy="3.05" r="0.78" fill="#7fae4c" />
@@ -2954,7 +3080,13 @@ const SKIN = ["#ffe0bd", "#f7cfa5", "#e8b088", "#c98a5e"];
 const HAIR = ["#4a2f23", "#7a4a21", "#22223b", "#b5654d", "#5b7a5e", "#8e6cc8"];
 const CLOTHES = ["#e4572e", "#2fae9c", "#5aa9e6", "#e08a3c", "#8e6cc8", "#d96a8a"];
 
-function CustomerShape({ c }: { c: Customer }) {
+function CustomerShape({
+  c, guestSkin, catSkin,
+}: {
+  c: Customer; guestSkin?: string; catSkin?: string;
+}) {
+  const guestSkinId = guestSkin ?? GUEST_SKIN;
+  const catSkinId = catSkin ?? CAT_SKIN;
   const skin = SKIN[c.hue % SKIN.length] as string;
   const hair = HAIR[c.hue % HAIR.length] as string;
   const clothes = CLOTHES[c.hue % CLOTHES.length] as string;
@@ -3032,6 +3164,39 @@ function CustomerShape({ c }: { c: Customer }) {
       ) : (
         <path d="M-0.7,0.35 Q0,0.98 0.7,0.35" stroke="#4a2f23" strokeWidth="0.32" fill="none" strokeLinecap="round" />
       )}
+      {/* 客人風格配件（商城；貓客人用貓欄位，評論家/VIP 已有專屬頭飾不疊） */}
+      {c.kind !== "cat" && c.guestId !== "catboss" && guestSkinId === "guest-flower" && (
+        <g transform="translate(2.65,-3.7)">
+          {[0, 72, 144, 216, 288].map((deg) => (
+            <circle
+              key={deg}
+              cx={Math.cos((deg * Math.PI) / 180) * 0.62}
+              cy={Math.sin((deg * Math.PI) / 180) * 0.62}
+              r="0.55"
+              fill="#f7c3d4"
+              stroke="#e58bb0"
+              strokeWidth="0.18"
+            />
+          ))}
+          <circle cx="0" cy="0" r="0.42" fill="#f6c453" />
+        </g>
+      )}
+      {c.kind !== "cat" && c.kind !== "critic" && c.kind !== "vip" &&
+        c.guestId !== "catboss" && guestSkinId === "guest-party" && (
+        <g>
+          <path d="M-1.65,-4.15 L0,-8.1 L1.65,-4.15 Q0,-3.45 -1.65,-4.15 Z" fill="#8e6cc8" stroke="#6f4fa8" strokeWidth="0.28" strokeLinejoin="round" />
+          <path d="M-1.05,-5.6 Q0,-5.05 1.05,-5.6 M-0.55,-6.85 Q0,-6.45 0.55,-6.85" stroke="#f0b84a" strokeWidth="0.42" fill="none" strokeLinecap="round" />
+          <circle cx="0" cy="-8.25" r="0.58" fill="#f0b84a" stroke="#c98a1b" strokeWidth="0.24" />
+        </g>
+      )}
+      {c.kind !== "cat" && c.kind !== "critic" &&
+        c.guestId !== "catboss" && guestSkinId === "guest-glasses" && (
+        <g fill="rgba(170,215,255,0.2)" stroke="#3a4a6b" strokeWidth="0.34">
+          <circle cx="-1.2" cy="-1.1" r="1.08" />
+          <circle cx="1.2" cy="-1.1" r="1.08" />
+          <path d="M-0.12,-1.3 Q0,-1.5 0.12,-1.3 M-2.28,-1.3 L-3.4,-1.7 M2.28,-1.3 L3.4,-1.7" fill="none" strokeLinecap="round" />
+        </g>
+      )}
       {c.kind === "critic" && (
         <g>
           <ellipse cx="0" cy="-4.35" rx="3.1" ry="1.05" fill="#3a2a5e" />
@@ -3048,14 +3213,14 @@ function CustomerShape({ c }: { c: Customer }) {
       {c.kind === "regular" && c.guestId !== "catboss" && (
         <path d="M-2.1,1.7 Q0,2.9 2.1,1.7 L1.8,2.75 Q0,3.8 -1.8,2.75 Z" fill="#f6c453" opacity="0.95" />
       )}
-      {(c.kind === "cat" || c.guestId === "catboss") && CAT_SKIN === "cat-bell" && (
+      {(c.kind === "cat" || c.guestId === "catboss") && catSkinId === "cat-bell" && (
         <g>
           <path d="M-1.9,1.55 Q0,2.55 1.9,1.55 L1.9,2.15 Q0,3.1 -1.9,2.15 Z" fill="#a33327" />
           <circle cx="0" cy="2.85" r="0.72" fill="#f6c453" stroke="#c98a1b" strokeWidth="0.28" />
           <path d="M-0.55,3.05 Q0,3.3 0.55,3.05" stroke="#c98a1b" strokeWidth="0.28" fill="none" />
         </g>
       )}
-      {(c.kind === "cat" || c.guestId === "catboss") && CAT_SKIN === "cat-scarf" && (
+      {(c.kind === "cat" || c.guestId === "catboss") && catSkinId === "cat-scarf" && (
         <g>
           <path d="M-2.2,1.6 Q0,3 2.2,1.6 L2,2.8 Q0,4 -2,2.8 Z" fill="#e4572e" />
           <path d="M1.15,2.7 L1.95,2.45 L2.25,4.6 L1.45,4.75 Z" fill="#c7431f" />
@@ -3069,6 +3234,188 @@ function CustomerShape({ c }: { c: Customer }) {
         </g>
       )}
     </g>
+  );
+}
+
+/* 中央老闆：站在輸送帶中間招呼客人（揮手 + 托盤），造型在商城換。
+   本地座標約 x -8.5..8、y -9..8.5，棋盤上 translate 到中央再縮放。 */
+function BossShape({
+  style = "", time = 0, emblem = "藍",
+}: {
+  style?: string; time?: number; emblem?: string;
+}) {
+  const bob = Math.sin(time * 2.2) * 0.35;
+  const wave = Math.sin(time * 3.2) * 15;
+  const blink = time % 3.4 < 0.12;
+  const happi =
+    style === "boss-cat" ? "#e08a3c"
+    : style === "boss-sakura" ? "#e58bb0"
+    : style === "boss-gold" ? "#c9a227"
+    : "#33508c";
+  const happiDark =
+    style === "boss-cat" ? "#b96a24"
+    : style === "boss-sakura" ? "#c96a92"
+    : style === "boss-gold" ? "#9a7a16"
+    : "#24365e";
+  const band =
+    style === "boss-cat" ? "#f4a259"
+    : style === "boss-sakura" ? "#f7c3d4"
+    : "#f2ead9";
+  return (
+    <g>
+      <ellipse cx="0" cy="8.3" rx="5.6" ry="1.15" fill="rgba(0,0,0,0.35)" />
+      <g transform={`translate(0 ${bob})`}>
+        {/* 揮手的右臂（在身體後方先畫袖子） */}
+        <g transform={`rotate(${wave} 4.1 1.4)`}>
+          <path d="M3.4,2.6 Q5.6,0.4 6.2,-2.9 L4.4,-3.6 Q3.6,-0.6 2.2,1.2 Z" fill={happi} stroke={happiDark} strokeWidth="0.3" strokeLinejoin="round" />
+          <circle cx="5.9" cy="-3.9" r="1.08" fill="#ffe0bd" stroke="#e8b088" strokeWidth="0.28" />
+          <path d="M5.35,-4.75 L5.15,-5.6 M6.05,-4.9 L6.05,-5.8 M6.7,-4.6 L7.05,-5.35" stroke="#e8b088" strokeWidth="0.34" strokeLinecap="round" />
+        </g>
+        {/* 托盤的左臂 */}
+        <path d="M-3.4,2.6 Q-5.4,2.2 -6.1,3.6 L-4.7,4.5 Q-3.9,3.6 -2.4,3.4 Z" fill={happi} stroke={happiDark} strokeWidth="0.3" strokeLinejoin="round" />
+        <ellipse cx="-6.3" cy="3.15" rx="2.35" ry="0.62" fill="#5d3c20" />
+        <ellipse cx="-6.3" cy="2.95" rx="2.35" ry="0.62" fill="#8a5a3b" />
+        <rect x="-7.55" y="1.55" width="2.5" height="1.35" rx="0.6" fill="#fffdf6" stroke="#e3d9c2" strokeWidth="0.24" />
+        <rect x="-7.7" y="1.05" width="2.8" height="1.05" rx="0.5" fill="#ff9a66" stroke="#f9733c" strokeWidth="0.24" />
+        {/* 法被身體 + 領口 + 前掛 */}
+        <path d="M-4.7,8.2 Q-4.9,1.6 -2.7,0.1 L2.7,0.1 Q4.9,1.6 4.7,8.2 Z" fill={happi} stroke={happiDark} strokeWidth="0.32" strokeLinejoin="round" />
+        <path d="M-2.7,0.1 L0,3.6 L2.7,0.1 L1.65,-0.55 L0,2.35 L-1.65,-0.55 Z" fill="#fff6e8" />
+        <path d="M-4.75,5.15 L4.75,5.15 L4.7,6.35 L-4.7,6.35 Z" fill={happiDark} opacity="0.75" />
+        <rect x="-2.7" y="6.35" width="5.4" height="1.85" fill="#24365e" />
+        <path d="M-2.7,7.05 L2.7,7.05" stroke="rgba(160,190,240,0.55)" strokeWidth="0.3" strokeDasharray="0.1 0.85" strokeLinecap="round" />
+        {style === "boss-gold" && (
+          <g>
+            <path d="M0,1.55 L-1.7,0.7 L-1.7,2.4 Z M0,1.55 L1.7,0.7 L1.7,2.4 Z" fill="#e4572e" />
+            <circle cx="0" cy="1.55" r="0.42" fill="#c7431f" />
+          </g>
+        )}
+        {/* 頭 */}
+        <circle cx="-4.05" cy="-3.1" r="0.85" fill="#ffe0bd" />
+        <circle cx="4.05" cy="-3.1" r="0.85" fill="#ffe0bd" />
+        <circle cx="0" cy="-3.3" r="4.15" fill="#ffe0bd" stroke="#e8b088" strokeWidth="0.3" />
+        <ellipse cx="-1.5" cy="-4.9" rx="1.5" ry="0.85" fill="rgba(255,255,255,0.4)" transform="rotate(-24 -1.5 -4.9)" />
+        {style === "boss-sakura" && (
+          <g>
+            <circle cx="0" cy="-7.9" r="1.55" fill="#4a2f23" />
+            <path d="M-4.15,-4.3 Q-4.3,-7.6 0,-7.7 Q4.3,-7.6 4.15,-4.3 Q2.2,-6.1 0,-6 Q-2.2,-6.1 -4.15,-4.3 Z" fill="#4a2f23" />
+          </g>
+        )}
+        {style === "boss-cat" && (
+          <g>
+            <path d="M-3.6,-5.9 L-4.25,-9 L-1.15,-7.15 Z" fill="#f4a259" stroke="#d97f36" strokeWidth="0.32" strokeLinejoin="round" />
+            <path d="M3.6,-5.9 L4.25,-9 L1.15,-7.15 Z" fill="#f4a259" stroke="#d97f36" strokeWidth="0.32" strokeLinejoin="round" />
+            <path d="M-3.45,-6.7 L-3.8,-8.2 L-2.1,-7.2 Z" fill="#ffd9ae" />
+            <path d="M3.45,-6.7 L3.8,-8.2 L2.1,-7.2 Z" fill="#ffd9ae" />
+          </g>
+        )}
+        {/* 頭巾 / 皇冠 */}
+        {style === "boss-gold" ? (
+          <g transform="translate(0,-7.35) rotate(-5)">
+            <path d="M-2.5,1.05 L-2.5,-1.05 L-1.25,0.18 L0,-1.5 L1.25,0.18 L2.5,-1.05 L2.5,1.05 Z"
+              fill="#f6c453" stroke="#c98a1b" strokeWidth="0.34" strokeLinejoin="round" />
+            <rect x="-2.5" y="0.6" width="5" height="0.55" fill="#e8a91c" />
+            <circle cx="-1.25" cy="0.05" r="0.4" fill="#e4572e" />
+            <circle cx="0" cy="-0.3" r="0.46" fill="#2fae9c" />
+            <circle cx="1.25" cy="0.05" r="0.4" fill="#d96a8a" />
+          </g>
+        ) : (
+          <g>
+            <path d="M-4.2,-5.15 Q0,-6.35 4.2,-5.15 L4.2,-3.95 Q0,-5.05 -4.2,-3.95 Z" fill={band} stroke="rgba(0,0,0,0.14)" strokeWidth="0.26" />
+            <path d="M4.15,-4.9 L5.9,-4.15 L5.45,-2.75 L4.15,-3.7 Z" fill={band} stroke="rgba(0,0,0,0.14)" strokeWidth="0.24" strokeLinejoin="round" />
+            <circle cx="0" cy="-5.12" r="0.92" fill="#e4572e" />
+            <text x="0" y="-4.68" textAnchor="middle" fontSize="1.25" fontWeight="900" fill="#fff">{emblem}</text>
+          </g>
+        )}
+        {style === "boss-sakura" && (
+          <g transform="translate(3.35,-6.3)">
+            {[0, 72, 144, 216, 288].map((deg) => (
+              <circle
+                key={deg}
+                cx={Math.cos((deg * Math.PI) / 180) * 0.66}
+                cy={Math.sin((deg * Math.PI) / 180) * 0.66}
+                r="0.58"
+                fill="#f7c3d4"
+                stroke="#e58bb0"
+                strokeWidth="0.18"
+              />
+            ))}
+            <circle cx="0" cy="0" r="0.44" fill="#f6c453" />
+          </g>
+        )}
+        {/* 臉 */}
+        <ellipse cx="-2.35" cy="-1.85" rx="0.78" ry="0.48" fill="#ff9db0" opacity="0.7" />
+        <ellipse cx="2.35" cy="-1.85" rx="0.78" ry="0.48" fill="#ff9db0" opacity="0.7" />
+        {blink ? (
+          <g stroke="#4a2f23" strokeWidth="0.38" fill="none" strokeLinecap="round">
+            <path d="M-1.95,-3.05 Q-1.35,-2.7 -0.75,-3.05" />
+            <path d="M0.75,-3.05 Q1.35,-2.7 1.95,-3.05" />
+          </g>
+        ) : (
+          <g>
+            <circle cx="-1.35" cy="-3" r="0.44" fill="#4a2f23" />
+            <circle cx="1.35" cy="-3" r="0.44" fill="#4a2f23" />
+            <circle cx="-1.2" cy="-3.16" r="0.15" fill="#fff" />
+            <circle cx="1.5" cy="-3.16" r="0.15" fill="#fff" />
+          </g>
+        )}
+        <path d="M-2,-3.95 Q-1.35,-4.25 -0.7,-3.95 M0.7,-3.95 Q1.35,-4.25 2,-3.95" stroke="#4a2f23" strokeWidth="0.34" fill="none" strokeLinecap="round" />
+        {(style === "" || style === "boss-classic" || style === "boss-gold") && (
+          <path d="M0,-1.55 Q-1.15,-2.05 -1.95,-1.35 Q-1,-0.95 0,-1.25 Q1,-0.95 1.95,-1.35 Q1.15,-2.05 0,-1.55 Z" fill="#4a2f23" />
+        )}
+        <path d="M-0.85,-0.85 Q0,0.05 0.85,-0.85 Q0,-0.35 -0.85,-0.85 Z" fill="#a34a3a" />
+        {style === "boss-cat" && (
+          <g>
+            <path d="M-2.1,0.15 Q0,1.25 2.1,0.15 L2.1,0.85 Q0,1.9 -2.1,0.85 Z" fill="#a33327" />
+            <circle cx="0" cy="1.6" r="0.78" fill="#f6c453" stroke="#c98a1b" strokeWidth="0.3" />
+            <path d="M-0.6,1.82 Q0,2.08 0.6,1.82" stroke="#c98a1b" strokeWidth="0.3" fill="none" />
+          </g>
+        )}
+      </g>
+    </g>
+  );
+}
+
+/* 商城外觀預覽：直接畫真的造型，不只色票 */
+function CosmeticPreview({ c }: { c: CosmeticDef }) {
+  if (c.slot === "boss") {
+    return (
+      <svg viewBox="-9 -10.2 18 19.4" className="h-14 w-14" aria-hidden="true">
+        <BossShape style={c.id} />
+      </svg>
+    );
+  }
+  if (c.slot === "sushi" || c.slot === "plate") {
+    return (
+      <svg viewBox="-6.2 -6.2 12.4 12.4" className="h-14 w-14" aria-hidden="true">
+        <SushiShape
+          tier={3}
+          skin={c.slot === "sushi" ? c.id : undefined}
+          plateSkin={c.slot === "plate" ? c.id : undefined}
+        />
+      </svg>
+    );
+  }
+  if (c.slot === "guest" || c.slot === "cat") {
+    const dummy: Customer = {
+      id: 0, seat: 0, kind: c.slot === "cat" ? "cat" : "normal",
+      order: 1, patience: 1, maxPatience: 1, state: "waiting", stateTimer: 0, hue: 2,
+    };
+    return (
+      <svg viewBox="-6.2 -9.6 12.4 16.2" className="h-14 w-14" aria-hidden="true">
+        <CustomerShape
+          c={dummy}
+          guestSkin={c.slot === "guest" ? c.id : undefined}
+          catSkin={c.slot === "cat" ? c.id : undefined}
+        />
+      </svg>
+    );
+  }
+  return (
+    <span
+      className="block h-12 w-12 rounded-full ring-2 ring-white/40"
+      style={{ background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.75), ${c.swatch} 65%)` }}
+      aria-hidden="true"
+    />
   );
 }
 
@@ -3861,6 +4208,9 @@ export function App() {
     g.cosmeticsEquipped.belt === "belt-walnut" ? "#33200f"
     : g.cosmeticsEquipped.belt === "belt-mint" ? "#14564c"
     : "#5d3c20";
+  const shopDisplayName = g.shopName.trim() || t.shop;
+  const signName = shopDisplayName.length > 7 ? `${shopDisplayName.slice(0, 7)}…` : shopDisplayName;
+  const signW = Math.min(26, 5 + signName.length * 3.6);
 
   /* ---------- 玩家操作 ---------- */
 
@@ -4016,6 +4366,16 @@ export function App() {
     playSfx("place");
     PLATE_SKIN = g.cosmeticsEquipped.plate ?? "";
     CAT_SKIN = g.cosmeticsEquipped.cat ?? "";
+    SUSHI_SKIN = g.cosmeticsEquipped.sushi ?? "";
+    GUEST_SKIN = g.cosmeticsEquipped.guest ?? "";
+    saveNow();
+    bump();
+  }
+
+  function doRenameShop(name: string) {
+    g.shopName = name.trim().slice(0, 12);
+    playSfx("place");
+    showToast(S().shopNameSaved);
     saveNow();
     bump();
   }
@@ -4176,6 +4536,8 @@ export function App() {
     setResetArmed(false);
     PLATE_SKIN = "";
     CAT_SKIN = "";
+    SUSHI_SKIN = "";
+    GUEST_SKIN = "";
     gameRef.current = freshGame();
     setPanel("none");
     // 本機鏡像也要清掉並寫入新局，避免下次載入把舊進度撿回來
@@ -4240,6 +4602,46 @@ export function App() {
   const navPriceClass =
     "shrink-0 rounded-md bg-gradient-to-b from-[#ffd97a] to-[#f0b84a] px-1.5 py-px text-[11px] font-black tabular-nums text-[#4a3419] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] sm:text-xs";
 
+  const renderCosmeticCard = (c: CosmeticDef) => {
+    const owned = g.cosmeticsOwned.includes(c.id);
+    const equippedId =
+      g.cosmeticsEquipped[c.slot] ??
+      (c.slot === "boss" || c.slot === "sushi" || c.slot === "guest" ? `${c.slot}-classic` : "");
+    const equipped = equippedId === c.id;
+    const priceLabel =
+      c.priceTokens !== undefined ? t.buyTokens(c.priceTokens)
+      : (c.priceCoins ?? 0) === 0 ? t.freeLabel
+      : t.buyCoins(fmt(c.priceCoins ?? 0));
+    return (
+      <div
+        key={c.id}
+        className={`rounded-2xl p-3 ring-1 ${
+          equipped
+            ? "bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] text-[#4a3419] ring-[#f0b84a]"
+            : "bg-[#24365e] ring-[#33477a]/60"
+        }`}
+      >
+        <CosmeticPreview c={c} />
+        <p className="mt-1.5 text-sm font-black leading-tight">{cosmeticName(c)}</p>
+        <button
+          type="button"
+          aria-label={`${cosmeticName(c)} ${equipped ? t.equipped : owned ? t.equip : priceLabel}`}
+          disabled={equipped}
+          onClick={() => doCosmetic(c)}
+          className={`chunky mt-2 w-full rounded-full py-1.5 text-[13px] font-black ${
+            equipped
+              ? "bg-[#2bb3a3] text-white"
+              : owned
+                ? "bg-[#2fae9c] text-white"
+                : "bg-[#f0b84a] text-[#4a3419]"
+          }`}
+        >
+          {equipped ? t.equipped : owned ? `${t.owned} · ${t.equip}` : priceLabel}
+        </button>
+      </div>
+    );
+  };
+
   if (!ready) {
     return (
       <div className="floor-checker flex min-h-dvh items-center justify-center">
@@ -4271,8 +4673,8 @@ export function App() {
               <span aria-hidden="true">★</span>
               {g.tokens}
             </span>
-            <span className="hidden text-sm font-black tracking-[0.25em] text-[#a3b3d6] sm:block" aria-hidden="true">
-              {t.shop}
+            <span className="hidden max-w-40 truncate text-sm font-black tracking-[0.18em] text-[#a3b3d6] sm:block" aria-hidden="true">
+              {shopDisplayName}
             </span>
             <button
               type="button"
@@ -4324,6 +4726,8 @@ export function App() {
           </div>
           <div className="mt-1 flex items-center gap-x-2 text-[11px] font-bold text-[#a3b3d6]">
             <p className="min-w-0 flex-1 truncate">
+              <span className="text-[#f0b84a]">{shopDisplayName}</span>
+              {" · "}
               <span className="text-[#f2ead9]">{branchName(g.branch)}</span>
               {" · "}
               {t.income(globalMult(g).toFixed(2))}
@@ -4469,6 +4873,7 @@ export function App() {
               <path d={belt.path} fill="url(#island-shade)" stroke="none" />
               <path d={belt.path} fill="url(#seigaiha)" stroke="none" />
               {branch.shape !== "fig8" && (
+                <g transform="translate(50 39.5) scale(0.82) translate(-50 -50)">
                 <g className="lantern-sway">
                   <circle cx="50" cy="50" r="15" fill="url(#lantern-glow)" />
                   <line x1="50" y1="38.5" x2="50" y2="42.4" stroke="#8a5a3b" strokeWidth="0.7" />
@@ -4480,7 +4885,8 @@ export function App() {
                   <rect x="48.1" y="42.5" width="3.8" height="1.5" rx="0.5" fill="#8a5a3b" />
                   <rect x="48.1" y="56" width="3.8" height="1.5" rx="0.5" fill="#8a5a3b" />
                   <path d="M50,57.5 v2.6 M48.9,60.1 h2.2" stroke="#e4572e" strokeWidth="0.8" strokeLinecap="round" />
-                  <text x="50" y="52.1" textAnchor="middle" fontSize="4.8" fontWeight="900" fill="#7a3b12">藍</text>
+                  <text x="50" y="52.1" textAnchor="middle" fontSize="4.8" fontWeight="900" fill="#7a3b12">{shopDisplayName.slice(0, 1)}</text>
+                </g>
                 </g>
               )}
               {/* 輸送帶：木質櫃檯邊（木紋）+ 深色軌道 + 流動枕木紋 + 邊光 */}
@@ -4513,6 +4919,27 @@ export function App() {
                   </g>
                 );
               })}
+              {/* 中央老闆 + 店名招牌（8 字型站在交會點，縮小一點） */}
+              <g
+                transform={`translate(50 ${branch.shape === "fig8" ? 50.5 : 51}) scale(${branch.shape === "fig8" ? 0.78 : 0.92})`}
+              >
+                <BossShape
+                  style={g.cosmeticsEquipped.boss ?? ""}
+                  time={g.time}
+                  emblem={shopDisplayName.slice(0, 1)}
+                />
+              </g>
+              <g transform="translate(50 62.2)">
+                <path
+                  d={`M${-signW / 2 + 1.6},-3.6 L${-signW / 2 + 1.6},-2 M${signW / 2 - 1.6},-3.6 L${signW / 2 - 1.6},-2`}
+                  stroke="#8a5a3b" strokeWidth="0.45" strokeLinecap="round"
+                />
+                <rect x={-signW / 2} y="-2" width={signW} height="4.1" rx="1" fill="#5d3c20" stroke="#8a5a3b" strokeWidth="0.45" />
+                <rect x={-signW / 2 + 0.7} y="-1.35" width={signW - 1.4} height="2.8" rx="0.7" fill="none" stroke="rgba(240,184,74,0.55)" strokeWidth="0.3" />
+                <text x="0" y="1.12" textAnchor="middle" fontSize="3.05" fontWeight="900" fill="#f7efdc">
+                  {signName}
+                </text>
+              </g>
               {/* 座位：木凳 + 座墊 */}
               {seatPos.map((p, i) => (
                 <g key={i}>
@@ -4932,7 +5359,7 @@ export function App() {
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-label={
-              panel === "menu" ? t.shop
+              panel === "menu" ? shopDisplayName
               : panel === "collection" ? t.collectionTitle(collectedCount)
               : panel === "branch" ? t.branchTitle
               : panel === "gateType" ? t.gateTypeTitle
@@ -4949,7 +5376,7 @@ export function App() {
           >
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-lg font-black">
-                {panel === "menu" && t.shop}
+                {panel === "menu" && shopDisplayName}
                 {panel === "collection" && t.collectionTitle(collectedCount)}
                 {panel === "branch" && t.branchTitle}
                 {panel === "gateType" && t.gateTypeTitle}
@@ -5465,6 +5892,37 @@ export function App() {
             {panel === "shop" && (
               <div className="space-y-3">
                 <p className="text-sm font-bold leading-relaxed text-[#a3b3d6]">{t.shopIntro}</p>
+                <div className="rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#33477a]/60">
+                  <p className="font-black">
+                    {t.shopNameTitle} · <span className="text-[#f0b84a]">{shopDisplayName}</span>
+                  </p>
+                  <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#a3b3d6]">{t.shopNameDesc}</p>
+                  <form
+                    className="mt-2 flex gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const fd = new FormData(e.currentTarget);
+                      doRenameShop(String(fd.get("shopName") ?? ""));
+                    }}
+                  >
+                    <input
+                      name="shopName"
+                      key={g.shopName}
+                      defaultValue={g.shopName}
+                      maxLength={12}
+                      placeholder={t.shopNamePlaceholder}
+                      aria-label={t.shopNameTitle}
+                      className="min-w-0 flex-1 select-text rounded-full bg-[#16213a] px-3.5 py-2 text-sm font-bold text-[#f2ead9] ring-1 ring-[#33477a] placeholder:text-[#7d90ba] focus:outline-none focus:ring-[#f0b84a]"
+                    />
+                    <button
+                      type="submit"
+                      aria-label={t.shopNameSave}
+                      className="chunky shrink-0 rounded-full bg-[#f0b84a] px-3.5 py-2 text-sm font-black text-[#4a3419]"
+                    >
+                      {t.shopNameSave}
+                    </button>
+                  </form>
+                </div>
                 <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] p-3 text-[#4a3419] ring-1 ring-[#f0b84a]">
                   <div className="min-w-0 flex-1">
                     <p className="font-black leading-tight">{t.giftTitle}</p>
@@ -5611,47 +6069,26 @@ export function App() {
                 <p className="text-sm font-black">
                   {t.cosmeticTitle} · {t.eventTokens(g.tokens)}
                 </p>
-                <div className="grid grid-cols-2 gap-2">
-                  {COSMETICS.map((c) => {
-                    const owned = g.cosmeticsOwned.includes(c.id);
-                    const equipped = g.cosmeticsEquipped[c.slot] === c.id;
-                    const priceLabel = c.priceTokens !== undefined
-                      ? t.buyTokens(c.priceTokens)
-                      : t.buyCoins(fmt(c.priceCoins ?? 0));
-                    return (
-                      <div
-                        key={c.id}
-                        className={`rounded-2xl p-3 ring-1 ${
-                          equipped
-                            ? "bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] text-[#4a3419] ring-[#f0b84a]"
-                            : "bg-[#24365e] ring-[#33477a]/60"
-                        }`}
-                      >
-                        <span
-                          className="block h-9 w-9 rounded-full ring-2 ring-white/40"
-                          style={{ background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.75), ${c.swatch} 65%)` }}
-                          aria-hidden="true"
-                        />
-                        <p className="mt-1.5 text-sm font-black leading-tight">{cosmeticName(c)}</p>
-                        <button
-                          type="button"
-                          aria-label={`${cosmeticName(c)} ${equipped ? t.equipped : owned ? t.equip : priceLabel}`}
-                          disabled={equipped}
-                          onClick={() => doCosmetic(c)}
-                          className={`chunky mt-2 w-full rounded-full py-1.5 text-[13px] font-black ${
-                            equipped
-                              ? "bg-[#2bb3a3] text-white"
-                              : owned
-                                ? "bg-[#2fae9c] text-white"
-                                : "bg-[#f0b84a] text-[#4a3419]"
-                          }`}
-                        >
-                          {equipped ? t.equipped : owned ? `${t.owned} · ${t.equip}` : priceLabel}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
+                {(
+                  [
+                    ["boss", t.slotBoss],
+                    ["sushi", t.slotSushi],
+                    ["guest", t.slotGuest],
+                    ["cat", t.slotCat],
+                    ["decor", t.slotDecor],
+                  ] as [string, string][]
+                ).map(([slot, label]) => (
+                  <div key={slot}>
+                    <p className="mb-1.5 mt-1 text-[13px] font-black text-[#f0b84a]">{label}</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {COSMETICS.filter((c) =>
+                        slot === "decor"
+                          ? c.slot === "lantern" || c.slot === "plate" || c.slot === "belt"
+                          : c.slot === slot,
+                      ).map((c) => renderCosmeticCard(c))}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
 

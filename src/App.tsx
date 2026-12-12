@@ -4745,6 +4745,19 @@ export function App() {
     return () => ro.disconnect();
   }, [ready]);
 
+  /* 轉向（直式↔橫式）時回到該方向的全景倍率，避免沿用另一方向的放大/平移
+     把棋盤推到畫面外；不覆寫記住的倍率。 */
+  const stageOrientRef = useRef<"portrait" | "landscape" | null>(null);
+  useEffect(() => {
+    if (!stageSize.w || !stageSize.h) return;
+    const orient = stageSize.w >= stageSize.h ? "landscape" : "portrait";
+    if (stageOrientRef.current && stageOrientRef.current !== orient) {
+      setViewAnim(false);
+      applyView(defaultStageView(stageSize.w, stageSize.h), false);
+    }
+    stageOrientRef.current = orient;
+  }, [stageSize, applyView]);
+
   /* 拖曳平移 + 雙指縮放：move/up 掛在 window，手指滑出舞台也不斷 */
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
@@ -5383,7 +5396,7 @@ export function App() {
   const plan = pathOrder ? mergePlan(g, pathOrder.tier) : null;
 
   const navBtnClass =
-    "chunky relative flex min-h-[70px] flex-col items-center justify-center gap-0.5 rounded-xl bg-gradient-to-b from-[#2c4472] to-[#24365e] px-1 py-1.5 text-center ring-1 ring-[#3d5a94]/80";
+    "chunky relative flex min-h-[70px] flex-col items-center justify-center gap-0.5 rounded-xl bg-gradient-to-b from-[#2c4472] to-[#24365e] px-1 py-1.5 text-center ring-1 ring-[#3d5a94]/80 landscape:min-h-[62px]";
   const navIconClass =
     "flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]";
   const navTitleClass = "block w-full truncate text-[11px] font-black leading-tight sm:text-[13px]";
@@ -5442,9 +5455,10 @@ export function App() {
 
   return (
     <div className="floor-checker">
-      <div className="mx-auto flex h-dvh w-full max-w-[42rem] flex-col px-2 pt-[env(safe-area-inset-top)]">
+      <div className="mx-auto flex h-dvh w-full max-w-[72rem] flex-col px-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pt-[env(safe-area-inset-top)]">
+        <div className="flex min-h-0 flex-1 flex-col landscape:grid landscape:grid-cols-[minmax(0,1fr)_clamp(230px,34vw,340px)] landscape:grid-rows-[auto_minmax(0,1fr)] landscape:gap-x-2">
         {/* HUD */}
-        <header className="pt-1.5">
+        <header className="mx-auto w-full max-w-[42rem] pt-1.5 landscape:col-start-2 landscape:row-start-1 landscape:mx-0 landscape:max-w-none">
           {/* 頂列：金幣 + 選單按鈕（圖鑑/分店/成就/玩法/語言收進選單），把高度讓給輸送帶 */}
           <div className="flex items-center gap-2">
             <div
@@ -5463,7 +5477,7 @@ export function App() {
               <span aria-hidden="true">★</span>
               {g.tokens}
             </span>
-            <span className="hidden max-w-40 truncate text-sm font-black tracking-[0.18em] text-[#a3b3d6] sm:block" aria-hidden="true">
+            <span className="hidden max-w-40 truncate text-sm font-black tracking-[0.18em] text-[#a3b3d6] sm:block landscape:hidden!" aria-hidden="true">
               {shopDisplayName}
             </span>
             <button
@@ -5525,7 +5539,7 @@ export function App() {
               {" · "}
               {t.served(g.served)}
             </p>
-            {saveNote && <span className="hidden shrink-0 opacity-70 sm:inline">{saveNote}</span>}
+            {saveNote && <span className="hidden shrink-0 opacity-70 sm:inline landscape:hidden!">{saveNote}</span>}
             {g.combo >= 2 && (
               <span className="wiggle shrink-0 whitespace-nowrap rounded-full bg-gradient-to-b from-[#ff7a4d] to-[#e4572e] px-2 py-px text-[10px] font-black text-white shadow-[0_2px_0_rgba(5,9,20,0.55)] ring-1 ring-[#ffb59a]/60">
                 {t.combo(g.combo, comboMult(g).toFixed(2))}
@@ -5540,7 +5554,7 @@ export function App() {
                   style={{ width: `${Math.min(100, (g.coins / nextBranch.cost) * 100)}%` }}
                 />
               </div>
-              <p className="max-w-[62%] shrink-0 text-right text-[10px] font-bold leading-tight text-[#a3b3d6]">
+              <p className="max-w-[62%] shrink-0 text-right text-[10px] font-bold leading-tight text-[#a3b3d6] [@media(orientation:landscape)_and_(max-height:430px)]:hidden">
                 {t.branchProgress(fmt(nextBranch.cost), branchName(g.maxBranch + 1), fmt(g.coins))}
               </p>
             </div>
@@ -5552,7 +5566,7 @@ export function App() {
                   style={{ width: `${Math.min(100, (g.coins / prestigeAgainCost(g)) * 100)}%` }}
                 />
               </div>
-              <p className="max-w-[62%] shrink-0 text-right text-[10px] font-bold leading-tight text-[#a3b3d6]">
+              <p className="max-w-[62%] shrink-0 text-right text-[10px] font-bold leading-tight text-[#a3b3d6] [@media(orientation:landscape)_and_(max-height:430px)]:hidden">
                 {t.branchProgress(fmt(prestigeAgainCost(g)), t.prestigeAgain, fmt(g.coins))}
               </p>
             </div>
@@ -5617,7 +5631,7 @@ export function App() {
                 <span className="text-[#8a6d3b]">{t.shortBy(fmt(recShortBy))}</span>
               )}
               {g.served < 3 && (
-                <span className="mt-0.5 block text-[10px] font-bold text-[#8a6d3b]">
+                <span className="mt-0.5 block text-[10px] font-bold text-[#8a6d3b] [@media(orientation:landscape)_and_(max-height:430px)]:hidden">
                   {t.earlyHint}
                 </span>
               )}
@@ -5639,7 +5653,7 @@ export function App() {
         </header>
 
         {/* 輸送帶舞台 */}
-        <div className="relative min-h-0 flex-1 overflow-hidden [container-type:size]">
+        <div className="relative min-h-0 flex-1 overflow-hidden [container-type:size] landscape:col-start-1 landscape:row-span-2 landscape:row-start-1">
           {/* 舞台：拖曳平移、雙指/滾輪/雙點縮放棋盤；HUD 與操作列不跟著縮放 */}
           <div
             ref={stageRef}
@@ -6149,7 +6163,7 @@ export function App() {
         </div>
 
         {/* 櫃檯操作列：一列四顆小按鈕，高度讓給輸送帶 */}
-        <nav className="grid grid-cols-4 gap-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]" aria-label={t.navLabel}>
+        <nav className="mx-auto grid w-full max-w-[42rem] grid-cols-4 gap-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] landscape:col-start-2 landscape:row-start-2 landscape:mx-0 landscape:max-w-none landscape:grid-cols-2 landscape:self-end landscape:pb-[max(0.5rem,env(safe-area-inset-bottom))]" aria-label={t.navLabel}>
           <button
             type="button"
             aria-label={t.addAria(rec.action === "add" ? t.recPrefix : "", fmt(aCost), g.sushi.length)}
@@ -6232,6 +6246,7 @@ export function App() {
             </span>
           </button>
         </nav>
+        </div>
       </div>
 
       {/* 舊存檔全部清掉通知 */}
@@ -6297,11 +6312,11 @@ export function App() {
       {/* 面板 */}
       {panel !== "none" && (
         <div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-black/40"
+          className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 landscape:items-center landscape:px-4 landscape:py-3"
           onClick={() => setPanel("none")}
         >
           <div
-            className="sheet-up max-h-[84vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-gradient-to-b from-[#24365e] to-[#1e2c4d] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_32px_rgba(0,0,0,0.5)] ring-1 ring-[#3d5a94]/60"
+            className="sheet-up max-h-[84dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-gradient-to-b from-[#24365e] to-[#1e2c4d] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_32px_rgba(0,0,0,0.5)] ring-1 ring-[#3d5a94]/60 landscape:max-h-[94dvh] landscape:rounded-3xl"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-label={

@@ -757,6 +757,39 @@ const STR_ZH_TW = {
   buyBtn: (cost: string) => `進貨 ${cost}`,
   mergeCrit: (name: string) => `暴擊合成！${name}`,
   pathAltNote: "不想慢慢合成？出餐有機會隨機出到，或到圖鑑直接進貨這一貫。",
+  autoTitle: "自動化",
+  autoIntro: "服務滿 100 位客人（或開分店/有聲望星）解鎖永久自動出餐與自動合成。看廣告可提前體驗 10 分鐘，已解鎖則變加速版。成本照常扣金幣。",
+  autoLocked: (n: number) => `尚未解鎖：再服務 ${n} 位客人`,
+  autoSpawn: "自動出餐",
+  autoMerge: "自動合成",
+  autoOn: "開",
+  autoOff: "關",
+  autoLv: (lv: number, sec: string) => `Lv.${lv}・每 ${sec} 秒`,
+  autoUpgrade: (cost: string) => `升級 ${cost}`,
+  autoAdBtn: "看廣告：自動化 10 分鐘",
+  autoAdLeft: (min: number, sec: number) => `廣告自動化 ${min}:${String(sec).padStart(2, "0")}`,
+  autoAdDaily: (n: number) => `今日廣告自動化剩 ${n} 次`,
+  autoUnlockedToast: "自動化解鎖！到選單「自動化」開啟自動出餐/合成",
+  autoNoCoins: "金幣不足，自動化暫停",
+  autoPopup: "自動",
+  helpAuto: "自動化：服務滿 100 位客人解鎖永久自動出餐/合成（選單「自動化」開關與升級速度，轉生保留）；看廣告可提前體驗 10 分鐘或加速，已解鎖看廣告速度加倍。",
+  expandTitle: "店面擴建",
+  expandIntro: "在原本這間店直接擴大：擴座位、飲料吧、小菜區、包廂、廚房、豪華裝潢。擴建與服務員轉生保留，不會消失。",
+  expandStage: (lv: number) => `擴建 ${lv}/6`,
+  expandNext: (name: string, cost: string) => `下一階：${name}・${cost} 金幣`,
+  expandBuy: (cost: string) => `擴建 ${cost}`,
+  expandMax: "已擴建到最豪華",
+  expandNeed: (n: string) => `還差 ${n} 金幣`,
+  expandNames: ["擴大用餐區（座位+2、帶上+4）", "飲料吧（客人加點飲料）", "小菜區（味噌湯/毛豆/布丁加點）", "吧台包廂（VIP/評論家更常來）", "廚房升級（出餐更易高級、合成暴擊率升）", "豪華裝潢（全店收益 +15%）"],
+  waiterTitle: "服務員",
+  waiterDesc: (n: number, lv: number) => `服務員 ${n}/3 位・Lv.${lv}：送飲料小菜、招呼客人回耐心`,
+  waiterHire: (cost: string) => `雇服務員 ${cost}`,
+  waiterUpgrade: (cost: string) => `服務員升級 ${cost}`,
+  drinkNames: ["熱茶", "冰麥茶", "汽水", "果汁"],
+  sideNames: ["味噌湯", "毛豆", "茶碗蒸", "布丁"],
+  addonPopup: (name: string, amt: string) => `${name} +${amt}`,
+  expandDone: (name: string) => `擴建完成：${name}`,
+  helpExpand: "店面擴建：後期金幣花在同一間店擴大——座位、飲料吧、小菜區、包廂、廚房、裝潢，還能雇服務員送飲料小菜；擴建與服務員轉生保留。",
   sfxLabel: "音效",
   volumeLabel: "音量",
   soundOn: "開",
@@ -1227,6 +1260,39 @@ const STR_ZH_CN: Strings = {
   buyBtn: (cost) => `进货 ${cost}`,
   mergeCrit: (name) => `暴击合成！${name}`,
   pathAltNote: "不想慢慢合成？出餐有机会随机出到，或到图鉴直接进货这一贯。",
+  autoTitle: "自动化",
+  autoIntro: "服务满 100 位客人（或开分店/有声望星）解锁永久自动出餐与自动合成。看广告可提前体验 10 分钟，已解锁则变加速版。成本照常扣金币。",
+  autoLocked: (n) => `尚未解锁：再服务 ${n} 位客人`,
+  autoSpawn: "自动出餐",
+  autoMerge: "自动合成",
+  autoOn: "开",
+  autoOff: "关",
+  autoLv: (lv, sec) => `Lv.${lv}・每 ${sec} 秒`,
+  autoUpgrade: (cost) => `升级 ${cost}`,
+  autoAdBtn: "看广告：自动化 10 分钟",
+  autoAdLeft: (min, sec) => `广告自动化 ${min}:${String(sec).padStart(2, "0")}`,
+  autoAdDaily: (n) => `今日广告自动化剩 ${n} 次`,
+  autoUnlockedToast: "自动化解锁！到菜单「自动化」开启自动出餐/合成",
+  autoNoCoins: "金币不足，自动化暂停",
+  autoPopup: "自动",
+  helpAuto: "自动化：服务满 100 位客人解锁永久自动出餐/合成（菜单「自动化」开关与升级速度，转生保留）；看广告可提前体验 10 分钟或加速，已解锁看广告速度加倍。",
+  expandTitle: "店面扩建",
+  expandIntro: "在原本这间店直接扩大：扩座位、饮料吧、小菜区、包厢、厨房、豪华装潢。扩建与服务员转生保留，不会消失。",
+  expandStage: (lv) => `扩建 ${lv}/6`,
+  expandNext: (name, cost) => `下一阶：${name}・${cost} 金币`,
+  expandBuy: (cost) => `扩建 ${cost}`,
+  expandMax: "已扩建到最豪华",
+  expandNeed: (n) => `还差 ${n} 金币`,
+  expandNames: ["扩大用餐区（座位+2、带上+4）", "饮料吧（客人加点饮料）", "小菜区（味噌汤/毛豆/布丁加点）", "吧台包厢（VIP/评论家更常来）", "厨房升级（出餐更易高级、合成暴击率升）", "豪华装潢（全店收益 +15%）"],
+  waiterTitle: "服务员",
+  waiterDesc: (n, lv) => `服务员 ${n}/3 位・Lv.${lv}：送饮料小菜、招呼客人回耐心`,
+  waiterHire: (cost) => `雇服务员 ${cost}`,
+  waiterUpgrade: (cost) => `服务员升级 ${cost}`,
+  drinkNames: ["热茶", "冰麦茶", "汽水", "果汁"],
+  sideNames: ["味噌汤", "毛豆", "茶碗蒸", "布丁"],
+  addonPopup: (name, amt) => `${name} +${amt}`,
+  expandDone: (name) => `扩建完成：${name}`,
+  helpExpand: "店面扩建：后期金币花在同一间店扩大——座位、饮料吧、小菜区、包厢、厨房、装潢，还能雇服务员送饮料小菜；扩建与服务员转生保留。",
   sfxLabel: "音效",
   volumeLabel: "音量",
   soundOn: "开",
@@ -1667,6 +1733,39 @@ const STR_EN: Strings = {
   buyBtn: (cost) => `Buy ${cost}`,
   mergeCrit: (name) => `Crit merge! ${name}`,
   pathAltNote: "Don't want to merge slowly? Serving may roll it, or buy this piece in the collection.",
+  autoTitle: "Automation",
+  autoIntro: "Serve 100 guests (or open a branch / gain prestige) to unlock permanent auto-serve and auto-merge. Watch an ad for 10 minutes early, or a speed boost if already unlocked. Costs still apply.",
+  autoLocked: (n) => `Locked: serve ${n} more guests`,
+  autoSpawn: "Auto-serve",
+  autoMerge: "Auto-merge",
+  autoOn: "On",
+  autoOff: "Off",
+  autoLv: (lv, sec) => `Lv.${lv} · every ${sec}s`,
+  autoUpgrade: (cost) => `Upgrade ${cost}`,
+  autoAdBtn: "Watch ad: 10 min automation",
+  autoAdLeft: (min, sec) => `Ad automation ${min}:${String(sec).padStart(2, "0")}`,
+  autoAdDaily: (n) => `${n} ad automation uses left today`,
+  autoUnlockedToast: "Automation unlocked! Toggle it in Menu > Automation",
+  autoNoCoins: "Not enough coins — automation paused",
+  autoPopup: "Auto",
+  helpAuto: "Automation: serve 100 guests to unlock permanent auto-serve/merge (Menu > Automation; kept after prestige). Ads grant 10 minutes early or double speed if unlocked.",
+  expandTitle: "Shop expansion",
+  expandIntro: "Expand this very shop: more seats, a drink bar, side dishes, private booths, a better kitchen, luxury decor. Expansion and waiters are kept after prestige.",
+  expandStage: (lv) => `Expansion ${lv}/6`,
+  expandNext: (name, cost) => `Next: ${name} · ${cost} coins`,
+  expandBuy: (cost) => `Expand ${cost}`,
+  expandMax: "Fully expanded",
+  expandNeed: (n) => `${n} more coins needed`,
+  expandNames: ["Bigger dining area (+2 seats, +4 belt)", "Drink bar (guests add drinks)", "Side dishes (miso, edamame, pudding)", "Bar & booths (more VIPs/critics)", "Kitchen upgrade (luckier serves, more merge crits)", "Luxury decor (+15% earnings)"],
+  waiterTitle: "Waiters",
+  waiterDesc: (n, lv) => `${n}/3 waiters · Lv.${lv}: serve drinks/sides, restore patience`,
+  waiterHire: (cost) => `Hire waiter ${cost}`,
+  waiterUpgrade: (cost) => `Waiter upgrade ${cost}`,
+  drinkNames: ["Hot tea", "Barley tea", "Soda", "Juice"],
+  sideNames: ["Miso soup", "Edamame", "Chawanmushi", "Pudding"],
+  addonPopup: (name, amt) => `${name} +${amt}`,
+  expandDone: (name) => `Expansion complete: ${name}`,
+  helpExpand: "Expansion: spend late-game coins growing this shop — seats, drink bar, sides, booths, kitchen, decor, plus waiters. Kept after prestige.",
   sfxLabel: "Sound effects",
   volumeLabel: "Volume",
   soundOn: "On",
@@ -2125,6 +2224,39 @@ const STR_JA: Strings = {
   buyBtn: (cost) => `仕入れ ${cost}`,
   mergeCrit: (name) => `クリティカル合成！${name}`,
   pathAltNote: "合成が面倒なら、配膳のランダムか図鑑の仕入れでも手に入ります。",
+  autoTitle: "自動化",
+  autoIntro: "客100人接客（または支店/声望）で永久自動配膳・自動合成を解放。広告で10分先行体験、解放済みなら加速。コストは通常通りかかります。",
+  autoLocked: (n) => `未解放：あと${n}人接客`,
+  autoSpawn: "自動配膳",
+  autoMerge: "自動合成",
+  autoOn: "オン",
+  autoOff: "オフ",
+  autoLv: (lv, sec) => `Lv.${lv}・${sec}秒ごと`,
+  autoUpgrade: (cost) => `強化 ${cost}`,
+  autoAdBtn: "広告を見る：自動化10分",
+  autoAdLeft: (min, sec) => `広告自動化 ${min}:${String(sec).padStart(2, "0")}`,
+  autoAdDaily: (n) => `今日の広告自動化 残り${n}回`,
+  autoUnlockedToast: "自動化解放！メニュー「自動化」でオンに",
+  autoNoCoins: "コイン不足で自動化停止",
+  autoPopup: "自動",
+  helpAuto: "自動化：客100人で永久自動配膳/合成を解放（転生後も保持）。広告で10分先行、または速度2倍。",
+  expandTitle: "店舗拡張",
+  expandIntro: "この店を直接大きく：席数、ドリンクバー、小鉢、個室、厨房、豪華内装。拡張と店員は転生後も保持されます。",
+  expandStage: (lv) => `拡張 ${lv}/6`,
+  expandNext: (name, cost) => `次：${name}・${cost}コイン`,
+  expandBuy: (cost) => `拡張 ${cost}`,
+  expandMax: "最大まで拡張済み",
+  expandNeed: (n) => `あと${n}コイン`,
+  expandNames: ["客席拡大（席+2、ベルト+4）", "ドリンクバー（飲み物追加注文）", "小鉢コーナー（味噌汁/枝豆/プリン）", "カウンター個室（VIP/評論家増加）", "厨房強化（高級が出やすく合成クリ率UP）", "豪華内装（収益+15%）"],
+  waiterTitle: "ホール店員",
+  waiterDesc: (n, lv) => `店員 ${n}/3人・Lv.${lv}：飲み物小鉢を運び、我慢を回復`,
+  waiterHire: (cost) => `店員を雇う ${cost}`,
+  waiterUpgrade: (cost) => `店員強化 ${cost}`,
+  drinkNames: ["熱いお茶", "麦茶", "ソーダ", "ジュース"],
+  sideNames: ["味噌汁", "枝豆", "茶碗蒸し", "プリン"],
+  addonPopup: (name, amt) => `${name} +${amt}`,
+  expandDone: (name) => `拡張完了：${name}`,
+  helpExpand: "店舗拡張：後半のコインでこの店を拡大。席、ドリンク、小鉢、個室、厨房、内装、店員。転生後も保持。",
   sfxLabel: "効果音",
   volumeLabel: "音量",
   soundOn: "オン",
@@ -2583,6 +2715,39 @@ const STR_KO: Strings = {
   buyBtn: (cost) => `구매 ${cost}`,
   mergeCrit: (name) => `크리티컬 합성! ${name}`,
   pathAltNote: "합성이 느리다면 서빙 랜덤이나 도감 구매로도 얻을 수 있습니다.",
+  autoTitle: "자동화",
+  autoIntro: "손님 100명 서빙(또는 지점/명성)으로 영구 자동 서빙·합성 해제. 광고로 10분 먼저 체험, 해제 후엔 속도 부스트. 비용은 그대로 듭니다.",
+  autoLocked: (n) => `잠김: 손님 ${n}명 더 서빙`,
+  autoSpawn: "자동 서빙",
+  autoMerge: "자동 합성",
+  autoOn: "켜짐",
+  autoOff: "꺼짐",
+  autoLv: (lv, sec) => `Lv.${lv} · ${sec}초마다`,
+  autoUpgrade: (cost) => `업그레이드 ${cost}`,
+  autoAdBtn: "광고 보기: 자동화 10분",
+  autoAdLeft: (min, sec) => `광고 자동화 ${min}:${String(sec).padStart(2, "0")}`,
+  autoAdDaily: (n) => `오늘 광고 자동화 ${n}회 남음`,
+  autoUnlockedToast: "자동화 해제! 메뉴 > 자동화에서 켜세요",
+  autoNoCoins: "코인 부족으로 자동화 일시정지",
+  autoPopup: "자동",
+  helpAuto: "자동화: 손님 100명으로 영구 자동 서빙/합성 해제(전생 후 유지). 광고로 10분 체험 또는 속도 2배.",
+  expandTitle: "가게 확장",
+  expandIntro: "이 가게를 직접 키우세요: 좌석, 음료 바, 사이드, 룸, 주방, 고급 인테리어. 확장과 직원은 전생 후에도 유지됩니다.",
+  expandStage: (lv) => `확장 ${lv}/6`,
+  expandNext: (name, cost) => `다음: ${name} · ${cost}코인`,
+  expandBuy: (cost) => `확장 ${cost}`,
+  expandMax: "최대 확장 완료",
+  expandNeed: (n) => `${n}코인 더 필요`,
+  expandNames: ["식사 공간 확대(좌석+2, 벨트+4)", "음료 바(음료 추가 주문)", "사이드 코너(미소/풋콩/푸딩)", "바·룸(VIP/평론가 증가)", "주방 업그레이드(고급 확률·합성 크리 상승)", "고급 인테리어(수익 +15%)"],
+  waiterTitle: "서빙 직원",
+  waiterDesc: (n, lv) => `직원 ${n}/3명 · Lv.${lv}: 음료·사이드 서빙, 인내 회복`,
+  waiterHire: (cost) => `직원 고용 ${cost}`,
+  waiterUpgrade: (cost) => `직원 업그레이드 ${cost}`,
+  drinkNames: ["따뜻한 차", "보리차", "소다", "주스"],
+  sideNames: ["미소국", "풋콩", "차완무시", "푸딩"],
+  addonPopup: (name, amt) => `${name} +${amt}`,
+  expandDone: (name) => `확장 완료: ${name}`,
+  helpExpand: "가게 확장: 후반 코인으로 이 가게를 키우세요. 좌석, 음료, 사이드, 룸, 주방, 인테리어, 직원. 전생 후 유지.",
   sfxLabel: "효과음",
   volumeLabel: "음량",
   soundOn: "켜기",
@@ -4036,6 +4201,9 @@ interface Game {
   regulars: Record<string, RegularMemory>; // 熟客好感度與記憶
   chatsTotal: number; // 累計聊天次數（成就用）
   rep: ReviewMeta; // 評語系統：口碑等級/任務/回覆/爆紅/招牌菜/口碑點數
+  auto: { seen: boolean; spawnOn: boolean; mergeOn: boolean; spawnLv: number; mergeLv: number; adUntilTs: number; adDate: string; adCount: number };
+  autoTimers: { spawn: number; merge: number; warnAt: number }; // 不存檔
+  expand: { level: number; waiters: number; waiterLv: number; addons: number }; // 店面擴建（轉生保留）
   genLooks: GeneratedLook[]; // 外觀工坊「我的生成」收藏
   genEquipped: Partial<Record<GenSlot, string>>; // 各部位裝備的生成外觀 id
   genCount: number; // 累計生成次數（成就用）
@@ -4089,6 +4257,9 @@ function freshGame(): Game {
     cheers: 0,
     staff: { server: 0, merger: 0, host: 0 },
     staffTimers: { server: 6, merger: 10, host: 0 },
+    auto: { seen: false, spawnOn: false, mergeOn: false, spawnLv: 1, mergeLv: 1, adUntilTs: 0, adDate: "", adCount: 0 },
+    autoTimers: { spawn: 2, merge: 3, warnAt: 0 },
+    expand: { level: 0, waiters: 0, waiterLv: 1, addons: 0 },
     specials: { date: todayKey(), tiers: [] },
     specialsSold: 0,
     goldTimer: 45,
@@ -4489,6 +4660,8 @@ interface SaveData {
   genLooks?: GeneratedLook[];
   genEquipped?: Partial<Record<GenSlot, string>>;
   genCount?: number;
+  auto?: Game["auto"];
+  expand?: Game["expand"];
   saveVersion?: number;
 }
 
@@ -4540,6 +4713,8 @@ function serialize(g: Game): string {
     genLooks: g.genLooks,
     genEquipped: g.genEquipped,
     genCount: g.genCount,
+    auto: g.auto,
+    expand: g.expand,
     saveVersion: SAVE_VERSION,
   };
   return JSON.stringify(data);
@@ -4848,6 +5023,26 @@ function deserialize(raw: string): Game | null {
     g.monthClaimedDate = typeof d.monthClaimedDate === "string" ? d.monthClaimedDate : "";
     g.adFree = d.adFree === true;
     g.adCooldownUntilTs = Math.max(0, d.adCooldownUntilTs ?? 0);
+  if (d.auto && typeof d.auto === "object") {
+    g.auto = {
+      seen: d.auto.seen === true,
+      spawnOn: d.auto.spawnOn === true,
+      mergeOn: d.auto.mergeOn === true,
+      spawnLv: Math.min(10, Math.max(1, Math.floor(d.auto.spawnLv ?? 1))),
+      mergeLv: Math.min(10, Math.max(1, Math.floor(d.auto.mergeLv ?? 1))),
+      adUntilTs: Math.max(0, d.auto.adUntilTs ?? 0),
+      adDate: typeof d.auto.adDate === "string" ? d.auto.adDate : "",
+      adCount: Math.max(0, Math.floor(d.auto.adCount ?? 0)),
+    };
+  }
+  if (d.expand && typeof d.expand === "object") {
+    g.expand = {
+      level: Math.min(6, Math.max(0, Math.floor(d.expand.level ?? 0))),
+      waiters: Math.min(3, Math.max(0, Math.floor(d.expand.waiters ?? 0))),
+      waiterLv: Math.min(10, Math.max(1, Math.floor(d.expand.waiterLv ?? 1))),
+      addons: Math.max(0, Math.floor(d.expand.addons ?? 0)),
+    };
+  }
     g.cheers = Math.max(0, Math.floor(d.cheers ?? 0));
     g.staff = { server: 0, merger: 0, host: 0 };
     if (d.staff) {
@@ -5023,7 +5218,7 @@ const spawnTierCap = (g: Game) =>
     6 + g.maxBranch * 2 + g.prestige + Math.floor(Math.max(0, unlockedTierCount(g) - 1) / 2) + g.staff.server,
   );
 const spawnLuck = (g: Game) =>
-  Math.min(0.58, 0.42 + g.maxBranch * 0.02 + g.prestige * 0.015 + unlockedTierCount(g) * 0.008 + g.staff.server * 0.01);
+  Math.min(0.62, 0.42 + g.maxBranch * 0.02 + g.prestige * 0.015 + unlockedTierCount(g) * 0.008 + g.staff.server * 0.01 + (g.expand.level >= 5 ? 0.04 : 0));
 function rollSpawnTier(g: Game, luckBonus = 0): number {
   const cap = spawnTierCap(g);
   const r = Math.max(0.3, Math.min(0.62, spawnLuck(g) + luckBonus));
@@ -5040,6 +5235,25 @@ const spawnFee = (tier: number) =>
   tier >= 4 ? Math.round(tierDef(tier).value * 0.35) : 0;
 /* 直接進貨：比合成省時間、比隨機貴，價格隨等級指數成長 */
 const buyCost = (tier: number) => Math.round(90 * Math.pow(2.05, tier - 1));
+/* 自動化：服務 100 位（或分店/聲望）解鎖永久版；廣告給 10 分鐘限時版，
+   已解鎖時廣告改為速度加倍。轉生保留解鎖與等級。 */
+const autoUnlocked = (g: Game) => g.served >= 100 || g.maxBranch >= 1 || g.prestige >= 1;
+const autoAdActive = (g: Game) => Date.now() < g.auto.adUntilTs;
+const autoSpawnInterval = (g: Game) =>
+  Math.max(1.2, 4 - 0.35 * (g.auto.spawnLv - 1) - g.staff.server * 0.15) * (autoAdActive(g) && autoUnlocked(g) ? 0.5 : 1);
+const autoMergeInterval = (g: Game) =>
+  Math.max(1.5, 5 - 0.4 * (g.auto.mergeLv - 1) - g.staff.merger * 0.15) * (autoAdActive(g) && autoUnlocked(g) ? 0.5 : 1);
+const autoUpgradeCost = (g: Game, lv: number) =>
+  Math.round(5000 * Math.pow(2.2, lv - 1) * Math.pow(1.6, g.prestige));
+const AUTO_AD_DAILY_MAX = 6;
+const AUTO_AD_MINUTES = 10;
+/* 店面擴建：同一間店分 6 階擴大，後期大額金幣出口；轉生保留 */
+const EXPAND_COSTS = [200_000, 800_000, 2_500_000, 8_000_000, 25_000_000, 80_000_000];
+const expandCost = (g: Game) =>
+  g.expand.level >= 6 ? null : Math.round((EXPAND_COSTS[g.expand.level] as number) * Math.pow(1.6, g.prestige));
+const waiterHireCost = (g: Game) => Math.round(300_000 * Math.pow(3, g.expand.waiters) * Math.pow(1.6, g.prestige));
+const waiterUpgradeCost = (g: Game) => Math.round(500_000 * Math.pow(2.4, g.expand.waiterLv - 1) * Math.pow(1.6, g.prestige));
+const beltCap = (g: Game) => MAX_SUSHI + (g.expand.level >= 1 ? 4 : 0);
 const gateCost = (g: Game) =>
   Math.round(160 * Math.pow(2.4, Math.max(0, g.gates.length - 1)));
 const upgradeCost = (gate: Gate) => Math.round(80 * Math.pow(1.8, gate.level - 1));
@@ -5146,7 +5360,7 @@ function globalMult(g: Game): number {
   const boost = Date.now() < g.boostUntilTs ? 2 : 1;
   const cheer = g.time < g.cheerUntil ? 1.5 : 1;
   const viral = viralActive(g) ? 2 : 1; // 評語爆紅：限時收益加倍
-  return Math.pow(1.6, g.prestige) * (1 + bonus) * boost * cheer * reviewMult(g) * viral;
+  return Math.pow(1.6, g.prestige) * (1 + bonus) * boost * cheer * reviewMult(g) * viral * (g.expand.level >= 6 ? 1.15 : 1);
 }
 /* 新鮮度：前期是提醒、後期才是壓力。
    本店繞一圈只掉 6 點、售價最低還保有 72%，先讓玩家感受到冷藏站的價值；
@@ -6665,14 +6879,14 @@ function spawnCustomer(g: Game) {
   const catChance = currentEvent().id === "catfest" ? 0.55 : 0.4;
   let kind: CustomerKind = isEarlyCat
     ? "cat"
-    : roll < (maxTierOnBelt >= 4 || g.maxBranch >= 1 ? 0.09 : 0.03) + repDef(g).vip
+    : roll < (maxTierOnBelt >= 4 || g.maxBranch >= 1 ? 0.09 : 0.03) + repDef(g).vip + (g.expand.level >= 4 ? 0.04 : 0)
       ? "vip"
       : roll < catChance
         ? "cat"
         : "normal";
   // 稀有客人與熟客：評論家少而貴，熟客有固定最愛與故事
   let guestId: string | undefined;
-  if (!isEarlyCat && g.served >= 15 && Math.random() < 0.025 + repDef(g).critic) {
+  if (!isEarlyCat && g.served >= 15 && Math.random() < 0.025 + repDef(g).critic + (g.expand.level >= 4 ? 0.02 : 0)) {
     kind = "critic";
     guestId = "critic";
   } else if (!isEarlyCat && g.served >= 8 && Math.random() < 0.09) {
@@ -6854,8 +7068,8 @@ function tickGame(g: Game, dt: number) {
   // 客人生成：開局先來 3 位學基本循環，之後座位越空補越快
   g.spawnTimer -= dt;
   const maxCustomers = viralActive(g)
-    ? 6
-    : g.served < 5 ? 3 : 4 + Math.min(2, g.maxBranch);
+    ? 6 + (g.expand.level >= 1 ? 2 : 0)
+    : g.served < 5 ? 3 : 4 + Math.min(2, g.maxBranch) + (g.expand.level >= 1 ? 2 : 0);
   if (g.spawnTimer <= 0) {
     const waitingCount = g.customers.filter((c) => c.state === "waiting").length;
     if (waitingCount < maxCustomers) {
@@ -6908,7 +7122,7 @@ function tickGame(g: Game, dt: number) {
       const pair = mergePair(g);
       if (pair) {
         g.sushi = g.sushi.filter((x) => x.id !== pair.b.id);
-        pair.a.tier = Math.min(MAX_TIER, pair.a.tier + (Math.random() < 0.12 ? 2 : 1));
+        pair.a.tier = Math.min(MAX_TIER, pair.a.tier + (Math.random() < (g.expand.level >= 5 ? 0.18 : 0.12) ? 2 : 1));
         pair.a.fresh = 100;
         pair.a.warned = false;
         g.daily.merges += 1;
@@ -6919,6 +7133,82 @@ function tickGame(g: Game, dt: number) {
         g.staffTimers.merger = mergerInterval(mergerLv);
       } else {
         g.staffTimers.merger = 3;
+      }
+    }
+  }
+
+  // 自動化：永久版（解鎖+開關）或廣告限時版；成本照扣，金幣不足暫停提示
+  {
+    const adOn = autoAdActive(g);
+    const spawnActive = adOn || (autoUnlocked(g) && g.auto.spawnOn);
+    const mergeActive = adOn || (autoUnlocked(g) && g.auto.mergeOn);
+    if (spawnActive) {
+      g.autoTimers.spawn -= dt;
+      if (g.autoTimers.spawn <= 0) {
+        g.autoTimers.spawn = autoSpawnInterval(g);
+        if (g.sushi.length < beltCap(g)) {
+          const cost = addCost(g);
+          if (g.coins >= cost) {
+            const tier = rollSpawnTier(g);
+            const fee = Math.min(g.coins - cost, spawnFee(tier));
+            g.coins -= cost + fee;
+            const tPos = Math.random();
+            g.sushi.push({ id: g.nextId++, tier, t: tPos, fresh: 100, boostUntil: 0, boostMult: 1, bornAt: g.time });
+            g.collection[tier] = (g.collection[tier] ?? 0) + 1;
+            const pos = posAt(belt, tPos);
+            if (tier >= 4) {
+              playSfx("golden");
+              unlockTier(g, tier, pos.x, pos.y);
+              addPopup(g, pos.x, pos.y - 6, S().spawnRare(tierName(tier)), "#f0b84a", true);
+            } else {
+              addPopup(g, pos.x, pos.y - 6, S().autoPopup, "#3ec6a7");
+            }
+          } else if (g.time > g.autoTimers.warnAt) {
+            g.autoTimers.warnAt = g.time + 30;
+            addPopup(g, 50, 40, S().autoNoCoins, "#e4572e", true);
+          }
+        }
+      }
+    }
+    if (mergeActive) {
+      g.autoTimers.merge -= dt;
+      if (g.autoTimers.merge <= 0) {
+        g.autoTimers.merge = autoMergeInterval(g);
+        // 優先合成客人點的/特餐/招牌的下一級，否則最低級
+        const wanted = new Set<number>([
+          ...g.customers.filter((c) => c.state === "waiting").map((c) => c.order),
+          ...g.specials.tiers,
+          ...g.rep.signature,
+        ]);
+        let best: { tier: number; a: Sushi; b: Sushi } | null = null;
+        for (let tier = 1; tier < MAX_TIER; tier++) {
+          const same = g.sushi.filter((x) => x.tier === tier && !x.golden);
+          if (same.length >= 2) {
+            const cand = { tier, a: same[0] as Sushi, b: same[1] as Sushi };
+            if (wanted.has(tier + 1)) { best = cand; break; }
+            if (!best) best = cand;
+          }
+        }
+        if (best) {
+          const cost = mergeCost(best.tier);
+          if (g.coins >= cost) {
+            g.coins -= cost;
+            g.daily.merges += 1;
+            g.sushi = g.sushi.filter((x) => x.id !== (best as { b: Sushi }).b.id);
+            const keep = (best as { a: Sushi }).a;
+            const crit = Math.random() < (g.expand.level >= 5 ? 0.18 : 0.12) && keep.tier + 2 <= MAX_TIER;
+            keep.tier = Math.min(MAX_TIER, keep.tier + (crit ? 2 : 1));
+            keep.fresh = 100;
+            keep.warned = false;
+            const pos = posAt(belt, keep.t);
+            playSfx("merge");
+            unlockTier(g, keep.tier, pos.x, pos.y);
+            addPopup(g, pos.x, pos.y - 6, crit ? S().mergeCrit(tierName(keep.tier)) : `${S().autoPopup} ${tierName(keep.tier)}`, crit ? "#f0b84a" : "#a987dd", crit);
+          } else if (g.time > g.autoTimers.warnAt) {
+            g.autoTimers.warnAt = g.time + 30;
+            addPopup(g, 50, 40, S().autoNoCoins, "#e4572e", true);
+          }
+        }
       }
     }
   }
@@ -6962,6 +7252,11 @@ function tickGame(g: Game, dt: number) {
 
   // 客人耐心（招呼員在場時耐心慢慢回復）
   const hostLv = g.staff.host;
+  if (g.expand.waiters > 0) {
+    for (const c of g.customers) {
+      if (c.state === "waiting") c.patience = Math.min(c.maxPatience, c.patience + dt * 0.12 * g.expand.waiters * g.expand.waiterLv);
+    }
+  }
   for (const c of g.customers) {
     if (c.state === "waiting") {
       c.patience -= dt;
@@ -7147,6 +7442,23 @@ function tickGame(g: Game, dt: number) {
         `+${fmt(amount)}${s.golden ? " ★" : specialMult > 1 ? ` ${S().specialTag}` : signatureMult > 1 ? ` ${S().signatureTag}` : c.kind === "cat" ? S().tipSuffix : c.kind === "vip" ? " VIP" : ""}`,
         s.golden ? "#c98a1b" : "#ff7a59", true,
       );
+      // 擴建加點：飲料吧/小菜區，服務員越多越常加點
+      if (g.expand.level >= 2 && Math.random() < 0.35 + g.expand.waiters * 0.08) {
+        const name = S().drinkNames[Math.floor(Math.random() * S().drinkNames.length)] as string;
+        const amt = (30 + s.tier * 18) * mult * (1 + 0.15 * (g.expand.waiterLv - 1));
+        earn(g, amt);
+        g.expand.addons += 1;
+        playSfx("tea");
+        addPopup(g, p.x, p.y - 12, S().addonPopup(name, fmt(amt)), "#7fae4c");
+      }
+      if (g.expand.level >= 3 && Math.random() < 0.3 + g.expand.waiters * 0.08) {
+        const name = S().sideNames[Math.floor(Math.random() * S().sideNames.length)] as string;
+        const amt = (60 + s.tier * 30) * mult * (1 + 0.15 * (g.expand.waiterLv - 1));
+        earn(g, amt);
+        g.expand.addons += 1;
+        playSfx("pop");
+        addPopup(g, p.x, p.y - 15, S().addonPopup(name, fmt(amt)), "#e0aa6e");
+      }
       // 活動代幣：每位客人 1 枚，稀有客人更多，星空祭有機會雙倍
       let tokenGain = c.kind === "critic" ? 3 : c.kind === "regular" ? 2 : 1;
       if (currentEvent().id === "star" && Math.random() < 0.35) tokenGain *= 2;
@@ -7206,7 +7518,7 @@ function tickGame(g: Game, dt: number) {
 
 /* ============================== 主畫面 ============================== */
 
-type Panel = "none" | "menu" | "collection" | "branch" | "gateType" | "gateDetail" | "help" | "language" | "achievements" | "path" | "daily" | "guests" | "event" | "shop" | "staff" | "special" | "reviews" | "chat" | "atelier" | "credits";
+type Panel = "none" | "menu" | "collection" | "branch" | "gateType" | "gateDetail" | "help" | "language" | "achievements" | "path" | "daily" | "guests" | "event" | "shop" | "staff" | "special" | "reviews" | "chat" | "atelier" | "credits" | "auto" | "expand";
 
 function RecBadge() {
   return (
@@ -7825,6 +8137,86 @@ export function App() {
     }, 1000);
   }
 
+  function doWatchAutoAd() {
+    const today = todayKey();
+    if (g.auto.adDate !== today) { g.auto.adDate = today; g.auto.adCount = 0; }
+    if (adWaitSec > 0 || g.auto.adCount >= AUTO_AD_DAILY_MAX) return;
+    const finish = () => {
+      g.auto.adCount += 1;
+      const cap = Date.now() + 60 * 60 * 1000;
+      g.auto.adUntilTs = Math.min(cap, Math.max(Date.now(), g.auto.adUntilTs) + AUTO_AD_MINUTES * 60 * 1000);
+      playSfx("claim");
+      showToast(t.autoAdBtn);
+      saveNow();
+      bump();
+    };
+    if (g.adFree) { finish(); return; }
+    setAdWaitSec(5);
+    const iv = setInterval(() => {
+      setAdWaitSec((sec) => {
+        if (sec <= 1) { clearInterval(iv); finish(); return 0; }
+        return sec - 1;
+      });
+    }, 1000);
+  }
+
+  function doToggleAuto(kind: "spawn" | "merge") {
+    if (!autoUnlocked(g)) return;
+    if (kind === "spawn") g.auto.spawnOn = !g.auto.spawnOn;
+    else g.auto.mergeOn = !g.auto.mergeOn;
+    g.auto.seen = true;
+    playSfx("click");
+    saveNow();
+    bump();
+  }
+
+  function doUpgradeAuto(kind: "spawn" | "merge") {
+    const lv = kind === "spawn" ? g.auto.spawnLv : g.auto.mergeLv;
+    if (lv >= 10) return;
+    const cost = autoUpgradeCost(g, lv);
+    if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
+    g.coins -= cost;
+    if (kind === "spawn") g.auto.spawnLv += 1;
+    else g.auto.mergeLv += 1;
+    playSfx("upgrade");
+    saveNow();
+    bump();
+  }
+
+  function doExpand() {
+    const cost = expandCost(g);
+    if (cost === null) return;
+    if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
+    g.coins -= cost;
+    g.expand.level += 1;
+    playSfx("fanfare");
+    addPopup(g, 50, 36, S().expandDone(S().expandNames[g.expand.level - 1] as string), "#f0b84a", true);
+    saveNow();
+    bump();
+  }
+
+  function doHireWaiter() {
+    if (g.expand.waiters >= 3) return;
+    const cost = waiterHireCost(g);
+    if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
+    g.coins -= cost;
+    g.expand.waiters += 1;
+    playSfx("claim");
+    saveNow();
+    bump();
+  }
+
+  function doUpgradeWaiter() {
+    if (g.expand.waiterLv >= 10) return;
+    const cost = waiterUpgradeCost(g);
+    if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
+    g.coins -= cost;
+    g.expand.waiterLv += 1;
+    playSfx("upgrade");
+    saveNow();
+    bump();
+  }
+
   function doBuyAdFree() {
     if (g.adFree) return;
     const price = adFreePrice(g);
@@ -8394,7 +8786,7 @@ export function App() {
   }
 
   function doAddSushi() {
-    if (g.sushi.length >= MAX_SUSHI) return errToast(S().beltFull);
+    if (g.sushi.length >= beltCap(g)) return errToast(S().beltFull);
     if (g.coins < aCost) return errToast(S().notEnough(fmt(aCost)));
     g.coins -= aCost;
     // 放在最大空隙中間，避免疊在一起
@@ -8437,7 +8829,7 @@ export function App() {
     g.daily.merges += 1;
     const keep = pair.a;
     g.sushi = g.sushi.filter((s) => s.id !== pair.b.id);
-    const crit = Math.random() < 0.12 && keep.tier + 2 <= MAX_TIER;
+    const crit = Math.random() < (g.expand.level >= 5 ? 0.18 : 0.12) && keep.tier + 2 <= MAX_TIER;
     keep.tier = Math.min(MAX_TIER, keep.tier + (crit ? 2 : 1));
     keep.fresh = 100;
     keep.warned = false;
@@ -8450,7 +8842,7 @@ export function App() {
   }
 
   function doBuyTier(tier: number) {
-    if (g.sushi.length >= MAX_SUSHI) return errToast(S().beltFull);
+    if (g.sushi.length >= beltCap(g)) return errToast(S().beltFull);
     const cost = buyCost(tier);
     if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
     g.coins -= cost;
@@ -9031,6 +9423,61 @@ export function App() {
                       stroke={color} strokeWidth="0.55" strokeDasharray="1.3 1.3" strokeLinecap="round"
                     />
                     <circle cx={to.x} cy={to.y} r="1.15" fill={color} stroke="#0d1526" strokeWidth="0.35" />
+                  </g>
+                );
+              })}
+              {/* 店面擴建視覺：飲料吧/小菜區/包廂燈籠/服務員 */}
+              {g.expand.level >= 2 && (
+                <g transform="translate(24 78)">
+                  <rect x="-9" y="-2.5" width="18" height="5" rx="1.2" fill="#5d3c20" stroke="#8a5a3b" strokeWidth="0.4" />
+                  <rect x="-9" y="-3.4" width="18" height="1.6" rx="0.8" fill="#8a5a3b" />
+                  {[-6, -2, 2, 6].map((x, i) => (
+                    <g key={i} transform={`translate(${x} -4.6)`}>
+                      <path d="M-1.1,0 L1.1,0 L0.8,2.2 L-0.8,2.2 Z" fill={["#7fae4c", "#e0aa6e", "#ff7d9c", "#f5b921"][i]} stroke="rgba(13,21,38,0.4)" strokeWidth="0.25" />
+                      <line x1="0.5" y1="-1.6" x2="0.1" y2="0.4" stroke="#f2ead9" strokeWidth="0.45" strokeLinecap="round" />
+                    </g>
+                  ))}
+                </g>
+              )}
+              {g.expand.level >= 3 && (
+                <g transform="translate(76 78)">
+                  <rect x="-9" y="-2.5" width="18" height="5" rx="1.2" fill="#4a2f18" stroke="#8a5a3b" strokeWidth="0.4" />
+                  <rect x="-9" y="-3.4" width="18" height="1.6" rx="0.8" fill="#a33327" />
+                  {[-6, -2, 2, 6].map((x, i) => (
+                    <g key={i} transform={`translate(${x} -4.4)`}>
+                      <ellipse cx="0" cy="1" rx="1.7" ry="0.8" fill="#f2ead9" stroke="rgba(13,21,38,0.35)" strokeWidth="0.25" />
+                      <circle cx="0" cy="0.4" r="1" fill={["#e8dcc0", "#7fae4c", "#ffd93c", "#ffb4c8"][i]} />
+                    </g>
+                  ))}
+                </g>
+              )}
+              {g.expand.level >= 4 && [14, 86].map((x) => (
+                <g key={x} transform={`translate(${x} 16)`} className="lantern-sway">
+                  <line x1="0" y1="-6" x2="0" y2="-2.5" stroke="#8a5a3b" strokeWidth="0.4" />
+                  <ellipse cx="0" cy="1" rx="3.2" ry="3.8" fill="#e4572e" stroke="#b23c1a" strokeWidth="0.4" />
+                  <ellipse cx="0" cy="1" rx="1.6" ry="3.4" fill="#f0b84a" opacity="0.65" />
+                </g>
+              ))}
+              {g.expand.level >= 6 && [30, 70].map((x) => (
+                <g key={x} transform={`translate(${x} 10)`} className="lantern-sway">
+                  <line x1="0" y1="-5" x2="0" y2="-2" stroke="#8a5a3b" strokeWidth="0.4" />
+                  <ellipse cx="0" cy="1" rx="2.6" ry="3.1" fill="#f0b84a" stroke="#c98a1b" strokeWidth="0.4" />
+                </g>
+              ))}
+              {Array.from({ length: g.expand.waiters }).map((_, i) => {
+                const wx = 50 + Math.sin(g.time * 0.35 + i * 2.1) * 26;
+                const wy = 84 + (i % 2) * 4;
+                return (
+                  <g key={i} transform={`translate(${wx} ${wy}) scale(0.55)`}>
+                    <circle cx="0" cy="-6" r="3.4" fill="#ffd9b8" stroke="rgba(13,21,38,0.35)" strokeWidth="0.4" />
+                    <path d="M-3.4,-7.5 A3.4,3.4 0 0 1 3.4,-7.5 L3.4,-6.2 L-3.4,-6.2 Z" fill="#24365e" />
+                    <circle cx="-1.1" cy="-6" r="0.45" fill="#24365e" />
+                    <circle cx="1.1" cy="-6" r="0.45" fill="#24365e" />
+                    <path d="M-1.2,-4.2 Q0,-3.4 1.2,-4.2" stroke="#b23c1a" strokeWidth="0.5" fill="none" strokeLinecap="round" />
+                    <path d="M-3.2,3 L-2.2,-3 L2.2,-3 L3.2,3 Z" fill="#2fae9c" stroke="rgba(13,21,38,0.35)" strokeWidth="0.4" />
+                    <rect x="-2.2" y="-0.5" width="4.4" height="3.4" rx="0.8" fill="#f2ead9" />
+                    <ellipse cx="5.2" cy="-3.4" rx="3" ry="0.9" fill="#c9d6f2" stroke="rgba(13,21,38,0.35)" strokeWidth="0.3" />
+                    <path d="M4.4,-5.6 L6,-5.6 L5.7,-3.8 L4.7,-3.8 Z" fill="#ff7d9c" />
                   </g>
                 );
               })}
@@ -9643,6 +10090,8 @@ export function App() {
               : panel === "special" ? t.specialTitle
               : panel === "reviews" ? t.reviewsTitle
               : panel === "credits" ? t.creditsTitle
+              : panel === "auto" ? t.autoTitle
+              : panel === "expand" ? t.expandTitle
               : panel === "atelier" ? t.genTitle
               : panel === "chat" && chatGuestId && guestDef(chatGuestId)
                 ? t.chatTitle(lt((guestDef(chatGuestId) as GuestDef).names))
@@ -9668,6 +10117,8 @@ export function App() {
                 {panel === "special" && t.specialTitle}
                 {panel === "reviews" && t.reviewsTitle}
                 {panel === "credits" && t.creditsTitle}
+                {panel === "auto" && t.autoTitle}
+                {panel === "expand" && t.expandTitle}
                 {panel === "atelier" && t.genTitle}
                 {panel === "chat" && chatGuestId && guestDef(chatGuestId) &&
                   t.chatTitle(lt((guestDef(chatGuestId) as GuestDef).names))}
@@ -9764,6 +10215,8 @@ export function App() {
                       false,
                     ],
                     ["help", t.helpTitle, t.served(g.served), 0, false],
+                    ["auto", t.autoTitle, autoUnlocked(g) ? `${t.autoSpawn} ${g.auto.spawnOn ? t.autoOn : t.autoOff}・${t.autoMerge} ${g.auto.mergeOn ? t.autoOn : t.autoOff}` : t.autoLocked(Math.max(0, 100 - g.served)), 0, autoUnlocked(g) && !g.auto.seen],
+                    ["expand", t.expandTitle, `${t.expandStage(g.expand.level)}・${t.waiterTitle} ${g.expand.waiters}/3`, 0, expandCost(g) !== null && g.coins >= (expandCost(g) as number)],
                     ["credits", t.creditsTitle, "CC0 · Kenney · Holizna", 0, false],
                     [
                       "language",
@@ -10129,6 +10582,122 @@ export function App() {
                     {t.specialClear}
                   </button>
                 </div>
+              </div>
+            )}
+
+            {panel === "expand" && (
+              <div className="space-y-3 text-sm">
+                <p className="font-bold leading-relaxed text-[#c9d6f2]">{t.expandIntro}</p>
+                <p className="font-black text-[#f0b84a]">{t.expandStage(g.expand.level)}</p>
+                <div className="space-y-1.5">
+                  {t.expandNames.map((name, i) => (
+                    <p key={i} className={`flex justify-between gap-2 rounded-xl px-3 py-2 font-bold ${g.expand.level > i ? "bg-[#2fae9c]/20 text-[#3ec6a7]" : "bg-[#24365e] text-[#a3b3d6]"}`}>
+                      <span>{name}</span>
+                      <span className="shrink-0">{g.expand.level > i ? "✓" : fmt(EXPAND_COSTS[i] as number)}</span>
+                    </p>
+                  ))}
+                </div>
+                {expandCost(g) !== null ? (
+                  <>
+                    <p className="font-bold text-[#c9d6f2]">
+                      {t.expandNext(t.expandNames[g.expand.level] as string, fmt(expandCost(g) as number))}
+                      {g.coins < (expandCost(g) as number) && `・${t.expandNeed(fmt((expandCost(g) as number) - g.coins))}`}
+                    </p>
+                    <button
+                      type="button"
+                      aria-label={t.expandBuy(fmt(expandCost(g) as number))}
+                      disabled={g.coins < (expandCost(g) as number)}
+                      onClick={doExpand}
+                      className="chunky w-full rounded-2xl bg-[#e4572e] px-3.5 py-3 font-black text-white disabled:opacity-50"
+                    >
+                      {t.expandBuy(fmt(expandCost(g) as number))}
+                    </button>
+                  </>
+                ) : (
+                  <p className="font-black text-[#f0b84a]">{t.expandMax}</p>
+                )}
+                <div className="rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
+                  <p className="font-black">{t.waiterTitle}</p>
+                  <p className="mt-0.5 text-xs font-bold text-[#a3b3d6]">{t.waiterDesc(g.expand.waiters, g.expand.waiterLv)}</p>
+                  <div className="mt-2 flex gap-2">
+                    <button
+                      type="button"
+                      aria-label={t.waiterHire(fmt(waiterHireCost(g)))}
+                      disabled={g.expand.waiters >= 3 || g.coins < waiterHireCost(g)}
+                      onClick={doHireWaiter}
+                      className="chunky flex-1 rounded-xl bg-[#2fae9c] px-3 py-2 font-black text-white disabled:opacity-50"
+                    >
+                      {g.expand.waiters >= 3 ? "MAX" : t.waiterHire(fmt(waiterHireCost(g)))}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t.waiterUpgrade(fmt(waiterUpgradeCost(g)))}
+                      disabled={g.expand.waiterLv >= 10 || g.coins < waiterUpgradeCost(g)}
+                      onClick={doUpgradeWaiter}
+                      className="chunky flex-1 rounded-xl bg-[#8e6cc8] px-3 py-2 font-black text-white disabled:opacity-50"
+                    >
+                      {g.expand.waiterLv >= 10 ? "MAX" : t.waiterUpgrade(fmt(waiterUpgradeCost(g)))}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {panel === "auto" && (
+              <div className="space-y-3 text-sm">
+                <p className="font-bold leading-relaxed text-[#c9d6f2]">{t.autoIntro}</p>
+                {!autoUnlocked(g) && (
+                  <p className="rounded-2xl bg-[#24365e] px-3.5 py-3 font-black text-[#f0b84a] ring-1 ring-[#33477a]/60">
+                    {t.autoLocked(Math.max(0, 100 - g.served))}
+                  </p>
+                )}
+                {autoAdActive(g) && (
+                  <p className="rounded-2xl bg-[#2fae9c]/20 px-3.5 py-2.5 font-black text-[#3ec6a7] ring-1 ring-[#2fae9c]/50">
+                    {t.autoAdLeft(Math.floor((g.auto.adUntilTs - Date.now()) / 60000), Math.floor(((g.auto.adUntilTs - Date.now()) / 1000) % 60))}
+                  </p>
+                )}
+                {([
+                  ["spawn", t.autoSpawn, g.auto.spawnOn, g.auto.spawnLv, autoSpawnInterval(g)],
+                  ["merge", t.autoMerge, g.auto.mergeOn, g.auto.mergeLv, autoMergeInterval(g)],
+                ] as ["spawn" | "merge", string, boolean, number, number][]).map(([kind, label, on, lv, sec]) => (
+                  <div key={kind} className="flex items-center gap-2 rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-black">{label}</p>
+                      <p className="text-xs font-bold text-[#a3b3d6]">{t.autoLv(lv, sec.toFixed(1))}</p>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={`${label} ${on ? t.autoOn : t.autoOff}`}
+                      aria-pressed={on}
+                      disabled={!autoUnlocked(g)}
+                      onClick={() => doToggleAuto(kind)}
+                      className={`chunky shrink-0 rounded-xl px-3.5 py-2 font-black text-white ${on ? "bg-[#2fae9c]" : "bg-[#33477a]"} disabled:opacity-50`}
+                    >
+                      {on ? t.autoOn : t.autoOff}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`${label} ${t.autoUpgrade(fmt(autoUpgradeCost(g, lv)))}`}
+                      disabled={lv >= 10}
+                      onClick={() => doUpgradeAuto(kind)}
+                      className="chunky shrink-0 rounded-xl bg-[#e4572e] px-3 py-2 text-xs font-black text-white disabled:opacity-50"
+                    >
+                      {lv >= 10 ? "MAX" : t.autoUpgrade(fmt(autoUpgradeCost(g, lv)))}
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  aria-label={t.autoAdBtn}
+                  disabled={adWaitSec > 0 || (g.auto.adDate === todayKey() && g.auto.adCount >= AUTO_AD_DAILY_MAX)}
+                  onClick={doWatchAutoAd}
+                  className="chunky w-full rounded-2xl bg-[#f0b84a] px-3.5 py-3 font-black text-[#3a2a05] disabled:opacity-50"
+                >
+                  {adWaitSec > 0 ? t.adWaiting(adWaitSec) : t.autoAdBtn}
+                </button>
+                <p className="text-xs font-bold text-[#a3b3d6]">
+                  {t.autoAdDaily(Math.max(0, AUTO_AD_DAILY_MAX - (g.auto.adDate === todayKey() ? g.auto.adCount : 0)))}
+                </p>
               </div>
             )}
 

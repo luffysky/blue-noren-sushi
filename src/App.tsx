@@ -1082,7 +1082,7 @@ const STR_ZH_TW = {
   helpNew: "員工、今日特餐與稀有金盤：雇出餐員、合成師、招呼員站在老闆旁邊自動幫忙（選單「員工」）；每天選 3 種今日特餐，客人更常點、售價 +40%；輸送帶上偶爾會出現金光閃閃的稀有金盤，限時點到拿一大筆獎勵，沒點到可能被客人吃掉。",
   reviewsBtn: "客人點評牆",
   reviewsTitle: "客人點評牆",
-  reviewsIntro: "客人吃完、或等太久離開後，會依這次的等待、新鮮度、今日特餐與服務留下點評。平均星等會小幅影響全店收益與客人耐心，口碑也是經營的一部分。",
+  reviewsIntro: "客人吃完、或等太久離開後，會依等待、新鮮度、今日特餐與服務留下點評。評語能破任務、拿成就、升口碑等級、認證招牌菜，還能回覆挽回低星；好評累積的口碑點數可以換獎勵。",
   reviewsAvg: (avg: string, n: number) => `平均 ★${avg}・共 ${n} 則點評`,
   reviewsEmpty: "還沒有點評。好好招待下一位客人，第一則點評很快就來。",
   reviewsEffect: (pct: string) => `口碑效果：全店收益 ${pct}%`,
@@ -1128,8 +1128,63 @@ const STR_ZH_TW = {
   genSlotHint: "先選部位；描述裡寫老闆／壽司／客人／店面，也會自動判斷。",
   genCount: (n: number) => `我的生成 ${n} 件`,
   genFull: "收藏滿了，先刪除一件再生成",
-  helpSocial: "客人點評與熟客聊天：客人吃完或離開後會依等待、新鮮度、特餐與服務留下點評，平均星等影響收益與耐心（選單「客人點評牆」）。在「客人故事」點熟客聊天，推薦特餐或他的最愛能提升好感度，拿到小費與專屬訂單，他還會記得你上次推薦什麼。",
+  helpSocial: "客人點評與熟客聊天：客人吃完或離開後會依等待、新鮮度、特餐與服務留下點評，平均星等影響收益與耐心（選單「客人點評牆」）。在「客人故事」點熟客聊天，推薦特餐或他的最愛能提升好感度，拿到小費與專屬訂單，他還會記得你上次推薦什麼。點評牆還能接評語任務、回覆評語挽回低星、累積口碑點數換獎勵；口碑等級越高收益與 VIP／評論家來訪越多，掉星會降級。好評偶爾爆紅，限時客流暴增收益加倍；被好評提多壽司會認證招牌菜，售價與點餐率永久提升。",
   helpAtelier: "外觀工坊：輸入一句描述（例如「櫻花祭貓耳老闆」），用關鍵詞與種子演算法生成老闆、壽司、客人或店面外觀，同一句永遠同一款。預覽免費，保存到「我的生成」用代幣或金幣收費，裝備後畫面真的會變。",
+  repLevelTitle: "口碑等級",
+  repNext: (count: number, avg: string, name: string) =>
+    `下一級「${name}」：累計 ${count} 則・平均 ★${avg}`,
+  repMaxLevel: "已是最高口碑等級，守住星等別掉下來",
+  repVipCritic: (vip: string, critic: string) =>
+    `VIP 來訪 +${vip}%・評論家來訪 +${critic}%`,
+  repPoints: (n: number) => `口碑點數 ${n}`,
+  repPointsDesc: "好評累積口碑點數：五星 +3、四星 +2、三星 +1，評論家好評雙倍。點數可換代幣、加速券與外觀工坊免費生成。",
+  exchangeTokens: (pts: number, tok: number) => `${pts} 點換 ${tok} 代幣`,
+  exchangeBoost: (pts: number) => `${pts} 點換加速券`,
+  exchangeGen: (pts: number) => `${pts} 點換免費生成`,
+  pointsNotEnough: (n: number) => `口碑點數不足，需要 ${n} 點`,
+  exchangeDoneTokens: (n: number) => `兌換成功，代幣 +${n}`,
+  exchangeDoneBoost: "兌換成功，加速券 +1",
+  exchangeDoneGen: "兌換成功，外觀工坊免費生成 +1",
+  reviewQuestsTitle: "評語任務",
+  questDailyTag: "每日",
+  questStandingTag: "常駐",
+  todayReviewStats: (n: number, avg: string, five: number) =>
+    `今日 ${n} 則・平均 ★${avg}・五星 ${five} 則`,
+  questClaim: "領取",
+  questClaimed: "已領取",
+  questReward: (coins: string, tokens: number) =>
+    tokens > 0 ? `獎勵 ${coins} 金幣 + ${tokens} 代幣` : `獎勵 ${coins} 金幣`,
+  questFailed: "今日已出現差評，明天再挑戰",
+  replyApology: "道歉補償",
+  replyThanks: "感謝回覆",
+  replyTea: "招待茶水",
+  replyLeft: (n: number, max: number) => `今日還能回覆 ${n}/${max} 則`,
+  replyRescued: (stars: number) => `挽回成功，星等升到 ★${stars}`,
+  replyTip: (n: string) => `客人小費 +${n}`,
+  replyReturn: "客人決定再回來吃一次",
+  replyFlat: "客人收到回覆了",
+  replyCost: (n: string) => `${n} 金幣`,
+  replyFree: "免費",
+  viralChip: (sec: number, served: number, need: number) =>
+    `爆紅中 ${sec}s・已服務 ${served}/${need}`,
+  viralTitle: "評語爆紅！",
+  viralDesc: (sec: number, need: number) =>
+    `一則好評爆紅了：${sec} 秒內客流暴增、收益 x2，但客人耐心變短。服務滿 ${need} 位且離開不超過 2 位拿大獎勵，沒撐住星等會下跌。`,
+  viralStart: "評語爆紅！客流暴增，收益 x2",
+  viralWin: (coins: string, tokens: number) =>
+    `爆紅撐過去了！獎勵 ${coins} 金幣 + ${tokens} 代幣`,
+  viralFail: "爆紅沒撐住，星等下跌了",
+  viralBadge: "爆紅",
+  signatureTitle: "招牌菜認證",
+  signatureTag: "招",
+  signatureDesc: "某種壽司被四星以上好評提到夠多次，就認證為招牌菜：售價 +8%、客人更常點，永久生效。",
+  signatureProgress: (cur: number, need: number) => `好評提及 ${cur}/${need}`,
+  signatureCertified: (name: string) => `${name} 認證為招牌菜！售價 +8%`,
+  signatureNone: "還沒有壽司接近認證，先累積好評。",
+  signatureBadge: "招牌菜",
+  genFreeSave: (n: number) => `用免費生成保存（剩 ${n} 次）`,
+  genFreeHint: "口碑點數可以在點評牆換外觀工坊免費生成次數。",
+  recReviewQuest: "評語任務完成了，去點評牆領獎勵",
   simNote: "目前是遊戲內模擬版：禮包、月卡與廣告都用遊戲貨幣運作，不收真錢。",
 };
 type Strings = typeof STR_ZH_TW;
@@ -1459,7 +1514,7 @@ const STR_ZH_CN: Strings = {
   helpNew: "员工、今日特餐与稀有金盘：雇出餐员、合成师、招呼员站在老板旁边自动帮忙（菜单「员工」）；每天选 3 种今日特餐，客人更常点、售价 +40%；输送带上偶尔会出现金光闪闪的稀有金盘，限时点到拿一大笔奖励，没点到可能被客人吃掉。",
   reviewsBtn: "客人点评墙",
   reviewsTitle: "客人点评墙",
-  reviewsIntro: "客人吃完、或等太久离开后，会依这次的等待、新鲜度、今日特餐与服务留下点评。平均星等会小幅影响全店收益与客人耐心，口碑也是经营的一部分。",
+  reviewsIntro: "客人吃完、或等太久离开后，会依等待、新鲜度、今日特餐与服务留下点评。评语能破任务、拿成就、升口碑等级、认证招牌菜，还能回复挽回低星；好评累积的口碑点数可以换奖励。",
   reviewsAvg: (avg: string, n: number) => `平均 ★${avg}・共 ${n} 则点评`,
   reviewsEmpty: "还没有点评。好好招待下一位客人，第一则点评很快就来。",
   reviewsEffect: (pct: string) => `口碑效果：全店收益 ${pct}%`,
@@ -1505,8 +1560,58 @@ const STR_ZH_CN: Strings = {
   genSlotHint: "先选部位；描述里写老板／寿司／客人／店面，也会自动判断。",
   genCount: (n: number) => `我的生成 ${n} 件`,
   genFull: "收藏满了，先删除一件再生成",
-  helpSocial: "客人点评与熟客聊天：客人吃完或离开后会依等待、新鲜度、特餐与服务留下点评，平均星等影响收益与耐心（菜单「客人点评墙」）。在「客人故事」点熟客聊天，推荐特餐或他的最爱能提升好感度，拿到小费与专属订单，他还会记得你上次推荐什么。",
+  helpSocial: "客人点评与熟客聊天：客人吃完或离开后会依等待、新鲜度、特餐与服务留下点评，平均星等影响收益与耐心（菜单「客人点评墙」）。在「客人故事」点熟客聊天，推荐特餐或他的最爱能提升好感度，拿到小费与专属订单，他还会记得你上次推荐什么。点评墙还能接评语任务、回复评语挽回低星、累积口碑点数换奖励；口碑等级越高收益与 VIP／评论家来访越多，掉星会降级。好评偶尔爆红，限时客流暴增收益加倍；被好评提多的寿司会认证招牌菜，售价与点餐率永久提升。",
   helpAtelier: "外观工坊：输入一句描述（例如「樱花祭猫耳老板」），用关键词与种子算法生成老板、寿司、客人或店面外观，同一句永远同一款。预览免费，保存到「我的生成」用代币或金币收费，装备后画面真的会变。",
+  repLevelTitle: "口碑等级",
+  repNext: (count, avg, name) => `下一级「${name}」：累计 ${count} 则・平均 ★${avg}`,
+  repMaxLevel: "已是最高口碑等级，守住星等别掉下来",
+  repVipCritic: (vip, critic) => `VIP 来访 +${vip}%・评论家来访 +${critic}%`,
+  repPoints: (n) => `口碑点数 ${n}`,
+  repPointsDesc: "好评累积口碑点数：五星 +3、四星 +2、三星 +1，评论家好评双倍。点数可换代币、加速券与外观工坊免费生成。",
+  exchangeTokens: (pts, tok) => `${pts} 点换 ${tok} 代币`,
+  exchangeBoost: (pts) => `${pts} 点换加速券`,
+  exchangeGen: (pts) => `${pts} 点换免费生成`,
+  pointsNotEnough: (n) => `口碑点数不足，需要 ${n} 点`,
+  exchangeDoneTokens: (n) => `兑换成功，代币 +${n}`,
+  exchangeDoneBoost: "兑换成功，加速券 +1",
+  exchangeDoneGen: "兑换成功，外观工坊免费生成 +1",
+  reviewQuestsTitle: "评语任务",
+  questDailyTag: "每日",
+  questStandingTag: "常驻",
+  todayReviewStats: (n, avg, five) => `今日 ${n} 则・平均 ★${avg}・五星 ${five} 则`,
+  questClaim: "领取",
+  questClaimed: "已领取",
+  questReward: (coins, tokens) =>
+    tokens > 0 ? `奖励 ${coins} 金币 + ${tokens} 代币` : `奖励 ${coins} 金币`,
+  questFailed: "今日已出现差评，明天再挑战",
+  replyApology: "道歉补偿",
+  replyThanks: "感谢回复",
+  replyTea: "招待茶水",
+  replyLeft: (n, max) => `今日还能回复 ${n}/${max} 则`,
+  replyRescued: (stars) => `挽回成功，星等升到 ★${stars}`,
+  replyTip: (n) => `客人小费 +${n}`,
+  replyReturn: "客人决定再回来吃一次",
+  replyFlat: "客人收到回复了",
+  replyCost: (n) => `${n} 金币`,
+  replyFree: "免费",
+  viralChip: (sec, served, need) => `爆红中 ${sec}s・已服务 ${served}/${need}`,
+  viralTitle: "评语爆红！",
+  viralDesc: (sec, need) =>
+    `一则好评爆红了：${sec} 秒内客流暴增、收益 x2，但客人耐心变短。服务满 ${need} 位且离开不超过 2 位拿大奖励，没撑住星等会下跌。`,
+  viralStart: "评语爆红！客流暴增，收益 x2",
+  viralWin: (coins, tokens) => `爆红撑过去了！奖励 ${coins} 金币 + ${tokens} 代币`,
+  viralFail: "爆红没撑住，星等下跌了",
+  viralBadge: "爆红",
+  signatureTitle: "招牌菜认证",
+  signatureTag: "招",
+  signatureDesc: "某种寿司被四星以上好评提到够多次，就认证为招牌菜：售价 +8%、客人更常点，永久生效。",
+  signatureProgress: (cur, need) => `好评提及 ${cur}/${need}`,
+  signatureCertified: (name) => `${name} 认证为招牌菜！售价 +8%`,
+  signatureNone: "还没有寿司接近认证，先累积好评。",
+  signatureBadge: "招牌菜",
+  genFreeSave: (n) => `用免费生成保存（剩 ${n} 次）`,
+  genFreeHint: "口碑点数可以在点评墙换外观工坊免费生成次数。",
+  recReviewQuest: "评语任务完成了，去点评墙领奖励",
   simNote: "目前是游戏内模拟版：礼包、月卡与广告都用游戏货币运作，不收真钱。",
 };
 
@@ -1852,7 +1957,7 @@ const STR_EN: Strings = {
   helpNew: "Staff, specials and golden plates: hire a server, merger and host to help beside the boss (Menu → Staff). Pick 3 daily specials that guests order more often at +40% price. A glittering golden plate sometimes rides the belt — tap it in time for a big reward, or a guest may eat it first.",
   reviewsBtn: "Review Wall",
   reviewsTitle: "Guest Review Wall",
-  reviewsIntro: "After eating — or giving up and leaving — guests review you based on the wait, freshness, today's specials and service. Your average stars slightly affect earnings and guest patience.",
+  reviewsIntro: "After eating — or giving up and leaving — guests review you based on the wait, freshness, today's specials and service. Reviews clear quests, earn achievements, raise your reputation level, certify signature dishes, and replies can rescue low stars; praise also banks points you can spend.",
   reviewsAvg: (avg: string, n: number) => `Average ★${avg} · ${n} reviews`,
   reviewsEmpty: "No reviews yet. Serve the next guest well and the first one will arrive soon.",
   reviewsEffect: (pct: string) => `Reputation: earnings ${pct}%`,
@@ -1898,8 +2003,58 @@ const STR_EN: Strings = {
   genSlotHint: "Pick a slot, or mention boss / sushi / guest / decor in the description.",
   genCount: (n: number) => `${n} generated looks`,
   genFull: "Collection is full — delete one first",
-  helpSocial: "Reviews & regulars: guests leave reviews based on wait, freshness, specials and service, and your average stars affect earnings and patience (Menu → Review Wall). In Guest Stories, chat with regulars: recommending a special or their favorite raises affinity for tips and exclusive orders — and they remember what you recommended last time.",
+  helpSocial: "Reviews & regulars: guests leave reviews based on wait, freshness, specials and service, and your average stars affect earnings and patience (Menu → Review Wall). In Guest Stories, chat with regulars: recommending a special or their favorite raises affinity for tips and exclusive orders — and they remember what you recommended last time. The Review Wall also has review quests, replies that rescue low stars, and points to spend; higher reputation levels boost earnings and VIP/critic visits, and dropping stars demotes you. A glowing review may go viral for a timed crowd rush at double earnings, and much-praised sushi becomes a signature dish with permanently higher price and order rate.",
   helpAtelier: "Look Atelier: type a description like \"sakura festival cat-ear boss\" and keywords plus a seed generate a boss, sushi, guest or decor look — the same sentence always makes the same look. Preview is free; saving costs tokens or coins, and equipping really changes the scene.",
+  repLevelTitle: "Reputation Level",
+  repNext: (count, avg, name) => `Next: ${name} — ${count} reviews · ★${avg} average`,
+  repMaxLevel: "Top reputation level — hold your stars to keep it",
+  repVipCritic: (vip, critic) => `VIP visits +${vip}% · Critic visits +${critic}%`,
+  repPoints: (n) => `Reputation points ${n}`,
+  repPointsDesc: "Good reviews earn points: 5★ +3, 4★ +2, 3★ +1, critic praise counts double. Spend them on tokens, boost tickets and free atelier looks.",
+  exchangeTokens: (pts, tok) => `${pts} pts → ${tok} tokens`,
+  exchangeBoost: (pts) => `${pts} pts → boost ticket`,
+  exchangeGen: (pts) => `${pts} pts → free look`,
+  pointsNotEnough: (n) => `Not enough points — need ${n}`,
+  exchangeDoneTokens: (n) => `Exchanged: +${n} tokens`,
+  exchangeDoneBoost: "Exchanged: +1 boost ticket",
+  exchangeDoneGen: "Exchanged: +1 free atelier look",
+  reviewQuestsTitle: "Review Quests",
+  questDailyTag: "Daily",
+  questStandingTag: "Standing",
+  todayReviewStats: (n, avg, five) => `Today: ${n} reviews · ★${avg} avg · ${five} five-star`,
+  questClaim: "Claim",
+  questClaimed: "Claimed",
+  questReward: (coins, tokens) =>
+    tokens > 0 ? `Reward ${coins} coins + ${tokens} tokens` : `Reward ${coins} coins`,
+  questFailed: "A low review landed today — try again tomorrow",
+  replyApology: "Apologize & compensate",
+  replyThanks: "Thank them",
+  replyTea: "Offer tea",
+  replyLeft: (n, max) => `Replies left today: ${n}/${max}`,
+  replyRescued: (stars) => `Recovered — now ★${stars}`,
+  replyTip: (n) => `Guest tip +${n}`,
+  replyReturn: "The guest is coming back for another plate",
+  replyFlat: "The guest read your reply",
+  replyCost: (n) => `${n} coins`,
+  replyFree: "Free",
+  viralChip: (sec, served, need) => `Viral ${sec}s · served ${served}/${need}`,
+  viralTitle: "A review went viral!",
+  viralDesc: (sec, need) =>
+    `A glowing review blew up: for ${sec}s guests flood in and earnings double, but patience runs short. Serve ${need} guests with at most 2 walkouts for a big reward — fail and your stars drop.`,
+  viralStart: "A review went viral! Crowds incoming, earnings x2",
+  viralWin: (coins, tokens) => `You survived the rush! +${coins} coins + ${tokens} tokens`,
+  viralFail: "The rush overwhelmed you — stars dropped",
+  viralBadge: "Viral",
+  signatureTitle: "Signature Dish",
+  signatureTag: "Sig",
+  signatureDesc: "When a sushi is praised in enough 4★+ reviews it becomes a signature dish: +8% price and guests order it more, forever.",
+  signatureProgress: (cur, need) => `Praised ${cur}/${need}`,
+  signatureCertified: (name) => `${name} is now a signature dish! +8% price`,
+  signatureNone: "No sushi is close to certification yet — stack up praise.",
+  signatureBadge: "Signature",
+  genFreeSave: (n) => `Save with free look (${n} left)`,
+  genFreeHint: "Reputation points on the Review Wall can buy free atelier looks.",
+  recReviewQuest: "A review quest is done — claim it on the Review Wall",
   simNote: "In-game simulation for now: packs, the monthly card and ads run on game currency, no real money.",
 };
 
@@ -2245,7 +2400,7 @@ const STR_JA: Strings = {
   helpNew: "スタッフ・今日のおすすめ・金皿：配膳・合体職人・接客を雇うと店主の隣で自動で手伝います（メニュー「スタッフ」）。毎日3種のおすすめを選ぶと注文されやすく売値 +40%。ベルトに金色のレア皿が現れたら、時間内にタップして大きな報酬を。客に食べられることもあります。",
   reviewsBtn: "口コミ掲示板",
   reviewsTitle: "客の口コミ掲示板",
-  reviewsIntro: "客は食べ終わった後、または待ちきれず帰った後に、待ち時間・鮮度・今日のおすすめ・接客をもとに口コミを残します。平均星は売上と客の忍耐に少し影響します。",
+  reviewsIntro: "客は食べ終わった後、または待ちきれず帰った後に、待ち時間・鮮度・おすすめ・接客をもとに口コミを残します。口コミで任務・実績・評判レベル・看板メニュー認定が進み、返信で低評価も挽回できます。高評価ポイントは報酬と交換可能です。",
   reviewsAvg: (avg: string, n: number) => `平均 ★${avg}・口コミ ${n} 件`,
   reviewsEmpty: "まだ口コミがありません。次の客をもてなせば、すぐに届きます。",
   reviewsEffect: (pct: string) => `評判効果：売上 ${pct}%`,
@@ -2291,8 +2446,58 @@ const STR_JA: Strings = {
   genSlotHint: "部位を選ぶか、文に店主／寿司／客／店内と書くと自動判定します。",
   genCount: (n: number) => `マイ生成 ${n} 件`,
   genFull: "コレクションが満杯です。先に1件削除してください",
-  helpSocial: "口コミと常連トーク：客は待ち時間・鮮度・おすすめ・接客をもとに口コミを残し、平均星が売上と忍耐に影響します（メニュー「口コミ掲示板」）。「客の物語」で常連と話し、おすすめや好物を勧めると好感度が上がり、チップや特別注文がもらえます。前回のおすすめも覚えています。",
+  helpSocial: "口コミと常連トーク：客は待ち時間・鮮度・おすすめ・接客をもとに口コミを残し、平均星が売上と忍耐に影響します（メニュー「口コミ掲示板」）。「客の物語」で常連と話し、おすすめや好物を勧めると好感度が上がり、チップや特別注文がもらえます。前回のおすすめも覚えています。掲示板では口コミ任務、返信での低評価挽回、ポイント交換も可能。評判レベルが上がると売上とVIP・評論家の来訪が増え、星が下がると降格します。高評価がバズると限時で客殺到・売上2倍、褒められた寿司は看板メニューとして売値と注文率が永久に上がります。",
   helpAtelier: "見た目工房：「桜祭りの猫耳店主」のような一文で、キーワードとシードから店主・寿司・客・店内の見た目を生成します。同じ文はいつも同じ見た目。プレビュー無料、保存はトークンかコイン、装備すると画面が本当に変わります。",
+  repLevelTitle: "評判レベル",
+  repNext: (count, avg, name) => `次は「${name}」：累計 ${count} 件・平均 ★${avg}`,
+  repMaxLevel: "最高の評判レベルです。星を守りましょう",
+  repVipCritic: (vip, critic) => `VIP 来訪 +${vip}%・評論家来訪 +${critic}%`,
+  repPoints: (n) => `評判ポイント ${n}`,
+  repPointsDesc: "高評価でポイント獲得：★5 +3、★4 +2、★3 +1、評論家の高評価は2倍。トークン・加速券・工房の無料生成と交換できます。",
+  exchangeTokens: (pts, tok) => `${pts} pt → トークン ${tok}`,
+  exchangeBoost: (pts) => `${pts} pt → 加速券`,
+  exchangeGen: (pts) => `${pts} pt → 無料生成`,
+  pointsNotEnough: (n) => `ポイント不足です（${n} pt 必要）`,
+  exchangeDoneTokens: (n) => `交換成功：トークン +${n}`,
+  exchangeDoneBoost: "交換成功：加速券 +1",
+  exchangeDoneGen: "交換成功：工房の無料生成 +1",
+  reviewQuestsTitle: "口コミ任務",
+  questDailyTag: "毎日",
+  questStandingTag: "常設",
+  todayReviewStats: (n, avg, five) => `今日 ${n} 件・平均 ★${avg}・★5 ${five} 件`,
+  questClaim: "受け取る",
+  questClaimed: "受取済み",
+  questReward: (coins, tokens) =>
+    tokens > 0 ? `報酬 ${coins} コイン + トークン ${tokens}` : `報酬 ${coins} コイン`,
+  questFailed: "今日は低評価が出ました。また明日挑戦を",
+  replyApology: "謝罪と補償",
+  replyThanks: "感謝の返信",
+  replyTea: "お茶をごちそう",
+  replyLeft: (n, max) => `今日の返信残り ${n}/${max} 件`,
+  replyRescued: (stars) => `挽回成功、★${stars} に上がりました`,
+  replyTip: (n) => `チップ +${n}`,
+  replyReturn: "客がまた来てくれることになりました",
+  replyFlat: "客は返信を受け取りました",
+  replyCost: (n) => `${n} コイン`,
+  replyFree: "無料",
+  viralChip: (sec, served, need) => `バズり中 ${sec}s・接客 ${served}/${need}`,
+  viralTitle: "口コミがバズった！",
+  viralDesc: (sec, need) =>
+    `高評価口コミが拡散中：${sec} 秒間、客が殺到し売上 x2、ただし忍耐は短め。${need} 人接客し、帰る客を2人以下に抑えれば大報酬。失敗すると星が下がります。`,
+  viralStart: "口コミがバズった！客殺到、売上 x2",
+  viralWin: (coins, tokens) => `バズりを乗り切った！報酬 ${coins} コイン + トークン ${tokens}`,
+  viralFail: "バズりに耐えきれず、星が下がりました",
+  viralBadge: "バズり",
+  signatureTitle: "看板メニュー認定",
+  signatureTag: "看",
+  signatureDesc: "★4以上の口コミで何度も褒められた寿司は看板メニューに認定：売値 +8%、注文されやすくなり、永久に有効です。",
+  signatureProgress: (cur, need) => `高評価で言及 ${cur}/${need}`,
+  signatureCertified: (name) => `${name} が看板メニューに認定！売値 +8%`,
+  signatureNone: "認定に近い寿司はまだありません。高評価を集めましょう。",
+  signatureBadge: "看板メニュー",
+  genFreeSave: (n) => `無料生成で保存（残り ${n} 回）`,
+  genFreeHint: "評判ポイントは口コミ掲示板で工房の無料生成と交換できます。",
+  recReviewQuest: "口コミ任務完了。掲示板で報酬を受け取りましょう",
   simNote: "現在はゲーム内シミュレーション版。パック・月額・広告はゲーム内通貨で動き、実費はかかりません。",
 };
 
@@ -2638,7 +2843,7 @@ const STR_KO: Strings = {
   helpNew: "직원·오늘의 특선·황금 접시: 서빙·합체·접객 직원을 고용하면 사장님 옆에서 자동으로 돕습니다(메뉴「직원」). 매일 특선 3종을 고르면 주문이 늘고 가격 +40%. 벨트에 반짝이는 황금 접시가 나타나면 시간 안에 눌러 큰 보상을 받으세요. 손님이 먼저 먹을 수도 있습니다.",
   reviewsBtn: "손님 리뷰 벽",
   reviewsTitle: "손님 리뷰 벽",
-  reviewsIntro: "손님은 먹고 난 뒤, 또는 오래 기다리다 떠난 뒤 대기 시간·신선도·오늘의 특선·서비스를 바탕으로 리뷰를 남깁니다. 평균 별점은 수익과 손님 인내심에 조금 영향을 줍니다.",
+  reviewsIntro: "손님은 먹고 난 뒤, 또는 오래 기다리다 떠난 뒤 대기·신선도·특선·서비스를 바탕으로 리뷰를 남깁니다. 리뷰로 임무·업적·입소문 등급·대표 메뉴 인증이 진행되고, 답글로 낮은 별점도 만회할 수 있어요. 호평 포인트는 보상으로 교환됩니다.",
   reviewsAvg: (avg: string, n: number) => `평균 ★${avg} · 리뷰 ${n}개`,
   reviewsEmpty: "아직 리뷰가 없습니다. 다음 손님을 잘 대접하면 첫 리뷰가 곧 옵니다.",
   reviewsEffect: (pct: string) => `입소문 효과: 수익 ${pct}%`,
@@ -2684,8 +2889,58 @@ const STR_KO: Strings = {
   genSlotHint: "부위를 고르거나, 문장에 사장님/초밥/손님/가게를 쓰면 자동 판단합니다.",
   genCount: (n: number) => `내 생성 ${n}개`,
   genFull: "컬렉션이 가득 찼습니다. 먼저 하나 삭제하세요",
-  helpSocial: "리뷰와 단골 대화: 손님은 대기·신선도·특선·서비스를 바탕으로 리뷰를 남기고, 평균 별점이 수익과 인내심에 영향을 줍니다(메뉴 '손님 리뷰 벽'). '손님 이야기'에서 단골과 대화해 특선이나 좋아하는 메뉴를 추천하면 호감도가 오르고 팁과 전용 주문을 받습니다. 지난 추천도 기억합니다.",
+  helpSocial: "리뷰와 단골 대화: 손님은 대기·신선도·특선·서비스를 바탕으로 리뷰를 남기고, 평균 별점이 수익과 인내심에 영향을 줍니다(메뉴 '손님 리뷰 벽'). '손님 이야기'에서 단골과 대화해 특선이나 좋아하는 메뉴를 추천하면 호감도가 오르고 팁과 전용 주문을 받습니다. 지난 추천도 기억합니다. 리뷰 벽에서는 리뷰 임무, 답글로 낮은 별점 만회, 포인트 교환도 가능해요. 입소문 등급이 오르면 수익과 VIP·평론가 방문이 늘고, 별점이 떨어지면 강등돼요. 호평이 폭발하면 한동안 손님이 몰리고 수익이 두 배가 되며, 칭찬받은 초밥은 대표 메뉴로 가격과 주문률이 영구히 올라요.",
   helpAtelier: "외관 공방: '벚꽃 축제 고양이귀 사장님' 같은 한 문장으로 키워드와 시드를 이용해 사장님·초밥·손님·가게 외관을 생성합니다. 같은 문장은 언제나 같은 외관. 미리보기 무료, 저장은 토큰이나 코인, 장착하면 화면이 실제로 바뀝니다.",
+  repLevelTitle: "입소문 등급",
+  repNext: (count, avg, name) => `다음 등급 「${name}」: 누적 ${count}개・평균 ★${avg}`,
+  repMaxLevel: "최고 입소문 등급입니다. 별점을 지켜내세요",
+  repVipCritic: (vip, critic) => `VIP 방문 +${vip}%・평론가 방문 +${critic}%`,
+  repPoints: (n) => `입소문 포인트 ${n}`,
+  repPointsDesc: "좋은 리뷰로 포인트 획득: 별5 +3, 별4 +2, 별3 +1, 평론가 호평은 두 배. 토큰·가속권·공방 무료 생성으로 바꿀 수 있어요.",
+  exchangeTokens: (pts, tok) => `${pts}점 → 토큰 ${tok}개`,
+  exchangeBoost: (pts) => `${pts}점 → 가속권`,
+  exchangeGen: (pts) => `${pts}점 → 무료 생성`,
+  pointsNotEnough: (n) => `포인트가 부족해요 (${n}점 필요)`,
+  exchangeDoneTokens: (n) => `교환 성공: 토큰 +${n}`,
+  exchangeDoneBoost: "교환 성공: 가속권 +1",
+  exchangeDoneGen: "교환 성공: 공방 무료 생성 +1",
+  reviewQuestsTitle: "리뷰 임무",
+  questDailyTag: "일일",
+  questStandingTag: "상시",
+  todayReviewStats: (n, avg, five) => `오늘 ${n}개・평균 ★${avg}・별5 ${five}개`,
+  questClaim: "받기",
+  questClaimed: "받음",
+  questReward: (coins, tokens) =>
+    tokens > 0 ? `보상 ${coins}코인 + 토큰 ${tokens}개` : `보상 ${coins}코인`,
+  questFailed: "오늘 낮은 리뷰가 나왔어요. 내일 다시 도전하세요",
+  replyApology: "사과와 보상",
+  replyThanks: "감사 답글",
+  replyTea: "차 대접하기",
+  replyLeft: (n, max) => `오늘 답글 가능 ${n}/${max}개`,
+  replyRescued: (stars) => `만회 성공, ★${stars}로 올랐어요`,
+  replyTip: (n) => `손님 팁 +${n}`,
+  replyReturn: "손님이 다시 오기로 했어요",
+  replyFlat: "손님이 답글을 확인했어요",
+  replyCost: (n) => `${n}코인`,
+  replyFree: "무료",
+  viralChip: (sec, served, need) => `입소문 폭발 ${sec}s・접대 ${served}/${need}`,
+  viralTitle: "리뷰가 폭발했어요!",
+  viralDesc: (sec, need) =>
+    `호평 리뷰가 퍼졌어요: ${sec}초 동안 손님이 몰리고 수익 x2, 대신 인내심은 짧아져요. ${need}명을 접대하고 떠나는 손님을 2명 이하로 막으면 큰 보상, 실패하면 별점이 떨어져요.`,
+  viralStart: "리뷰 폭발! 손님 몰림, 수익 x2",
+  viralWin: (coins, tokens) => `폭발을 버텨냈어요! 보상 ${coins}코인 + 토큰 ${tokens}개`,
+  viralFail: "폭발을 버티지 못해 별점이 떨어졌어요",
+  viralBadge: "폭발",
+  signatureTitle: "대표 메뉴 인증",
+  signatureTag: "명",
+  signatureDesc: "별 4개 이상 호평에서 여러 번 언급된 초밥은 대표 메뉴로 인증돼요: 가격 +8%, 손님이 더 자주 주문하고 영구 적용돼요.",
+  signatureProgress: (cur, need) => `호평 언급 ${cur}/${need}`,
+  signatureCertified: (name) => `${name} 대표 메뉴 인증! 가격 +8%`,
+  signatureNone: "아직 인증에 가까운 초밥이 없어요. 호평을 모아보세요.",
+  signatureBadge: "대표 메뉴",
+  genFreeSave: (n) => `무료 생성으로 저장 (${n}회 남음)`,
+  genFreeHint: "입소문 포인트는 리뷰 벽에서 공방 무료 생성으로 바꿀 수 있어요.",
+  recReviewQuest: "리뷰 임무 완료! 리뷰 벽에서 보상을 받으세요",
   simNote: "현재는 게임 내 시뮬레이션 버전입니다. 패키지·월정액·광고 모두 게임 화폐로 동작하며 실제 돈은 들지 않습니다.",
 };
 
@@ -2725,6 +2980,9 @@ interface Review {
   shopName: string;
   specials: number[]; // 當天特餐
   seed: number; // 模板選擇種子（同則點評文字固定）
+  replyKind?: ReviewReplyKind; // 玩家回覆方式（回覆過就不能再回）
+  replyDelta?: number; // 回覆挽回的星等（0 = 沒升星）
+  viral?: boolean; // 這則好評曾經爆紅
 }
 
 interface RegularMemory {
@@ -2738,6 +2996,116 @@ interface RegularMemory {
 const freshRegular = (): RegularMemory => ({
   affinity: 0, chats: 0, lastTier: 0, recommendedTier: 0, lastChatAt: 0, tips: 0,
 });
+
+/* ============================== 評語系統：口碑 / 任務 / 回覆 / 爆紅 / 招牌菜 ==============================
+   評語不只是看：破每日與常駐任務、拿成就、升口碑等級（收益/VIP/評論家/耐心）、
+   回覆挽回低星、好評爆紅限時客流、好評提多認證招牌菜、口碑點數換獎勵。
+   全部本地數據與演算法，不接真 AI。 */
+
+type ReviewReplyKind = "apology" | "thanks" | "tea";
+
+interface ReviewDay {
+  date: string;
+  total: number; // 今日點評數
+  stars: number; // 今日星等總和（回覆同日評語升星也算）
+  five: number; // 今日五星數
+  low: number; // 今日差評數（<=2 星）
+  criticGood: number; // 今日評論家四星以上
+  catGood: number; // 今日貓客人四星以上
+  rescued: number; // 今日挽回低星數
+  replies: number; // 今日已回覆數（每日上限）
+  claimed: string[]; // 今日已領的評語任務 id
+}
+
+interface ReviewMeta {
+  points: number; // 口碑點數餘額
+  pointsEarned: number;
+  fiveStar: number; // 累計五星
+  criticFive: number; // 累計評論家五星
+  criticBest: number; // 評論家給過的最高星
+  catGood: number; // 累計貓客人好評（四星以上）
+  streak: number; // 目前連續好評（四星以上）
+  bestStreak: number;
+  rescued: number; // 累計挽回低星
+  replies: number; // 累計回覆
+  leftTotal: number; // 累計等到離開的客人（爆紅結算用）
+  viralCount: number; // 累計爆紅次數
+  viralWins: number; // 爆紅撐過去次數
+  praiseByTier: Record<number, number>; // 每種壽司被好評提及次數（招牌菜認證）
+  signature: number[]; // 已認證招牌菜 tier
+  freeGen: number; // 外觀工坊免費生成次數（口碑點數換）
+  zeroLowDays: number; // 零差評一天達成次數（當日至少 5 則）
+  bestRepLevel: number; // 歷史最高口碑等級（成就用；目前等級會隨星等升降）
+  questClaimed: string[]; // 已領的常駐評語任務 id
+  daily: ReviewDay;
+  viralUntilTs: number; // 爆紅到期（epoch ms，0 = 沒爆紅）
+  viralServedStart: number; // 爆紅開始時的累計服務數
+  viralLeftStart: number; // 爆紅開始時的累計離開數
+  viralReviewId: number;
+  viralCooldownUntilTs: number; // 爆紅冷卻到期
+}
+
+const freshReviewDay = (): ReviewDay => ({
+  date: todayKey(), total: 0, stars: 0, five: 0, low: 0,
+  criticGood: 0, catGood: 0, rescued: 0, replies: 0, claimed: [],
+});
+
+function freshRep(): ReviewMeta {
+  return {
+    points: 0, pointsEarned: 0,
+    fiveStar: 0, criticFive: 0, criticBest: 0, catGood: 0,
+    streak: 0, bestStreak: 0,
+    rescued: 0, replies: 0, leftTotal: 0,
+    viralCount: 0, viralWins: 0,
+    praiseByTier: {}, signature: [],
+    freeGen: 0, zeroLowDays: 0, bestRepLevel: 0,
+    questClaimed: [],
+    daily: freshReviewDay(),
+    viralUntilTs: 0, viralServedStart: 0, viralLeftStart: 0,
+    viralReviewId: 0, viralCooldownUntilTs: 0,
+  };
+}
+
+const REPLY_DAILY_MAX = 5; // 每天最多回覆 5 則，不能無限刷
+const VIRAL_SECONDS = 90; // 爆紅持續秒數
+const VIRAL_NEED_SERVED = 8; // 爆紅期間要服務滿的人數
+const VIRAL_MAX_LEFT = 2; // 爆紅期間最多容忍離開人數
+const VIRAL_COOLDOWN_MS = 10 * 60 * 1000;
+/* 口碑點數兌換：代幣 / 加速券 / 工坊免費生成 */
+const POINT_COST_TOKENS = 10;
+const POINT_GAIN_TOKENS = 5;
+const POINT_COST_BOOST = 15;
+const POINT_COST_GEN = 20;
+/* 招牌菜認證門檻：越高級的壽司越少被點，門檻跟著 tier 拉高 */
+const signatureNeed = (tier: number) => 4 + 2 * tier;
+const SIGNATURE_PRICE_MULT = 1.08; // 招牌菜售價 +8%
+const SIGNATURE_ORDER_CHANCE = 0.2; // 特餐沒抽中時，再抽招牌菜的機率
+
+/* 口碑等級：累計評語數 + 平均星等雙門檻。等級越高收益/VIP/評論家/耐心加成越多，
+   平均星等掉下來就降級（目前等級即時計算，bestRepLevel 只記歷史最高給成就）。 */
+interface RepLevelDef {
+  minCount: number;
+  minAvg: number;
+  earn: number; // 收益加成（比例）
+  patience: number; // 客人耐心加成
+  vip: number; // VIP 來訪率加成
+  critic: number; // 評論家來訪率加成
+  names: LText;
+}
+const REP_LEVELS: RepLevelDef[] = [
+  { minCount: 0, minAvg: 0, earn: 0, patience: 0, vip: 0, critic: 0,
+    names: { "zh-TW": "無名小店", "zh-CN": "无名小店", en: "Unknown Diner", ja: "無名の店", ko: "이름 없는 가게" } },
+  { minCount: 10, minAvg: 3.8, earn: 0.015, patience: 0.01, vip: 0.01, critic: 0.005,
+    names: { "zh-TW": "巷口名店", "zh-CN": "巷口名店", en: "Alley Favorite", ja: "路地の名店", ko: "골목 명가" } },
+  { minCount: 30, minAvg: 4.1, earn: 0.03, patience: 0.015, vip: 0.015, critic: 0.01,
+    names: { "zh-TW": "排隊名店", "zh-CN": "排队名店", en: "Worth the Queue", ja: "行列の名店", ko: "줄 서는 명가" } },
+  { minCount: 60, minAvg: 4.4, earn: 0.045, patience: 0.02, vip: 0.02, critic: 0.015,
+    names: { "zh-TW": "美食指南推薦", "zh-CN": "美食指南推荐", en: "Guide Recommended", ja: "グルメガイド推薦", ko: "맛집 가이드 추천" } },
+  { minCount: 120, minAvg: 4.6, earn: 0.06, patience: 0.03, vip: 0.03, critic: 0.02,
+    names: { "zh-TW": "傳說名店", "zh-CN": "传说名店", en: "Legendary Shop", ja: "伝説の名店", ko: "전설의 명가" } },
+];
+const repLevelName = (lv: number) =>
+  lt((REP_LEVELS[Math.min(REP_LEVELS.length - 1, Math.max(0, lv))] as RepLevelDef).names);
 
 type ReviewBand = "high" | "mid" | "low" | "left";
 interface ReviewTemplates {
@@ -3132,6 +3500,80 @@ const CHAT_FLAVOR: Record<string, LText> = {
   },
 };
 
+/* 回覆評語模板：老闆回覆句 + 客人反應句，依回覆方式與結果分流（種子固定，同則不變） */
+interface ReplyTemplates {
+  boss: Record<ReviewReplyKind, string[]>;
+  guestUp: string[]; // 升星了
+  guestFlat: string[]; // 沒升星
+  guestHappy: string[]; // 本來就是好評
+}
+const REPLY_TEMPLATES: Record<Lang, ReplyTemplates> = {
+  "zh-TW": {
+    boss: {
+      apology: ["非常抱歉讓您等這麼久，我們會改進，下次招待您一貫。", "對不起這次體驗不好，補償已經準備好，拜託再給我們一次機會。"],
+      thanks: ["謝謝您的好評！您的支持是我們最大的動力。", "感謝您喜歡，我們會繼續保持這個水準。"],
+      tea: ["下次來先招待您一杯熱茶，慢慢吃。", "茶水已經備好，歡迎再來坐坐。"],
+    },
+    guestUp: ["老闆這麼有誠意，我改主意了，星等調高一點。", "好啦，態度這麼好，我再回來吃一次看看。"],
+    guestFlat: ["收到回覆了，先看看之後有沒有改進。", "嗯，希望下次真的不一樣。"],
+    guestHappy: ["老闆親自回覆，太有心了，下次還來！", "這間店的態度跟壽司一樣好，推！"],
+  },
+  "zh-CN": {
+    boss: {
+      apology: ["非常抱歉让您等这么久，我们会改进，下次招待您一贯。", "对不起这次体验不好，补偿已经准备好，拜托再给我们一次机会。"],
+      thanks: ["谢谢您的好评！您的支持是我们最大的动力。", "感谢您喜欢，我们会继续保持这个水准。"],
+      tea: ["下次来先招待您一杯热茶，慢慢吃。", "茶水已经备好，欢迎再来坐坐。"],
+    },
+    guestUp: ["老板这么有诚意，我改主意了，星等调高一点。", "好啦，态度这么好，我再回来吃一次看看。"],
+    guestFlat: ["收到回复了，先看看之后有没有改进。", "嗯，希望下次真的不一样。"],
+    guestHappy: ["老板亲自回复，太有心了，下次还来！", "这间店的态度跟寿司一样好，推！"],
+  },
+  en: {
+    boss: {
+      apology: ["So sorry for the wait — we'll do better, and your next plate is on us.", "Sorry this visit fell short. Compensation is ready; please give us one more chance."],
+      thanks: ["Thank you for the kind review! Your support keeps us going.", "Glad you enjoyed it — we'll keep this standard up."],
+      tea: ["Next visit, a hot tea on the house while you take your time.", "Tea is ready whenever you are — come sit with us again."],
+    },
+    guestUp: ["With that attitude, I'll raise my stars a bit.", "Alright, boss. I'll come back and try once more."],
+    guestFlat: ["Reply received. Let's see if things actually improve.", "Hmm. Hoping next time is really different."],
+    guestHappy: ["The boss replied personally — coming back for sure!", "Great sushi, great attitude. Recommended!"],
+  },
+  ja: {
+    boss: {
+      apology: ["長くお待たせして申し訳ありません。改善しますので、次回一貫ごちそうさせてください。", "今回はご期待に添えずすみません。補償を用意しました、もう一度だけ機会をください。"],
+      thanks: ["高評価ありがとうございます！皆さんの応援が力です。", "気に入っていただけて嬉しいです。この水準を守ります。"],
+      tea: ["次回はまず温かいお茶をごちそうします。ゆっくりどうぞ。", "お茶を用意しています。また座りに来てください。"],
+    },
+    guestUp: ["店主の誠意に免じて、星を少し上げます。", "分かりました。もう一度食べに来てみます。"],
+    guestFlat: ["返信は受け取りました。改善するか見てみます。", "うーん、次は本当に違うといいですね。"],
+    guestHappy: ["店主自ら返信なんて、また来ます！", "寿司も態度も最高。おすすめです！"],
+  },
+  ko: {
+    boss: {
+      apology: ["오래 기다리게 해서 죄송합니다. 개선할 테니 다음엔 한 접시 대접할게요.", "이번 경험이 좋지 못해 죄송합니다. 보상을 준비했으니 한 번만 더 기회를 주세요."],
+      thanks: ["좋은 리뷰 감사합니다! 여러분의 응원이 가장 큰 힘이에요.", "좋아해 주셔서 감사합니다. 이 수준을 유지할게요."],
+      tea: ["다음에 오시면 따뜻한 차부터 대접할게요. 천천히 드세요.", "차를 준비해 뒀어요. 또 앉으러 오세요."],
+    },
+    guestUp: ["사장님 성의가 이 정도면 별점을 조금 올릴게요.", "좋아요, 다시 와서 한 번 더 먹어볼게요."],
+    guestFlat: ["답글은 확인했어요. 나아지는지 지켜볼게요.", "음, 다음엔 정말 다르길 바라요."],
+    guestHappy: ["사장님이 직접 답글까지, 또 올게요!", "초밥도 태도도 최고예요. 추천합니다!"],
+  },
+};
+
+function replyBossText(r: Review): string {
+  if (!r.replyKind) return "";
+  const pool = REPLY_TEMPLATES[LANG].boss[r.replyKind];
+  return pool[hashSeed(`reply-boss|${r.id}|${r.replyKind}`) % pool.length] as string;
+}
+function replyGuestText(r: Review): string {
+  const tpl = REPLY_TEMPLATES[LANG];
+  const pool =
+    (r.replyDelta ?? 0) > 0 ? tpl.guestUp
+    : r.stars >= 4 ? tpl.guestHappy
+    : tpl.guestFlat;
+  return pool[hashSeed(`reply-guest|${r.id}|${r.replyKind ?? ""}`) % pool.length] as string;
+}
+
 /* ============================== 幾何：輸送帶形狀 ============================== */
 
 interface Pt {
@@ -3516,6 +3958,7 @@ interface Game {
   reviewsSeen: number; // 玩家已看過的累計點評數（新點評徽章用）
   regulars: Record<string, RegularMemory>; // 熟客好感度與記憶
   chatsTotal: number; // 累計聊天次數（成就用）
+  rep: ReviewMeta; // 評語系統：口碑等級/任務/回覆/爆紅/招牌菜/口碑點數
   genLooks: GeneratedLook[]; // 外觀工坊「我的生成」收藏
   genEquipped: Partial<Record<GenSlot, string>>; // 各部位裝備的生成外觀 id
   genCount: number; // 累計生成次數（成就用）
@@ -3578,6 +4021,7 @@ function freshGame(): Game {
     reviewsSeen: 0,
     regulars: {},
     chatsTotal: 0,
+    rep: freshRep(),
     genLooks: [],
     genEquipped: {},
     genCount: 0,
@@ -3599,6 +4043,7 @@ interface Achievement {
   names: LText;
   descs: LText;
   reward: number;
+  tokens?: number; // 額外代幣獎勵（評語成就用）
   progress: (g: Game) => [number, number];
 }
 const ACHIEVEMENTS: Achievement[] = [
@@ -3755,7 +4200,168 @@ const ACHIEVEMENTS: Achievement[] = [
     descs: { "zh-TW": "累計生成 5 件外觀", "zh-CN": "累计生成 5 件外观", en: "Generate 5 looks total", ja: "見た目を累計5件生成", ko: "외관 누적 5개 생성" },
     progress: (g) => [Math.min(g.genCount, 5), 5],
   },
+  {
+    id: "rev-five-1", reward: 1000,
+    names: { "zh-TW": "第一則五星", "zh-CN": "第一则五星", en: "First Five Stars", ja: "初めての★5", ko: "첫 별 5개" },
+    descs: { "zh-TW": "拿到 1 則五星評語", "zh-CN": "拿到 1 则五星评语", en: "Earn 1 five-star review", ja: "★5口コミを1件もらう", ko: "별 5개 리뷰 1개 받기" },
+    progress: (g) => [Math.min(g.rep.fiveStar, 1), 1],
+  },
+  {
+    id: "rev-five-10", reward: 6000,
+    names: { "zh-TW": "五星連發", "zh-CN": "五星连发", en: "Five-Star Streak", ja: "★5連発", ko: "별 5개 연속" },
+    descs: { "zh-TW": "累計 10 則五星評語", "zh-CN": "累计 10 则五星评语", en: "Earn 10 five-star reviews total", ja: "★5口コミを累計10件", ko: "별 5개 리뷰 누적 10개" },
+    progress: (g) => [Math.min(g.rep.fiveStar, 10), 10],
+  },
+  {
+    id: "rev-five-50", reward: 30000, tokens: 10,
+    names: { "zh-TW": "五星滿牆", "zh-CN": "五星满墙", en: "Wall of Five Stars", ja: "★5の壁", ko: "별 5개 가득" },
+    descs: { "zh-TW": "累計 50 則五星評語", "zh-CN": "累计 50 则五星评语", en: "Earn 50 five-star reviews total", ja: "★5口コミを累計50件", ko: "별 5개 리뷰 누적 50개" },
+    progress: (g) => [Math.min(g.rep.fiveStar, 50), 50],
+  },
+  {
+    id: "rev-critic-5", reward: 15000,
+    names: { "zh-TW": "評論家滿分", "zh-CN": "评论家满分", en: "Critic's Perfect Score", ja: "評論家の満点", ko: "평론가 만점" },
+    descs: { "zh-TW": "拿到美食評論家的五星評語", "zh-CN": "拿到美食评论家的五星评语", en: "Earn a five-star review from the food critic", ja: "美食評論家から★5をもらう", ko: "미식 평론가에게 별 5개 받기" },
+    progress: (g) => [Math.min(g.rep.criticFive, 1), 1],
+  },
+  {
+    id: "rev-streak-8", reward: 12000,
+    names: { "zh-TW": "好評連珠", "zh-CN": "好评连珠", en: "Praise Streak", ja: "高評価の連鎖", ko: "호평 연속" },
+    descs: { "zh-TW": "連續 8 則四星以上好評", "zh-CN": "连续 8 则四星以上好评", en: "8 reviews in a row at 4 stars or more", ja: "★4以上を8件連続", ko: "별 4개 이상 8개 연속" },
+    progress: (g) => [Math.min(g.rep.bestStreak, 8), 8],
+  },
+  {
+    id: "rev-zero-low", reward: 10000,
+    names: { "zh-TW": "零差評一天", "zh-CN": "零差评一天", en: "A Day Without Complaints", ja: "低評価ゼロの日", ko: "낮은 리뷰 없는 하루" },
+    descs: { "zh-TW": "單日至少 5 則評語且零差評", "zh-CN": "单日至少 5 则评语且零差评", en: "A day with 5+ reviews and no low ones", ja: "1日に5件以上で低評価ゼロ", ko: "하루 리뷰 5개 이상, 낮은 리뷰 0개" },
+    progress: (g) => [Math.min(g.rep.zeroLowDays, 1), 1],
+  },
+  {
+    id: "rev-rescue-1", reward: 3000,
+    names: { "zh-TW": "挽回一顆心", "zh-CN": "挽回一颗心", en: "Won One Back", ja: "心を取り戻す", ko: "마음 되돌리기" },
+    descs: { "zh-TW": "回覆挽回 1 則低星評語", "zh-CN": "回复挽回 1 则低星评语", en: "Rescue 1 low-star review by replying", ja: "返信で低評価を1件挽回", ko: "답글로 낮은 리뷰 1개 만회" },
+    progress: (g) => [Math.min(g.rep.rescued, 1), 1],
+  },
+  {
+    id: "rev-rescue-10", reward: 10000,
+    names: { "zh-TW": "危機處理大師", "zh-CN": "危机处理大师", en: "Crisis Manager", ja: "危機管理の達人", ko: "위기 관리 달인" },
+    descs: { "zh-TW": "累計挽回 10 則低星評語", "zh-CN": "累计挽回 10 则低星评语", en: "Rescue 10 low-star reviews total", ja: "低評価を累計10件挽回", ko: "낮은 리뷰 누적 10개 만회" },
+    progress: (g) => [Math.min(g.rep.rescued, 10), 10],
+  },
+  {
+    id: "rev-reply-10", reward: 6000,
+    names: { "zh-TW": "有問必答", "zh-CN": "有问必答", en: "Always Replies", ja: "必ず返信", ko: "꼭 답글" },
+    descs: { "zh-TW": "累計回覆 10 則評語", "zh-CN": "累计回复 10 则评语", en: "Reply to 10 reviews total", ja: "口コミに累計10件返信", ko: "리뷰에 누적 10개 답글" },
+    progress: (g) => [Math.min(g.rep.replies, 10), 10],
+  },
+  {
+    id: "rev-viral-1", reward: 20000, tokens: 10,
+    names: { "zh-TW": "爆紅也撐得住", "zh-CN": "爆红也撑得住", en: "Survived Going Viral", ja: "バズりにも耐える", ko: "폭발도 버티기" },
+    descs: { "zh-TW": "評語爆紅時撐過去 1 次", "zh-CN": "评语爆红时撑过去 1 次", en: "Survive a viral review rush once", ja: "バズりを1回乗り切る", ko: "리뷰 폭발 1회 버티기" },
+    progress: (g) => [Math.min(g.rep.viralWins, 1), 1],
+  },
+  {
+    id: "rev-signature-1", reward: 8000,
+    names: { "zh-TW": "第一道招牌菜", "zh-CN": "第一道招牌菜", en: "First Signature Dish", ja: "最初の看板メニュー", ko: "첫 대표 메뉴" },
+    descs: { "zh-TW": "認證 1 道招牌菜", "zh-CN": "认证 1 道招牌菜", en: "Certify 1 signature dish", ja: "看板メニューを1品認定", ko: "대표 메뉴 1개 인증" },
+    progress: (g) => [Math.min(g.rep.signature.length, 1), 1],
+  },
+  {
+    id: "rev-signature-3", reward: 25000,
+    names: { "zh-TW": "招牌滿桌", "zh-CN": "招牌满桌", en: "Signature Spread", ja: "看板メニュー揃い", ko: "대표 메뉴 가득" },
+    descs: { "zh-TW": "認證 3 道招牌菜", "zh-CN": "认证 3 道招牌菜", en: "Certify 3 signature dishes", ja: "看板メニューを3品認定", ko: "대표 메뉴 3개 인증" },
+    progress: (g) => [Math.min(g.rep.signature.length, 3), 3],
+  },
+  {
+    id: "rep-level-2", reward: 10000,
+    names: { "zh-TW": "排隊名店", "zh-CN": "排队名店", en: "Worth the Queue", ja: "行列の名店", ko: "줄 서는 명가" },
+    descs: { "zh-TW": "口碑等級達到排隊名店", "zh-CN": "口碑等级达到排队名店", en: "Reach the Worth the Queue reputation level", ja: "評判レベル「行列の名店」に到達", ko: "입소문 등급 '줄 서는 명가' 달성" },
+    progress: (g) => [Math.min(g.rep.bestRepLevel, 2), 2],
+  },
+  {
+    id: "rep-level-4", reward: 60000, tokens: 20,
+    names: { "zh-TW": "傳說名店", "zh-CN": "传说名店", en: "Legendary Shop", ja: "伝説の名店", ko: "전설의 명가" },
+    descs: { "zh-TW": "口碑等級達到傳說名店", "zh-CN": "口碑等级达到传说名店", en: "Reach the Legendary Shop reputation level", ja: "評判レベル「伝説の名店」に到達", ko: "입소문 등급 '전설의 명가' 달성" },
+    progress: (g) => [Math.min(g.rep.bestRepLevel, 4), 4],
+  },
 ];
+
+/* 評語任務：每日從池子抽 3 個（日期種子固定），常駐 3 個累計里程碑。
+   進度與領取都在點評牆，獎勵量級跟每日任務/成就一致，金幣隨聲望星放大。 */
+interface ReviewQuestDef {
+  id: string;
+  names: LText;
+  coins: number;
+  tokens: number;
+  progress: (g: Game) => [number, number];
+  failed?: (g: Game) => boolean;
+}
+const REVIEW_DAILY_POOL: ReviewQuestDef[] = [
+  { id: "rq-five3", coins: 900, tokens: 0,
+    names: { "zh-TW": "今日拿到 3 則五星評語", "zh-CN": "今日拿到 3 则五星评语", en: "Get 3 five-star reviews today", ja: "今日★5口コミを3件もらう", ko: "오늘 별 5개 리뷰 3개 받기" },
+    progress: (g) => [Math.min(g.rep.daily.five, 3), 3] },
+  { id: "rq-five5", coins: 1600, tokens: 2,
+    names: { "zh-TW": "今日拿到 5 則五星評語", "zh-CN": "今日拿到 5 则五星评语", en: "Get 5 five-star reviews today", ja: "今日★5口コミを5件もらう", ko: "오늘 별 5개 리뷰 5개 받기" },
+    progress: (g) => [Math.min(g.rep.daily.five, 5), 5] },
+  { id: "rq-critic", coins: 1800, tokens: 3,
+    names: { "zh-TW": "評論家給出四星以上好評", "zh-CN": "评论家给出四星以上好评", en: "Earn a 4-star-plus review from the critic", ja: "評論家から★4以上の高評価", ko: "평론가에게 별 4개 이상 받기" },
+    progress: (g) => [Math.min(g.rep.daily.criticGood, 1), 1] },
+  { id: "rq-cat2", coins: 900, tokens: 0,
+    names: { "zh-TW": "拿到 2 則貓客人好評（四星以上）", "zh-CN": "拿到 2 则猫客人好评（四星以上）", en: "Get 2 cat-guest reviews at 4 stars or more", ja: "猫客から★4以上を2件", ko: "고양이 손님 별 4개 이상 2개" },
+    progress: (g) => [Math.min(g.rep.daily.catGood, 2), 2] },
+  { id: "rq-avg45", coins: 1500, tokens: 2,
+    names: { "zh-TW": "今日至少 3 則且平均維持 ★4.5", "zh-CN": "今日至少 3 则且平均维持 ★4.5", en: "Today: 3+ reviews averaging ★4.5 or more", ja: "今日3件以上で平均★4.5を維持", ko: "오늘 리뷰 3개 이상, 평균 ★4.5 유지" },
+    progress: (g) => [
+      g.rep.daily.total >= 3 && g.rep.daily.stars / g.rep.daily.total >= 4.5 ? 1 : 0,
+      1,
+    ] },
+  { id: "rq-rescue1", coins: 1200, tokens: 0,
+    names: { "zh-TW": "回覆挽回 1 則低星評語", "zh-CN": "回复挽回 1 则低星评语", en: "Rescue 1 low-star review by replying", ja: "返信で低評価を1件挽回", ko: "답글로 낮은 리뷰 1개 만회" },
+    progress: (g) => [Math.min(g.rep.daily.rescued, 1), 1] },
+  { id: "rq-reply2", coins: 700, tokens: 0,
+    names: { "zh-TW": "回覆 2 則評語", "zh-CN": "回复 2 则评语", en: "Reply to 2 reviews", ja: "口コミに2件返信", ko: "리뷰 2개에 답글" },
+    progress: (g) => [Math.min(g.rep.daily.replies, 2), 2] },
+  { id: "rq-nolow5", coins: 1400, tokens: 2,
+    names: { "zh-TW": "今日 5 則評語零差評", "zh-CN": "今日 5 则评语零差评", en: "5 reviews today with no low ones", ja: "今日5件の口コミで低評価ゼロ", ko: "오늘 리뷰 5개, 낮은 리뷰 0개" },
+    progress: (g) => [g.rep.daily.low > 0 ? 0 : Math.min(g.rep.daily.total, 5), 5],
+    failed: (g) => g.rep.daily.low > 0 },
+];
+const REVIEW_STANDING_QUESTS: ReviewQuestDef[] = [
+  { id: "rq-stand-five30", coins: 8000, tokens: 5,
+    names: { "zh-TW": "累計 30 則五星評語", "zh-CN": "累计 30 则五星评语", en: "30 five-star reviews total", ja: "★5口コミ累計30件", ko: "별 5개 리뷰 누적 30개" },
+    progress: (g) => [Math.min(g.rep.fiveStar, 30), 30] },
+  { id: "rq-stand-rescue5", coins: 6000, tokens: 5,
+    names: { "zh-TW": "累計挽回 5 則低星評語", "zh-CN": "累计挽回 5 则低星评语", en: "rescue 5 low-star reviews total", ja: "低評価を累計5件挽回", ko: "낮은 리뷰 누적 5개 만회" },
+    progress: (g) => [Math.min(g.rep.rescued, 5), 5] },
+  { id: "rq-stand-signature1", coins: 6000, tokens: 5,
+    names: { "zh-TW": "認證 1 道招牌菜", "zh-CN": "认证 1 道招牌菜", en: "certify 1 signature dish", ja: "看板メニューを1品認定", ko: "대표 메뉴 1개 인증" },
+    progress: (g) => [Math.min(g.rep.signature.length, 1), 1] },
+];
+function reviewDailyQuests(dateKey: string): ReviewQuestDef[] {
+  let seed = 7;
+  for (const ch of dateKey) seed = (seed * 37 + ch.charCodeAt(0)) >>> 0;
+  const pool = [...REVIEW_DAILY_POOL];
+  const picked: ReviewQuestDef[] = [];
+  while (picked.length < 3 && pool.length > 0) {
+    seed = (seed * 1103515245 + 12345) >>> 0;
+    const idx = seed % pool.length;
+    picked.push(pool.splice(idx, 1)[0] as ReviewQuestDef);
+  }
+  return picked;
+}
+const reviewQuestReward = (g: Game, q: ReviewQuestDef) =>
+  Math.round(q.coins * Math.pow(1.6, g.prestige));
+function claimableReviewQuests(g: Game): number {
+  const daily = reviewDailyQuests(g.rep.daily.date).filter((q) => {
+    const [cur, target] = q.progress(g);
+    return cur >= target && !g.rep.daily.claimed.includes(q.id);
+  }).length;
+  const standing = REVIEW_STANDING_QUESTS.filter((q) => {
+    const [cur, target] = q.progress(g);
+    return cur >= target && !g.rep.questClaimed.includes(q.id);
+  }).length;
+  return daily + standing;
+}
 
 /* 存檔世代：2 = 全部清掉重來之後。舊世代存檔載入時整份清除（只保留語言），
    新存檔寫入世代 2，之後不會再清。 */
@@ -3802,6 +4408,7 @@ interface SaveData {
   reviewsSeen?: number;
   regulars?: Record<string, RegularMemory>;
   chatsTotal?: number;
+  rep?: ReviewMeta;
   genLooks?: GeneratedLook[];
   genEquipped?: Partial<Record<GenSlot, string>>;
   genCount?: number;
@@ -3852,6 +4459,7 @@ function serialize(g: Game): string {
     reviewsSeen: g.reviewsSeen,
     regulars: g.regulars,
     chatsTotal: g.chatsTotal,
+    rep: g.rep,
     genLooks: g.genLooks,
     genEquipped: g.genEquipped,
     genCount: g.genCount,
@@ -3935,7 +4543,135 @@ function sanitizeReview(raw: unknown): Review | null {
       ? r.specials.filter((t) => Number.isInteger(t) && t >= 1 && t <= MAX_TIER).slice(0, 3)
       : [],
     seed: num(r.seed, 0) >>> 0,
+    replyKind:
+      r.replyKind === "apology" || r.replyKind === "thanks" || r.replyKind === "tea"
+        ? r.replyKind
+        : undefined,
+    replyDelta:
+      typeof r.replyDelta === "number"
+        ? Math.min(3, Math.max(0, Math.floor(r.replyDelta)))
+        : undefined,
+    viral: r.viral === true ? true : undefined,
   };
+}
+
+/* 評語系統存檔驗證。舊存檔沒有 rep：用牆上保留的點評回推累計
+   （五星數/好評提及/口碑點數等），玩家既有口碑不會歸零。 */
+function sanitizeRep(
+  raw: unknown,
+  reviews: Review[],
+  stats: { count: number; stars: number },
+): ReviewMeta {
+  const rep = freshRep();
+  const num = (v: unknown, fallback = 0) =>
+    typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : fallback;
+  if (!raw || typeof raw !== "object") {
+    // 舊存檔回推：reviews 最新在前
+    let run = 0;
+    for (const r of reviews) {
+      if (r.stars === 5) rep.fiveStar += 1;
+      if (r.kind === "critic") {
+        rep.criticBest = Math.max(rep.criticBest, r.stars);
+        if (r.stars === 5) rep.criticFive += 1;
+      }
+      if (r.kind === "cat" && r.stars >= 4) rep.catGood += 1;
+      if (r.outcome === "left") rep.leftTotal += 1;
+      if (r.outcome === "ate" && r.stars >= 4) {
+        rep.praiseByTier[r.tier] = (rep.praiseByTier[r.tier] ?? 0) + 1;
+      }
+      const pts = pointsForReview(r.stars, r.kind);
+      rep.points += pts;
+      rep.pointsEarned += pts;
+      if (r.replyKind) {
+        rep.replies += 1;
+        if (r.stars <= 3 && (r.replyDelta ?? 0) > 0) rep.rescued += 1;
+      }
+      if (r.viral) rep.viralCount += 1;
+      run = r.stars >= 4 ? run + 1 : 0;
+      rep.bestStreak = Math.max(rep.bestStreak, run);
+    }
+    rep.streak = 0;
+    for (const r of reviews) {
+      if (r.stars >= 4) rep.streak += 1;
+      else break;
+    }
+  } else {
+    const r = raw as Partial<ReviewMeta>;
+    rep.points = num(r.points);
+    rep.pointsEarned = Math.max(rep.points, num(r.pointsEarned));
+    rep.fiveStar = num(r.fiveStar);
+    rep.criticFive = num(r.criticFive);
+    rep.criticBest = Math.min(5, num(r.criticBest));
+    rep.catGood = num(r.catGood);
+    rep.streak = num(r.streak);
+    rep.bestStreak = Math.max(rep.streak, num(r.bestStreak));
+    rep.rescued = num(r.rescued);
+    rep.replies = num(r.replies);
+    rep.leftTotal = num(r.leftTotal);
+    rep.viralCount = num(r.viralCount);
+    rep.viralWins = num(r.viralWins);
+    rep.freeGen = num(r.freeGen);
+    rep.zeroLowDays = num(r.zeroLowDays);
+    rep.bestRepLevel = Math.min(REP_LEVELS.length - 1, num(r.bestRepLevel));
+    rep.questClaimed = Array.isArray(r.questClaimed)
+      ? r.questClaimed.filter((id) =>
+          REVIEW_STANDING_QUESTS.some((q) => q.id === id),
+        )
+      : [];
+    if (r.praiseByTier && typeof r.praiseByTier === "object") {
+      for (const [k, v] of Object.entries(r.praiseByTier)) {
+        const tier = Number(k);
+        if (tier >= 1 && tier <= MAX_TIER && typeof v === "number") {
+          rep.praiseByTier[tier] = Math.max(0, Math.floor(v));
+        }
+      }
+    }
+    rep.signature = Array.isArray(r.signature)
+      ? [...new Set(r.signature)].filter(
+          (t) => Number.isInteger(t) && t >= 1 && t <= MAX_TIER,
+        )
+      : [];
+    // 爆紅進行中跨重開保留；已過期就默默結束（離線不懲罰），冷卻照算
+    const now = Date.now();
+    rep.viralCooldownUntilTs =
+      typeof r.viralCooldownUntilTs === "number" ? Math.max(0, r.viralCooldownUntilTs) : 0;
+    if (typeof r.viralUntilTs === "number" && r.viralUntilTs > now) {
+      rep.viralUntilTs = r.viralUntilTs;
+      rep.viralServedStart = num(r.viralServedStart);
+      rep.viralLeftStart = num(r.viralLeftStart);
+      rep.viralReviewId = num(r.viralReviewId);
+    }
+    if (r.daily && typeof r.daily === "object") {
+      const d = r.daily as Partial<ReviewDay>;
+      rep.daily = {
+        date: typeof d.date === "string" ? d.date : todayKey(),
+        total: num(d.total), stars: num(d.stars), five: num(d.five),
+        low: num(d.low), criticGood: num(d.criticGood), catGood: num(d.catGood),
+        rescued: num(d.rescued), replies: num(d.replies),
+        claimed: Array.isArray(d.claimed)
+          ? d.claimed.filter((id) => REVIEW_DAILY_POOL.some((q) => q.id === id))
+          : [],
+      };
+    }
+  }
+  // 好評提及達門檻的壽司自動認證（舊存檔回推或數值修正時不漏）
+  for (let tier = 1; tier <= MAX_TIER; tier++) {
+    if (
+      (rep.praiseByTier[tier] ?? 0) >= signatureNeed(tier) &&
+      !rep.signature.includes(tier)
+    ) {
+      rep.signature.push(tier);
+    }
+  }
+  rep.signature.sort((a, b) => a - b);
+  // 跨日：結算零差評一天，再重置今日評語進度
+  if (rep.daily.date !== todayKey()) {
+    if (rep.daily.total >= 5 && rep.daily.low === 0) rep.zeroLowDays += 1;
+    rep.daily = freshReviewDay();
+  }
+  const avg = stats.count > 0 ? stats.stars / stats.count : 0;
+  rep.bestRepLevel = Math.max(rep.bestRepLevel, repLevelOf(stats.count, avg));
+  return rep;
 }
 
 function deserialize(raw: string): Game | null {
@@ -4087,6 +4823,7 @@ function deserialize(raw: string): Game | null {
       }
     }
     g.chatsTotal = Math.max(0, Math.floor(d.chatsTotal ?? 0));
+    g.rep = sanitizeRep(d.rep, g.reviews, g.reviewStats);
     // 外觀工坊收藏與裝備
     g.genLooks = Array.isArray(d.genLooks)
       ? d.genLooks
@@ -4304,7 +5041,8 @@ function globalMult(g: Game): number {
   if (TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length >= 9) bonus += 0.5;
   const boost = Date.now() < g.boostUntilTs ? 2 : 1;
   const cheer = g.time < g.cheerUntil ? 1.5 : 1;
-  return Math.pow(1.6, g.prestige) * (1 + bonus) * boost * cheer * reviewMult(g);
+  const viral = viralActive(g) ? 2 : 1; // 評語爆紅：限時收益加倍
+  return Math.pow(1.6, g.prestige) * (1 + bonus) * boost * cheer * reviewMult(g) * viral;
 }
 /* 新鮮度：前期是提醒、後期才是壓力。
    本店繞一圈只掉 6 點、售價最低還保有 72%，先讓玩家感受到冷藏站的價值；
@@ -4365,7 +5103,7 @@ const adFreePrice = (g: Game) => Math.round(60000 * Math.pow(1.6, g.prestige));
 /* ============================== 下一步建議 ==============================
    依客人正在等什麼、帶上缺什麼、金幣夠做什麼，指出現在最值得的一步，
    讓四個按鈕輪流有存在感，而不是永遠按最便宜的那個。 */
-type RecAction = "add" | "merge" | "gate" | "upgrade" | "branch" | "staff" | "special" | null;
+type RecAction = "add" | "merge" | "gate" | "upgrade" | "branch" | "staff" | "special" | "reviews" | null;
 interface Rec {
   action: RecAction;
   text: string;
@@ -4495,6 +5233,11 @@ function recommend(g: Game): Rec {
       gateType: suggest,
       text: S().recGateMore(gateName(suggest)),
     };
+  }
+
+  // 9.4 評語任務完成了：去點評牆領獎勵
+  if (claimableReviewQuests(g) > 0) {
+    return { action: "reviews", text: S().recReviewQuest };
   }
 
   // 9.5 還沒選今日特餐：主推三種讓客人更常點、賣更貴
@@ -5461,15 +6204,63 @@ function unlockTier(g: Game, tier: number, x: number, y: number) {
 function reviewAvg(g: Game): number {
   return g.reviewStats.count > 0 ? g.reviewStats.stars / g.reviewStats.count : 0;
 }
+/* 口碑等級：累計則數 + 平均星等雙門檻即時計算，掉星就降級 */
+function repLevelOf(count: number, avg: number): number {
+  let lv = 0;
+  for (let i = 0; i < REP_LEVELS.length; i++) {
+    const def = REP_LEVELS[i] as RepLevelDef;
+    if (count >= def.minCount && avg >= def.minAvg) lv = i;
+  }
+  return lv;
+}
+function repLevel(g: Game): number {
+  return repLevelOf(g.reviewStats.count, reviewAvg(g));
+}
+function repDef(g: Game): RepLevelDef {
+  return REP_LEVELS[repLevel(g)] as RepLevelDef;
+}
 /* 口碑連動：平均星等影響全店收益（±6%）與客人耐心（±4.5%），
-   沒有點評時中性，不獎勵也不懲罰新店 */
+   再疊口碑等級的小幅加成；沒有點評時中性，不獎勵也不懲罰新店 */
 function reviewMult(g: Game): number {
   if (g.reviewStats.count === 0) return 1;
-  return Math.min(1.06, Math.max(0.94, 1 + (reviewAvg(g) - 3.5) * 0.04));
+  const base = Math.min(1.06, Math.max(0.94, 1 + (reviewAvg(g) - 3.5) * 0.04));
+  return base * (1 + repDef(g).earn);
 }
 function reviewPatienceMult(g: Game): number {
   if (g.reviewStats.count === 0) return 1;
-  return Math.min(1.045, Math.max(0.955, 1 + (reviewAvg(g) - 3.5) * 0.03));
+  const base = Math.min(1.045, Math.max(0.955, 1 + (reviewAvg(g) - 3.5) * 0.03));
+  return base * (1 + repDef(g).patience);
+}
+/* 口碑點數：五星 +3、四星 +2、三星 +1，評論家好評雙倍 */
+function pointsForReview(stars: number, kind: CustomerKind): number {
+  const base = stars >= 5 ? 3 : stars === 4 ? 2 : stars === 3 ? 1 : 0;
+  return kind === "critic" && base > 0 ? base * 2 : base;
+}
+function awardPoints(g: Game, n: number) {
+  if (n <= 0) return;
+  g.rep.points += n;
+  g.rep.pointsEarned += n;
+}
+function viralActive(g: Game): boolean {
+  return g.rep.viralUntilTs > Date.now();
+}
+/* 跨日結算：零差評一天（至少 5 則）記一筆，重置今日評語進度 */
+function ensureRepDay(g: Game) {
+  if (g.rep.daily.date === todayKey()) return;
+  if (g.rep.daily.total >= 5 && g.rep.daily.low === 0) {
+    g.rep.zeroLowDays += 1;
+  }
+  g.rep.daily = freshReviewDay();
+}
+/* 招牌菜認證：好評提及達門檻就認證，永久售價 +8%、點餐率提升 */
+function checkSignature(g: Game, tier: number, x: number, y: number): boolean {
+  if (g.rep.signature.includes(tier)) return false;
+  if ((g.rep.praiseByTier[tier] ?? 0) < signatureNeed(tier)) return false;
+  g.rep.signature = [...g.rep.signature, tier].sort((a, b) => a - b);
+  awardPoints(g, 5);
+  playSfx("fanfare");
+  addPopup(g, x, y, S().signatureCertified(tierName(tier)), "#c98a1b", true);
+  return true;
 }
 
 function buildReview(
@@ -5568,6 +6359,8 @@ function shouldReview(g: Game, c: Customer, outcome: "ate" | "left"): boolean {
 }
 
 function pushReview(g: Game, review: Review, x: number, y: number) {
+  ensureRepDay(g);
+  const levelBefore = repLevel(g);
   g.reviews = [review, ...g.reviews].slice(0, 30);
   g.reviewStats = {
     count: g.reviewStats.count + 1,
@@ -5576,6 +6369,70 @@ function pushReview(g: Game, review: Review, x: number, y: number) {
   const starText = "★".repeat(review.stars) + "☆".repeat(5 - review.stars);
   addPopup(g, x, y, starText, review.stars >= 4 ? "#c98a1b" : review.stars <= 2 ? "#a3b3d6" : "#f0b84a", review.kind === "critic");
   if (review.kind === "critic") playSfx("claim");
+
+  /* 評語系統計數：任務/成就進度、口碑點數、招牌菜好評提及 */
+  const rep = g.rep;
+  const day = rep.daily;
+  day.total += 1;
+  day.stars += review.stars;
+  if (review.stars === 5) {
+    rep.fiveStar += 1;
+    day.five += 1;
+  }
+  if (review.stars <= 2) day.low += 1;
+  if (review.kind === "critic") {
+    rep.criticBest = Math.max(rep.criticBest, review.stars);
+    if (review.stars === 5) rep.criticFive += 1;
+    if (review.stars >= 4) day.criticGood += 1;
+  }
+  if (review.kind === "cat" && review.stars >= 4) {
+    rep.catGood += 1;
+    day.catGood += 1;
+  }
+  if (review.outcome === "left") rep.leftTotal += 1;
+  rep.streak = review.stars >= 4 ? rep.streak + 1 : 0;
+  rep.bestStreak = Math.max(rep.bestStreak, rep.streak);
+  awardPoints(g, pointsForReview(review.stars, review.kind));
+  if (review.outcome === "ate" && review.stars >= 4) {
+    rep.praiseByTier[review.tier] = (rep.praiseByTier[review.tier] ?? 0) + 1;
+    checkSignature(g, review.tier, 50, 32);
+  }
+
+  /* 口碑等級升降提示（掉星會降級，讓玩家在意評語） */
+  const levelAfter = repLevel(g);
+  rep.bestRepLevel = Math.max(rep.bestRepLevel, levelAfter);
+  if (levelAfter !== levelBefore) {
+    playSfx(levelAfter > levelBefore ? "fanfare" : "leave");
+    addPopup(
+      g, 50, 28,
+      `${S().repLevelTitle}：${repLevelName(levelAfter)}`,
+      levelAfter > levelBefore ? "#c98a1b" : "#a3b3d6",
+      true,
+    );
+  }
+
+  /* 爆紅評語事件：好評偶爾爆紅，限時客流暴增、收益 x2、耐心變短。
+     撐過去拿大獎勵，沒撐住星等下跌（結算在 tickGame）。 */
+  const now = Date.now();
+  const viralWorthy =
+    review.stars === 5 || (review.kind === "critic" && review.stars >= 4);
+  if (
+    viralWorthy &&
+    g.reviewStats.count >= 15 &&
+    !viralActive(g) &&
+    now >= rep.viralCooldownUntilTs &&
+    Math.random() < (review.kind === "critic" ? 0.25 : 0.12)
+  ) {
+    review.viral = true;
+    rep.viralCount += 1;
+    rep.viralUntilTs = now + VIRAL_SECONDS * 1000;
+    rep.viralServedStart = g.served;
+    rep.viralLeftStart = rep.leftTotal;
+    rep.viralReviewId = review.id;
+    awardPoints(g, 5);
+    playSfx("fanfare");
+    addPopup(g, 50, 24, S().viralStart, "#e4572e", true);
+  }
 }
 
 function reviewName(r: Review): string {
@@ -5704,14 +6561,14 @@ function spawnCustomer(g: Game) {
   const catChance = currentEvent().id === "catfest" ? 0.55 : 0.4;
   let kind: CustomerKind = isEarlyCat
     ? "cat"
-    : roll < (maxTierOnBelt >= 4 || g.maxBranch >= 1 ? 0.09 : 0.03)
+    : roll < (maxTierOnBelt >= 4 || g.maxBranch >= 1 ? 0.09 : 0.03) + repDef(g).vip
       ? "vip"
       : roll < catChance
         ? "cat"
         : "normal";
   // 稀有客人與熟客：評論家少而貴，熟客有固定最愛與故事
   let guestId: string | undefined;
-  if (!isEarlyCat && g.served >= 15 && Math.random() < 0.025) {
+  if (!isEarlyCat && g.served >= 15 && Math.random() < 0.025 + repDef(g).critic) {
     kind = "critic";
     guestId = "critic";
   } else if (!isEarlyCat && g.served >= 8 && Math.random() < 0.09) {
@@ -5729,9 +6586,21 @@ function spawnCustomer(g: Game) {
           (tier) => isSpecial(g, tier) && tier <= maxTierOnBelt + 1,
         )
       : [];
+  // 招牌菜：被好評認證的壽司客人更常點（特餐優先抽，沒抽中再抽招牌）
+  const signatureCandidates =
+    kind === "normal" || kind === "cat" || kind === "vip"
+      ? g.rep.signature.filter((tier) => tier <= maxTierOnBelt + 1)
+      : [];
   if (specialCandidates.length > 0 && Math.random() < SPECIAL_ORDER_CHANCE) {
     order = specialCandidates[
       Math.floor(Math.random() * specialCandidates.length)
+    ] as number;
+  } else if (
+    signatureCandidates.length > 0 &&
+    Math.random() < SIGNATURE_ORDER_CHANCE
+  ) {
+    order = signatureCandidates[
+      Math.floor(Math.random() * signatureCandidates.length)
     ] as number;
   } else if (kind === "critic") {
     order = Math.min(MAX_TIER, maxTierOnBelt + (r < 0.6 ? 1 : 0));
@@ -5760,7 +6629,8 @@ function spawnCustomer(g: Game) {
   const onBelt = g.sushi.some((s) => s.tier === order);
   const summerBonus = currentEvent().id === "summer" ? 1.3 : 1;
   const patience = Math.round(
-    lapSeconds * (baseLaps + (onBelt ? 0 : 1.2)) * summerBonus * reviewPatienceMult(g),
+    lapSeconds * (baseLaps + (onBelt ? 0 : 1.2)) * summerBonus *
+      reviewPatienceMult(g) * (viralActive(g) ? 0.8 : 1),
   );
   g.customers.push({
     id: g.nextId++, seat, kind, order,
@@ -5772,6 +6642,37 @@ function spawnCustomer(g: Game) {
   });
 }
 
+/* 回覆挽回後客人回來再吃一次：有空位就入座點餐，沒空位回 false */
+function seatReturnCustomer(
+  g: Game,
+  kind: CustomerKind,
+  order: number,
+  guestId?: string,
+): boolean {
+  const taken = new Set(g.customers.map((c) => c.seat));
+  const freeSeat = [0, 1, 2, 3, 4, 5].find((seat) => !taken.has(seat));
+  if (freeSeat === undefined) return false;
+  const lapSeconds =
+    BELTS[(BRANCHES[g.branch] as BranchDef).shape].length / BELT_SPEED;
+  const patience = Math.round(
+    lapSeconds * 3.8 * reviewPatienceMult(g) * (viralActive(g) ? 0.8 : 1),
+  );
+  g.customers.push({
+    id: g.nextId++,
+    seat: freeSeat,
+    kind,
+    order,
+    patience,
+    maxPatience: patience,
+    state: "waiting",
+    stateTimer: 0,
+    hue: Math.floor(Math.random() * 24),
+    guestId,
+    spawnedAt: g.time,
+  });
+  return true;
+}
+
 function tickGame(g: Game, dt: number) {
   g.time += dt;
   if (g.daily.date !== todayKey()) {
@@ -5779,6 +6680,32 @@ function tickGame(g: Game, dt: number) {
   }
   if (g.specials.date !== todayKey()) {
     g.specials = { date: todayKey(), tiers: [] };
+  }
+  ensureRepDay(g);
+  // 爆紅結算：服務達標且離開不多 = 撐過去拿大獎勵；沒撐住星等下跌
+  if (g.rep.viralUntilTs > 0 && Date.now() >= g.rep.viralUntilTs) {
+    const servedDelta = g.served - g.rep.viralServedStart;
+    const leftDelta = g.rep.leftTotal - g.rep.viralLeftStart;
+    g.rep.viralUntilTs = 0;
+    g.rep.viralCooldownUntilTs = Date.now() + VIRAL_COOLDOWN_MS;
+    if (servedDelta >= VIRAL_NEED_SERVED && leftDelta <= VIRAL_MAX_LEFT) {
+      const reward = Math.round(2500 * Math.pow(1.6, g.prestige));
+      earn(g, reward);
+      g.tokens += 10;
+      g.tokensEarned += 10;
+      g.rep.viralWins += 1;
+      awardPoints(g, 10);
+      playSfx("fanfare");
+      addPopup(g, 50, 26, S().viralWin(fmt(reward), 10), "#c98a1b", true);
+    } else {
+      // 星等下跌：累計星等扣 2（平均不低於 1 星）
+      g.reviewStats.stars = Math.max(
+        g.reviewStats.count,
+        g.reviewStats.stars - 2,
+      );
+      playSfx("leave");
+      addPopup(g, 50, 26, S().viralFail, "#a3b3d6", true);
+    }
   }
   // 限時急單：偶爾出現，限時內賣出指定壽司拿額外獎勵
   if (g.rush && g.time > g.rush.until) {
@@ -5822,13 +6749,15 @@ function tickGame(g: Game, dt: number) {
 
   // 客人生成：開局先來 3 位學基本循環，之後座位越空補越快
   g.spawnTimer -= dt;
-  const maxCustomers = g.served < 5 ? 3 : 4 + Math.min(2, g.maxBranch);
+  const maxCustomers = viralActive(g)
+    ? 6
+    : g.served < 5 ? 3 : 4 + Math.min(2, g.maxBranch);
   if (g.spawnTimer <= 0) {
     const waitingCount = g.customers.filter((c) => c.state === "waiting").length;
     if (waitingCount < maxCustomers) {
       spawnCustomer(g);
     }
-    g.spawnTimer = waitingCount < 2 ? 1.2 : 2.6;
+    g.spawnTimer = viralActive(g) ? 0.8 : waitingCount < 2 ? 1.2 : 2.6;
   }
 
   // 廚師保底補貨
@@ -6096,9 +7025,12 @@ function tickGame(g: Game, dt: number) {
       const autumnMult = currentEvent().id === "autumn" && s.tier >= 5 ? 1.5 : 1;
       const specialMult = isSpecial(g, s.tier) ? SPECIAL_PRICE_MULT : 1;
       if (specialMult > 1) g.specialsSold += 1;
+      const signatureMult = g.rep.signature.includes(s.tier)
+        ? SIGNATURE_PRICE_MULT
+        : 1;
       const goldMult = s.golden ? 3 : 1;
       const amount =
-        tierDef(s.tier).value * 7 * freshFactor(g, s.fresh) * comboMult(g) * mult * typeMult * autumnMult * specialMult * goldMult;
+        tierDef(s.tier).value * 7 * freshFactor(g, s.fresh) * comboMult(g) * mult * typeMult * autumnMult * specialMult * signatureMult * goldMult;
       earn(g, amount);
       playSfx(s.golden ? "golden" : c.kind === "cat" ? "cat" : "eat", g.combo);
       const p = seatPos[c.seat] as Pt;
@@ -6107,7 +7039,7 @@ function tickGame(g: Game, dt: number) {
       }
       addPopup(
         g, p.x, p.y - 6,
-        `+${fmt(amount)}${s.golden ? " ★" : specialMult > 1 ? ` ${S().specialTag}` : c.kind === "cat" ? S().tipSuffix : c.kind === "vip" ? " VIP" : ""}`,
+        `+${fmt(amount)}${s.golden ? " ★" : specialMult > 1 ? ` ${S().specialTag}` : signatureMult > 1 ? ` ${S().signatureTag}` : c.kind === "cat" ? S().tipSuffix : c.kind === "vip" ? " VIP" : ""}`,
         s.golden ? "#c98a1b" : "#ff7a59", true,
       );
       // 活動代幣：每位客人 1 枚，稀有客人更多，星空祭有機會雙倍
@@ -6629,7 +7561,8 @@ export function App() {
     (task) => dailyProgress(g, task) >= task.target && !g.daily.claimed.includes(task.id),
   ).length;
   const newReviews = Math.max(0, g.reviewStats.count - g.reviewsSeen);
-  const menuBadge = claimableAch + claimableDaily + newReviews;
+  const claimableRevQuests = claimableReviewQuests(g);
+  const menuBadge = claimableAch + claimableDaily + newReviews + claimableRevQuests;
   const boostLeftMin = Math.max(0, Math.ceil((g.boostUntilTs - Date.now()) / 60000));
   const decorLook = g.genLooks.find(
     (x) => x.id === g.genEquipped.decor && x.slot === "decor",
@@ -6677,8 +7610,15 @@ export function App() {
     if (cur < target || g.claimed.includes(a.id)) return;
     g.claimed = [...g.claimed, a.id];
     earn(g, a.reward);
+    if (a.tokens) {
+      g.tokens += a.tokens;
+      g.tokensEarned += a.tokens;
+    }
     playSfx("claim");
-    showToast(S().achToast(lt(a.names), fmt(a.reward)));
+    showToast(
+      S().achToast(lt(a.names), fmt(a.reward)) +
+        (a.tokens ? `・${S().exchangeDoneTokens(a.tokens)}` : ""),
+    );
     saveNow();
     bump();
   }
@@ -6842,6 +7782,165 @@ export function App() {
     bump();
   }
 
+  function doClaimReviewQuest(q: ReviewQuestDef, standing: boolean) {
+    ensureRepDay(g);
+    const claimedList = standing ? g.rep.questClaimed : g.rep.daily.claimed;
+    const [cur, target] = q.progress(g);
+    if (cur < target || claimedList.includes(q.id)) return;
+    if (standing) {
+      g.rep.questClaimed = [...g.rep.questClaimed, q.id];
+    } else {
+      g.rep.daily.claimed = [...g.rep.daily.claimed, q.id];
+    }
+    earn(g, reviewQuestReward(g, q));
+    if (q.tokens > 0) {
+      g.tokens += q.tokens;
+      g.tokensEarned += q.tokens;
+    }
+    playSfx("claim");
+    showToast(
+      `${lt(q.names)}・${S().questReward(fmt(reviewQuestReward(g, q)), q.tokens)}`,
+    );
+    saveNow();
+    bump();
+  }
+
+  function doExchangePoints(kind: "tokens" | "boost" | "gen") {
+    const cost =
+      kind === "tokens" ? POINT_COST_TOKENS
+      : kind === "boost" ? POINT_COST_BOOST
+      : POINT_COST_GEN;
+    if (g.rep.points < cost) return errToast(S().pointsNotEnough(cost));
+    g.rep.points -= cost;
+    if (kind === "tokens") {
+      g.tokens += POINT_GAIN_TOKENS;
+      g.tokensEarned += POINT_GAIN_TOKENS;
+      showToast(S().exchangeDoneTokens(POINT_GAIN_TOKENS));
+    } else if (kind === "boost") {
+      g.boostTickets += 1;
+      showToast(S().exchangeDoneBoost);
+    } else {
+      g.rep.freeGen += 1;
+      showToast(S().exchangeDoneGen);
+    }
+    playSfx("claim");
+    saveNow();
+    bump();
+  }
+
+  /* 回覆成本：道歉補償最貴、招待茶水次之、感謝免費；隨聲望星放大 */
+  const replyCost = (kind: ReviewReplyKind) =>
+    Math.round(
+      (kind === "apology" ? 150 : kind === "tea" ? 60 : 0) *
+        Math.pow(1.6, g.prestige),
+    );
+
+  /* 回覆評語：低星選對方式能挽回星等、客人回來再吃；高星感謝/茶水拿小費。
+     每天上限 5 則、每則只能回一次，不能無限刷。結果由種子決定，同一則固定。 */
+  function doReplyReview(r: Review, kind: ReviewReplyKind) {
+    ensureRepDay(g);
+    if (r.replyKind) return;
+    if (g.rep.daily.replies >= REPLY_DAILY_MAX) {
+      return errToast(S().replyLeft(0, REPLY_DAILY_MAX));
+    }
+    const cost = replyCost(kind);
+    if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
+    g.coins -= cost;
+    const old = r.stars;
+    const roll = seededRng(hashSeed(`reply|${r.id}|${kind}`))();
+    let delta = 0;
+    if (old <= 2) {
+      if (kind === "apology") delta = roll < 0.75 ? 2 : 1;
+      else if (kind === "tea") delta = roll < 0.25 ? 2 : roll < 0.85 ? 1 : 0;
+      else delta = roll < 0.3 ? 1 : 0;
+      delta = Math.min(delta, 4 - old); // 低星挽回上限 4 星
+    } else if (old === 3) {
+      delta = roll < (kind === "thanks" ? 0.35 : 0.5) ? 1 : 0;
+    } else if (old === 4) {
+      delta = kind === "thanks" && roll < 0.15 ? 1 : 0;
+    }
+    r.replyKind = kind;
+    r.replyDelta = delta;
+    r.stars = old + delta;
+    g.reviewStats.stars += delta;
+    g.rep.replies += 1;
+    g.rep.daily.replies += 1;
+    if (r.kind === "critic") {
+      g.rep.criticBest = Math.max(g.rep.criticBest, r.stars);
+    }
+    const parts: string[] = [];
+    const sameDay =
+      new Date(r.at).toDateString() === new Date().toDateString();
+    if (delta > 0) {
+      parts.push(S().replyRescued(r.stars));
+      if (old <= 2) {
+        g.rep.rescued += 1;
+        g.rep.daily.rescued += 1;
+      }
+      if (old < 5 && r.stars === 5) {
+        g.rep.fiveStar += 1;
+        if (sameDay) g.rep.daily.five += 1;
+        if (r.kind === "critic") g.rep.criticFive += 1;
+      }
+      if (old < 4 && r.stars >= 4) {
+        if (r.kind === "cat") {
+          g.rep.catGood += 1;
+          if (sameDay) g.rep.daily.catGood += 1;
+        }
+        if (r.kind === "critic" && sameDay) g.rep.daily.criticGood += 1;
+        if (r.outcome === "ate") {
+          g.rep.praiseByTier[r.tier] =
+            (g.rep.praiseByTier[r.tier] ?? 0) + 1;
+          checkSignature(g, r.tier, 50, 32);
+        }
+      }
+      if (sameDay) {
+        g.rep.daily.stars += delta;
+        if (old <= 2 && r.stars > 2) {
+          g.rep.daily.low = Math.max(0, g.rep.daily.low - 1);
+        }
+      }
+      // 升星補口碑點數差額
+      awardPoints(
+        g,
+        pointsForReview(r.stars, r.kind) - pointsForReview(old, r.kind),
+      );
+      // 挽回的客人回來再吃一次（有空位才入座）
+      if (old <= 3) {
+        const guest = r.guestId ? guestDef(r.guestId) : undefined;
+        const seated = seatReturnCustomer(
+          g,
+          guest ? guest.kind
+          : r.kind === "cat" ? "cat"
+          : r.kind === "vip" ? "vip"
+          : "normal",
+          guest ? guest.favorite : r.tier,
+          r.guestId,
+        );
+        if (seated) parts.push(S().replyReturn);
+      }
+    }
+    if (old >= 4 && kind !== "apology") {
+      const tip = Math.round(
+        (60 + 40 * old) * Math.pow(1.6, g.prestige) * (kind === "tea" ? 0.6 : 1),
+      );
+      earn(g, tip);
+      parts.push(S().replyTip(fmt(tip)));
+    }
+    if (r.guestId) {
+      const mem = ensureRegular(g, r.guestId);
+      const gain = kind === "tea" ? 2 : 3;
+      mem.affinity = Math.min(100, mem.affinity + gain);
+      parts.push(S().chatAffinityUp(gain));
+    }
+    if (parts.length === 0) parts.push(S().replyFlat);
+    g.rep.bestRepLevel = Math.max(g.rep.bestRepLevel, repLevel(g));
+    playSfx(delta > 0 ? "claim" : "click");
+    showToast(parts.join("・"));
+    saveNow();
+    bump();
+  }
+
   function openChat(guest: GuestDef) {
     playSfx("click");
     setChatGuestId(guest.id);
@@ -6989,14 +8088,17 @@ export function App() {
     bump();
   }
 
-  function doGenerateLook(pay: "tokens" | "coins") {
+  function doGenerateLook(pay: "tokens" | "coins" | "free") {
     if (!genPreview) return errToast(S().genPromptEmpty);
     if (genPreviewOwned) {
       doEquipGen(genPreviewOwned);
       return;
     }
     if (g.genLooks.length >= GEN_MAX_LOOKS) return errToast(S().genFull);
-    if (pay === "tokens") {
+    if (pay === "free") {
+      if (g.rep.freeGen <= 0) return errToast(S().genFreeHint);
+      g.rep.freeGen -= 1;
+    } else if (pay === "tokens") {
       if (g.tokens < GEN_COST_TOKENS) {
         return errToast(S().notEnough(`${GEN_COST_TOKENS} ${S().eventTokenUnit}`));
       }
@@ -7460,6 +8562,8 @@ export function App() {
   return (
     <div className="floor-checker">
       <div className="mx-auto flex h-dvh w-full max-w-[72rem] flex-col px-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pt-[env(safe-area-inset-top)]">
+        {/* 版面：直式上下排（HUD／舞台／操作列）；橫式改左右排，
+            舞台佔滿整個高度，HUD 與操作列收進右側欄，棋盤不再被擠小 */}
         <div className="flex min-h-0 flex-1 flex-col landscape:grid landscape:grid-cols-[minmax(0,1fr)_clamp(230px,34vw,340px)] landscape:grid-rows-[auto_minmax(0,1fr)] landscape:gap-x-2">
         {/* HUD */}
         <header className="mx-auto w-full max-w-[42rem] pt-1.5 landscape:col-start-2 landscape:row-start-1 landscape:mx-0 landscape:max-w-none">
@@ -7518,7 +8622,7 @@ export function App() {
                 setPanel("menu");
               }}
               className={`chunky relative flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-b from-[#2a3c66] to-[#1e2c4d] px-3 text-[13px] font-black ring-1 ring-[#f0b84a]/60 ${
-                menuBadge > 0 || rec.action === "branch" || rec.action === "staff" ? "rec-glow" : ""
+                menuBadge > 0 || rec.action === "branch" || rec.action === "staff" || rec.action === "reviews" ? "rec-glow" : ""
               }`}
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#f0b84a]" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
@@ -7608,10 +8712,10 @@ export function App() {
                   className="chunky relative flex items-center gap-1 rounded-full bg-[#24365e] px-2.5 py-1 text-[11px] font-black text-[#f0b84a] ring-1 ring-[#33477a]"
                 >
                   <span aria-hidden="true">★</span>
-                  {reviewAvg(g).toFixed(1)}
-                  {newReviews > 0 && (
+                  {reviewAvg(g).toFixed(1)} {repLevelName(repLevel(g))}
+                  {newReviews + claimableRevQuests > 0 && (
                     <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e4572e] px-0.5 text-[9px] font-black text-white">
-                      {newReviews}
+                      {newReviews + claimableRevQuests}
                     </span>
                   )}
                 </button>
@@ -7630,6 +8734,24 @@ export function App() {
                   <span className="tabular-nums opacity-90">
                     {Math.max(0, Math.ceil(g.rush.until - g.time))}s · +{fmt(g.rush.reward)}
                   </span>
+                </button>
+              )}
+              {viralActive(g) && (
+                <button
+                  type="button"
+                  aria-label={t.viralChip(
+                    Math.max(0, Math.ceil((g.rep.viralUntilTs - Date.now()) / 1000)),
+                    Math.max(0, g.served - g.rep.viralServedStart),
+                    VIRAL_NEED_SERVED,
+                  )}
+                  onClick={openReviews}
+                  className="chunky wiggle flex items-center gap-1.5 rounded-full bg-gradient-to-b from-[#ff7a4d] to-[#e4572e] px-2.5 py-1 text-[11px] font-black text-white"
+                >
+                  {t.viralChip(
+                    Math.max(0, Math.ceil((g.rep.viralUntilTs - Date.now()) / 1000)),
+                    Math.max(0, g.served - g.rep.viralServedStart),
+                    VIRAL_NEED_SERVED,
+                  )}
                 </button>
               )}
               {boostLeftMin > 0 && (
@@ -7863,6 +8985,14 @@ export function App() {
                         <circle cx="-4.3" cy="-4.3" r="1.9" fill="#e4572e" stroke="#f0b84a" strokeWidth="0.35" />
                         <text x="-4.3" y="-3.55" textAnchor="middle" fontSize="2.3" fontWeight="900" fill="#fff">
                           {t.specialTag}
+                        </text>
+                      </g>
+                    )}
+                    {!s.golden && g.rep.signature.includes(s.tier) && (
+                      <g>
+                        <circle cx="4.3" cy="-4.3" r="1.9" fill="#c98a1b" stroke="#ffd97a" strokeWidth="0.35" />
+                        <text x="4.3" y="-3.55" textAnchor="middle" fontSize={t.signatureTag.length > 1 ? 1.5 : 2.3} fontWeight="900" fill="#fff">
+                          {t.signatureTag}
                         </text>
                       </g>
                     )}
@@ -8188,7 +9318,10 @@ export function App() {
         </div>
 
         {/* 櫃檯操作列：直式一列四顆；橫式收進右欄排 2x2，靠下方便拇指按 */}
-        <nav className="mx-auto grid w-full max-w-[42rem] grid-cols-4 gap-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] landscape:col-start-2 landscape:row-start-2 landscape:mx-0 landscape:max-w-none landscape:grid-cols-2 landscape:self-end landscape:pb-[max(0.5rem,env(safe-area-inset-bottom))]" aria-label={t.navLabel}>
+        <nav
+          className="mx-auto grid w-full max-w-[42rem] grid-cols-4 gap-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] landscape:col-start-2 landscape:row-start-2 landscape:mx-0 landscape:max-w-none landscape:grid-cols-2 landscape:self-end landscape:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+          aria-label={t.navLabel}
+        >
           <button
             type="button"
             aria-label={t.addAria(rec.action === "add" ? t.recPrefix : "", fmt(aCost), g.sushi.length)}
@@ -8452,10 +9585,10 @@ export function App() {
                       "reviews",
                       t.reviewsTitle,
                       g.reviewStats.count > 0
-                        ? t.reviewsAvg(reviewAvg(g).toFixed(1), g.reviewStats.count)
+                        ? `${repLevelName(repLevel(g))}・${t.reviewsAvg(reviewAvg(g).toFixed(1), g.reviewStats.count)}・${t.repPoints(g.rep.points)}`
                         : t.reviewsEmpty,
-                      newReviews,
-                      newReviews > 0,
+                      newReviews + claimableRevQuests,
+                      newReviews + claimableRevQuests > 0,
                     ],
                     [
                       "event",
@@ -8492,7 +9625,7 @@ export function App() {
                     key={pnl}
                     type="button"
                     aria-label={label}
-                    onClick={() => setPanel(pnl)}
+                    onClick={() => (pnl === "reviews" ? openReviews() : setPanel(pnl))}
                     className={`chunky relative flex w-full items-center gap-3 rounded-2xl bg-[#24365e] px-3.5 py-3 text-left ring-1 ring-[#33477a]/60 ${
                       glow ? "rec-glow" : ""
                     }`}
@@ -8756,9 +9889,25 @@ export function App() {
                         >
                           {t.tierPrice(tier, fmt(def.value * 7))}
                         </span>
+                        {(g.rep.signature.includes(tier) ||
+                          (g.rep.praiseByTier[tier] ?? 0) > 0) && (
+                          <span className="block text-[10px] font-black leading-tight text-[#f0b84a]">
+                            {g.rep.signature.includes(tier)
+                              ? t.signatureBadge
+                              : t.signatureProgress(
+                                  g.rep.praiseByTier[tier] ?? 0,
+                                  signatureNeed(tier),
+                                )}
+                          </span>
+                        )}
                         {selected && (
                           <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#e4572e] text-[11px] font-black text-white ring-1 ring-[#f0b84a]">
                             {t.specialTag}
+                          </span>
+                        )}
+                        {g.rep.signature.includes(tier) && (
+                          <span className="absolute -left-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c98a1b] px-1 text-[10px] font-black text-white ring-1 ring-[#ffd97a]">
+                            {t.signatureTag}
                           </span>
                         )}
                       </button>
@@ -8814,6 +9963,17 @@ export function App() {
                           {t.tierPrice(tier, fmt(def.value * 7))}
                           {unlocked ? t.madeCount(count) : t.mergeUnlock}
                         </p>
+                        {(g.rep.signature.includes(tier) ||
+                          (g.rep.praiseByTier[tier] ?? 0) > 0) && (
+                          <p className="mt-0.5 text-[11px] font-black leading-snug text-[#f0b84a]">
+                            {g.rep.signature.includes(tier)
+                              ? t.signatureBadge
+                              : t.signatureProgress(
+                                  g.rep.praiseByTier[tier] ?? 0,
+                                  signatureNeed(tier),
+                                )}
+                          </p>
+                        )}
                       </div>
                     );
                   })}
@@ -9649,93 +10809,420 @@ export function App() {
               </div>
             )}
 
-            {panel === "reviews" && (
-              <div className="space-y-2">
-                <p className="text-sm font-bold leading-relaxed text-[#a3b3d6]">
-                  {t.reviewsIntro}
-                </p>
-                <div className="rounded-2xl bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] p-3 text-[#4a3419] ring-1 ring-[#f0b84a]">
-                  <p className="text-lg font-black leading-tight">
-                    {g.reviewStats.count > 0
-                      ? t.reviewsAvg(reviewAvg(g).toFixed(1), g.reviewStats.count)
-                      : t.reviewsEmpty}
+            {panel === "reviews" && (() => {
+              const lv = repLevel(g);
+              const def = REP_LEVELS[lv] as RepLevelDef;
+              const nextDef = REP_LEVELS[lv + 1] as RepLevelDef | undefined;
+              const dailyQuests = reviewDailyQuests(g.rep.daily.date);
+              const todayAvg =
+                g.rep.daily.total > 0
+                  ? (g.rep.daily.stars / g.rep.daily.total).toFixed(1)
+                  : "—";
+              const repliesLeft = Math.max(
+                0,
+                REPLY_DAILY_MAX - g.rep.daily.replies,
+              );
+              const praiseRows = TIERS.map((_, i) => i + 1)
+                .filter(
+                  (tier) =>
+                    (g.rep.praiseByTier[tier] ?? 0) > 0 ||
+                    g.rep.signature.includes(tier),
+                )
+                .sort(
+                  (a, b) =>
+                    (g.rep.praiseByTier[b] ?? 0) / signatureNeed(b) -
+                    (g.rep.praiseByTier[a] ?? 0) / signatureNeed(a),
+                )
+                .slice(0, 4);
+              const renderQuest = (q: ReviewQuestDef, standing: boolean) => {
+                const [cur, target] = q.progress(g);
+                const done = cur >= target;
+                const claimed = standing
+                  ? g.rep.questClaimed.includes(q.id)
+                  : g.rep.daily.claimed.includes(q.id);
+                const failed = !claimed && (q.failed?.(g) ?? false);
+                return (
+                  <div
+                    key={q.id}
+                    className={`flex items-center gap-3 rounded-2xl p-3 ring-1 ${
+                      done && !claimed
+                        ? "bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] text-[#4a3419] ring-[#f0b84a]"
+                        : "bg-[#24365e] ring-[#33477a]/60"
+                    } ${claimed ? "opacity-70" : ""}`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="font-black leading-tight">
+                        <span
+                          className={`mr-1.5 rounded-sm px-1.5 py-px text-[10px] font-black text-white ${
+                            standing ? "bg-[#8e6cc8]" : "bg-[#e4572e]"
+                          }`}
+                        >
+                          {standing ? t.questStandingTag : t.questDailyTag}
+                        </span>
+                        {lt(q.names)}
+                      </p>
+                      <p
+                        className={`text-xs font-bold ${done && !claimed ? "text-[#8a6d3b]" : "text-[#a3b3d6]"}`}
+                      >
+                        {t.questReward(fmt(reviewQuestReward(g, q)), q.tokens)}
+                        ・{fmt(Math.min(cur, target))} / {fmt(target)}
+                        {failed && (
+                          <span className="text-[#ff8a5c]">・{t.questFailed}</span>
+                        )}
+                      </p>
+                      <div
+                        className={`mt-1.5 h-2 overflow-hidden rounded-full ${done && !claimed ? "bg-[#e3d3a8]" : "bg-[#16213a]"}`}
+                      >
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#e8a91c] to-[#ffd97a]"
+                          style={{
+                            width: `${Math.min(100, (cur / target) * 100)}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                    {claimed ? (
+                      <span className="shrink-0 rounded-full bg-[#2bb3a3]/20 px-3 py-1.5 text-sm font-black text-[#3ec6a7]">
+                        {t.questClaimed}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        aria-label={`${lt(q.names)} ${t.questReward(fmt(reviewQuestReward(g, q)), q.tokens)}`}
+                        disabled={!done}
+                        onClick={() => doClaimReviewQuest(q, standing)}
+                        className={`chunky shrink-0 rounded-full px-3 py-1.5 text-sm font-black ${
+                          done
+                            ? "bg-[#e4572e] text-white"
+                            : "bg-[#33477a] text-[#a3b3d6]"
+                        }`}
+                      >
+                        {done
+                          ? `${t.questClaim} ${fmt(reviewQuestReward(g, q))}`
+                          : fmt(reviewQuestReward(g, q))}
+                      </button>
+                    )}
+                  </div>
+                );
+              };
+              return (
+                <div className="space-y-2">
+                  <p className="text-sm font-bold leading-relaxed text-[#a3b3d6]">
+                    {t.reviewsIntro}
                   </p>
-                  {g.reviewStats.count > 0 && (
-                    <p className="mt-0.5 text-xs font-black text-[#8a6d3b]">
-                      {t.reviewsEffect(
-                        `${reviewMult(g) >= 1 ? "+" : ""}${((reviewMult(g) - 1) * 100).toFixed(1)}`,
-                      )}
-                      {"・"}
-                      {t.reviewsPatience(
-                        `${reviewPatienceMult(g) >= 1 ? "+" : ""}${((reviewPatienceMult(g) - 1) * 100).toFixed(1)}`,
+                  {/* 口碑等級 */}
+                  <div className="rounded-2xl bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] p-3 text-[#4a3419] ring-1 ring-[#f0b84a]">
+                    <p className="text-xs font-black text-[#8a6d3b]">
+                      {t.repLevelTitle}
+                    </p>
+                    <p className="text-lg font-black leading-tight">
+                      {repLevelName(lv)}
+                      {g.reviewStats.count > 0 && (
+                        <span className="ml-2 text-sm font-black text-[#8a6d3b]">
+                          {t.reviewsAvg(
+                            reviewAvg(g).toFixed(1),
+                            g.reviewStats.count,
+                          )}
+                        </span>
                       )}
                     </p>
-                  )}
-                </div>
-                {g.reviews.map((r) => {
-                  const guest = r.guestId ? guestDef(r.guestId) : undefined;
-                  return (
-                    <div
-                      key={r.id}
-                      className="rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#33477a]/60"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black text-white"
-                          style={{
-                            background: guest
-                              ? guest.color
-                              : r.kind === "cat" ? "#e08a3c"
-                              : r.kind === "vip" ? "#c9a227"
-                              : "#33508c",
-                          }}
-                          aria-hidden="true"
-                        >
-                          {reviewName(r).slice(0, 1)}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-black leading-tight">
-                            {reviewName(r)}
-                            <span className="ml-2 text-[11px] font-bold text-[#f0b84a]">
-                              {r.kind === "vip" ? t.whoVip
-                                : r.kind === "critic" ? t.whoCritic
-                                : r.kind === "regular" ? t.whoRegular
-                                : r.kind === "cat" ? t.whoCat
-                                : t.whoGuest}
-                            </span>
-                          </p>
-                          <p className="text-[11px] font-bold text-[#a3b3d6]">
-                            {r.outcome === "ate" ? t.reviewAte(tierName(r.tier)) : t.reviewLeft(tierName(r.tier))}
-                            {"・"}
-                            {new Date(r.at).toLocaleDateString(lang)}
-                          </p>
-                        </div>
-                        <span
-                          className="shrink-0 text-sm font-black tracking-tight text-[#f0b84a]"
-                          aria-label={`★${r.stars}`}
-                        >
-                          {"★".repeat(r.stars)}
-                          <span className="text-[#33477a]">{"★".repeat(5 - r.stars)}</span>
-                        </span>
-                      </div>
-                      <p className="mt-1.5 text-sm font-bold leading-relaxed text-[#dbe6ff]">
-                        {reviewText(r)}
+                    {g.reviewStats.count === 0 && (
+                      <p className="mt-0.5 text-xs font-black text-[#8a6d3b]">
+                        {t.reviewsEmpty}
                       </p>
-                      {guest && (
-                        <button
-                          type="button"
-                          aria-label={t.chatTitle(lt(guest.names))}
-                          onClick={() => openChat(guest)}
-                          className="chunky mt-2 rounded-full bg-[#2a3c66] px-3.5 py-1 text-xs font-black ring-1 ring-[#f0b84a]/60"
-                        >
-                          {t.chatBtn}
-                        </button>
-                      )}
+                    )}
+                    {g.reviewStats.count > 0 && (
+                      <p className="mt-0.5 text-xs font-black text-[#8a6d3b]">
+                        {t.reviewsEffect(
+                          `${reviewMult(g) >= 1 ? "+" : ""}${((reviewMult(g) - 1) * 100).toFixed(1)}`,
+                        )}
+                        ・
+                        {t.reviewsPatience(
+                          `${reviewPatienceMult(g) >= 1 ? "+" : ""}${((reviewPatienceMult(g) - 1) * 100).toFixed(1)}`,
+                        )}
+                        ・
+                        {t.repVipCritic(
+                          (def.vip * 100).toFixed(1),
+                          (def.critic * 100).toFixed(1),
+                        )}
+                      </p>
+                    )}
+                    {nextDef ? (
+                      <>
+                        <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#e3d3a8]">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-[#e8a91c] to-[#ffd97a]"
+                            style={{
+                              width: `${Math.min(100, (g.reviewStats.count / nextDef.minCount) * 100)}%`,
+                            }}
+                          />
+                        </div>
+                        <p className="mt-1 text-[11px] font-black text-[#8a6d3b]">
+                          {t.repNext(
+                            nextDef.minCount,
+                            nextDef.minAvg.toFixed(1),
+                            repLevelName(lv + 1),
+                          )}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="mt-1 text-[11px] font-black text-[#8a6d3b]">
+                        {t.repMaxLevel}
+                      </p>
+                    )}
+                  </div>
+                  {/* 爆紅進行中 */}
+                  {viralActive(g) && (
+                    <div className="rounded-2xl bg-gradient-to-b from-[#ff7a4d] to-[#e4572e] p-3 text-white ring-1 ring-[#ffb59a]/70">
+                      <p className="font-black leading-tight">{t.viralTitle}</p>
+                      <p className="mt-0.5 text-xs font-bold leading-relaxed text-white/90">
+                        {t.viralDesc(
+                          Math.max(
+                            0,
+                            Math.ceil((g.rep.viralUntilTs - Date.now()) / 1000),
+                          ),
+                          VIRAL_NEED_SERVED,
+                        )}
+                      </p>
+                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/25">
+                        <div
+                          className="h-full rounded-full bg-[#ffd97a]"
+                          style={{
+                            width: `${Math.min(100, (Math.max(0, g.served - g.rep.viralServedStart) / VIRAL_NEED_SERVED) * 100)}%`,
+                          }}
+                        />
+                      </div>
+                      <p className="mt-1 text-[11px] font-black">
+                        {t.viralChip(
+                          Math.max(
+                            0,
+                            Math.ceil((g.rep.viralUntilTs - Date.now()) / 1000),
+                          ),
+                          Math.max(0, g.served - g.rep.viralServedStart),
+                          VIRAL_NEED_SERVED,
+                        )}
+                      </p>
                     </div>
-                  );
-                })}
-              </div>
-            )}
+                  )}
+                  {/* 口碑點數兌換 */}
+                  <div className="rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#33477a]/60">
+                    <p className="font-black leading-tight text-[#f0b84a]">
+                      {t.repPoints(g.rep.points)}
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#a3b3d6]">
+                      {t.repPointsDesc}
+                    </p>
+                    <div className="mt-2 grid grid-cols-3 gap-1.5">
+                      {(
+                        [
+                          ["tokens", t.exchangeTokens(POINT_COST_TOKENS, POINT_GAIN_TOKENS), POINT_COST_TOKENS],
+                          ["boost", t.exchangeBoost(POINT_COST_BOOST), POINT_COST_BOOST],
+                          ["gen", t.exchangeGen(POINT_COST_GEN), POINT_COST_GEN],
+                        ] as ["tokens" | "boost" | "gen", string, number][]
+                      ).map(([kind, label, cost]) => (
+                        <button
+                          key={kind}
+                          type="button"
+                          aria-label={label}
+                          onClick={() => doExchangePoints(kind)}
+                          className={`chunky rounded-xl px-2 py-2 text-xs font-black leading-tight ${
+                            g.rep.points >= cost
+                              ? "bg-gradient-to-b from-[#ffd97a] to-[#f0b84a] text-[#4a3419]"
+                              : "bg-[#33477a] text-[#a3b3d6]"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {/* 評語任務 */}
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pt-1">
+                    <p className="font-black">{t.reviewQuestsTitle}</p>
+                    <p className="text-[11px] font-bold text-[#a3b3d6]">
+                      {t.todayReviewStats(
+                        g.rep.daily.total,
+                        todayAvg,
+                        g.rep.daily.five,
+                      )}
+                    </p>
+                  </div>
+                  {dailyQuests.map((q) => renderQuest(q, false))}
+                  {REVIEW_STANDING_QUESTS.map((q) => renderQuest(q, true))}
+                  {/* 招牌菜認證 */}
+                  <div className="rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#33477a]/60">
+                    <p className="font-black leading-tight">{t.signatureTitle}</p>
+                    <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#a3b3d6]">
+                      {t.signatureDesc}
+                    </p>
+                    {praiseRows.length === 0 ? (
+                      <p className="mt-2 text-xs font-bold text-[#a3b3d6]">
+                        {t.signatureNone}
+                      </p>
+                    ) : (
+                      <div className="mt-2 space-y-1.5">
+                        {praiseRows.map((tier) => {
+                          const praise = g.rep.praiseByTier[tier] ?? 0;
+                          const need = signatureNeed(tier);
+                          const certified = g.rep.signature.includes(tier);
+                          return (
+                            <div key={tier} className="flex items-center gap-2">
+                              <svg
+                                viewBox="-8 -8 16 16"
+                                className="h-9 w-9 shrink-0"
+                                aria-hidden="true"
+                              >
+                                <SushiShape tier={tier} />
+                              </svg>
+                              <div className="min-w-0 flex-1">
+                                <p className="flex flex-wrap items-center gap-1.5 text-sm font-black leading-tight">
+                                  {tierName(tier)}
+                                  {certified && (
+                                    <span className="rounded-full bg-[#c98a1b] px-2 py-px text-[10px] font-black text-white">
+                                      {t.signatureBadge}
+                                    </span>
+                                  )}
+                                  <span className="text-[11px] font-bold text-[#a3b3d6]">
+                                    {t.signatureProgress(
+                                      Math.min(praise, need),
+                                      need,
+                                    )}
+                                  </span>
+                                </p>
+                                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#16213a]">
+                                  <div
+                                    className="h-full rounded-full bg-gradient-to-r from-[#c98a1b] to-[#ffd97a]"
+                                    style={{
+                                      width: `${Math.min(100, (praise / need) * 100)}%`,
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                  <p className="pt-1 text-[11px] font-bold text-[#a3b3d6]">
+                    {t.replyLeft(repliesLeft, REPLY_DAILY_MAX)}
+                  </p>
+                  {/* 點評卡 + 回覆 */}
+                  {g.reviews.map((r) => {
+                    const guest = r.guestId ? guestDef(r.guestId) : undefined;
+                    return (
+                      <div
+                        key={r.id}
+                        className="rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#33477a]/60"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black text-white"
+                            style={{
+                              background: guest
+                                ? guest.color
+                                : r.kind === "cat" ? "#e08a3c"
+                                : r.kind === "vip" ? "#c9a227"
+                                : "#33508c",
+                            }}
+                            aria-hidden="true"
+                          >
+                            {reviewName(r).slice(0, 1)}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-black leading-tight">
+                              {reviewName(r)}
+                              <span className="ml-2 text-[11px] font-bold text-[#f0b84a]">
+                                {r.kind === "vip" ? t.whoVip
+                                  : r.kind === "critic" ? t.whoCritic
+                                  : r.kind === "regular" ? t.whoRegular
+                                  : r.kind === "cat" ? t.whoCat
+                                  : t.whoGuest}
+                              </span>
+                              {r.viral && (
+                                <span className="ml-1.5 rounded-full bg-[#e4572e] px-1.5 py-px text-[10px] font-black text-white">
+                                  {t.viralBadge}
+                                </span>
+                              )}
+                              {(r.replyDelta ?? 0) > 0 && (
+                                <span className="ml-1.5 rounded-full bg-[#2bb3a3] px-1.5 py-px text-[10px] font-black text-white">
+                                  +{r.replyDelta}★
+                                </span>
+                              )}
+                            </p>
+                            <p className="text-[11px] font-bold text-[#a3b3d6]">
+                              {r.outcome === "ate" ? t.reviewAte(tierName(r.tier)) : t.reviewLeft(tierName(r.tier))}
+                              ・
+                              {new Date(r.at).toLocaleDateString(lang)}
+                            </p>
+                          </div>
+                          <span
+                            className="shrink-0 text-sm font-black tracking-tight text-[#f0b84a]"
+                            aria-label={`★${r.stars}`}
+                          >
+                            {"★".repeat(r.stars)}
+                            <span className="text-[#33477a]">{"★".repeat(5 - r.stars)}</span>
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-sm font-bold leading-relaxed text-[#dbe6ff]">
+                          {reviewText(r)}
+                        </p>
+                        {r.replyKind ? (
+                          <div className="mt-2 space-y-1.5">
+                            <p className="ml-6 rounded-2xl rounded-br-md bg-gradient-to-b from-[#ff7a4d] to-[#e4572e] px-3 py-2 text-[13px] font-bold leading-relaxed text-white">
+                              {replyBossText(r)}
+                            </p>
+                            <p className="mr-6 rounded-2xl rounded-bl-md bg-[#2a3c66] px-3 py-2 text-[13px] font-bold leading-relaxed text-[#f2ead9] ring-1 ring-[#33477a]/70">
+                              {replyGuestText(r)}
+                            </p>
+                          </div>
+                        ) : repliesLeft > 0 ? (
+                          <div className="mt-2 grid grid-cols-3 gap-1.5">
+                            {(
+                              [
+                                ["apology", t.replyApology],
+                                ["thanks", t.replyThanks],
+                                ["tea", t.replyTea],
+                              ] as [ReviewReplyKind, string][]
+                            ).map(([kind, label]) => {
+                              const cost = replyCost(kind);
+                              return (
+                                <button
+                                  key={kind}
+                                  type="button"
+                                  aria-label={`${label} ${cost > 0 ? t.replyCost(fmt(cost)) : t.replyFree}`}
+                                  onClick={() => doReplyReview(r, kind)}
+                                  className={`chunky rounded-xl px-1.5 py-1.5 text-xs font-black leading-tight ring-1 ${
+                                    cost === 0 || g.coins >= cost
+                                      ? "bg-[#2a3c66] ring-[#f0b84a]/60"
+                                      : "bg-[#33477a] text-[#a3b3d6] ring-transparent"
+                                  }`}
+                                >
+                                  {label}
+                                  <span className="block text-[10px] font-bold opacity-80">
+                                    {cost > 0 ? t.replyCost(fmt(cost)) : t.replyFree}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : null}
+                        {guest && (
+                          <button
+                            type="button"
+                            aria-label={t.chatTitle(lt(guest.names))}
+                            onClick={() => openChat(guest)}
+                            className="chunky mt-2 rounded-full bg-[#2a3c66] px-3.5 py-1 text-xs font-black ring-1 ring-[#f0b84a]/60"
+                          >
+                            {t.chatBtn}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
 
             {panel === "chat" && chatGuestId && guestDef(chatGuestId) && (() => {
               const guest = guestDef(chatGuestId) as GuestDef;
@@ -9857,6 +11344,10 @@ export function App() {
               <div className="space-y-3">
                 <p className="text-sm font-bold leading-relaxed text-[#a3b3d6]">
                   {t.genIntro}
+                </p>
+                <p className="text-xs font-bold text-[#f0b84a]">
+                  {t.genFreeHint}
+                  {g.rep.freeGen > 0 && <>・{t.genFreeSave(g.rep.freeGen)}</>}
                 </p>
                 <div>
                   <p className="mb-1.5 text-[13px] font-black text-[#f0b84a]">{t.genSlotHint}</p>
@@ -9991,7 +11482,18 @@ export function App() {
                         {t.genAlreadyOwned}
                       </button>
                     ) : (
-                      <div className="mt-3 grid grid-cols-2 gap-2">
+                      <div className="mt-3 space-y-2">
+                        {g.rep.freeGen > 0 && (
+                          <button
+                            type="button"
+                            aria-label={t.genFreeSave(g.rep.freeGen)}
+                            onClick={() => doGenerateLook("free")}
+                            className="chunky w-full rounded-full bg-gradient-to-b from-[#2fae9c] to-[#1e7d6f] py-2.5 text-sm font-black text-white"
+                          >
+                            {t.genFreeSave(g.rep.freeGen)}
+                          </button>
+                        )}
+                        <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button"
                           aria-label={t.genSaveTokens(GEN_COST_TOKENS)}
@@ -10016,6 +11518,7 @@ export function App() {
                         >
                           {t.genSaveCoins(fmt(genCostCoins(g.prestige)))}
                         </button>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -10121,7 +11624,7 @@ export function App() {
                       <div className="min-w-0 flex-1">
                         <p className="font-black leading-tight">{lt(a.names)}</p>
                         <p className={`text-xs font-bold leading-snug ${done && !claimed ? "text-[#8a6d3b]" : "text-[#a3b3d6]"}`}>
-                          {lt(a.descs)}・{t.achProgress(fmt(cur), fmt(target))}
+                          {lt(a.descs)}・{t.questReward(fmt(a.reward), a.tokens ?? 0)}・{t.achProgress(fmt(cur), fmt(target))}
                         </p>
                         <div className={`mt-1.5 h-2 overflow-hidden rounded-full ${done && !claimed ? "bg-[#e3d3a8]" : "bg-[#16213a]"}`}>
                           <div
@@ -10137,7 +11640,7 @@ export function App() {
                       ) : (
                         <button
                           type="button"
-                          aria-label={`${lt(a.names)} ${t.achReward(fmt(a.reward))}`}
+                          aria-label={`${lt(a.names)} ${t.questReward(fmt(a.reward), a.tokens ?? 0)}`}
                           disabled={!done}
                           onClick={() => doClaimAchievement(a)}
                           className={`chunky shrink-0 rounded-full px-3 py-1.5 text-sm font-black ${

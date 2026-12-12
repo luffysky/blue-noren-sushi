@@ -1,0 +1,5684 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  gateCoinImg,
+  gateFreshImg,
+  gateMergeImg,
+  gateSpeedImg,
+} from "./gateImages";
+import {
+  getAudioPrefs,
+  playSfx,
+  setAudioPrefs,
+  unlockAudio,
+  type AudioPrefs,
+} from "./audio";
+
+/* ============================== 資料定義 ============================== */
+
+type GateType = "coin" | "speed" | "fresh" | "merge";
+
+/* ============================== 語言 ============================== */
+
+type Lang = "zh-TW" | "zh-CN" | "en" | "ja" | "ko";
+const LANGS: { id: Lang; label: string; short: string }[] = [
+  { id: "zh-TW", label: "繁體中文", short: "繁" },
+  { id: "zh-CN", label: "简体中文", short: "简" },
+  { id: "en", label: "English", short: "EN" },
+  { id: "ja", label: "日本語", short: "日" },
+  { id: "ko", label: "한국어", short: "한" },
+];
+const isLang = (v: unknown): v is Lang =>
+  v === "zh-TW" || v === "zh-CN" || v === "en" || v === "ja" || v === "ko";
+/* 目前語言（引擎的浮字/建議也讀它）；React state 同步更新並存檔 */
+let LANG: Lang = "zh-TW";
+try {
+  const stored = localStorage.getItem("ao-noren-lang");
+  if (isLang(stored)) LANG = stored;
+} catch {
+  /* 存取不到就用預設 */
+}
+type LText = Record<Lang, string>;
+const lt = (t: LText) => t[LANG];
+
+interface TierDef {
+  names: LText;
+  topping: string;
+  topping2: string;
+  accent: string;
+  value: number;
+}
+
+const TIERS: TierDef[] = [
+  { names: { "zh-TW": "玉子燒", "zh-CN": "玉子烧", en: "Tamago", ja: "玉子", ko: "계란말이" }, topping: "#ffd93c", topping2: "#f5b921", accent: "#3a3a3a", value: 6 },
+  { names: { "zh-TW": "豆皮稻荷", "zh-CN": "豆皮稻荷", en: "Inari", ja: "いなり", ko: "유부초밥" }, topping: "#d9a05b", topping2: "#b57a35", accent: "#8a5a24", value: 14 },
+  { names: { "zh-TW": "鮭魚", "zh-CN": "三文鱼", en: "Salmon", ja: "サーモン", ko: "연어" }, topping: "#ff9a66", topping2: "#f9733c", accent: "#ffd9c4", value: 32 },
+  { names: { "zh-TW": "鮪魚", "zh-CN": "金枪鱼", en: "Tuna", ja: "マグロ", ko: "참치" }, topping: "#ff7d7d", topping2: "#e84a5f", accent: "#ff9db0", value: 72 },
+  { names: { "zh-TW": "鰻魚", "zh-CN": "鳗鱼", en: "Eel", ja: "うなぎ", ko: "장어" }, topping: "#9a6a42", topping2: "#6f4525", accent: "#e0aa6e", value: 160 },
+  { names: { "zh-TW": "鮭魚卵", "zh-CN": "三文鱼籽", en: "Ikura", ja: "いくら", ko: "연어알" }, topping: "#ff7a29", topping2: "#e85d0c", accent: "#ffb37a", value: 360 },
+  { names: { "zh-TW": "甜蝦", "zh-CN": "甜虾", en: "Sweet Shrimp", ja: "甘エビ", ko: "단새우" }, topping: "#ffc2d1", topping2: "#ff8fab", accent: "#ff7d9c", value: 800 },
+  { names: { "zh-TW": "海膽", "zh-CN": "海胆", en: "Uni", ja: "うに", ko: "성게알" }, topping: "#f5a623", topping2: "#d9820a", accent: "#2f4f3e", value: 1800 },
+  { names: { "zh-TW": "大腹", "zh-CN": "大腹", en: "Otoro", ja: "大トロ", ko: "오도로" }, topping: "#ffd0da", topping2: "#ff9db4", accent: "#ffffff", value: 4200 },
+];
+const MAX_TIER = TIERS.length;
+const tierDef = (tier: number): TierDef =>
+  TIERS[Math.min(MAX_TIER, Math.max(1, tier)) - 1] ?? (TIERS[0] as TierDef);
+const tierName = (tier: number) => lt(tierDef(tier).names);
+
+const GATE_DEFS: Record<
+  GateType,
+  {
+    names: LText;
+    color: string;
+    light: string;
+    dark: string;
+    desc: Record<Lang, (lv: number) => string>;
+  }
+> = {
+  coin: {
+    names: { "zh-TW": "收銀站", "zh-CN": "收银站", en: "Cashier", ja: "レジ", ko: "계산대" },
+    color: "#f0b84a",
+    light: "#ffd97a",
+    dark: "#b97f14",
+    desc: {
+      "zh-TW": (lv) => `盤子經過時入帳，約售價的 ${Math.round(65 * (1 + 0.75 * (lv - 1)))}%`,
+      "zh-CN": (lv) => `盘子经过时入账，约售价的 ${Math.round(65 * (1 + 0.75 * (lv - 1)))}%`,
+      en: (lv) => `Pays out when a plate passes, about ${Math.round(65 * (1 + 0.75 * (lv - 1)))}% of its price`,
+      ja: (lv) => `皿が通るたびに売値の約${Math.round(65 * (1 + 0.75 * (lv - 1)))}%を入金`,
+      ko: (lv) => `접시가 지날 때마다 판매가의 약 ${Math.round(65 * (1 + 0.75 * (lv - 1)))}% 입금`,
+    },
+  },
+  speed: {
+    names: { "zh-TW": "急行站", "zh-CN": "急行站", en: "Express", ja: "急行", ko: "급행" },
+    color: "#2fae9c",
+    light: "#5fd3bf",
+    dark: "#1e7d6f",
+    desc: {
+      "zh-TW": (lv) => `盤子經過後急行加速 ${(1.8 + 0.4 * lv).toFixed(1)} 倍，持續 ${3 + lv} 秒`,
+      "zh-CN": (lv) => `盘子经过后急行加速 ${(1.8 + 0.4 * lv).toFixed(1)} 倍，持续 ${3 + lv} 秒`,
+      en: (lv) => `Speeds plates up ${(1.8 + 0.4 * lv).toFixed(1)}x for ${3 + lv} seconds`,
+      ja: (lv) => `皿を${(1.8 + 0.4 * lv).toFixed(1)}倍速に、${3 + lv}秒間`,
+      ko: (lv) => `접시를 ${(1.8 + 0.4 * lv).toFixed(1)}배속으로 ${3 + lv}초간 가속`,
+    },
+  },
+  fresh: {
+    names: { "zh-TW": "冷藏站", "zh-CN": "冷藏站", en: "Chiller", ja: "冷蔵", ko: "냉장" },
+    color: "#5aa9e6",
+    light: "#93c9f5",
+    dark: "#3574ad",
+    desc: {
+      "zh-TW": (lv) => `盤子經過時回復 ${45 + 15 * lv} 點新鮮度；本來就很新鮮的話，客人還會給小費`,
+      "zh-CN": (lv) => `盘子经过时回复 ${45 + 15 * lv} 点新鲜度；本来就很新鲜的话，客人还会给小费`,
+      en: (lv) => `Restores ${45 + 15 * lv} freshness; plates that are already fresh earn a tip`,
+      ja: (lv) => `鮮度を${45 + 15 * lv}回復。もともと新鮮ならチップももらえる`,
+      ko: (lv) => `신선도 ${45 + 15 * lv} 회복. 이미 신선하면 팁도 받습니다`,
+    },
+  },
+  merge: {
+    names: { "zh-TW": "主廚站", "zh-CN": "主厨站", en: "Chef", ja: "職人", ko: "셰프" },
+    color: "#e4572e",
+    light: "#ff8a5c",
+    dark: "#b23c1a",
+    desc: {
+      "zh-TW": (lv) => `盤子經過時有 ${Math.min(75, 20 + 8 * lv)}% 機率與另一貫同級拼成更高級`,
+      "zh-CN": (lv) => `盘子经过时有 ${Math.min(75, 20 + 8 * lv)}% 机率与另一贯同级拼成更高级`,
+      en: (lv) => `${Math.min(75, 20 + 8 * lv)}% chance to merge a plate with a same-tier partner`,
+      ja: (lv) => `${Math.min(75, 20 + 8 * lv)}%の確率で同じ級の皿と合体して昇級`,
+      ko: (lv) => `${Math.min(75, 20 + 8 * lv)}% 확률로 같은 등급 접시와 합쳐 승급`,
+    },
+  },
+};
+const GATE_TYPES: GateType[] = ["coin", "speed", "fresh", "merge"];
+const gateName = (type: GateType) => lt(GATE_DEFS[type].names);
+/* 站點用圖片表示（不用文字/圖示/emoji）：收銀機、急行列車、冷藏櫃、主廚工作台 */
+const GATE_IMAGES: Record<GateType, string> = {
+  coin: gateCoinImg,
+  speed: gateSpeedImg,
+  fresh: gateFreshImg,
+  merge: gateMergeImg,
+};
+const gateDesc = (type: GateType, lv: number) => GATE_DEFS[type].desc[LANG](lv);
+
+interface BranchDef {
+  names: LText;
+  shape: ShapeKind;
+  cost: number;
+  traits: LText;
+}
+type ShapeKind = "rect" | "oval" | "u" | "hex" | "fig8";
+const BRANCHES: BranchDef[] = [
+  {
+    names: { "zh-TW": "本店・長方形", "zh-CN": "本店・长方形", en: "Main Shop · Rectangle", ja: "本店・長方形", ko: "본점・직사각형" },
+    shape: "rect", cost: 0,
+    traits: { "zh-TW": "均衡的起點，座位多、路線穩。", "zh-CN": "均衡的起点，座位多、路线稳。", en: "A balanced start with plenty of seats.", ja: "バランスの良い出発点。席が多く安定。", ko: "균형 잡힌 시작점. 좌석이 많고 안정적입니다." },
+  },
+  {
+    names: { "zh-TW": "二號店・橢圓形", "zh-CN": "二号店・椭圆形", en: "Shop 2 · Oval", ja: "2号店・楕円形", ko: "2호점・타원형" },
+    shape: "oval", cost: 1500,
+    traits: { "zh-TW": "圈小轉得快，壽司很快回到客人面前。", "zh-CN": "圈小转得快，寿司很快回到客人面前。", en: "A tight loop brings sushi back to guests quickly.", ja: "小回りで、寿司がすぐ客の前へ戻る。", ko: "작은 원이라 초밥이 금방 손님 앞으로 돌아옵니다." },
+  },
+  {
+    names: { "zh-TW": "三號店・U 型", "zh-CN": "三号店・U 型", en: "Shop 3 · U Shape", ja: "3号店・U字型", ko: "3호점・U자형" },
+    shape: "u", cost: 12000,
+    traits: { "zh-TW": "路線最長，經過站點的機會多，但要顧新鮮度。", "zh-CN": "路线最长，经过站点的机会多，但要顾新鲜度。", en: "The longest route: more station hits, more freshness to watch.", ja: "最長のルート。駅に当たる機会が多いが鮮度管理が必要。", ko: "가장 긴 코스. 스테이션을 자주 지나지만 신선도 관리가 필요합니다." },
+  },
+  {
+    names: { "zh-TW": "四號店・六邊形", "zh-CN": "四号店・六边形", en: "Shop 4 · Hexagon", ja: "4号店・六角形", ko: "4호점・육각형" },
+    shape: "hex", cost: 70000,
+    traits: { "zh-TW": "六個轉角都好放站點，客人分布均勻。", "zh-CN": "六个转角都好放站点，客人分布均匀。", en: "Six corners made for stations, guests spread evenly.", ja: "六つの角が駅向き。客の分布も均等。", ko: "여섯 모서리가 스테이션에 좋고 손님 분포도 고릅니다." },
+  },
+  {
+    names: { "zh-TW": "五號店・8 字型", "zh-CN": "五号店・8 字型", en: "Shop 5 · Figure-8", ja: "5号店・8の字型", ko: "5호점・8자형" },
+    shape: "fig8", cost: 350000,
+    traits: { "zh-TW": "中央交會點的站點每圈會觸發兩次，策略核心。", "zh-CN": "中央交会点的站点每圈会触发两次，策略核心。", en: "The center crossing triggers twice per lap — the strategic core.", ja: "中央の交差点は1周で2回発動。戦略の要。", ko: "중앙 교차점은 한 바퀴에 두 번 발동하는 전략의 핵심입니다." },
+  },
+];
+const branchName = (idx: number) => lt((BRANCHES[idx] as BranchDef).names);
+const branchTrait = (idx: number) => lt((BRANCHES[idx] as BranchDef).traits);
+
+const SETS: { names: LText; tiers: number[]; bonus: number }[] = [
+  { names: { "zh-TW": "經典三貫", "zh-CN": "经典三贯", en: "Classic Trio", ja: "定番三貫", ko: "클래식 3종" }, tiers: [1, 2, 3], bonus: 0.1 },
+  { names: { "zh-TW": "海味三貫", "zh-CN": "海味三贯", en: "Ocean Trio", ja: "海の幸三貫", ko: "바다 3종" }, tiers: [4, 5, 6], bonus: 0.2 },
+  { names: { "zh-TW": "極上三貫", "zh-CN": "极上三贯", en: "Supreme Trio", ja: "極上三貫", ko: "최상급 3종" }, tiers: [7, 8, 9], bonus: 0.35 },
+];
+const setName = (idx: number) => lt((SETS[idx] as (typeof SETS)[number]).names);
+
+
+/* ============================== 季節活動 / 稀有客人 / 每日任務 / 外觀 ============================== */
+
+interface EventDef { id: string; names: LText; descs: LText; color: string }
+const EVENTS: EventDef[] = [
+  { id: "onsen", color: "#5aa9e6",
+    names: { "zh-TW": "冬日溫泉祭", "zh-CN": "冬日温泉祭", en: "Winter Onsen Festival", ja: "冬の温泉祭", ko: "겨울 온천 축제" },
+    descs: { "zh-TW": "連擊維持時間變長，慢慢吃也沒關係。", "zh-CN": "连击维持时间变长，慢慢吃也没关系。", en: "Combos last longer — take your time.", ja: "コンボの持続時間が長くなります。", ko: "콤보 유지 시간이 길어집니다." } },
+  { id: "catfest", color: "#e08a3c",
+    names: { "zh-TW": "貓咪祭", "zh-CN": "猫咪祭", en: "Cat Festival", ja: "猫祭り", ko: "고양이 축제" },
+    descs: { "zh-TW": "貓客人變多，小費也更大方。", "zh-CN": "猫客人变多，小费也更大方。", en: "More cat guests, and they tip better.", ja: "猫客が増えて、チップも弾みます。", ko: "고양이 손님이 늘고 팁도 후해집니다." } },
+  { id: "sakura", color: "#d96a8a",
+    names: { "zh-TW": "櫻花季", "zh-CN": "樱花季", en: "Sakura Season", ja: "桜の季節", ko: "벚꽃 시즌" },
+    descs: { "zh-TW": "春風保鮮，壽司不新鮮的速度變慢。", "zh-CN": "春风保鲜，寿司不新鲜的速度变慢。", en: "Spring breeze keeps sushi fresh longer.", ja: "春風で鮮度が落ちにくくなります。", ko: "봄바람에 신선도가 천천히 떨어집니다." } },
+  { id: "summer", color: "#2fae9c",
+    names: { "zh-TW": "夏日祭", "zh-CN": "夏日祭", en: "Summer Festival", ja: "夏祭り", ko: "여름 축제" },
+    descs: { "zh-TW": "祭典氣氛好，客人耐心變長。", "zh-CN": "祭典气氛好，客人耐心变长。", en: "Festival mood: guests wait longer.", ja: "祭りの雰囲気で客の忍耐が長くなります。", ko: "축제 분위기에 손님 인내심이 길어집니다." } },
+  { id: "autumn", color: "#c96a2e",
+    names: { "zh-TW": "秋味祭", "zh-CN": "秋味祭", en: "Autumn Flavors", ja: "秋の味覚祭", ko: "가을 맛 축제" },
+    descs: { "zh-TW": "高級壽司（Tier 5 以上）售價 +50%。", "zh-CN": "高级寿司（Tier 5 以上）售价 +50%。", en: "Premium sushi (Tier 5+) sells for +50%.", ja: "高級寿司（Tier 5以上）が +50%。", ko: "고급 초밥(Tier 5 이상) 가격 +50%." } },
+  { id: "star", color: "#8e6cc8",
+    names: { "zh-TW": "星空祭", "zh-CN": "星空祭", en: "Starlight Festival", ja: "星空祭", ko: "별빛 축제" },
+    descs: { "zh-TW": "收銀站入帳 +30%，活動代幣有機會雙倍。", "zh-CN": "收银站入账 +30%，活动代币有机会双倍。", en: "Cashier stations pay +30%; event tokens can double.", ja: "レジの入金 +30%、イベントコインが倍になることも。", ko: "계산대 입금 +30%, 이벤트 토큰이 두 배가 될 수도 있습니다." } },
+];
+const currentEvent = (): EventDef =>
+  EVENTS[(new Date().getMonth()) % EVENTS.length] as EventDef;
+const eventName = () => lt(currentEvent().names);
+
+interface GuestDef {
+  id: string; kind: "critic" | "regular"; favorite: number; color: string;
+  names: LText; stories: LText;
+}
+const GUESTS: GuestDef[] = [
+  { id: "critic", kind: "critic", favorite: 9, color: "#5b3a8e",
+    names: { "zh-TW": "美食評論家・阿岑", "zh-CN": "美食评论家・阿岑", en: "Food Critic Cen", ja: "美食評論家・岑さん", ko: "미식 평론가 천" },
+    stories: { "zh-TW": "她寫專欄從不留情面，卻在這裡吃完大腹後默默續了一貫。招待好她，小費與代幣都豐厚。", "zh-CN": "她写专栏从不留情面，却在这里吃完大腹后默默续了一贯。招待好她，小费与代币都丰厚。", en: "Her column spares no one, yet here she quietly orders a second otoro. Serve her well for rich tips and tokens.", ja: "辛口コラムで知られる彼女が、ここでは黙って大トロをおかわり。チップもコインも弾みます。", ko: "칼럼에서는 가차 없지만 여기서는 조용히 오도로를 한 접시 더 주문합니다. 팁과 토큰이 후합니다." } },
+  { id: "grandma", kind: "regular", favorite: 3, color: "#d96a8a",
+    names: { "zh-TW": "巷口阿婆", "zh-CN": "巷口阿婆", en: "Granny from the Alley", ja: "路地のおばあちゃん", ko: "골목 할머니" },
+    stories: { "zh-TW": "每天散步經過都要坐一下，說鮭魚的顏色像她年輕時的圍巾。", "zh-CN": "每天散步经过都要坐一下，说三文鱼的颜色像她年轻时的围巾。", en: "She stops by on her daily walk; the salmon reminds her of a scarf from her youth.", ja: "毎日の散歩で必ず立ち寄り、サーモンの色が若い頃のスカーフに似ていると言います。", ko: "매일 산책길에 들러 연어 색이 젊을 때 스카프 같다고 합니다." } },
+  { id: "student", kind: "regular", favorite: 2, color: "#2fae9c",
+    names: { "zh-TW": "夜讀學生小葵", "zh-CN": "夜读学生小葵", en: "Night-owl Student Aoi", ja: "夜更かし学生あおい", ko: "밤샘 학생 아오이" },
+    stories: { "zh-TW": "考試前夜的固定座位，豆皮稻荷是她的幸運物，吃完就覺得能過。", "zh-CN": "考试前夜的固定座位，豆皮稻荷是她的幸运物，吃完就觉得能过。", en: "Her pre-exam seat. Inari is her lucky charm — after one, she feels she will pass.", ja: "試験前夜の定位置。いなりは幸運のお守りで、食べると受かる気がするそうです。", ko: "시험 전날 고정석. 유부초밥은 행운의 부적이라 먹고 나면 붙을 것 같다고 합니다." } },
+  { id: "fisherman", kind: "regular", favorite: 6, color: "#3574ad",
+    names: { "zh-TW": "老漁夫海叔", "zh-CN": "老渔夫海叔", en: "Old Fisherman Kai", ja: "老漁師の海さん", ko: "늙은 어부 해 아저씨" },
+    stories: { "zh-TW": "年輕時在海上討生活，只認鮭魚卵的亮度，說那是清晨海面的顏色。", "zh-CN": "年轻时在海上讨生活，只认三文鱼籽的亮度，说那是清晨海面的颜色。", en: "He spent his youth at sea and judges ikura by its shine — the color of dawn on water.", ja: "若い頃は海で暮らし、いくらの輝きだけは譲らない。夜明けの海の色だそうです。", ko: "젊은 시절 바다에서 살았고 연어알의 빛깔만은 양보하지 않습니다. 새벽 바다 색이라고 합니다." } },
+  { id: "catboss", kind: "regular", favorite: 4, color: "#e08a3c",
+    names: { "zh-TW": "招財貓店長", "zh-CN": "招财猫店长", en: "Lucky Cat Manager", ja: "招き猫店長", ko: "복고양이 점장" },
+    stories: { "zh-TW": "沒人知道牠什麼時候來的，只知道牠坐過的座位，那天生意特別好。", "zh-CN": "没人知道它什么时候来的，只知道它坐过的座位，那天生意特别好。", en: "Nobody knows when it arrived, but whichever seat it takes, business booms that day.", ja: "いつ来たのか誰も知らない。座った席の日は、なぜか商売繁盛。", ko: "언제 왔는지 아무도 모르지만, 앉은 자리 그날은 장사가 잘됩니다." } },
+];
+const guestDef = (id: string) => GUESTS.find((x) => x.id === id);
+
+type DailyMetric = "served" | "earned" | "merges" | "cats" | "high" | "combo";
+interface DailyTaskDef { id: string; metric: DailyMetric; target: number; reward: number; names: LText }
+const DAILY_POOL: DailyTaskDef[] = [
+  { id: "serve25", metric: "served", target: 25, reward: 600,
+    names: { "zh-TW": "服務 {n} 位客人", "zh-CN": "服务 {n} 位客人", en: "Serve {n} guests", ja: "客を{n}人接客", ko: "손님 {n}명 접대" } },
+  { id: "serve50", metric: "served", target: 50, reward: 1200,
+    names: { "zh-TW": "服務 {n} 位客人", "zh-CN": "服务 {n} 位客人", en: "Serve {n} guests", ja: "客を{n}人接客", ko: "손님 {n}명 접대" } },
+  { id: "earn5k", metric: "earned", target: 5000, reward: 800,
+    names: { "zh-TW": "今日賺取 {n} 金幣", "zh-CN": "今日赚取 {n} 金币", en: "Earn {n} coins today", ja: "今日{n}コイン稼ぐ", ko: "오늘 {n}코인 벌기" } },
+  { id: "merge8", metric: "merges", target: 8, reward: 700,
+    names: { "zh-TW": "拼盤升級 {n} 次", "zh-CN": "拼盘升级 {n} 次", en: "Merge {n} times", ja: "{n}回合体する", ko: "{n}회 합체하기" } },
+  { id: "cats5", metric: "cats", target: 5, reward: 700,
+    names: { "zh-TW": "招待 {n} 位貓客人", "zh-CN": "招待 {n} 位猫客人", en: "Serve {n} cat guests", ja: "猫客を{n}匹接客", ko: "고양이 손님 {n}마리 접대" } },
+  { id: "high3", metric: "high", target: 3, reward: 1000,
+    names: { "zh-TW": "賣出 {n} 貫 Tier 4 以上壽司", "zh-CN": "卖出 {n} 贯 Tier 4 以上寿司", en: "Sell {n} Tier 4+ sushi", ja: "Tier 4以上の寿司を{n}貫売る", ko: "Tier 4 이상 초밥 {n}개 판매" } },
+  { id: "combo8", metric: "combo", target: 8, reward: 900,
+    names: { "zh-TW": "達成 {n} 連擊", "zh-CN": "达成 {n} 连击", en: "Reach a {n} combo", ja: "{n}コンボ達成", ko: "{n}콤보 달성" } },
+  { id: "merge15", metric: "merges", target: 15, reward: 1300,
+    names: { "zh-TW": "拼盤升級 {n} 次", "zh-CN": "拼盘升级 {n} 次", en: "Merge {n} times", ja: "{n}回合体する", ko: "{n}회 합체하기" } },
+];
+const todayKey = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+};
+function dailyTasks(dateKey: string): DailyTaskDef[] {
+  let seed = 0;
+  for (const ch of dateKey) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const pool = [...DAILY_POOL];
+  const picked: DailyTaskDef[] = [];
+  while (picked.length < 3 && pool.length > 0) {
+    seed = (seed * 1103515245 + 12345) >>> 0;
+    const idx = seed % pool.length;
+    picked.push(pool.splice(idx, 1)[0] as DailyTaskDef);
+  }
+  return picked;
+}
+
+type CosmeticSlot = "lantern" | "plate" | "cat" | "belt";
+interface CosmeticDef {
+  id: string; slot: CosmeticSlot; names: LText; swatch: string;
+  priceCoins?: number; priceTokens?: number;
+}
+const COSMETICS: CosmeticDef[] = [
+  { id: "lantern-sakura", slot: "lantern", swatch: "#f2a7bb", priceTokens: 40,
+    names: { "zh-TW": "櫻花粉燈籠", "zh-CN": "樱花粉灯笼", en: "Sakura Lantern", ja: "桜色ランタン", ko: "벚꽃 등불" } },
+  { id: "lantern-star", slot: "lantern", swatch: "#8e6cc8", priceCoins: 30000,
+    names: { "zh-TW": "星空紫燈籠", "zh-CN": "星空紫灯笼", en: "Starlight Lantern", ja: "星空ランタン", ko: "별빛 등불" } },
+  { id: "plate-sakura", slot: "plate", swatch: "#f2c4ce", priceTokens: 60,
+    names: { "zh-TW": "櫻花盤面", "zh-CN": "樱花盘面", en: "Sakura Plates", ja: "桜の皿", ko: "벚꽃 접시" } },
+  { id: "plate-gold", slot: "plate", swatch: "#c9a227", priceCoins: 80000,
+    names: { "zh-TW": "金箔盤面", "zh-CN": "金箔盘面", en: "Gold-leaf Plates", ja: "金箔の皿", ko: "금박 접시" } },
+  { id: "cat-bell", slot: "cat", swatch: "#f0b84a", priceTokens: 30,
+    names: { "zh-TW": "貓客人・鈴鐺", "zh-CN": "猫客人・铃铛", en: "Cat Guests: Bell", ja: "猫客・鈴", ko: "고양이 손님・방울" } },
+  { id: "cat-scarf", slot: "cat", swatch: "#e4572e", priceCoins: 15000,
+    names: { "zh-TW": "貓客人・紅圍巾", "zh-CN": "猫客人・红围巾", en: "Cat Guests: Red Scarf", ja: "猫客・赤いマフラー", ko: "고양이 손님・빨간 목도리" } },
+  { id: "belt-walnut", slot: "belt", swatch: "#4a2f1d", priceCoins: 20000,
+    names: { "zh-TW": "胡桃木櫃檯", "zh-CN": "胡桃木柜台", en: "Walnut Counter", ja: "クルミ材カウンター", ko: "호두나무 카운터" } },
+  { id: "belt-mint", slot: "belt", swatch: "#2fae9c", priceTokens: 80,
+    names: { "zh-TW": "薄荷綠櫃檯", "zh-CN": "薄荷绿柜台", en: "Mint Counter", ja: "ミントカウンター", ko: "민트 카운터" } },
+];
+const cosmeticName = (c: CosmeticDef) => lt(c.names);
+/* 目前裝備的外觀（壽司/客人 SVG 讀它，跟 LANG 同樣的模式） */
+let PLATE_SKIN = "";
+let CAT_SKIN = "";
+
+const MAX_SUSHI = 18;
+const BELT_SPEED = 23; // units / sec in the 100x100 arena
+
+/* ============================== 介面文字（四種語言） ============================== */
+
+const STR_ZH_TW = {
+  shop: "藍簾壽司",
+  menuBtn: "選單",
+  soundTitle: "音效與音樂",
+  musicLabel: "背景音樂",
+  sfxLabel: "音效",
+  volumeLabel: "音量",
+  soundOn: "開",
+  soundOff: "關",
+  muteLabel: "靜音",
+  unmuteLabel: "取消靜音",
+  soundDesc: "第一次點畫面後開始播放，設定會記住。",
+  saveTitle: "存檔備份",
+  saveDesc: "進度會同時存在這台裝置上。換裝置或搬到網站版時，用備份碼帶走進度。",
+  exportBtn: "產生備份碼",
+  copyBtn: "複製",
+  copiedToast: "備份碼已複製",
+  copyFail: "複製失敗，請長按全選複製",
+  importBtn: "匯入備份碼",
+  importArm: "確定覆蓋目前進度？再按一次匯入",
+  importDone: "進度已匯入",
+  importInvalid: "備份碼無效",
+  saveCodePlaceholder: "在這裡貼上備份碼",
+  loading: "藍簾壽司準備中…",
+  coinLabel: (n: string) => `金幣 ${n}`,
+  coinSymbol: "幣",
+  combo: (n: number, m: string) => `連擊 x${n}（收益 x${m}）`,
+  collectionBtn: (n: number) => `圖鑑 ${n}/9`,
+  branchBtn: "分店",
+  helpBtn: "玩法",
+  langBtn: "語言",
+  langTitle: "語言 / Language",
+  langDesc: "選擇介面語言，進度不受影響。",
+  achievementsBtn: (n: number, total: number) => `成就 ${n}/${total}`,
+  income: (m: string) => `收益 x${m}`,
+  served: (n: number) => `已服務 ${n} 位`,
+  saved: "已存檔",
+  saveFailed: "存檔失敗",
+  saveLoadFail: "存檔讀取失敗，先開新店",
+  branchProgress: (cost: string, name: string, coins: string) =>
+    `存到 ${cost} 開${name}（目前 ${coins}）`,
+  allBranches: "分店全開，可在分店面板聲望傳承再轉生",
+  nextStep: "下一步",
+  shortBy: (n: string) => `（還差 ${n} 金幣）`,
+  earlyHint: "客人頭上是想吃的壽司，轉到他面前就會被吃掉賺大錢；經過站點也會入帳。",
+  placing: (name: string, cost: string) => `點空位放置${name}（${cost} 金幣）`,
+  cancel: "取消",
+  cancelPlacingAria: "取消放置站點",
+  recommended: "推薦",
+  recPrefix: "推薦：",
+  navLabel: "經營操作",
+  addTitle: "出餐",
+  addIcon: "出",
+  addSub: (name: string, n: number, max: number) => `${name} ${n}/${max}`,
+  addAria: (rec: string, cost: string, n: number) => `${rec}出餐，花 ${cost} 金幣，目前 ${n} 貫`,
+  mergeTitle: "拼盤升級",
+  mergeIcon: "拼",
+  mergeSub: (from: string, to: string) => `${from}→${to}`,
+  mergeNone: "無同級可拼",
+  mergeAria: (rec: string, from: string, to: string, cost: string) =>
+    `${rec}拼盤升級，兩貫${from}拼成${to}，花 ${cost} 金幣`,
+  mergeNoneAria: "拼盤升級，目前沒有兩貫同級壽司",
+  gateTitle: "增設站點",
+  gateIcon: "站",
+  gateSub: (n: number) => `${n}/8・四種可選`,
+  gateSubRec: (n: number, name: string) => `${n}/8・推${name}`,
+  addGateAria: (rec: string, cost: string) => `${rec}增設站點，花 ${cost} 金幣，可選收銀、急行、冷藏、主廚`,
+  upgradeTitle: "強化站點",
+  upgradeIcon: "強",
+  upgradeSub: (name: string, lv: number) => `${name} Lv.${lv}→${lv + 1}`,
+  upgradeNone: "尚無站點",
+  upgradeAria: (rec: string, name: string, lv: number, cost: string) =>
+    `${rec}強化站點，${name}升到等級 ${lv}，花 ${cost} 金幣`,
+  upgradeNoneAria: "強化站點，目前沒有站點",
+  beltFull: "輸送帶滿了，先拼盤或等客人吃掉",
+  notEnough: (cost: string) => `金幣不足，需要 ${cost}`,
+  noPair: "沒有兩貫同級壽司可以拼盤",
+  gateFull: "站點位置全滿了",
+  noGateUpgrade: "還沒有站點可以強化",
+  converted: (name: string) => `已改成${name}（等級保留）`,
+  removed: (refund: string) => `已拆除，退回 ${refund} 金幣`,
+  switched: (name: string) => `切換到${name}`,
+  opened: (name: string) => `${name} 開幕！全店收益永久提升`,
+  needPrev: "要先開前一間分店",
+  resetDone: "新店開張！",
+  placeHint: (name: string) => `點輸送帶上的空位，放置${name}`,
+  gateDone: (name: string) => `${name} 完成`,
+  tierBang: (name: string) => `${name}！`,
+  comboEnd: (n: number) => `連擊 x${n} 結束`,
+  chefRestock: "廚師補貨",
+  waited: "等太久了…",
+  waitedCombo: "等太久了…連擊減半",
+  rush: "急行！",
+  freshTip: (n: string) => `新鮮小費 +${n}`,
+  keepFresh: "保鮮",
+  mergedTo: (name: string) => `拼成 ${name}！`,
+  staleRefund: (n: string) => `不新鮮撤下，回收 +${n}`,
+  stale: "不新鮮撤下",
+  tipSuffix: " 小費",
+  unlock: (name: string) => `圖鑑解鎖 ${name}！`,
+  staleSoon: (name: string) => `${name}快不新鮮了`,
+  eating: "好吃！",
+  whoVip: "VIP",
+  whoCat: "貓客人",
+  whoGuest: "客人",
+  recBranch: (name: string) => `金幣夠了，轉生開${name}：重置金幣與站點，換聲望星讓收益永久 x1.6`,
+  recWaitMerge: (who: string, name: string) => `${who}在等${name}，拼一貫給他`,
+  recWaitAdd: (who: string, name: string) => `${who}在等${name}，出餐一貫上帶`,
+  recWaitMergeUp: (who: string, name: string) => `${who}在等${name}，先拼盤往上做`,
+  recWaitAddMat: (who: string, name: string) => `${who}在等${name}，先出餐玉子燒湊拼盤材料`,
+  recUnlock: (from: string, to: string) => `把兩貫${from}拼成${to}，解鎖圖鑑`,
+  recLowBelt: (n: number) => `帶上只剩 ${n} 貫，出餐補貨`,
+  recFreshGate: "壽司開始不新鮮了，加一個冷藏站顧售價",
+  recDup: (name: string, n: number, to: string) => `${name}有 ${n} 貫，拼成${to}賣更貴`,
+  recGate: (n: number, name: string) => `增設第 ${n} 個站點，試試${name}`,
+  recGateSave: (n: string) => `再賺 ${n} 就能增設站點，先想好要哪一種`,
+  recUpgrade: (name: string, lv: number) => `強化${name}到 Lv.${lv}，效果立刻變強`,
+  recGateMore: (name: string) => `再增設一個站點吧，${name}還沒有`,
+  recMergeValue: (to: string, from: string) => `拼成${to}，一貫賣得比兩貫${from}貴`,
+  recSaveBranch: (name: string) => `快存到開${name}的錢了，先別亂花`,
+  recAdd: "出餐一貫，讓輸送帶更熱鬧",
+  recWait: "等客人吃壽司賺金幣，馬上就有下一步",
+  offlineTitle: "歡迎回來！",
+  offlineDesc: "你不在的時候，店裡照常營業，賺了",
+  coinsUnit: (n: string) => `${n} 金幣`,
+  claim: "領取",
+  claimAria: "領取離線收益",
+  closePanel: "關閉面板",
+  collectionTitle: (n: number) => `壽司圖鑑 ${n}/9`,
+  branchTitle: "分店與輸送帶",
+  gateTypeTitle: "選一種站點",
+  helpTitle: "玩法",
+  achievementsTitle: "成就",
+  unknownTier: "？？？",
+  tierPrice: (tier: number, price: string) => `Tier ${tier}・售價 ${price}`,
+  madeCount: (n: number) => `・做出 ${n} 貫`,
+  mergeUnlock: "・拼盤解鎖",
+  setBonus: (pct: number, active: boolean) => `收益 +${pct}%${active ? " 已生效" : ""}`,
+  fullCollection: "全圖鑑收集",
+  branchDesc: "開新分店是轉生：金幣、站點、壽司與連擊重算，保留圖鑑、成就、已開分店與外觀，獲得聲望星使全店收益永久 x1.6。",
+  current: "營業中",
+  switchTo: "切換",
+  openShop: (cost: string) => `開店 ${cost}`,
+  locked: "未解鎖",
+  branchAriaCurrent: (name: string) => `${name} 營業中`,
+  branchAriaSwitch: (name: string) => `切換到${name}`,
+  branchAriaBuy: (name: string, cost: string) => `開${name}，花 ${cost} 金幣`,
+  branchAriaLocked: (name: string) => `${name} 尚未解鎖`,
+  gateTypeDesc: "每種站點效果不同，放的位置也有差：急行站放客人前、冷藏站放長路段、主廚站放壽司密集處。",
+  fig8Note: "8 字型中央交會點每圈觸發兩次。",
+  chooseGateAria: (rec: string, name: string, cost: string) => `${rec}選擇${name}，花 ${cost} 金幣`,
+  centerNote: "（交會點：每圈觸發兩次）",
+  upgradeGateBtn: (lv: number, cost: string) => `升級 Lv.${lv} → ${lv + 1}（${cost} 金幣）`,
+  upgradeGateAria: (lv: number, cost: string) => `強化這個站點到等級 ${lv}，花 ${cost} 金幣`,
+  convertTitle: (cost: string) => `改成別種站點（等級保留，${cost} 金幣）`,
+  convertAria: (name: string) => `改成${name}`,
+  removeGateBtn: "拆除站點（退回部分金幣）",
+  gateAria: (name: string, lv: number, center: boolean) =>
+    `${name} 等級 ${lv}${center ? "（交會點，每圈觸發兩次）" : ""}，點開看詳情`,
+  emptySlotAria: "空位，點此設站點",
+  emptyCenterAria: "交會點空位，每圈觸發兩次，點此設站點",
+  branchRecAria: (rec: string) => `分店（推薦：${rec}）`,
+  helpParas: [
+    "客人坐在輸送帶旁，頭上是想吃的壽司。壽司轉到他面前就會被吃掉，賺一大筆；連續滿足客人有連擊加成，等太久客人會走掉、連擊減半。點到帶上沒有的壽司，客人會多等一陣子讓你現做。點客人頭上的餐點泡泡，可以看這貫的合成路徑和還差多少材料。",
+    "貓客人給小費，VIP 點高級壽司、付雙倍多，但耐心最短。",
+    "畫面上方的「下一步」會依客人點餐和帶上狀況，指出現在最值得按的按鈕（發光的那個）。四個按鈕回本速度接近：出餐補貨、拼盤升級拉高售價、增設站點多觸發點、強化站點效果變強。",
+    "站點有四種：收銀、急行、冷藏、主廚。壽司繞圈會慢慢不新鮮、售價跟著掉，快不新鮮時會先提醒你。前期分店掉得很慢、撤下還退回收費；越後面的分店掉越快，冷藏站和急行站就越重要（壽司夠新鮮時，冷藏站還會帶來小費）。",
+    "兩貫同級拼成更高級，解鎖圖鑑與套裝加成。存夠錢開分店，輸送帶形狀會變，8 字型的交會點放站點每圈觸發兩次。",
+    "離線也會營業，下次打開領收益。進度自動存檔。",
+  ],
+  statServed: "已服務客人",
+  statCombo: "最佳連擊",
+  statEarned: "累計賺取",
+  resetBtn: "重新開店（清除進度）",
+  resetConfirm: "確定清除進度、重新開店？",
+  resetAria: "重新開店",
+  resetConfirmAria: "確認重新開店，清除所有進度",
+  achIntro: "達成里程碑可以領金幣獎勵，進度會一直累積。",
+  achClaim: "領取",
+  achClaimed: "已領取",
+  achReward: (n: string) => `獎勵 ${n} 金幣`,
+  achProgress: (cur: string, target: string) => `${cur} / ${target}`,
+  achToast: (name: string, n: string) => `成就「${name}」完成，+${n} 金幣`,
+  orderAria: (who: string, name: string) => `${who}點了${name}，點開看合成路徑`,
+  pathTitle: (name: string) => `${name}・合成路徑`,
+  pathWho: (who: string, name: string) => `${who}想吃${name}`,
+  pathOnBelt: "帶上已經有了，等它轉到客人面前就會被吃掉。",
+  pathEating: "客人正在吃這貫了！",
+  pathCanMerge: (from: string, to: string) => `現在就能拼：兩貫${from} → ${to}，照下面順序一路拼上去。`,
+  pathNeedAdd: (n: number, name: string) => `材料還差 ${n} 貫${name}的份量，先出餐補貨再拼。`,
+  pathChainNote: "兩貫同級拼成一貫上一級，一路拼到目標；主廚站經過時也會自動幫忙拼。",
+  pathNeedHave: (need: number, have: number) => `需要 ${need} 貫・帶上有 ${have}`,
+  pathMergeStep: (cost: string) => `兩貫拼成一貫・拼一次 ${cost} 金幣`,
+  pathTargetBadge: "目標",
+  pathEquiv: (have: number, need: number, name: string) =>
+    `材料進度 ${have}/${need}（換算成${name}的份量）`,
+  pathEstCost: (cost: string) => `預估還要花約 ${cost} 金幣（出餐＋拼盤）`,
+  pathTier1Note: "玉子燒不用合成，出餐就直接上帶了。",
+  pathMergeOther: (from: string, to: string) => `可拼${from}→${to}，與目標無關`,
+  dailyBtn: "每日任務",
+  guestsBtn: "客人故事",
+  eventBtn: "季節活動",
+  shopBtn: "商店與裝潢",
+  dailyTitle: "每日任務",
+  dailyIntro: "每天三個任務，午夜重置。全部領完再送一張加速券。",
+  dailyReward: (n: string) => `獎勵 ${n} 金幣`,
+  dailyClaim: "領取",
+  dailyClaimed: "已領取",
+  dailyAllBonus: "今日任務全完成，送加速券 x1！",
+  rushTitle: (name: string) => `限時急單：${name}`,
+  rushDesc: (sec: number, reward: string) => `在 ${sec} 秒內讓客人吃到，額外獎勵 ${reward} 金幣`,
+  rushDone: (n: string) => `急單完成 +${n}`,
+  rushExpired: "急單逾時了",
+  rushAria: (name: string) => `限時急單 ${name}，點開看合成路徑`,
+  whoCritic: "美食評論家",
+  whoRegular: "熟客",
+  guestTitle: "客人故事",
+  guestIntro: "稀有客人與熟客會偶爾來訪，招待他們解鎖故事，還有額外小費。",
+  guestLocked: "尚未遇見",
+  guestVisits: (n: number) => `來訪 ${n} 次`,
+  guestFavorite: (name: string) => `最愛：${name}`,
+  guestFirst: (name: string) => `新客人故事：${name}`,
+  eventTitle: "季節活動",
+  eventNow: (name: string) => `本月活動：${name}`,
+  eventTokens: (n: number) => `活動代幣 ${n}`,
+  eventTokenUnit: "代幣",
+  eventEndsNote: "活動每月輪替。服務客人獲得活動代幣，可在商店換限定外觀。",
+  eventGoShop: "去商店換外觀",
+  shopTitle: "商店與裝潢",
+  shopIntro: "外觀只賣可愛、不賣強度：用金幣與活動代幣換店面裝潢、盤面與貓客人造型。",
+  giftTitle: "每日店長禮包",
+  giftDesc: (n: string) => `免費領 ${n} 金幣，每天一次`,
+  giftClaim: "免費領取",
+  giftClaimedToday: "今天已領過",
+  boostTitle: "加速券",
+  boostDesc: "使用後 10 分鐘全店收益 x2；也能讓離線收益翻倍領取。",
+  boostUse: (n: number) => `使用加速券（持有 ${n}）`,
+  boostActive: (min: number) => `收益 x2 剩 ${min} 分鐘`,
+  boostBuy: (n: number) => `用 ${n} 代幣換一張`,
+  boostStarted: "加速開始！10 分鐘收益 x2",
+  tickets: (n: number) => `加速券 x${n}`,
+  cosmeticTitle: "店面外觀",
+  buyCoins: (n: string) => `${n} 金幣`,
+  buyTokens: (n: number) => `${n} 代幣`,
+  equip: "裝備",
+  equipped: "使用中",
+  owned: "已擁有",
+  prestigeStars: (n: number) => `聲望 ★${n}`,
+  prestigeDesc: "開新店是轉生：金幣、站點、帶上壽司與連擊全部重算，從小店重新做起；圖鑑、成就、已開分店、客人故事與外觀保留，並獲得 1 顆聲望星，全店收益永久 x1.6。",
+  prestigeResetList: "重置：金幣、站點、壽司、連擊",
+  prestigeKeepList: "保留：圖鑑、成就、分店、故事、外觀",
+  prestigeConfirm: (name: string, cost: string) => `確定轉生開${name}？花 ${cost} 金幣，其餘金幣與站點重置`,
+  prestigeConfirmShort: "確定轉生？重置金幣與站點",
+  prestigeAgain: "聲望傳承（再轉生）",
+  prestigeAgainDesc: (cost: string) => `分店全開了。花 ${cost} 金幣回到本店重新經營，再得 1 顆聲望星，收益再 x1.6。`,
+  prestigeFund: (n: string) => `開店基金 +${n}`,
+  switchNote: "切換已開分店只是換輸送帶形狀，不會重置。",
+  wipeTitle: "已全部清掉，重新開始",
+  wipeDesc: "舊存檔已全部清除：金幣、站點、壽司、圖鑑、成就、已開分店、聲望星、代幣與外觀都歸零，只保留語言設定。從本店重新經營，開新分店時金幣與站點會照轉生制重算。",
+  wipeOk: "知道了，開始經營",
+  offlineDouble: (n: string) => `用加速券翻倍領 ${n}`,
+  offlineNoTicket: "沒有加速券（每日任務可獲得）",
+  tokenLabel: (n: number) => `活動代幣 ${n}`,
+  statPrestige: "聲望星級",
+  helpExtra: [
+    "開新店是轉生制：金幣、站點與帶上壽司重算，保留圖鑑、成就與已開分店，並獲得聲望星讓全店收益永久 x1.6。分店全開後還能聲望傳承，回到本店再轉生一次。",
+    "每日任務每天重置，限時急單會突然出現；美食評論家與熟客來訪時招待好他們，能解鎖客人故事與額外小費。",
+    "季節活動每月輪替，服務客人賺活動代幣，在商店換裝潢、盤面與貓客人外觀；加速券讓 10 分鐘收益 x2，也能翻倍領離線收益。",
+  ],
+  packTitle: "禮包與月卡",
+  starterPack: "新手禮包",
+  starterDesc: (n: string) => `一次領 ${n} 金幣 + 加速券 x2（本版免費）`,
+  starterClaim: "領取新手禮包",
+  monthCard: "店長月卡",
+  monthDesc: "啟用後 30 天，每天可再領一份月卡金幣。",
+  monthBuy: (n: number) => `用 ${n} 代幣啟用月卡`,
+  monthClaimDaily: (n: string) => `領今日月卡 ${n} 金幣`,
+  monthActive: (days: number) => `月卡生效中，剩 ${days} 天`,
+  monthClaimedToday: "今日月卡已領",
+  adTitle: "獎勵廣告",
+  adDesc: (n: string) => `看完一段贊助短片，領 ${n} 金幣（模擬廣告，正式上架再接廣告 SDK）`,
+  adWatch: "看廣告領獎勵",
+  adWaiting: (sec: number) => `贊助短片播放中… ${sec} 秒`,
+  adCooldown: (min: number) => `廣告冷卻中，約 ${min} 分鐘後再來`,
+  adFreeTitle: "去廣告",
+  adFreeDesc: "買斷後獎勵廣告免等待、直接領獎。",
+  adFreeBuy: (n: string) => `${n} 金幣買斷去廣告`,
+  adFreeOwned: "已去廣告，獎勵直接領",
+  simNote: "目前是遊戲內模擬版：禮包、月卡與廣告都用遊戲貨幣運作，不收真錢。",
+};
+type Strings = typeof STR_ZH_TW;
+
+const STR_ZH_CN: Strings = {
+  ...STR_ZH_TW,
+  shop: "蓝帘寿司",
+  menuBtn: "菜单",
+  soundTitle: "音效与音乐",
+  musicLabel: "背景音乐",
+  sfxLabel: "音效",
+  volumeLabel: "音量",
+  soundOn: "开",
+  soundOff: "关",
+  muteLabel: "静音",
+  unmuteLabel: "取消静音",
+  soundDesc: "第一次点画面后开始播放，设置会记住。",
+  saveTitle: "存档备份",
+  saveDesc: "进度会同时存在这台设备上。换设备或搬到网站版时，用备份码带走进度。",
+  exportBtn: "生成备份码",
+  copyBtn: "复制",
+  copiedToast: "备份码已复制",
+  copyFail: "复制失败，请长按全选复制",
+  importBtn: "导入备份码",
+  importArm: "确定覆盖当前进度？再按一次导入",
+  importDone: "进度已导入",
+  importInvalid: "备份码无效",
+  saveCodePlaceholder: "在这里粘贴备份码",
+  loading: "蓝帘寿司准备中…",
+  coinLabel: (n) => `金币 ${n}`,
+  coinSymbol: "币",
+  combo: (n, m) => `连击 x${n}（收益 x${m}）`,
+  collectionBtn: (n) => `图鉴 ${n}/9`,
+  langBtn: "语言",
+  langDesc: "选择界面语言，进度不受影响。",
+  achievementsBtn: (n, total) => `成就 ${n}/${total}`,
+  income: (m) => `收益 x${m}`,
+  served: (n) => `已服务 ${n} 位`,
+  saved: "已存档",
+  saveFailed: "存档失败",
+  saveLoadFail: "存档读取失败，先开新店",
+  branchProgress: (cost, name, coins) => `存到 ${cost} 开${name}（目前 ${coins}）`,
+  allBranches: "分店全开，可在分店面板声望传承再转生",
+  nextStep: "下一步",
+  shortBy: (n) => `（还差 ${n} 金币）`,
+  earlyHint: "客人头上是想吃的寿司，转到他面前就会被吃掉赚大钱；经过站点也会入账。",
+  placing: (name, cost) => `点空位放置${name}（${cost} 金币）`,
+  cancelPlacingAria: "取消放置站点",
+  recommended: "推荐",
+  recPrefix: "推荐：",
+  navLabel: "经营操作",
+  addTitle: "出餐",
+  addSub: (name, n, max) => `${name} ${n}/${max}`,
+  addAria: (rec, cost, n) => `${rec}出餐，花 ${cost} 金币，目前 ${n} 贯`,
+  mergeTitle: "拼盘升级",
+  mergeNone: "无同级可拼",
+  mergeAria: (rec, from, to, cost) => `${rec}拼盘升级，两贯${from}拼成${to}，花 ${cost} 金币`,
+  mergeNoneAria: "拼盘升级，目前没有两贯同级寿司",
+  gateTitle: "增设站点",
+  gateSub: (n) => `${n}/8・四种可选`,
+  addGateAria: (rec, cost) => `${rec}增设站点，花 ${cost} 金币，可选收银、急行、冷藏、主厨`,
+  upgradeTitle: "强化站点",
+  upgradeNone: "尚无站点",
+  upgradeAria: (rec, name, lv, cost) => `${rec}强化站点，${name}升到等级 ${lv}，花 ${cost} 金币`,
+  upgradeNoneAria: "强化站点，目前没有站点",
+  beltFull: "输送带满了，先拼盘或等客人吃掉",
+  notEnough: (cost) => `金币不足，需要 ${cost}`,
+  noPair: "没有两贯同级寿司可以拼盘",
+  gateFull: "站点位置全满了",
+  noGateUpgrade: "还没有站点可以强化",
+  converted: (name) => `已改成${name}（等级保留）`,
+  removed: (refund) => `已拆除，退回 ${refund} 金币`,
+  switched: (name) => `切换到${name}`,
+  opened: (name) => `${name} 开幕！全店收益永久提升`,
+  needPrev: "要先开前一间分店",
+  resetDone: "新店开张！",
+  placeHint: (name) => `点输送带上的空位，放置${name}`,
+  gateDone: (name) => `${name} 完成`,
+  comboEnd: (n) => `连击 x${n} 结束`,
+  chefRestock: "厨师补货",
+  waited: "等太久了…",
+  waitedCombo: "等太久了…连击减半",
+  rush: "急行！",
+  freshTip: (n) => `新鲜小费 +${n}`,
+  keepFresh: "保鲜",
+  mergedTo: (name) => `拼成 ${name}！`,
+  staleRefund: (n) => `不新鲜撤下，回收 +${n}`,
+  stale: "不新鲜撤下",
+  tipSuffix: " 小费",
+  unlock: (name) => `图鉴解锁 ${name}！`,
+  staleSoon: (name) => `${name}快不新鲜了`,
+  whoCat: "猫客人",
+  recBranch: (name) => `金币够了，转生开${name}：重置金币与站点，换声望星让收益永久 x1.6`,
+  recWaitMerge: (who, name) => `${who}在等${name}，拼一贯给他`,
+  recWaitAdd: (who, name) => `${who}在等${name}，出餐一贯上带`,
+  recWaitMergeUp: (who, name) => `${who}在等${name}，先拼盘往上做`,
+  recWaitAddMat: (who, name) => `${who}在等${name}，先出餐玉子烧凑拼盘材料`,
+  recUnlock: (from, to) => `把两贯${from}拼成${to}，解锁图鉴`,
+  recLowBelt: (n) => `带上只剩 ${n} 贯，出餐补货`,
+  recFreshGate: "寿司开始不新鲜了，加一个冷藏站顾售价",
+  recDup: (name, n, to) => `${name}有 ${n} 贯，拼成${to}卖更贵`,
+  recGate: (n, name) => `增设第 ${n} 个站点，试试${name}`,
+  recGateSave: (n) => `再赚 ${n} 就能增设站点，先想好要哪一种`,
+  recUpgrade: (name, lv) => `强化${name}到 Lv.${lv}，效果立刻变强`,
+  recGateMore: (name) => `再增设一个站点吧，${name}还没有`,
+  recMergeValue: (to, from) => `拼成${to}，一贯卖得比两贯${from}贵`,
+  recSaveBranch: (name) => `快存到开${name}的钱了，先别乱花`,
+  recAdd: "出餐一贯，让输送带更热闹",
+  recWait: "等客人吃寿司赚金币，马上就有下一步",
+  offlineTitle: "欢迎回来！",
+  offlineDesc: "你不在的时候，店里照常营业，赚了",
+  coinsUnit: (n) => `${n} 金币`,
+  claim: "领取",
+  claimAria: "领取离线收益",
+  closePanel: "关闭面板",
+  collectionTitle: (n) => `寿司图鉴 ${n}/9`,
+  branchTitle: "分店与输送带",
+  gateTypeTitle: "选一种站点",
+  achievementsTitle: "成就",
+  tierPrice: (tier, price) => `Tier ${tier}・售价 ${price}`,
+  madeCount: (n) => `・做出 ${n} 贯`,
+  mergeUnlock: "・拼盘解锁",
+  setBonus: (pct, active) => `收益 +${pct}%${active ? " 已生效" : ""}`,
+  fullCollection: "全图鉴收集",
+  branchDesc: "开新分店是转生：金币、站点、寿司与连击重算，保留图鉴、成就、已开分店与外观，获得声望星使全店收益永久 x1.6。",
+  current: "营业中",
+  switchTo: "切换",
+  openShop: (cost) => `开店 ${cost}`,
+  locked: "未解锁",
+  branchAriaCurrent: (name) => `${name} 营业中`,
+  branchAriaSwitch: (name) => `切换到${name}`,
+  branchAriaBuy: (name, cost) => `开${name}，花 ${cost} 金币`,
+  branchAriaLocked: (name) => `${name} 尚未解锁`,
+  gateTypeDesc: "每种站点效果不同，放的位置也有差：急行站放客人前、冷藏站放长路段、主厨站放寿司密集处。",
+  fig8Note: "8 字型中央交会点每圈触发两次。",
+  chooseGateAria: (rec, name, cost) => `${rec}选择${name}，花 ${cost} 金币`,
+  centerNote: "（交会点：每圈触发两次）",
+  upgradeGateBtn: (lv, cost) => `升级 Lv.${lv} → ${lv + 1}（${cost} 金币）`,
+  upgradeGateAria: (lv, cost) => `强化这个站点到等级 ${lv}，花 ${cost} 金币`,
+  convertTitle: (cost) => `改成别种站点（等级保留，${cost} 金币）`,
+  convertAria: (name) => `改成${name}`,
+  removeGateBtn: "拆除站点（退回部分金币）",
+  gateAria: (name, lv, center) => `${name} 等级 ${lv}${center ? "（交会点，每圈触发两次）" : ""}，点开看详情`,
+  emptySlotAria: "空位，点此设站点",
+  emptyCenterAria: "交会点空位，每圈触发两次，点此设站点",
+  branchRecAria: (rec) => `分店（推荐：${rec}）`,
+  helpParas: [
+    "客人坐在输送带旁，头上是想吃的寿司。寿司转到他面前就会被吃掉，赚一大笔；连续满足客人有连击加成，等太久客人会走掉、连击减半。点到带上没有的寿司，客人会多等一阵子让你现做。点客人头上的餐点泡泡，可以看这贯的合成路径和还差多少材料。",
+    "猫客人给小费，VIP 点高级寿司、付双倍多，但耐心最短。",
+    "画面上方的「下一步」会依客人点餐和带上状况，指出现在最值得按的按钮（发光的那个）。四个按钮回本速度接近：出餐补货、拼盘升级拉高售价、增设站点多触发点、强化站点效果变强。",
+    "站点有四种：收银、急行、冷藏、主厨。寿司绕圈会慢慢不新鲜、售价跟着掉，快不新鲜时会先提醒你。前期分店掉得很慢、撤下还退回收费；越后面的分店掉越快，冷藏站和急行站就越重要（寿司够新鲜时，冷藏站还会带来小费）。",
+    "两贯同级拼成更高级，解锁图鉴与套装加成。存够钱开分店，输送带形状会变，8 字型的交会点放站点每圈触发两次。",
+    "离线也会营业，下次打开领收益。进度自动存档。",
+  ],
+  statServed: "已服务客人",
+  statCombo: "最佳连击",
+  statEarned: "累计赚取",
+  resetBtn: "重新开店（清除进度）",
+  resetConfirm: "确定清除进度、重新开店？",
+  resetAria: "重新开店",
+  resetConfirmAria: "确认重新开店，清除所有进度",
+  achIntro: "达成里程碑可以领金币奖励，进度会一直累积。",
+  achClaim: "领取",
+  achClaimed: "已领取",
+  achReward: (n) => `奖励 ${n} 金币`,
+  achToast: (name, n) => `成就「${name}」完成，+${n} 金币`,
+  orderAria: (who, name) => `${who}点了${name}，点开看合成路径`,
+  pathTitle: (name) => `${name}・合成路径`,
+  pathWho: (who, name) => `${who}想吃${name}`,
+  pathOnBelt: "带上已经有了，等它转到客人面前就会被吃掉。",
+  pathEating: "客人正在吃这贯了！",
+  pathCanMerge: (from, to) => `现在就能拼：两贯${from} → ${to}，照下面顺序一路拼上去。`,
+  pathNeedAdd: (n, name) => `材料还差 ${n} 贯${name}的份量，先出餐补货再拼。`,
+  pathChainNote: "两贯同级拼成一贯上一级，一路拼到目标；主厨站经过时也会自动帮忙拼。",
+  pathNeedHave: (need, have) => `需要 ${need} 贯・带上有 ${have}`,
+  pathMergeStep: (cost) => `两贯拼成一贯・拼一次 ${cost} 金币`,
+  pathTargetBadge: "目标",
+  pathEquiv: (have, need, name) => `材料进度 ${have}/${need}（换算成${name}的份量）`,
+  pathEstCost: (cost) => `预估还要花约 ${cost} 金币（出餐＋拼盘）`,
+  pathTier1Note: "玉子烧不用合成，出餐就直接上带了。",
+  pathMergeOther: (from, to) => `可拼${from}→${to}，与目标无关`,
+  dailyBtn: "每日任务",
+  guestsBtn: "客人故事",
+  eventBtn: "季节活动",
+  shopBtn: "商店与装潢",
+  dailyTitle: "每日任务",
+  dailyIntro: "每天三个任务，午夜重置。全部领完再送一张加速券。",
+  dailyReward: (n) => `奖励 ${n} 金币`,
+  dailyClaim: "领取",
+  dailyClaimed: "已领取",
+  dailyAllBonus: "今日任务全完成，送加速券 x1！",
+  rushTitle: (name) => `限时急单：${name}`,
+  rushDesc: (sec, reward) => `在 ${sec} 秒内让客人吃到，额外奖励 ${reward} 金币`,
+  rushDone: (n) => `急单完成 +${n}`,
+  rushExpired: "急单超时了",
+  rushAria: (name) => `限时急单 ${name}，点开看合成路径`,
+  whoCritic: "美食评论家",
+  whoRegular: "熟客",
+  guestTitle: "客人故事",
+  guestIntro: "稀有客人与熟客会偶尔来访，招待他们解锁故事，还有额外小费。",
+  guestLocked: "尚未遇见",
+  guestVisits: (n) => `来访 ${n} 次`,
+  guestFavorite: (name) => `最爱：${name}`,
+  guestFirst: (name) => `新客人故事：${name}`,
+  eventTitle: "季节活动",
+  eventNow: (name) => `本月活动：${name}`,
+  eventTokens: (n) => `活动代币 ${n}`,
+  eventTokenUnit: "代币",
+  eventEndsNote: "活动每月轮替。服务客人获得活动代币，可在商店换限定外观。",
+  eventGoShop: "去商店换外观",
+  shopTitle: "商店与装潢",
+  shopIntro: "外观只卖可爱、不卖强度：用金币与活动代币换店面装潢、盘面与猫客人造型。",
+  giftTitle: "每日店长礼包",
+  giftDesc: (n) => `免费领 ${n} 金币，每天一次`,
+  giftClaim: "免费领取",
+  giftClaimedToday: "今天已领过",
+  boostTitle: "加速券",
+  boostDesc: "使用后 10 分钟全店收益 x2；也能让离线收益翻倍领取。",
+  boostUse: (n) => `使用加速券（持有 ${n}）`,
+  boostActive: (min) => `收益 x2 剩 ${min} 分钟`,
+  boostBuy: (n) => `用 ${n} 代币换一张`,
+  boostStarted: "加速开始！10 分钟收益 x2",
+  tickets: (n) => `加速券 x${n}`,
+  cosmeticTitle: "店面外观",
+  buyCoins: (n) => `${n} 金币`,
+  buyTokens: (n) => `${n} 代币`,
+  equip: "装备",
+  equipped: "使用中",
+  owned: "已拥有",
+  prestigeStars: (n) => `声望 ★${n}`,
+  prestigeDesc: "开新店是转生：金币、站点、带上寿司与连击全部重算，从小店重新做起；图鉴、成就、已开分店、客人故事与外观保留，并获得 1 颗声望星，全店收益永久 x1.6。",
+  prestigeResetList: "重置：金币、站点、寿司、连击",
+  prestigeKeepList: "保留：图鉴、成就、分店、故事、外观",
+  prestigeConfirm: (name, cost) => `确定转生开${name}？花 ${cost} 金币，其余金币与站点重置`,
+  prestigeConfirmShort: "确定转生？重置金币与站点",
+  prestigeAgain: "声望传承（再转生）",
+  prestigeAgainDesc: (cost) => `分店全开了。花 ${cost} 金币回到本店重新经营，再得 1 颗声望星，收益再 x1.6。`,
+  prestigeFund: (n) => `开店基金 +${n}`,
+  switchNote: "切换已开分店只是换输送带形状，不会重置。",
+  wipeTitle: "已全部清掉，重新开始",
+  wipeDesc: "旧存档已全部清除：金币、站点、寿司、图鉴、成就、已开分店、声望星、代币与外观都归零，只保留语言设置。从本店重新经营，开新分店时金币与站点会照转生制重算。",
+  wipeOk: "知道了，开始经营",
+  offlineDouble: (n) => `用加速券翻倍领 ${n}`,
+  offlineNoTicket: "没有加速券（每日任务可获得）",
+  tokenLabel: (n) => `活动代币 ${n}`,
+  statPrestige: "声望星级",
+  helpExtra: [
+    "开新店是转生制：金币、站点与带上寿司重算，保留图鉴、成就与已开分店，并获得声望星让全店收益永久 x1.6。分店全开后还能声望传承，回到本店再转生一次。",
+    "每日任务每天重置，限时急单会突然出现；美食评论家与熟客来访时招待好他们，能解锁客人故事与额外小费。",
+    "季节活动每月轮替，服务客人赚活动代币，在商店换装潢、盘面与猫客人外观；加速券让 10 分钟收益 x2，也能翻倍领离线收益。",
+  ],
+  packTitle: "礼包与月卡",
+  starterPack: "新手礼包",
+  starterDesc: (n) => `一次领 ${n} 金币 + 加速券 x2（本版免费）`,
+  starterClaim: "领取新手礼包",
+  monthCard: "店长月卡",
+  monthDesc: "启用后 30 天，每天可再领一份月卡金币。",
+  monthBuy: (n) => `用 ${n} 代币启用月卡`,
+  monthClaimDaily: (n) => `领今日月卡 ${n} 金币`,
+  monthActive: (days) => `月卡生效中，剩 ${days} 天`,
+  monthClaimedToday: "今日月卡已领",
+  adTitle: "奖励广告",
+  adDesc: (n) => `看完一段赞助短片，领 ${n} 金币（模拟广告，正式上架再接广告 SDK）`,
+  adWatch: "看广告领奖励",
+  adCooldown: (min) => `广告冷却中，约 ${min} 分钟后再来`,
+  adWaiting: (sec) => `赞助短片播放中… ${sec} 秒`,
+  adFreeTitle: "去广告",
+  adFreeDesc: "买断后奖励广告免等待、直接领奖。",
+  adFreeBuy: (n) => `${n} 金币买断去广告`,
+  adFreeOwned: "已去广告，奖励直接领",
+  simNote: "目前是游戏内模拟版：礼包、月卡与广告都用游戏货币运作，不收真钱。",
+};
+
+const STR_EN: Strings = {
+  shop: "Ao Noren Sushi",
+  menuBtn: "Menu",
+  soundTitle: "Sound & Music",
+  musicLabel: "Background music",
+  sfxLabel: "Sound effects",
+  volumeLabel: "Volume",
+  soundOn: "On",
+  soundOff: "Off",
+  muteLabel: "Mute",
+  unmuteLabel: "Unmute",
+  soundDesc: "Starts after your first tap. Your settings are remembered.",
+  saveTitle: "Save backup",
+  saveDesc: "Progress is also kept on this device. Use a backup code to move it to another device or the web version.",
+  exportBtn: "Create backup code",
+  copyBtn: "Copy",
+  copiedToast: "Backup code copied",
+  copyFail: "Copy failed — select all and copy manually",
+  importBtn: "Import backup code",
+  importArm: "Overwrite current progress? Tap import again",
+  importDone: "Progress imported",
+  importInvalid: "Invalid backup code",
+  saveCodePlaceholder: "Paste your backup code here",
+  loading: "Ao Noren Sushi is getting ready…",
+  coinLabel: (n) => `${n} coins`,
+  coinSymbol: "$",
+  combo: (n, m) => `Combo x${n} (earnings x${m})`,
+  collectionBtn: (n) => `Dex ${n}/9`,
+  branchBtn: "Shops",
+  helpBtn: "How to play",
+  langBtn: "Language",
+  langTitle: "Language / 語言",
+  langDesc: "Choose the interface language. Your progress is unaffected.",
+  achievementsBtn: (n, total) => `Goals ${n}/${total}`,
+  income: (m) => `Earnings x${m}`,
+  served: (n) => `${n} guests served`,
+  saved: "Saved",
+  saveFailed: "Save failed",
+  saveLoadFail: "Couldn't load your save, starting a new shop",
+  branchProgress: (cost, name, coins) => `Save ${cost} to open ${name} (now ${coins})`,
+  allBranches: "All shops open — chase the dex and combos",
+  nextStep: "Next",
+  shortBy: (n) => ` (${n} coins short)`,
+  earlyHint: "The bubble shows what each guest wants. When it reaches them, they eat it and pay big; stations pay as plates pass, too.",
+  placing: (name, cost) => `Tap an empty slot to place ${name} (${cost} coins)`,
+  cancel: "Cancel",
+  cancelPlacingAria: "Cancel placing station",
+  recommended: "Pick",
+  recPrefix: "Recommended: ",
+  navLabel: "Shop actions",
+  addTitle: "Serve",
+  addIcon: "+",
+  addSub: (name, n, max) => `${name} ${n}/${max}`,
+  addAria: (rec, cost, n) => `${rec}Serve a plate for ${cost} coins, ${n} on the belt`,
+  mergeTitle: "Merge up",
+  mergeIcon: "⇪",
+  mergeSub: (from, to) => `${from}→${to}`,
+  mergeNone: "No pair to merge",
+  mergeAria: (rec, from, to, cost) => `${rec}Merge two ${from} into ${to} for ${cost} coins`,
+  mergeNoneAria: "Merge up, no same-tier pair right now",
+  gateTitle: "Add station",
+  gateIcon: "✦",
+  gateSub: (n) => `${n}/8 · 4 types`,
+  gateSubRec: (n, name) => `${n}/8 · try ${name}`,
+  addGateAria: (rec, cost) => `${rec}Add a station for ${cost} coins: Cashier, Express, Chiller or Chef`,
+  upgradeTitle: "Upgrade",
+  upgradeIcon: "⬆",
+  upgradeSub: (name, lv) => `${name} Lv.${lv}→${lv + 1}`,
+  upgradeNone: "No station yet",
+  upgradeAria: (rec, name, lv, cost) => `${rec}Upgrade ${name} to level ${lv} for ${cost} coins`,
+  upgradeNoneAria: "Upgrade station, none yet",
+  beltFull: "The belt is full — merge or wait for guests to eat",
+  notEnough: (cost) => `Not enough coins, need ${cost}`,
+  noPair: "No two same-tier plates to merge",
+  gateFull: "All station slots are full",
+  noGateUpgrade: "No station to upgrade yet",
+  converted: (name) => `Changed to ${name} (level kept)`,
+  removed: (refund) => `Removed, refunded ${refund} coins`,
+  switched: (name) => `Switched to ${name}`,
+  opened: (name) => `${name} is open! Earnings permanently up`,
+  needPrev: "Open the previous shop first",
+  resetDone: "New shop, fresh start!",
+  placeHint: (name) => `Tap an empty slot on the belt to place ${name}`,
+  gateDone: (name) => `${name} ready`,
+  tierBang: (name) => `${name}!`,
+  comboEnd: (n) => `Combo x${n} ended`,
+  chefRestock: "Chef restocked",
+  waited: "Waited too long…",
+  waitedCombo: "Waited too long… combo halved",
+  rush: "Express!",
+  freshTip: (n) => `Fresh tip +${n}`,
+  keepFresh: "Chilled",
+  mergedTo: (name) => `Merged into ${name}!`,
+  staleRefund: (n) => `Stale, removed, recycled +${n}`,
+  stale: "Stale, removed",
+  tipSuffix: " tip",
+  unlock: (name) => `Dex unlocked: ${name}!`,
+  staleSoon: (name) => `${name} is going stale`,
+  eating: "Yum!",
+  whoVip: "The VIP",
+  whoCat: "The cat guest",
+  whoGuest: "A guest",
+  recBranch: (name) => `You can prestige into ${name}: coins and stations reset for a permanent x1.6 star`,
+  recWaitMerge: (who, name) => `${who} wants ${name} — merge one for them`,
+  recWaitAdd: (who, name) => `${who} wants ${name} — serve one onto the belt`,
+  recWaitMergeUp: (who, name) => `${who} wants ${name} — start merging upward`,
+  recWaitAddMat: (who, name) => `${who} wants ${name} — serve Tamago as merge material`,
+  recUnlock: (from, to) => `Merge two ${from} into ${to} to unlock the dex`,
+  recLowBelt: (n) => `Only ${n} plates on the belt — serve more`,
+  recFreshGate: "Plates are going stale — add a Chiller to protect prices",
+  recDup: (name, n, to) => `${n} ${name} plates — merge into ${to} for a higher price`,
+  recGate: (n, name) => `Add station #${n} — try ${name}`,
+  recGateSave: (n) => `Earn ${n} more to add a station; pick its type now`,
+  recUpgrade: (name, lv) => `Upgrade ${name} to Lv.${lv} for an instant boost`,
+  recGateMore: (name) => `Add another station — you have no ${name} yet`,
+  recMergeValue: (to, from) => `Merge into ${to}; one sells for more than two ${from}`,
+  recSaveBranch: (name) => `Almost enough for ${name} — hold off spending`,
+  recAdd: "Serve a plate to liven up the belt",
+  recWait: "Let guests eat and earn; the next step is coming",
+  offlineTitle: "Welcome back!",
+  offlineDesc: "While you were away, the shop kept serving and earned",
+  coinsUnit: (n) => `${n} coins`,
+  claim: "Claim",
+  claimAria: "Claim offline earnings",
+  closePanel: "Close panel",
+  collectionTitle: (n) => `Sushi Dex ${n}/9`,
+  branchTitle: "Shops & Belts",
+  gateTypeTitle: "Choose a station",
+  helpTitle: "How to play",
+  achievementsTitle: "Goals",
+  unknownTier: "???",
+  tierPrice: (tier, price) => `Tier ${tier} · sells for ${price}`,
+  madeCount: (n) => ` · made ${n}`,
+  mergeUnlock: " · merge to unlock",
+  setBonus: (pct, active) => `Earnings +${pct}%${active ? " active" : ""}`,
+  fullCollection: "Complete dex",
+  branchDesc: "A new shop is a prestige reset: coins, stations, sushi and combo start over; dex, achievements, open shops and decor stay, and a prestige star permanently multiplies earnings by 1.6.",
+  current: "Open now",
+  switchTo: "Switch",
+  openShop: (cost) => `Open ${cost}`,
+  locked: "Locked",
+  branchAriaCurrent: (name) => `${name}, currently open`,
+  branchAriaSwitch: (name) => `Switch to ${name}`,
+  branchAriaBuy: (name, cost) => `Open ${name} for ${cost} coins`,
+  branchAriaLocked: (name) => `${name}, not unlocked yet`,
+  gateTypeDesc: "Each station works differently, and placement matters: Express before guests, Chiller on long stretches, Chef where plates cluster.",
+  fig8Note: "The figure-8 center crossing triggers twice per lap.",
+  chooseGateAria: (rec, name, cost) => `${rec}Choose ${name} for ${cost} coins`,
+  centerNote: " (crossing: triggers twice per lap)",
+  upgradeGateBtn: (lv, cost) => `Upgrade Lv.${lv} → ${lv + 1} (${cost} coins)`,
+  upgradeGateAria: (lv, cost) => `Upgrade this station to level ${lv} for ${cost} coins`,
+  convertTitle: (cost) => `Convert to another station (level kept, ${cost} coins)`,
+  convertAria: (name) => `Convert to ${name}`,
+  removeGateBtn: "Remove station (partial refund)",
+  gateAria: (name, lv, center) => `${name} level ${lv}${center ? " (crossing, triggers twice per lap)" : ""}, tap for details`,
+  emptySlotAria: "Empty slot, tap to add a station",
+  emptyCenterAria: "Crossing slot, triggers twice per lap, tap to add a station",
+  branchRecAria: (rec) => `Shops (recommended: ${rec})`,
+  helpParas: [
+    "Guests sit by the belt with the sushi they want overhead. When it reaches them they eat it and pay a lot; serving guests in a row builds a combo, but making one wait too long halves it. Guests ordering something not on the belt wait longer so you can make it. Tap the dish bubble over a guest's head to see its merge path and how much material is still missing.",
+    "Cat guests tip, and VIPs order premium sushi and pay over double — but they are the least patient.",
+    "The Next hint at the top reads guest orders and the belt to point at the best button (the glowing one). All four pay back at a similar pace: Serve restocks, Merge raises prices, Add station adds triggers, Upgrade strengthens effects.",
+    "There are four stations: Cashier, Express, Chiller and Chef. Plates slowly go stale as they loop and their price drops; you get a warning first. Early shops decay slowly and stale plates refund a little; later shops decay faster, making Chiller and Express matter more (a Chiller also earns tips from already-fresh plates).",
+    "Merge two same-tier plates into the next tier to unlock the dex and set bonuses. Save up to open shops with new belt shapes; a station on the figure-8 crossing triggers twice per lap.",
+    "The shop earns while you're away — claim it when you return. Progress saves automatically.",
+  ],
+  statServed: "Guests served",
+  statCombo: "Best combo",
+  statEarned: "Total earned",
+  resetBtn: "Start over (erase progress)",
+  resetConfirm: "Erase all progress and start over?",
+  resetAria: "Start over",
+  resetConfirmAria: "Confirm erasing all progress",
+  achIntro: "Hit milestones to claim coin rewards. Progress keeps accumulating.",
+  achClaim: "Claim",
+  achClaimed: "Claimed",
+  achReward: (n) => `Reward ${n} coins`,
+  achProgress: (cur, target) => `${cur} / ${target}`,
+  achToast: (name, n) => `Goal "${name}" complete, +${n} coins`,
+  orderAria: (who, name) => `${who} ordered ${name}, tap to see the merge path`,
+  pathTitle: (name) => `${name} · Merge path`,
+  pathWho: (who, name) => `${who} wants ${name}`,
+  pathOnBelt: "It's already on the belt — it will be eaten when it reaches the guest.",
+  pathEating: "The guest is eating it now!",
+  pathCanMerge: (from, to) => `You can merge now: two ${from} → ${to}. Keep following the steps below.`,
+  pathNeedAdd: (n, name) => `Still short by ${n} ${name} worth of material — serve more, then merge.`,
+  pathChainNote: "Two same-tier plates merge into the next tier, all the way to the target. Chef stations also merge plates as they pass.",
+  pathNeedHave: (need, have) => `Need ${need} · on belt ${have}`,
+  pathMergeStep: (cost) => `Two merge into one · ${cost} coins per merge`,
+  pathTargetBadge: "Target",
+  pathEquiv: (have, need, name) => `Material progress ${have}/${need} (in ${name} equivalents)`,
+  pathEstCost: (cost) => `About ${cost} more coins to make it (serving + merging)`,
+  pathTier1Note: "Tamago needs no merging — serving puts it straight on the belt.",
+  pathMergeOther: (from, to) => `Can merge ${from}→${to}, unrelated to this target`,
+  dailyBtn: "Daily Tasks",
+  guestsBtn: "Guest Stories",
+  eventBtn: "Seasonal Event",
+  shopBtn: "Shop & Decor",
+  dailyTitle: "Daily Tasks",
+  dailyIntro: "Three tasks a day, reset at midnight. Claim all three for a boost ticket.",
+  dailyReward: (n) => `Reward ${n} coins`,
+  dailyClaim: "Claim",
+  dailyClaimed: "Claimed",
+  dailyAllBonus: "All daily tasks done — boost ticket x1!",
+  rushTitle: (name) => `Rush order: ${name}`,
+  rushDesc: (sec, reward) => `Serve it within ${sec}s for a ${reward} coin bonus`,
+  rushDone: (n) => `Rush order done +${n}`,
+  rushExpired: "Rush order expired",
+  rushAria: (name) => `Rush order ${name}, tap for the merge path`,
+  whoCritic: "Food critic",
+  whoRegular: "Regular",
+  guestTitle: "Guest Stories",
+  guestIntro: "Rare guests and regulars drop by now and then. Serve them to unlock their stories and earn extra tips.",
+  guestLocked: "Not met yet",
+  guestVisits: (n) => `${n} visits`,
+  guestFavorite: (name) => `Favorite: ${name}`,
+  guestFirst: (name) => `New guest story: ${name}`,
+  eventTitle: "Seasonal Event",
+  eventNow: (name) => `This month: ${name}`,
+  eventTokens: (n) => `Event tokens ${n}`,
+  eventTokenUnit: "tokens",
+  eventEndsNote: "Events rotate monthly. Serving guests earns event tokens for limited decor in the shop.",
+  eventGoShop: "Trade tokens in the shop",
+  shopTitle: "Shop & Decor",
+  shopIntro: "Cosmetics sell cute, not power: trade coins and event tokens for decor, plates and cat-guest looks.",
+  giftTitle: "Daily manager gift",
+  giftDesc: (n) => `Free ${n} coins, once a day`,
+  giftClaim: "Claim free",
+  giftClaimedToday: "Claimed today",
+  boostTitle: "Boost ticket",
+  boostDesc: "Use for 10 minutes of x2 earnings, or double your offline earnings.",
+  boostUse: (n) => `Use a boost ticket (${n} held)`,
+  boostActive: (min) => `x2 earnings, ${min} min left`,
+  boostBuy: (n) => `Trade ${n} tokens for one`,
+  boostStarted: "Boost on! x2 earnings for 10 minutes",
+  tickets: (n) => `Boost tickets x${n}`,
+  cosmeticTitle: "Shop decor",
+  buyCoins: (n) => `${n} coins`,
+  buyTokens: (n) => `${n} tokens`,
+  equip: "Equip",
+  equipped: "Equipped",
+  owned: "Owned",
+  prestigeStars: (n) => `Prestige ★${n}`,
+  prestigeDesc: "Opening a new shop is a prestige reset: coins, stations, belt sushi and combo start over, while your dex, achievements, opened shops, guest stories and decor stay — plus a prestige star for permanent x1.6 earnings.",
+  prestigeResetList: "Resets: coins, stations, sushi, combo",
+  prestigeKeepList: "Keeps: dex, achievements, shops, stories, decor",
+  prestigeConfirm: (name, cost) => `Prestige into ${name} for ${cost} coins? Other coins and stations reset`,
+  prestigeConfirmShort: "Prestige? Coins & stations reset",
+  prestigeAgain: "Prestige again",
+  prestigeAgainDesc: (cost) => `All shops are open. Pay ${cost} coins to restart at the main shop for another prestige star (x1.6 again).`,
+  prestigeFund: (n) => `Opening fund +${n}`,
+  switchNote: "Switching between open shops only changes the belt shape — no reset.",
+  wipeTitle: "Everything cleared — fresh start",
+  wipeDesc: "The old save has been wiped completely: coins, stations, sushi, dex, achievements, opened shops, prestige stars, tokens and decor are all back to zero. Only your language setting was kept. Rebuild from the main shop — opening a new shop will reset coins and stations under the prestige rules.",
+  wipeOk: "Got it, start serving",
+  offlineDouble: (n) => `Use a ticket to claim ${n} (x2)`,
+  offlineNoTicket: "No boost ticket (earn one from daily tasks)",
+  tokenLabel: (n) => `Event tokens ${n}`,
+  statPrestige: "Prestige stars",
+  helpExtra: [
+    "Opening a new shop prestiges you: coins, stations and belt sushi reset, your dex, achievements and opened shops stay, and a prestige star permanently multiplies earnings by 1.6. With all shops open you can prestige again from the main shop.",
+    "Daily tasks reset each day and rush orders appear without warning. Serve the food critic and regulars well to unlock guest stories and extra tips.",
+    "Seasonal events rotate monthly; serving guests earns event tokens for decor, plates and cat looks in the shop. Boost tickets give 10 minutes of x2 earnings or double offline earnings.",
+  ],
+  packTitle: "Packs & Monthly Card",
+  starterPack: "Starter Pack",
+  starterDesc: (n) => `${n} coins + 2 boost tickets, once (free in this version)`,
+  starterClaim: "Claim starter pack",
+  monthCard: "Manager Monthly Card",
+  monthDesc: "30 days of an extra daily coin claim.",
+  monthBuy: (n) => `Activate for ${n} tokens`,
+  monthClaimDaily: (n) => `Claim today's ${n} coins`,
+  monthActive: (days) => `Monthly card active, ${days} days left`,
+  monthClaimedToday: "Claimed today",
+  adTitle: "Rewarded Ad",
+  adDesc: (n) => `Watch a sponsor clip for ${n} coins (simulated ad; a real ad SDK comes with store release)`,
+  adWatch: "Watch ad for reward",
+  adWaiting: (sec) => `Sponsor clip playing… ${sec}s`,
+  adCooldown: (min) => `Ad cooling down, back in about ${min} min`,
+  adFreeTitle: "Remove Ads",
+  adFreeDesc: "Buy once: rewarded ads pay out instantly, no waiting.",
+  adFreeBuy: (n) => `Remove ads for ${n} coins`,
+  adFreeOwned: "Ads removed — instant rewards",
+  simNote: "In-game simulation for now: packs, the monthly card and ads run on game currency, no real money.",
+};
+
+const STR_JA: Strings = {
+  shop: "藍簾寿司",
+  menuBtn: "メニュー",
+  soundTitle: "サウンドと音楽",
+  musicLabel: "BGM",
+  sfxLabel: "効果音",
+  volumeLabel: "音量",
+  soundOn: "オン",
+  soundOff: "オフ",
+  muteLabel: "ミュート",
+  unmuteLabel: "ミュート解除",
+  soundDesc: "最初のタップで再生が始まります。設定は保存されます。",
+  saveTitle: "セーブバックアップ",
+  saveDesc: "進捗はこの端末にも保存されます。別の端末やWeb版へはバックアップコードで移せます。",
+  exportBtn: "バックアップコードを作成",
+  copyBtn: "コピー",
+  copiedToast: "コピーしました",
+  copyFail: "コピーできませんでした。手動で選択してコピーしてください",
+  importBtn: "インポート",
+  importArm: "現在の進捗を上書きしますか？もう一度押してください",
+  importDone: "進捗をインポートしました",
+  importInvalid: "コードが無効です",
+  saveCodePlaceholder: "ここにコードを貼り付け",
+  loading: "藍簾寿司を準備中…",
+  coinLabel: (n) => `コイン ${n}`,
+  coinSymbol: "円",
+  combo: (n, m) => `コンボ x${n}（収益 x${m}）`,
+  collectionBtn: (n) => `図鑑 ${n}/9`,
+  branchBtn: "店舗",
+  helpBtn: "遊び方",
+  langBtn: "言語",
+  langTitle: "言語 / Language",
+  langDesc: "表示言語を選んでください。進行状況は変わりません。",
+  achievementsBtn: (n, total) => `実績 ${n}/${total}`,
+  income: (m) => `収益 x${m}`,
+  served: (n) => `${n} 人接客`,
+  saved: "保存済み",
+  saveFailed: "保存失敗",
+  saveLoadFail: "セーブを読み込めませんでした。新規開店します",
+  branchProgress: (cost, name, coins) => `${cost} 貯めて${name}を開店（現在 ${coins}）`,
+  allBranches: "全店舗オープン。図鑑とコンボを狙おう",
+  nextStep: "次の一手",
+  shortBy: (n) => `（あと ${n} コイン）`,
+  earlyHint: "客の頭上が食べたい寿司。目の前に来ると食べて大金を払います。駅を通っても入金されます。",
+  placing: (name, cost) => `空きマスをタップして${name}を設置（${cost} コイン）`,
+  cancel: "キャンセル",
+  cancelPlacingAria: "駅の設置をキャンセル",
+  recommended: "おすすめ",
+  recPrefix: "おすすめ：",
+  navLabel: "経営アクション",
+  addTitle: "提供",
+  addIcon: "出",
+  addSub: (name, n, max) => `${name} ${n}/${max}`,
+  addAria: (rec, cost, n) => `${rec}提供、${cost} コイン、現在 ${n} 貫`,
+  mergeTitle: "合体昇級",
+  mergeIcon: "合",
+  mergeSub: (from, to) => `${from}→${to}`,
+  mergeNone: "合体できる組なし",
+  mergeAria: (rec, from, to, cost) => `${rec}合体昇級、${from}2貫を${to}に、${cost} コイン`,
+  mergeNoneAria: "合体昇級、同じ級の組がありません",
+  gateTitle: "駅を追加",
+  gateIcon: "駅",
+  gateSub: (n) => `${n}/8・4種類`,
+  gateSubRec: (n, name) => `${n}/8・${name}推し`,
+  addGateAria: (rec, cost) => `${rec}駅を追加、${cost} コイン、レジ・急行・冷蔵・職人から選択`,
+  upgradeTitle: "駅を強化",
+  upgradeIcon: "強",
+  upgradeSub: (name, lv) => `${name} Lv.${lv}→${lv + 1}`,
+  upgradeNone: "駅なし",
+  upgradeAria: (rec, name, lv, cost) => `${rec}駅を強化、${name}をレベル ${lv} に、${cost} コイン`,
+  upgradeNoneAria: "駅を強化、まだ駅がありません",
+  beltFull: "ベルトが満杯。合体するか客が食べるのを待とう",
+  notEnough: (cost) => `コイン不足、${cost} 必要`,
+  noPair: "合体できる同じ級の寿司がありません",
+  gateFull: "駅のマスが全部埋まっています",
+  noGateUpgrade: "強化できる駅がまだありません",
+  converted: (name) => `${name}に変更しました（レベル維持）`,
+  removed: (refund) => `撤去して ${refund} コイン返金`,
+  switched: (name) => `${name}に切り替え`,
+  opened: (name) => `${name} 開店！全店の収益が永久アップ`,
+  needPrev: "先に前の店舗を開いてください",
+  resetDone: "新店オープン！",
+  placeHint: (name) => `ベルトの空きマスをタップして${name}を設置`,
+  gateDone: (name) => `${name} 完成`,
+  tierBang: (name) => `${name}！`,
+  comboEnd: (n) => `コンボ x${n} 終了`,
+  chefRestock: "職人が補充",
+  waited: "待ちすぎた…",
+  waitedCombo: "待ちすぎた…コンボ半減",
+  rush: "急行！",
+  freshTip: (n) => `鮮度チップ +${n}`,
+  keepFresh: "保冷",
+  mergedTo: (name) => `${name}に合体！`,
+  staleRefund: (n) => `鮮度切れで撤去、回収 +${n}`,
+  stale: "鮮度切れで撤去",
+  tipSuffix: " チップ",
+  unlock: (name) => `図鑑解放 ${name}！`,
+  staleSoon: (name) => `${name}の鮮度が落ちてきた`,
+  eating: "うまい！",
+  whoVip: "VIP",
+  whoCat: "猫の客",
+  whoGuest: "客",
+  recBranch: (name) => `コインが貯まった。${name}へ転生：コインと駅をリセットして収益永久 x1.6`,
+  recWaitMerge: (who, name) => `${who}が${name}を待っている。合体して作ろう`,
+  recWaitAdd: (who, name) => `${who}が${name}を待っている。提供しよう`,
+  recWaitMergeUp: (who, name) => `${who}が${name}を待っている。合体で上を目指そう`,
+  recWaitAddMat: (who, name) => `${who}が${name}を待っている。玉子を提供して合体素材に`,
+  recUnlock: (from, to) => `${from}2貫を${to}に合体して図鑑解放`,
+  recLowBelt: (n) => `ベルトにあと ${n} 貫。提供して補充`,
+  recFreshGate: "鮮度が落ちてきた。冷蔵駅で売値を守ろう",
+  recDup: (name, n, to) => `${name}が ${n} 貫。${to}に合体して高く売ろう`,
+  recGate: (n, name) => `${n} つ目の駅を追加。${name}はどう？`,
+  recGateSave: (n) => `あと ${n} 稼げば駅を追加できる。種類を考えておこう`,
+  recUpgrade: (name, lv) => `${name}を Lv.${lv} に強化、効果がすぐ上がる`,
+  recGateMore: (name) => `駅をもう一つ。${name}がまだない`,
+  recMergeValue: (to, from) => `${to}に合体。1貫で${from}2貫より高く売れる`,
+  recSaveBranch: (name) => `${name}の開店資金がもうすぐ。無駄遣いは控えよう`,
+  recAdd: "1貫提供してベルトをにぎやかに",
+  recWait: "客が食べて稼ぐのを待とう。次の一手はすぐ来る",
+  offlineTitle: "おかえりなさい！",
+  offlineDesc: "不在の間も営業して、稼いだのは",
+  coinsUnit: (n) => `${n} コイン`,
+  claim: "受け取る",
+  claimAria: "オフライン収益を受け取る",
+  closePanel: "パネルを閉じる",
+  collectionTitle: (n) => `寿司図鑑 ${n}/9`,
+  branchTitle: "店舗とベルト",
+  gateTypeTitle: "駅の種類を選択",
+  helpTitle: "遊び方",
+  achievementsTitle: "実績",
+  unknownTier: "？？？",
+  tierPrice: (tier, price) => `Tier ${tier}・売値 ${price}`,
+  madeCount: (n) => `・${n} 貫作成`,
+  mergeUnlock: "・合体で解放",
+  setBonus: (pct, active) => `収益 +${pct}%${active ? " 発動中" : ""}`,
+  fullCollection: "図鑑コンプリート",
+  branchDesc: "新店舗は転生です。コイン・駅・寿司・コンボはリセット、図鑑・実績・開いた店舗・装飾は保持され、名声の星で収益が永久 x1.6 になります。",
+  current: "営業中",
+  switchTo: "切替",
+  openShop: (cost) => `開店 ${cost}`,
+  locked: "未解放",
+  branchAriaCurrent: (name) => `${name} 営業中`,
+  branchAriaSwitch: (name) => `${name}に切り替え`,
+  branchAriaBuy: (name, cost) => `${name}を開店、${cost} コイン`,
+  branchAriaLocked: (name) => `${name} 未解放`,
+  gateTypeDesc: "駅ごとに効果が違い、置き場所も大事：急行は客の前、冷蔵は長い区間、職人は皿が集まる場所。",
+  fig8Note: "8の字の中央交差点は1周で2回発動します。",
+  chooseGateAria: (rec, name, cost) => `${rec}${name}を選択、${cost} コイン`,
+  centerNote: "（交差点：1周で2回発動）",
+  upgradeGateBtn: (lv, cost) => `強化 Lv.${lv} → ${lv + 1}（${cost} コイン）`,
+  upgradeGateAria: (lv, cost) => `この駅をレベル ${lv} に強化、${cost} コイン`,
+  convertTitle: (cost) => `別の駅に変更（レベル維持、${cost} コイン）`,
+  convertAria: (name) => `${name}に変更`,
+  removeGateBtn: "駅を撤去（一部返金）",
+  gateAria: (name, lv, center) => `${name} レベル ${lv}${center ? "（交差点、1周で2回発動）" : ""}、タップで詳細`,
+  emptySlotAria: "空きマス、タップで駅を設置",
+  emptyCenterAria: "交差点の空きマス、1周で2回発動、タップで駅を設置",
+  branchRecAria: (rec) => `店舗（おすすめ：${rec}）`,
+  helpParas: [
+    "客はベルトのそばに座り、頭上に食べたい寿司が出ます。目の前に来ると食べて大金を払います。連続で満足させるとコンボボーナス、待ちすぎると客が帰ってコンボ半減。ベルトにない寿司を注文した客は、作る時間を待ってくれます。客の頭上の注文バブルをタップすると、合体ルートと不足材料が見られます。",
+    "猫の客はチップをくれ、VIPは高級寿司を注文して2倍以上払いますが、我慢は一番短いです。",
+    "上部の「次の一手」は注文とベルトの状況から、今一番押すべきボタン（光っているもの）を指します。4つのボタンは回収速度が近く、提供は補充、合体は売値アップ、駅追加は発動点増加、強化は効果アップです。",
+    "駅はレジ・急行・冷蔵・職人の4種類。寿司は回るほど鮮度が落ちて売値も下がり、落ちる前に警告が出ます。序盤の店舗はゆっくりで撤去返金もありますが、後の店舗ほど速く落ちるので冷蔵と急行が重要になります（鮮度が高い皿では冷蔵駅がチップも生みます）。",
+    "同じ級2貫を合体して上位級にし、図鑑とセットボーナスを解放。貯金して新店舗を開くとベルトの形が変わり、8の字の交差点の駅は1周で2回発動します。",
+    "オフラインでも営業します。次に開いたときに収益を受け取ってください。進行は自動保存されます。",
+  ],
+  statServed: "接客数",
+  statCombo: "最高コンボ",
+  statEarned: "累計収益",
+  resetBtn: "最初から（進行を消去）",
+  resetConfirm: "進行を全部消して最初から始めますか？",
+  resetAria: "最初から始める",
+  resetConfirmAria: "進行の消去を確認",
+  achIntro: "節目を達成するとコイン報酬を受け取れます。進行は蓄積されます。",
+  achClaim: "受け取る",
+  achClaimed: "受取済み",
+  achReward: (n) => `報酬 ${n} コイン`,
+  achProgress: (cur, target) => `${cur} / ${target}`,
+  achToast: (name, n) => `実績「${name}」達成、+${n} コイン`,
+  orderAria: (who, name) => `${who}が${name}を注文。タップで合体ルートを見る`,
+  pathTitle: (name) => `${name}・合体ルート`,
+  pathWho: (who, name) => `${who}が${name}を食べたい`,
+  pathOnBelt: "もうベルトにあります。客の前に来れば食べられます。",
+  pathEating: "客が今食べています！",
+  pathCanMerge: (from, to) => `今すぐ合体できます：${from}2貫 → ${to}。下の順に進めましょう。`,
+  pathNeedAdd: (n, name) => `材料が${name}${n}貫分足りません。まず提供して補充しましょう。`,
+  pathChainNote: "同じ級2貫で上の級1貫に。目標まで繰り返します。職人駅を通ると自動でも合体します。",
+  pathNeedHave: (need, have) => `必要 ${need} 貫・ベルトに ${have}`,
+  pathMergeStep: (cost) => `2貫で1貫に・合体1回 ${cost} コイン`,
+  pathTargetBadge: "目標",
+  pathEquiv: (have, need, name) => `材料の進み具合 ${have}/${need}（${name}換算）`,
+  pathEstCost: (cost) => `あと約 ${cost} コインかかります（提供＋合体）`,
+  pathTier1Note: "玉子は合体不要。提供すればすぐベルトに乗ります。",
+  pathMergeOther: (from, to) => `${from}→${to}に合体可能。目標とは無関係`,
+  dailyBtn: "デイリー任務",
+  guestsBtn: "お客さんの物語",
+  eventBtn: "季節イベント",
+  shopBtn: "ショップと装飾",
+  dailyTitle: "デイリー任務",
+  dailyIntro: "1日3つの任務、深夜にリセット。全部受け取ると加速券がもらえます。",
+  dailyReward: (n) => `報酬 ${n} コイン`,
+  dailyClaim: "受け取る",
+  dailyClaimed: "受取済み",
+  dailyAllBonus: "今日の任務完了、加速券 x1！",
+  rushTitle: (name) => `急ぎ注文：${name}`,
+  rushDesc: (sec, reward) => `${sec}秒以内に提供すると追加で ${reward} コイン`,
+  rushDone: (n) => `急ぎ注文完了 +${n}`,
+  rushExpired: "急ぎ注文は時間切れ",
+  rushAria: (name) => `急ぎ注文 ${name}、合体ルートを見る`,
+  whoCritic: "美食評論家",
+  whoRegular: "常連さん",
+  guestTitle: "お客さんの物語",
+  guestIntro: "レア客と常連さんが時々来ます。接客すると物語が解放され、チップも増えます。",
+  guestLocked: "まだ会っていない",
+  guestVisits: (n) => `来店 ${n} 回`,
+  guestFavorite: (name) => `好物：${name}`,
+  guestFirst: (name) => `新しい物語：${name}`,
+  eventTitle: "季節イベント",
+  eventNow: (name) => `今月：${name}`,
+  eventTokens: (n) => `イベントコイン ${n}`,
+  eventTokenUnit: "コイン",
+  eventEndsNote: "イベントは月替わり。接客でイベントコインを集め、ショップで限定装飾と交換できます。",
+  eventGoShop: "ショップで交換する",
+  shopTitle: "ショップと装飾",
+  shopIntro: "見た目は可愛さだけ、強さは売りません。コインとイベントコインで装飾・皿・猫客の見た目を交換。",
+  giftTitle: "毎日の店長ギフト",
+  giftDesc: (n) => `${n} コインを無料で、1日1回`,
+  giftClaim: "無料で受け取る",
+  giftClaimedToday: "今日は受取済み",
+  boostTitle: "加速券",
+  boostDesc: "使うと10分間収益 x2。オフライン収益の倍受け取りにも使えます。",
+  boostUse: (n) => `加速券を使う（所持 ${n}）`,
+  boostActive: (min) => `収益 x2 残り ${min} 分`,
+  boostBuy: (n) => `${n} コインと交換`,
+  boostStarted: "加速開始！10分間収益 x2",
+  tickets: (n) => `加速券 x${n}`,
+  cosmeticTitle: "店の装飾",
+  buyCoins: (n) => `${n} コイン`,
+  buyTokens: (n) => `${n} コイン`,
+  equip: "装備",
+  equipped: "使用中",
+  owned: "所持済み",
+  prestigeStars: (n) => `名声 ★${n}`,
+  prestigeDesc: "新店舗は転生です。コイン・駅・ベルトの寿司・コンボはリセットされ、図鑑・実績・開いた店舗・物語・装飾は残り、名声の星で収益が永久 x1.6 になります。",
+  prestigeResetList: "リセット：コイン、駅、寿司、コンボ",
+  prestigeKeepList: "保持：図鑑、実績、店舗、物語、装飾",
+  prestigeConfirm: (name, cost) => `${cost} コインで${name}へ転生しますか？他のコインと駅はリセットされます`,
+  prestigeConfirmShort: "転生する？コインと駅はリセット",
+  prestigeAgain: "名声を継ぐ（再転生）",
+  prestigeAgainDesc: (cost) => `全店舗が開きました。${cost} コインで本店から再スタートし、名声の星をもう1つ（再び x1.6）。`,
+  prestigeFund: (n) => `開店資金 +${n}`,
+  switchNote: "開いた店舗の切り替えはベルトの形が変わるだけ。リセットされません。",
+  wipeTitle: "全部消去して最初から",
+  wipeDesc: "旧セーブはすべて消去されました：コイン・駅・寿司・図鑑・実績・開いた店舗・名声の星・トークン・装飾はすべてゼロに戻り、言語設定だけ保持されています。本店から再スタートし、新店舗を開くときは転生ルールでコインと駅がリセットされます。",
+  wipeOk: "了解、営業開始",
+  offlineDouble: (n) => `加速券で ${n} を倍受け取り`,
+  offlineNoTicket: "加速券がありません（デイリー任務で入手）",
+  tokenLabel: (n) => `イベントコイン ${n}`,
+  statPrestige: "名声の星",
+  helpExtra: [
+    "新店舗は転生制です。コイン・駅・ベルトの寿司はリセット、図鑑・実績・開いた店舗は保持され、名声の星で収益が永久 x1.6。全店舗が開いたら本店から再転生できます。",
+    "デイリー任務は毎日リセット、急ぎ注文は突然現れます。美食評論家と常連さんをもてなすと物語と追加チップが解放されます。",
+    "季節イベントは月替わり。接客でイベントコインを集めて装飾・皿・猫の見た目と交換。加速券は10分間収益 x2、オフライン収益の倍受け取りにも使えます。",
+  ],
+  packTitle: "パックと月額カード",
+  starterPack: "スターターパック",
+  starterDesc: (n) => `${n} コイン + 加速券 x2 を1回（この版は無料）`,
+  starterClaim: "スターターパックを受け取る",
+  monthCard: "店長月額カード",
+  monthDesc: "30日間、毎日追加でコインを受け取れます。",
+  monthBuy: (n) => `${n} コインで有効化`,
+  monthClaimDaily: (n) => `今日の ${n} コインを受け取る`,
+  monthActive: (days) => `月額カード有効中、残り ${days} 日`,
+  monthClaimedToday: "今日は受取済み",
+  adTitle: "リワード広告",
+  adDesc: (n) => `スポンサー動画を見て ${n} コイン（模擬広告。正式版で広告SDK接続）`,
+  adWatch: "広告を見て報酬",
+  adWaiting: (sec) => `スポンサー動画再生中… ${sec} 秒`,
+  adCooldown: (min) => `広告クールダウン中、あと約 ${min} 分`,
+  adFreeTitle: "広告除去",
+  adFreeDesc: "買い切りでリワード広告の待ち時間がなくなります。",
+  adFreeBuy: (n) => `${n} コインで広告除去`,
+  adFreeOwned: "広告除去済み、即受け取り",
+  simNote: "現在はゲーム内シミュレーション版。パック・月額・広告はゲーム内通貨で動き、実費はかかりません。",
+};
+
+const STR_KO: Strings = {
+  shop: "남렴 초밥",
+  menuBtn: "메뉴",
+  soundTitle: "효과음과 음악",
+  musicLabel: "배경 음악",
+  sfxLabel: "효과음",
+  volumeLabel: "음량",
+  soundOn: "켜기",
+  soundOff: "끄기",
+  muteLabel: "음소거",
+  unmuteLabel: "음소거 해제",
+  soundDesc: "처음 화면을 누르면 재생이 시작되고, 설정이 저장됩니다.",
+  saveTitle: "저장 백업",
+  saveDesc: "진행 상황은 이 기기에도 저장됩니다. 다른 기기나 웹 버전으로는 백업 코드로 옮길 수 있습니다.",
+  exportBtn: "백업 코드 만들기",
+  copyBtn: "복사",
+  copiedToast: "백업 코드가 복사되었습니다",
+  copyFail: "복사에 실패했습니다. 직접 선택해 복사하세요",
+  importBtn: "백업 코드 가져오기",
+  importArm: "현재 진행 상황을 덮어쓸까요? 다시 눌러주세요",
+  importDone: "진행 상황을 가져왔습니다",
+  importInvalid: "유효하지 않은 백업 코드입니다",
+  saveCodePlaceholder: "여기에 백업 코드를 붙여넣으세요",
+  loading: "남렴 초밥 준비 중…",
+  coinLabel: (n) => `코인 ${n}`,
+  coinSymbol: "원",
+  combo: (n, m) => `콤보 x${n} (수익 x${m})`,
+  collectionBtn: (n) => `도감 ${n}/9`,
+  branchBtn: "지점",
+  helpBtn: "놀이법",
+  langBtn: "언어",
+  langTitle: "언어 / Language",
+  langDesc: "화면 언어를 선택하세요. 진행 상황은 그대로입니다.",
+  achievementsBtn: (n, total) => `업적 ${n}/${total}`,
+  income: (m) => `수익 x${m}`,
+  served: (n) => `${n}명 접대`,
+  saved: "저장됨",
+  saveFailed: "저장 실패",
+  saveLoadFail: "저장 데이터를 불러오지 못해 새 가게로 시작합니다",
+  branchProgress: (cost, name, coins) => `${cost} 모아 ${name} 열기 (현재 ${coins})`,
+  allBranches: "모든 지점 오픈! 도감과 콤보에 도전하세요",
+  nextStep: "다음 수",
+  shortBy: (n) => ` (${n}코인 부족)`,
+  earlyHint: "손님 머리 위가 먹고 싶은 초밥입니다. 앞까지 오면 먹고 큰돈을 냅니다. 스테이션을 지나도 입금됩니다.",
+  placing: (name, cost) => `빈 칸을 눌러 ${name} 설치 (${cost}코인)`,
+  cancel: "취소",
+  cancelPlacingAria: "스테이션 설치 취소",
+  recommended: "추천",
+  recPrefix: "추천: ",
+  navLabel: "경영 액션",
+  addTitle: "서빙",
+  addIcon: "서",
+  addSub: (name, n, max) => `${name} ${n}/${max}`,
+  addAria: (rec, cost, n) => `${rec}서빙, ${cost}코인, 현재 ${n}개`,
+  mergeTitle: "합쳐 승급",
+  mergeIcon: "합",
+  mergeSub: (from, to) => `${from}→${to}`,
+  mergeNone: "합칠 쌍 없음",
+  mergeAria: (rec, from, to, cost) => `${rec}합쳐 승급, ${from} 2개를 ${to}로, ${cost}코인`,
+  mergeNoneAria: "합쳐 승급, 같은 등급 쌍이 없습니다",
+  gateTitle: "스테이션 추가",
+  gateIcon: "역",
+  gateSub: (n) => `${n}/8 · 4종류`,
+  gateSubRec: (n, name) => `${n}/8 · ${name} 추천`,
+  addGateAria: (rec, cost) => `${rec}스테이션 추가, ${cost}코인, 계산대·급행·냉장·셰프 중 선택`,
+  upgradeTitle: "스테이션 강화",
+  upgradeIcon: "강",
+  upgradeSub: (name, lv) => `${name} Lv.${lv}→${lv + 1}`,
+  upgradeNone: "스테이션 없음",
+  upgradeAria: (rec, name, lv, cost) => `${rec}스테이션 강화, ${name} 레벨 ${lv}, ${cost}코인`,
+  upgradeNoneAria: "스테이션 강화, 아직 없습니다",
+  beltFull: "벨트가 가득 찼습니다. 합치거나 손님이 먹기를 기다리세요",
+  notEnough: (cost) => `코인 부족, ${cost} 필요`,
+  noPair: "합칠 같은 등급 초밥이 없습니다",
+  gateFull: "스테이션 칸이 모두 찼습니다",
+  noGateUpgrade: "강화할 스테이션이 아직 없습니다",
+  converted: (name) => `${name}(으)로 바꿨습니다 (레벨 유지)`,
+  removed: (refund) => `철거하고 ${refund}코인 환불`,
+  switched: (name) => `${name}(으)로 전환`,
+  opened: (name) => `${name} 오픈! 전체 수익 영구 상승`,
+  needPrev: "이전 지점을 먼저 여세요",
+  resetDone: "새 가게 오픈!",
+  placeHint: (name) => `벨트의 빈 칸을 눌러 ${name} 설치`,
+  gateDone: (name) => `${name} 완성`,
+  tierBang: (name) => `${name}!`,
+  comboEnd: (n) => `콤보 x${n} 종료`,
+  chefRestock: "셰프 보충",
+  waited: "너무 오래 기다렸어요…",
+  waitedCombo: "너무 오래 기다렸어요… 콤보 절반",
+  rush: "급행!",
+  freshTip: (n) => `신선 팁 +${n}`,
+  keepFresh: "냉장 보관",
+  mergedTo: (name) => `${name}(으)로 합체!`,
+  staleRefund: (n) => `신선도 만료로 회수, +${n}`,
+  stale: "신선도 만료로 회수",
+  tipSuffix: " 팁",
+  unlock: (name) => `도감 해금 ${name}!`,
+  staleSoon: (name) => `${name} 신선도가 떨어지고 있어요`,
+  eating: "맛있다!",
+  whoVip: "VIP",
+  whoCat: "고양이 손님",
+  whoGuest: "손님",
+  recBranch: (name) => `코인이 모였습니다. ${name}으로 환생: 코인과 스테이션 초기화, 수익 영구 x1.6`,
+  recWaitMerge: (who, name) => `${who}이(가) ${name}을 기다립니다. 합쳐서 만드세요`,
+  recWaitAdd: (who, name) => `${who}이(가) ${name}을 기다립니다. 서빙하세요`,
+  recWaitMergeUp: (who, name) => `${who}이(가) ${name}을 기다립니다. 합쳐서 올라가세요`,
+  recWaitAddMat: (who, name) => `${who}이(가) ${name}을 기다립니다. 계란말이를 서빙해 합체 재료로`,
+  recUnlock: (from, to) => `${from} 2개를 ${to}(으)로 합쳐 도감 해금`,
+  recLowBelt: (n) => `벨트에 ${n}개만 남았습니다. 서빙해 채우세요`,
+  recFreshGate: "신선도가 떨어지고 있습니다. 냉장 스테이션으로 가격을 지키세요",
+  recDup: (name, n, to) => `${name}이(가) ${n}개. ${to}(으)로 합쳐 비싸게 파세요`,
+  recGate: (n, name) => `${n}번째 스테이션 추가. ${name}은 어떠세요?`,
+  recGateSave: (n) => `${n}만 더 벌면 스테이션 추가 가능. 종류를 정해 두세요`,
+  recUpgrade: (name, lv) => `${name}을 Lv.${lv}로 강화, 효과가 바로 강해집니다`,
+  recGateMore: (name) => `스테이션을 하나 더. ${name}이(가) 아직 없습니다`,
+  recMergeValue: (to, from) => `${to}(으)로 합치세요. 1개가 ${from} 2개보다 비쌉니다`,
+  recSaveBranch: (name) => `${name} 개점 자금이 거의 모였습니다. 낭비는 참으세요`,
+  recAdd: "한 개 서빙해 벨트를 북적이게",
+  recWait: "손님이 먹고 버는 것을 기다리세요. 다음 수는 곧 옵니다",
+  offlineTitle: "돌아오셨네요!",
+  offlineDesc: "없는 동안에도 가게가 영업해 벌어들인 금액은",
+  coinsUnit: (n) => `${n}코인`,
+  claim: "받기",
+  claimAria: "오프라인 수익 받기",
+  closePanel: "패널 닫기",
+  collectionTitle: (n) => `초밥 도감 ${n}/9`,
+  branchTitle: "지점과 벨트",
+  gateTypeTitle: "스테이션 종류 선택",
+  helpTitle: "놀이법",
+  achievementsTitle: "업적",
+  unknownTier: "???",
+  tierPrice: (tier, price) => `Tier ${tier} · 판매가 ${price}`,
+  madeCount: (n) => ` · ${n}개 제작`,
+  mergeUnlock: " · 합쳐서 해금",
+  setBonus: (pct, active) => `수익 +${pct}%${active ? " 적용 중" : ""}`,
+  fullCollection: "도감 완성",
+  branchDesc: "새 지점은 환생입니다. 코인·스테이션·초밥·콤보는 초기화되고 도감·업적·연 지점·장식은 남으며, 명성 별로 수익이 영구 x1.6 됩니다.",
+  current: "영업 중",
+  switchTo: "전환",
+  openShop: (cost) => `열기 ${cost}`,
+  locked: "잠김",
+  branchAriaCurrent: (name) => `${name} 영업 중`,
+  branchAriaSwitch: (name) => `${name}(으)로 전환`,
+  branchAriaBuy: (name, cost) => `${name} 열기, ${cost}코인`,
+  branchAriaLocked: (name) => `${name} 아직 잠김`,
+  gateTypeDesc: "스테이션마다 효과가 다르고 위치도 중요합니다: 급행은 손님 앞, 냉장은 긴 구간, 셰프는 접시가 모이는 곳.",
+  fig8Note: "8자형 중앙 교차점은 한 바퀴에 두 번 발동합니다.",
+  chooseGateAria: (rec, name, cost) => `${rec}${name} 선택, ${cost}코인`,
+  centerNote: " (교차점: 한 바퀴에 두 번 발동)",
+  upgradeGateBtn: (lv, cost) => `강화 Lv.${lv} → ${lv + 1} (${cost}코인)`,
+  upgradeGateAria: (lv, cost) => `이 스테이션을 레벨 ${lv}로 강화, ${cost}코인`,
+  convertTitle: (cost) => `다른 스테이션으로 변경 (레벨 유지, ${cost}코인)`,
+  convertAria: (name) => `${name}(으)로 변경`,
+  removeGateBtn: "스테이션 철거 (일부 환불)",
+  gateAria: (name, lv, center) => `${name} 레벨 ${lv}${center ? " (교차점, 한 바퀴에 두 번 발동)" : ""}, 눌러서 상세 보기`,
+  emptySlotAria: "빈 칸, 눌러서 스테이션 설치",
+  emptyCenterAria: "교차점 빈 칸, 한 바퀴에 두 번 발동, 눌러서 설치",
+  branchRecAria: (rec) => `지점 (추천: ${rec})`,
+  helpParas: [
+    "손님은 벨트 옆에 앉고 머리 위에 먹고 싶은 초밥이 뜹니다. 앞까지 오면 먹고 큰돈을 냅니다. 연속으로 만족시키면 콤보 보너스, 너무 오래 기다리게 하면 손님이 떠나고 콤보가 절반이 됩니다. 벨트에 없는 초밥을 주문한 손님은 만들 시간을 기다려 줍니다. 손님 머리 위 주문 버블을 누르면 합체 경로와 부족한 재료를 볼 수 있습니다.",
+    "고양이 손님은 팁을 주고, VIP는 고급 초밥을 주문해 두 배 넘게 내지만 인내심이 가장 짧습니다.",
+    "위쪽 '다음 수'는 주문과 벨트 상황을 보고 지금 가장 누를 가치가 있는 버튼(빛나는 버튼)을 가리킵니다. 네 버튼의 회수 속도는 비슷합니다: 서빙은 보충, 합체는 가격 상승, 스테이션 추가는 발동 지점 증가, 강화는 효과 상승입니다.",
+    "스테이션은 계산대·급행·냉장·셰프 네 종류입니다. 초밥은 돌수록 신선도가 떨어져 가격도 내려가며, 떨어지기 전에 경고가 뜹니다. 초반 지점은 느리고 회수 환불도 있지만, 뒤 지점일수록 빨리 떨어져 냉장과 급행이 중요해집니다 (이미 신선한 접시에서는 냉장이 팁도 만듭니다).",
+    "같은 등급 2개를 합쳐 상위 등급으로 만들고 도감과 세트 보너스를 해금하세요. 돈을 모아 지점을 열면 벨트 모양이 바뀌고, 8자형 교차점 스테이션은 한 바퀴에 두 번 발동합니다.",
+    "오프라인에서도 영업합니다. 다음에 열 때 수익을 받으세요. 진행 상황은 자동 저장됩니다.",
+  ],
+  statServed: "접대한 손님",
+  statCombo: "최고 콤보",
+  statEarned: "누적 수익",
+  resetBtn: "처음부터 (진행 삭제)",
+  resetConfirm: "진행을 모두 지우고 처음부터 시작할까요?",
+  resetAria: "처음부터 시작",
+  resetConfirmAria: "진행 삭제 확인",
+  achIntro: "이정표를 달성하면 코인 보상을 받을 수 있습니다. 진행은 계속 쌓입니다.",
+  achClaim: "받기",
+  achClaimed: "받음",
+  achReward: (n) => `보상 ${n}코인`,
+  achProgress: (cur, target) => `${cur} / ${target}`,
+  achToast: (name, n) => `업적 "${name}" 달성, +${n}코인`,
+  orderAria: (who, name) => `${who}이(가) ${name}을 주문했습니다. 눌러서 합체 경로 보기`,
+  pathTitle: (name) => `${name}・합체 경로`,
+  pathWho: (who, name) => `${who}이(가) ${name}을 먹고 싶어 합니다`,
+  pathOnBelt: "이미 벨트에 있습니다. 손님 앞까지 오면 먹습니다.",
+  pathEating: "손님이 지금 먹고 있습니다!",
+  pathCanMerge: (from, to) => `지금 합칠 수 있습니다: ${from} 2개 → ${to}. 아래 순서대로 진행하세요.`,
+  pathNeedAdd: (n, name) => `재료가 ${name} ${n}개분 부족합니다. 먼저 서빙해 보충하세요.`,
+  pathChainNote: "같은 등급 2개가 상위 등급 1개가 됩니다. 목표까지 반복하세요. 셰프 스테이션을 지나면 자동으로 합쳐지기도 합니다.",
+  pathNeedHave: (need, have) => `필요 ${need}개・벨트에 ${have}개`,
+  pathMergeStep: (cost) => `2개가 1개로・합체 1회 ${cost}코인`,
+  pathTargetBadge: "목표",
+  pathEquiv: (have, need, name) => `재료 진행도 ${have}/${need} (${name} 환산)`,
+  pathEstCost: (cost) => `약 ${cost}코인이 더 듭니다 (서빙＋합체)`,
+  pathTier1Note: "계란말이는 합체가 필요 없습니다. 서빙하면 바로 벨트에 올라갑니다.",
+  pathMergeOther: (from, to) => `${from}→${to} 합체 가능, 목표와 무관`,
+  dailyBtn: "일일 임무",
+  guestsBtn: "손님 이야기",
+  eventBtn: "시즌 이벤트",
+  shopBtn: "상점과 장식",
+  dailyTitle: "일일 임무",
+  dailyIntro: "하루 세 가지 임무, 자정에 초기화. 모두 받으면 가속권 1장을 드립니다.",
+  dailyReward: (n) => `보상 ${n} 코인`,
+  dailyClaim: "받기",
+  dailyClaimed: "받음",
+  dailyAllBonus: "오늘 임무 완료, 가속권 x1!",
+  rushTitle: (name) => `긴급 주문: ${name}`,
+  rushDesc: (sec, reward) => `${sec}초 안에 제공하면 추가 ${reward} 코인`,
+  rushDone: (n) => `긴급 주문 완료 +${n}`,
+  rushExpired: "긴급 주문 시간 초과",
+  rushAria: (name) => `긴급 주문 ${name}, 합체 경로 보기`,
+  whoCritic: "미식 평론가",
+  whoRegular: "단골 손님",
+  guestTitle: "손님 이야기",
+  guestIntro: "희귀 손님과 단골이 가끔 찾아옵니다. 접대하면 이야기가 열리고 팁도 늘어납니다.",
+  guestLocked: "아직 만나지 못함",
+  guestVisits: (n) => `${n}회 방문`,
+  guestFavorite: (name) => `최애: ${name}`,
+  guestFirst: (name) => `새 손님 이야기: ${name}`,
+  eventTitle: "시즌 이벤트",
+  eventNow: (name) => `이번 달: ${name}`,
+  eventTokens: (n) => `이벤트 토큰 ${n}`,
+  eventTokenUnit: "토큰",
+  eventEndsNote: "이벤트는 매달 바뀝니다. 손님을 접대해 토큰을 모아 상점에서 한정 장식과 교환하세요.",
+  eventGoShop: "상점에서 교환하기",
+  shopTitle: "상점과 장식",
+  shopIntro: "외형은 귀여움만, 강함은 팔지 않습니다. 코인과 이벤트 토큰으로 장식·접시·고양이 손님 모습을 교환하세요.",
+  giftTitle: "매일 점장 선물",
+  giftDesc: (n) => `${n} 코인 무료, 하루 한 번`,
+  giftClaim: "무료로 받기",
+  giftClaimedToday: "오늘 이미 받음",
+  boostTitle: "가속권",
+  boostDesc: "사용하면 10분간 전체 수익 x2. 오프라인 수익을 두 배로 받을 때도 쓸 수 있습니다.",
+  boostUse: (n) => `가속권 사용 (보유 ${n})`,
+  boostActive: (min) => `수익 x2, ${min}분 남음`,
+  boostBuy: (n) => `토큰 ${n}개와 교환`,
+  boostStarted: "가속 시작! 10분간 수익 x2",
+  tickets: (n) => `가속권 x${n}`,
+  cosmeticTitle: "가게 장식",
+  buyCoins: (n) => `${n} 코인`,
+  buyTokens: (n) => `토큰 ${n}개`,
+  equip: "장착",
+  equipped: "사용 중",
+  owned: "보유 중",
+  prestigeStars: (n) => `명성 ★${n}`,
+  prestigeDesc: "새 지점은 환생입니다. 코인·스테이션·벨트 초밥·콤보가 초기화되고, 도감·업적·연 지점·손님 이야기·장식은 남으며, 명성 별로 수익이 영구 x1.6 됩니다.",
+  prestigeResetList: "초기화: 코인, 스테이션, 초밥, 콤보",
+  prestigeKeepList: "유지: 도감, 업적, 지점, 이야기, 장식",
+  prestigeConfirm: (name, cost) => `${cost} 코인으로 ${name}에 환생할까요? 나머지 코인과 스테이션은 초기화됩니다`,
+  prestigeConfirmShort: "환생할까요? 코인과 스테이션 초기화",
+  prestigeAgain: "명성 계승 (재환생)",
+  prestigeAgainDesc: (cost) => `모든 지점이 열렸습니다. ${cost} 코인으로 본점에서 다시 시작해 명성 별을 하나 더 얻으세요 (다시 x1.6).`,
+  prestigeFund: (n) => `개점 자금 +${n}`,
+  switchNote: "연 지점 사이 전환은 벨트 모양만 바뀌고 초기화되지 않습니다.",
+  wipeTitle: "전부 지우고 처음부터",
+  wipeDesc: "기존 세이브가 모두 삭제되었습니다: 코인·스테이션·초밥·도감·업적·연 지점·명성 별·토큰·장식이 모두 0으로 돌아가고, 언어 설정만 유지됩니다. 본점에서 다시 시작하며, 새 지점을 열 때는 환생 규칙으로 코인과 스테이션이 초기화됩니다.",
+  wipeOk: "알겠어요, 영업 시작",
+  offlineDouble: (n) => `가속권으로 ${n} 두 배 받기`,
+  offlineNoTicket: "가속권이 없습니다 (일일 임무로 획득)",
+  tokenLabel: (n) => `이벤트 토큰 ${n}`,
+  statPrestige: "명성 별",
+  helpExtra: [
+    "새 지점은 환생제입니다. 코인·스테이션·벨트 초밥은 초기화되고 도감·업적·연 지점은 남으며, 명성 별로 수익이 영구 x1.6 됩니다. 모든 지점이 열리면 본점에서 재환생할 수 있습니다.",
+    "일일 임무는 매일 초기화되고 긴급 주문은 갑자기 나타납니다. 미식 평론가와 단골을 잘 접대하면 손님 이야기와 추가 팁이 열립니다.",
+    "시즌 이벤트는 매달 바뀝니다. 접대로 토큰을 모아 장식·접시·고양이 모습과 교환하세요. 가속권은 10분간 수익 x2, 오프라인 수익 두 배 받기에도 씁니다.",
+  ],
+  packTitle: "패키지와 월정액 카드",
+  starterPack: "스타터 패키지",
+  starterDesc: (n) => `${n} 코인 + 가속권 x2, 한 번만 (이 버전은 무료)`,
+  starterClaim: "스타터 패키지 받기",
+  monthCard: "점장 월정액 카드",
+  monthDesc: "30일간 매일 추가 코인을 받을 수 있습니다.",
+  monthBuy: (n) => `토큰 ${n}개로 활성화`,
+  monthClaimDaily: (n) => `오늘의 ${n} 코인 받기`,
+  monthActive: (days) => `월정액 카드 적용 중, ${days}일 남음`,
+  monthClaimedToday: "오늘 이미 받음",
+  adTitle: "보상 광고",
+  adDesc: (n) => `스폰서 영상을 보고 ${n} 코인 받기 (모의 광고, 정식 출시 시 광고 SDK 연동)`,
+  adWatch: "광고 보고 보상 받기",
+  adWaiting: (sec) => `스폰서 영상 재생 중… ${sec}초`,
+  adCooldown: (min) => `광고 쿨다운 중, 약 ${min}분 후 다시`,
+  adFreeTitle: "광고 제거",
+  adFreeDesc: "한 번 사면 보상 광고 대기 없이 바로 받습니다.",
+  adFreeBuy: (n) => `${n} 코인으로 광고 제거`,
+  adFreeOwned: "광고 제거됨, 바로 받기",
+  simNote: "현재는 게임 내 시뮬레이션 버전입니다. 패키지·월정액·광고 모두 게임 화폐로 동작하며 실제 돈은 들지 않습니다.",
+};
+
+const STR: Record<Lang, Strings> = {
+  "zh-TW": STR_ZH_TW,
+  "zh-CN": STR_ZH_CN,
+  en: STR_EN,
+  ja: STR_JA,
+  ko: STR_KO,
+};
+const S = () => STR[LANG];
+
+/* ============================== 幾何：輸送帶形狀 ============================== */
+
+interface Pt {
+  x: number;
+  y: number;
+}
+
+function chaikin(points: Pt[], iterations: number): Pt[] {
+  let pts = points;
+  for (let it = 0; it < iterations; it++) {
+    const next: Pt[] = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i] as Pt;
+      const b = pts[(i + 1) % pts.length] as Pt;
+      next.push({ x: a.x * 0.75 + b.x * 0.25, y: a.y * 0.75 + b.y * 0.25 });
+      next.push({ x: a.x * 0.25 + b.x * 0.75, y: a.y * 0.25 + b.y * 0.75 });
+    }
+    pts = next;
+  }
+  return pts;
+}
+
+function shapePoints(kind: ShapeKind): Pt[] {
+  switch (kind) {
+    case "rect": {
+      // 直邊 + 小圓角的長方形（不能用 chaikin，會磨成橢圓）
+      const x0 = 18, x1 = 82, y0 = 15, y1 = 85, r = 9;
+      const pts: Pt[] = [];
+      // 從上邊左端開始順時針：直邊取樣 + 轉角弧
+      const edge = (ax: number, ay: number, bx: number, by: number) => {
+        const n = 14;
+        for (let i = 0; i < n; i++) pts.push({ x: ax + ((bx - ax) * i) / n, y: ay + ((by - ay) * i) / n });
+      };
+      const arc = (cx: number, cy: number, start: number) => {
+        const n = 7;
+        for (let i = 0; i < n; i++) {
+          const a = start + ((Math.PI / 2) * i) / n;
+          pts.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
+        }
+      };
+      edge(x0 + r, y0, x1 - r, y0);
+      arc(x1 - r, y0 + r, -Math.PI / 2);
+      edge(x1, y0 + r, x1, y1 - r);
+      arc(x1 - r, y1 - r, 0);
+      edge(x1 - r, y1, x0 + r, y1);
+      arc(x0 + r, y1 - r, Math.PI / 2);
+      edge(x0, y1 - r, x0, y0 + r);
+      arc(x0 + r, y0 + r, Math.PI);
+      return pts;
+    }
+    case "oval": {
+      const pts: Pt[] = [];
+      for (let i = 0; i < 72; i++) {
+        const a = (i / 72) * Math.PI * 2;
+        pts.push({ x: 50 + 30 * Math.cos(a), y: 50 + 37 * Math.sin(a) });
+      }
+      return pts;
+    }
+    case "u":
+      return chaikin(
+        [
+          { x: 25, y: 84 }, { x: 25, y: 22 }, { x: 41, y: 22 }, { x: 41, y: 60 },
+          { x: 57, y: 60 }, { x: 57, y: 22 }, { x: 73, y: 22 }, { x: 73, y: 84 },
+        ],
+        2,
+      );
+    case "hex": {
+      const pts: Pt[] = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+        pts.push({ x: 50 + 33 * Math.cos(a), y: 50 + 37 * Math.sin(a) });
+      }
+      return chaikin(pts, 1);
+    }
+    case "fig8": {
+      const pts: Pt[] = [];
+      for (let i = 0; i < 96; i++) {
+        const a = (i / 96) * Math.PI * 2;
+        pts.push({
+          x: 50 + 39.2 * Math.sin(a) * Math.cos(a),
+          y: 50 + 36 * Math.cos(a),
+        });
+      }
+      return pts;
+    }
+  }
+}
+
+interface Belt {
+  points: Pt[];
+  cum: number[]; // cumulative length at each point
+  length: number;
+  path: string;
+}
+
+function buildBelt(kind: ShapeKind): Belt {
+  const points = shapePoints(kind);
+  const cum: number[] = [0];
+  let length = 0;
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i] as Pt;
+    const b = points[(i + 1) % points.length] as Pt;
+    length += Math.hypot(b.x - a.x, b.y - a.y);
+    cum.push(length);
+  }
+  const path =
+    points.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(" ") +
+    " Z";
+  return { points, cum, length, path };
+}
+
+const BELTS: Record<ShapeKind, Belt> = {
+  rect: buildBelt("rect"),
+  oval: buildBelt("oval"),
+  u: buildBelt("u"),
+  hex: buildBelt("hex"),
+  fig8: buildBelt("fig8"),
+};
+
+/** Position + tangent angle (deg) at arc-length fraction t in [0,1). */
+function posAt(belt: Belt, t: number): { x: number; y: number; angle: number } {
+  const target = (((t % 1) + 1) % 1) * belt.length;
+  let lo = 0;
+  let hi = belt.points.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if ((belt.cum[mid + 1] ?? belt.length) < target) lo = mid + 1;
+    else hi = mid;
+  }
+  const i = Math.min(lo, belt.points.length - 1);
+  const a = belt.points[i] as Pt;
+  const b = belt.points[(i + 1) % belt.points.length] as Pt;
+  const segStart = belt.cum[i] ?? 0;
+  const segLen = Math.max(0.0001, (belt.cum[i + 1] ?? belt.length) - segStart);
+  const f = Math.min(1, Math.max(0, (target - segStart) / segLen));
+  return {
+    x: a.x + (b.x - a.x) * f,
+    y: a.y + (b.y - a.y) * f,
+    angle: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI,
+  };
+}
+
+/** Arc-length fraction of the belt point nearest to (x,y). */
+function nearestT(belt: Belt, x: number, y: number): number {
+  let best = 0;
+  let bestD = Infinity;
+  for (let i = 0; i < belt.points.length; i++) {
+    const p = belt.points[i] as Pt;
+    const d = (p.x - x) ** 2 + (p.y - y) ** 2;
+    if (d < bestD) {
+      bestD = d;
+      best = i;
+    }
+  }
+  return (belt.cum[best] ?? 0) / belt.length;
+}
+
+/** Did moving from prev to next (fractions, next may exceed 1) cross target? */
+function crossed(prev: number, next: number, target: number): boolean {
+  const span = next - prev;
+  if (span <= 0) return false;
+  const rel = (((target - prev) % 1) + 1) % 1;
+  return rel > 0 && rel <= span;
+}
+
+/* 座位：顯示位置（輸送帶外）+ 觸發點由最近的帶上位置決定 */
+const SEAT_POS: Record<ShapeKind, Pt[]> = {
+  rect: [
+    { x: 50, y: 7 }, { x: 92, y: 32 }, { x: 92, y: 68 },
+    { x: 50, y: 93 }, { x: 8, y: 68 }, { x: 8, y: 32 },
+  ],
+  oval: [
+    { x: 50, y: 6 }, { x: 90, y: 30 }, { x: 90, y: 70 },
+    { x: 50, y: 94 }, { x: 10, y: 70 }, { x: 10, y: 30 },
+  ],
+  u: [
+    { x: 9, y: 30 }, { x: 33, y: 8 }, { x: 65, y: 8 },
+    { x: 90, y: 34 }, { x: 90, y: 72 }, { x: 49, y: 94 },
+  ],
+  hex: [
+    { x: 50, y: 5 }, { x: 90, y: 28 }, { x: 90, y: 72 },
+    { x: 50, y: 95 }, { x: 10, y: 72 }, { x: 10, y: 28 },
+  ],
+  fig8: [
+    { x: 50, y: 5 }, { x: 87, y: 27 }, { x: 87, y: 73 },
+    { x: 50, y: 95 }, { x: 13, y: 73 }, { x: 13, y: 27 },
+  ],
+};
+
+/* 站點插槽：8 個；8 字型的中央交會點是特殊槽，每圈觸發兩次 */
+interface Slot {
+  t: number;
+  extraT?: number;
+  center?: boolean;
+}
+function slotsFor(kind: ShapeKind): Slot[] {
+  if (kind === "fig8") {
+    const belt = BELTS.fig8;
+    // 兩次經過中心 (50,50)：找上半圈與下半圈各自最近的 t
+    let t1 = 0.25;
+    let t2 = 0.75;
+    let d1 = Infinity;
+    let d2 = Infinity;
+    for (let i = 0; i < belt.points.length; i++) {
+      const p = belt.points[i] as Pt;
+      const d = (p.x - 50) ** 2 + (p.y - 50) ** 2;
+      const t = (belt.cum[i] ?? 0) / belt.length;
+      if (t < 0.5 && d < d1) { d1 = d; t1 = t; }
+      if (t >= 0.5 && d < d2) { d2 = d; t2 = t; }
+    }
+    return [
+      { t: 0.0 }, { t: 0.125 }, { t: t1, extraT: t2, center: true }, { t: 0.375 },
+      { t: 0.5 }, { t: 0.625 }, { t: 0.875 }, { t: 0.0625 },
+    ];
+  }
+  return Array.from({ length: 8 }, (_, i) => ({ t: i / 8 + 0.0625 }));
+}
+const SLOTS: Record<ShapeKind, Slot[]> = {
+  rect: slotsFor("rect"),
+  oval: slotsFor("oval"),
+  u: slotsFor("u"),
+  hex: slotsFor("hex"),
+  fig8: slotsFor("fig8"),
+};
+const SEAT_T: Record<ShapeKind, number[]> = {
+  rect: SEAT_POS.rect.map((p) => nearestT(BELTS.rect, p.x, p.y)),
+  oval: SEAT_POS.oval.map((p) => nearestT(BELTS.oval, p.x, p.y)),
+  u: SEAT_POS.u.map((p) => nearestT(BELTS.u, p.x, p.y)),
+  hex: SEAT_POS.hex.map((p) => nearestT(BELTS.hex, p.x, p.y)),
+  fig8: SEAT_POS.fig8.map((p) => nearestT(BELTS.fig8, p.x, p.y)),
+};
+
+/* 站點圖片的顯示位置：放在軌道那圈的內部，不壓在軌道上擋壽司。
+   每個位置都對應同序號插槽的觸發點（畫面上有虛線連到軌道上的觸發點），
+   中心離軌道約 10.5 單位（壽司盤半徑約 5 + 站點圖半徑約 4.3，不重疊）；
+   U 型帶寬較窄、8 字型下半圈較擠，位置有特別避開相鄰軌道與彼此。 */
+const GATE_POS: Record<ShapeKind, Pt[]> = {
+  rect: [
+    { x: 43, y: 25.5 }, { x: 71.5, y: 25.5 }, { x: 71.5, y: 43 }, { x: 71.5, y: 74.5 },
+    { x: 57, y: 74.5 }, { x: 28.5, y: 74.5 }, { x: 28.5, y: 57 }, { x: 28.5, y: 25.5 },
+  ],
+  oval: [
+    { x: 68, y: 59.5 }, { x: 58, y: 74 }, { x: 42, y: 74 }, { x: 32, y: 59.5 },
+    { x: 32, y: 40.5 }, { x: 42, y: 26 }, { x: 58, y: 26 }, { x: 68, y: 40.5 },
+  ],
+  u: [
+    { x: 33, y: 45.5 }, { x: 33, y: 34 }, { x: 35, y: 61.5 }, { x: 65, y: 44 },
+    { x: 65, y: 34 }, { x: 63, y: 61 }, { x: 54.5, y: 73 }, { x: 40.5, y: 71 },
+  ],
+  hex: [
+    { x: 61.5, y: 33 }, { x: 68, y: 45 }, { x: 64.5, y: 63.5 }, { x: 55, y: 71.5 },
+    { x: 38.5, y: 67 }, { x: 32, y: 55 }, { x: 35.5, y: 36.5 }, { x: 45, y: 28.5 },
+  ],
+  fig8: [
+    { x: 50.5, y: 75.5 }, { x: 56.5, y: 67 }, { x: 50, y: 50 }, { x: 40.5, y: 25.5 },
+    { x: 50, y: 24.5 }, { x: 59.5, y: 25.5 }, { x: 40.5, y: 74.5 }, { x: 61, y: 75.5 },
+  ],
+};
+const gateDisplayPos = (shape: ShapeKind, slotIdx: number): Pt =>
+  GATE_POS[shape][slotIdx] ?? { x: 50, y: 50 };
+
+/* ============================== 遊戲狀態 ============================== */
+
+interface Sushi {
+  id: number;
+  tier: number;
+  t: number;
+  fresh: number; // 0..100
+  boostUntil: number; // game-time seconds
+  boostMult: number;
+  bornAt: number;
+  warned?: boolean; // 已提醒過快不新鮮，避免浮字洗版
+}
+interface Gate {
+  slot: number;
+  type: GateType;
+  level: number;
+  cooldownUntil: number;
+}
+type CustomerKind = "normal" | "cat" | "vip" | "critic" | "regular";
+interface Customer {
+  id: number;
+  seat: number;
+  kind: CustomerKind;
+  order: number;
+  patience: number;
+  maxPatience: number;
+  state: "waiting" | "eating" | "leaving";
+  stateTimer: number;
+  hue: number;
+  guestId?: string; // 稀有客人/熟客的故事 id
+}
+interface Popup {
+  id: number;
+  x: number;
+  y: number;
+  text: string;
+  color: string;
+  big?: boolean;
+}
+
+interface Game {
+  coins: number;
+  totalEarned: number;
+  served: number;
+  bestCombo: number;
+  combo: number;
+  comboTimer: number;
+  sushi: Sushi[];
+  gates: Gate[];
+  branch: number;
+  maxBranch: number;
+  collection: Record<number, number>; // tier -> 累計做出幾貫
+  customers: Customer[];
+  popups: Popup[];
+  time: number;
+  spawnTimer: number;
+  spawned: number; // 累計來過的客人數（開局保證貓客人很快出現）
+  chefTimer: number;
+  rateEma: number;
+  earnWindow: number;
+  nextId: number;
+  claimed: string[]; // 已領取的成就 id
+  prestige: number; // 聲望星級：開新店轉生 +1，收益永久 x1.6
+  daily: {
+    date: string; served: number; earned: number; merges: number;
+    cats: number; high: number; combo: number; claimed: string[];
+  };
+  tasksClaimedTotal: number;
+  tokens: number; // 活動代幣
+  tokensEarned: number;
+  guests: Record<string, number>; // 客人故事 id -> 來訪次數
+  cosmeticsOwned: string[];
+  cosmeticsEquipped: Partial<Record<CosmeticSlot, string>>;
+  boostUntilTs: number; // 加速券到期（epoch ms），期間收益 x2
+  boostTickets: number;
+  giftDate: string; // 每日禮包上次領取日期
+  rush: { tier: number; until: number; reward: number } | null; // 限時急單（until 為遊戲時間）
+  rushTimer: number;
+  starterClaimed: boolean;
+  monthCardUntilTs: number;
+  monthClaimedDate: string;
+  adFree: boolean;
+  adCooldownUntilTs: number;
+  wipedNotice: boolean; // 載入時舊存檔已被全部清掉（不存檔，通知用）
+}
+
+function freshGame(): Game {
+  const g: Game = {
+    coins: 120,
+    totalEarned: 0,
+    served: 0,
+    bestCombo: 0,
+    combo: 0,
+    comboTimer: 0,
+    sushi: [],
+    gates: [{ slot: 1, type: "coin", level: 1, cooldownUntil: 0 }],
+    branch: 0,
+    maxBranch: 0,
+    collection: { 1: 4 },
+    customers: [],
+    popups: [],
+    time: 0,
+    spawnTimer: 0.3,
+    spawned: 0,
+    chefTimer: 0,
+    rateEma: 0,
+    earnWindow: 0,
+    nextId: 1,
+    claimed: [],
+    prestige: 0,
+    daily: { date: todayKey(), served: 0, earned: 0, merges: 0, cats: 0, high: 0, combo: 0, claimed: [] },
+    tasksClaimedTotal: 0,
+    tokens: 0,
+    tokensEarned: 0,
+    guests: {},
+    cosmeticsOwned: [],
+    cosmeticsEquipped: {},
+    boostUntilTs: 0,
+    boostTickets: 0,
+    giftDate: "",
+    rush: null,
+    rushTimer: 75,
+    starterClaimed: false,
+    monthCardUntilTs: 0,
+    monthClaimedDate: "",
+    adFree: false,
+    adCooldownUntilTs: 0,
+    wipedNotice: false,
+  };
+  for (let i = 0; i < 4; i++) {
+    g.sushi.push({
+      id: g.nextId++, tier: 1, t: i / 4 + 0.05, fresh: 100,
+      boostUntil: 0, boostMult: 1, bornAt: 0,
+    });
+  }
+  return g;
+}
+
+/* ============================== 成就 ============================== */
+
+interface Achievement {
+  id: string;
+  names: LText;
+  descs: LText;
+  reward: number;
+  progress: (g: Game) => [number, number];
+}
+const ACHIEVEMENTS: Achievement[] = [
+  {
+    id: "first-guest", reward: 150,
+    names: { "zh-TW": "第一位客人", "zh-CN": "第一位客人", en: "First Guest", ja: "最初のお客さん", ko: "첫 손님" },
+    descs: { "zh-TW": "服務 1 位客人", "zh-CN": "服务 1 位客人", en: "Serve 1 guest", ja: "客を1人接客", ko: "손님 1명 접대" },
+    progress: (g) => [Math.min(g.served, 1), 1],
+  },
+  {
+    id: "regulars", reward: 1200,
+    names: { "zh-TW": "熟客滿座", "zh-CN": "熟客满座", en: "Regulars", ja: "常連さん", ko: "단골 손님" },
+    descs: { "zh-TW": "累計服務 50 位客人", "zh-CN": "累计服务 50 位客人", en: "Serve 50 guests total", ja: "累計50人接客", ko: "누적 손님 50명 접대" },
+    progress: (g) => [Math.min(g.served, 50), 50],
+  },
+  {
+    id: "combo-10", reward: 2000,
+    names: { "zh-TW": "連擊達人", "zh-CN": "连击达人", en: "Combo Master", ja: "コンボ達人", ko: "콤보 달인" },
+    descs: { "zh-TW": "達成 10 連擊", "zh-CN": "达成 10 连击", en: "Reach a 10 combo", ja: "10コンボ達成", ko: "10콤보 달성" },
+    progress: (g) => [Math.min(g.bestCombo, 10), 10],
+  },
+  {
+    id: "dex-5", reward: 3000,
+    names: { "zh-TW": "壽司收藏家", "zh-CN": "寿司收藏家", en: "Sushi Collector", ja: "寿司コレクター", ko: "초밥 수집가" },
+    descs: { "zh-TW": "圖鑑解鎖 5 種壽司", "zh-CN": "图鉴解锁 5 种寿司", en: "Unlock 5 dex entries", ja: "図鑑を5種解放", ko: "도감 5종 해금" },
+    progress: (g) => [Math.min(TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length, 5), 5],
+  },
+  {
+    id: "dex-9", reward: 30000,
+    names: { "zh-TW": "全圖鑑制霸", "zh-CN": "全图鉴制霸", en: "Complete Dex", ja: "図鑑コンプリート", ko: "도감 완성" },
+    descs: { "zh-TW": "圖鑑解鎖全部 9 種壽司", "zh-CN": "图鉴解锁全部 9 种寿司", en: "Unlock all 9 dex entries", ja: "図鑑を全9種解放", ko: "도감 9종 모두 해금" },
+    progress: (g) => [TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length, 9],
+  },
+  {
+    id: "branch-2", reward: 2500,
+    names: { "zh-TW": "開枝散葉", "zh-CN": "开枝散叶", en: "Second Shop", ja: "2店舗目", ko: "두 번째 가게" },
+    descs: { "zh-TW": "開設第二間分店", "zh-CN": "开设第二间分店", en: "Open your second shop", ja: "2店舗目を開店", ko: "두 번째 지점 열기" },
+    progress: (g) => [Math.min(g.maxBranch, 1), 1],
+  },
+  {
+    id: "gates-4", reward: 4000,
+    names: { "zh-TW": "站點齊全", "zh-CN": "站点齐全", en: "Station Keeper", ja: "駅マスター", ko: "스테이션 마스터" },
+    descs: { "zh-TW": "同時擁有 4 個站點", "zh-CN": "同时拥有 4 个站点", en: "Own 4 stations at once", ja: "駅を4つ保有", ko: "스테이션 4개 보유" },
+    progress: (g) => [Math.min(g.gates.length, 4), 4],
+  },
+  {
+    id: "rich", reward: 15000,
+    names: { "zh-TW": "日進斗金", "zh-CN": "日进斗金", en: "Rolling in Coins", ja: "大繁盛", ko: "대박 가게" },
+    descs: { "zh-TW": "累計賺取 100k 金幣", "zh-CN": "累计赚取 100k 金币", en: "Earn 100k coins total", ja: "累計100kコイン獲得", ko: "누적 100k코인 획득" },
+    progress: (g) => [Math.min(Math.floor(g.totalEarned), 100000), 100000],
+  },
+  {
+    id: "prestige-1", reward: 5000,
+    names: { "zh-TW": "聲望一星", "zh-CN": "声望一星", en: "First Prestige Star", ja: "名声の星ひとつ", ko: "명성 별 하나" },
+    descs: { "zh-TW": "轉生開新店 1 次", "zh-CN": "转生开新店 1 次", en: "Prestige into a new shop once", ja: "新店舗へ転生1回", ko: "새 지점으로 환생 1회" },
+    progress: (g) => [Math.min(g.prestige, 1), 1],
+  },
+  {
+    id: "daily-10", reward: 6000,
+    names: { "zh-TW": "每日店長", "zh-CN": "每日店长", en: "Daily Manager", ja: "毎日の店長", ko: "매일의 점장" },
+    descs: { "zh-TW": "累計領取 10 個每日任務", "zh-CN": "累计领取 10 个每日任务", en: "Claim 10 daily tasks total", ja: "デイリー任務を累計10回受け取る", ko: "일일 임무 누적 10회 받기" },
+    progress: (g) => [Math.min(g.tasksClaimedTotal, 10), 10],
+  },
+  {
+    id: "critic-1", reward: 8000,
+    names: { "zh-TW": "評論家認證", "zh-CN": "评论家认证", en: "Critic Approved", ja: "評論家のお墨付き", ko: "평론가 인증" },
+    descs: { "zh-TW": "招待美食評論家 1 次", "zh-CN": "招待美食评论家 1 次", en: "Serve the food critic once", ja: "美食評論家を1回接客", ko: "미식 평론가 1회 접대" },
+    progress: (g) => [Math.min(g.guests["critic"] ?? 0, 1), 1],
+  },
+  {
+    id: "decor-3", reward: 10000,
+    names: { "zh-TW": "裝潢達人", "zh-CN": "装潢达人", en: "Decor Master", ja: "装飾マスター", ko: "장식 달인" },
+    descs: { "zh-TW": "擁有 3 件店面外觀", "zh-CN": "拥有 3 件店面外观", en: "Own 3 decor items", ja: "装飾を3つ所有", ko: "장식 3개 보유" },
+    progress: (g) => [Math.min(g.cosmeticsOwned.length, 3), 3],
+  },
+];
+
+/* 存檔世代：2 = 全部清掉重來之後。舊世代存檔載入時整份清除（只保留語言），
+   新存檔寫入世代 2，之後不會再清。 */
+const SAVE_VERSION = 2;
+
+interface SaveData {
+  coins: number;
+  totalEarned: number;
+  served: number;
+  bestCombo: number;
+  sushi: { tier: number; t: number; fresh: number }[];
+  gates: { slot: number; type: GateType; level: number }[];
+  branch: number;
+  maxBranch: number;
+  collection: Record<string, number>;
+  rateEma: number;
+  spawned?: number;
+  lang?: Lang;
+  claimed?: string[];
+  prestige?: number;
+  daily?: Game["daily"];
+  tasksClaimedTotal?: number;
+  tokens?: number;
+  tokensEarned?: number;
+  guests?: Record<string, number>;
+  cosmeticsOwned?: string[];
+  cosmeticsEquipped?: Partial<Record<CosmeticSlot, string>>;
+  boostUntilTs?: number;
+  boostTickets?: number;
+  giftDate?: string;
+  starterClaimed?: boolean;
+  monthCardUntilTs?: number;
+  monthClaimedDate?: string;
+  adFree?: boolean;
+  adCooldownUntilTs?: number;
+  saveVersion?: number;
+}
+
+function serialize(g: Game): string {
+  const data: SaveData = {
+    coins: Math.floor(g.coins),
+    totalEarned: Math.floor(g.totalEarned),
+    served: g.served,
+    bestCombo: g.bestCombo,
+    sushi: g.sushi.map((s) => ({ tier: s.tier, t: s.t, fresh: s.fresh })),
+    gates: g.gates.map((gt) => ({ slot: gt.slot, type: gt.type, level: gt.level })),
+    branch: g.branch,
+    maxBranch: g.maxBranch,
+    collection: Object.fromEntries(
+      Object.entries(g.collection).map(([k, v]) => [k, v]),
+    ),
+    rateEma: g.rateEma,
+    spawned: g.spawned,
+    lang: LANG,
+    claimed: g.claimed,
+    prestige: g.prestige,
+    daily: g.daily,
+    tasksClaimedTotal: g.tasksClaimedTotal,
+    tokens: g.tokens,
+    tokensEarned: g.tokensEarned,
+    guests: g.guests,
+    cosmeticsOwned: g.cosmeticsOwned,
+    cosmeticsEquipped: g.cosmeticsEquipped,
+    boostUntilTs: g.boostUntilTs,
+    boostTickets: g.boostTickets,
+    giftDate: g.giftDate,
+    starterClaimed: g.starterClaimed,
+    monthCardUntilTs: g.monthCardUntilTs,
+    monthClaimedDate: g.monthClaimedDate,
+    adFree: g.adFree,
+    adCooldownUntilTs: g.adCooldownUntilTs,
+    saveVersion: SAVE_VERSION,
+  };
+  return JSON.stringify(data);
+}
+
+function deserialize(raw: string): Game | null {
+  try {
+    const d = JSON.parse(raw) as Partial<SaveData>;
+    if (typeof d.coins !== "number" || !Array.isArray(d.sushi)) return null;
+    if (d.saveVersion !== SAVE_VERSION) {
+      // 舊世代存檔：全部清掉重來，只保留語言設定
+      const fresh = freshGame();
+      fresh.wipedNotice = true;
+      if (isLang(d.lang)) LANG = d.lang;
+      PLATE_SKIN = "";
+      CAT_SKIN = "";
+      return fresh;
+    }
+    const g = freshGame();
+    g.coins = Math.max(0, d.coins);
+    g.totalEarned = Math.max(0, d.totalEarned ?? 0);
+    g.served = d.served ?? 0;
+    g.bestCombo = d.bestCombo ?? 0;
+    g.branch = Math.min(BRANCHES.length - 1, Math.max(0, d.branch ?? 0));
+    g.maxBranch = Math.min(BRANCHES.length - 1, Math.max(g.branch, d.maxBranch ?? 0));
+    g.rateEma = Math.max(0, d.rateEma ?? 0);
+    // 舊存檔沒有 spawned：已服務過客人就視為開局階段已過
+    g.spawned = d.spawned ?? (g.served > 0 ? 99 : 0);
+    g.sushi = d.sushi.slice(0, MAX_SUSHI).map((s) => ({
+      id: g.nextId++,
+      tier: Math.min(MAX_TIER, Math.max(1, Math.round(s.tier))),
+      t: ((s.t % 1) + 1) % 1,
+      fresh: Math.min(100, Math.max(5, s.fresh)),
+      boostUntil: 0,
+      boostMult: 1,
+      bornAt: 0,
+    }));
+    if (g.sushi.length === 0) {
+      g.sushi.push({ id: g.nextId++, tier: 1, t: 0.1, fresh: 100, boostUntil: 0, boostMult: 1, bornAt: 0 });
+    }
+    g.gates = (Array.isArray(d.gates) ? d.gates : [])
+      .filter((gt) => gt.slot >= 0 && gt.slot < 8 && GATE_TYPES.includes(gt.type))
+      .slice(0, 8)
+      .map((gt) => ({
+        slot: gt.slot, type: gt.type,
+        level: Math.min(30, Math.max(1, Math.round(gt.level))),
+        cooldownUntil: 0,
+      }));
+    g.collection = {};
+    if (d.collection) {
+      for (const [k, v] of Object.entries(d.collection)) {
+        const tier = Number(k);
+        if (tier >= 1 && tier <= MAX_TIER && typeof v === "number") g.collection[tier] = v;
+      }
+    }
+    if (!g.collection[1]) g.collection[1] = 1;
+    g.claimed = Array.isArray(d.claimed)
+      ? d.claimed.filter((id) => ACHIEVEMENTS.some((a) => a.id === id))
+      : [];
+    // 舊存檔沒有聲望：已開的分店數就是已轉生次數，倍率不變、進度不重置
+    g.prestige = Math.max(0, Math.floor(d.prestige ?? g.maxBranch));
+    if (d.daily && d.daily.date === todayKey()) {
+      g.daily = {
+        date: d.daily.date,
+        served: d.daily.served ?? 0, earned: d.daily.earned ?? 0,
+        merges: d.daily.merges ?? 0, cats: d.daily.cats ?? 0,
+        high: d.daily.high ?? 0, combo: d.daily.combo ?? 0,
+        claimed: Array.isArray(d.daily.claimed) ? d.daily.claimed : [],
+      };
+    }
+    g.tasksClaimedTotal = Math.max(0, d.tasksClaimedTotal ?? 0);
+    g.tokens = Math.max(0, Math.floor(d.tokens ?? 0));
+    g.tokensEarned = Math.max(0, Math.floor(d.tokensEarned ?? 0));
+    g.guests = {};
+    if (d.guests) {
+      for (const [k, v] of Object.entries(d.guests)) {
+        if (guestDef(k) && typeof v === "number") g.guests[k] = v;
+      }
+    }
+    g.cosmeticsOwned = Array.isArray(d.cosmeticsOwned)
+      ? d.cosmeticsOwned.filter((id) => COSMETICS.some((c) => c.id === id))
+      : [];
+    g.cosmeticsEquipped = {};
+    if (d.cosmeticsEquipped) {
+      for (const c of COSMETICS) {
+        if (d.cosmeticsEquipped[c.slot] === c.id && g.cosmeticsOwned.includes(c.id)) {
+          g.cosmeticsEquipped[c.slot] = c.id;
+        }
+      }
+    }
+    g.boostUntilTs = Math.max(0, d.boostUntilTs ?? 0);
+    g.boostTickets = Math.max(0, Math.floor(d.boostTickets ?? 0));
+    g.giftDate = typeof d.giftDate === "string" ? d.giftDate : "";
+    g.starterClaimed = d.starterClaimed === true;
+    g.monthCardUntilTs = Math.max(0, d.monthCardUntilTs ?? 0);
+    g.monthClaimedDate = typeof d.monthClaimedDate === "string" ? d.monthClaimedDate : "";
+    g.adFree = d.adFree === true;
+    g.adCooldownUntilTs = Math.max(0, d.adCooldownUntilTs ?? 0);
+    PLATE_SKIN = g.cosmeticsEquipped.plate ?? "";
+    CAT_SKIN = g.cosmeticsEquipped.cat ?? "";
+    if (isLang(d.lang)) LANG = d.lang;
+    return g;
+  } catch {
+    return null;
+  }
+}
+
+/* 本機存檔鏡像：每次存檔同時寫進 localStorage。部署到 Vercel 等
+   靜態網站時沒有 Muse 後端，遊戲就靠這份本機存檔繼續玩；
+   在 Muse 裡則是伺服器存檔的備援（誰比較新用誰）。 */
+const LOCAL_SAVE_KEY = "ao-noren-save-v1";
+
+interface LocalSave {
+  data: string;
+  updatedAt: string;
+}
+
+function readLocalSave(): LocalSave | null {
+  try {
+    const raw = localStorage.getItem(LOCAL_SAVE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<LocalSave>;
+    if (typeof parsed.data !== "string" || typeof parsed.updatedAt !== "string") return null;
+    return { data: parsed.data, updatedAt: parsed.updatedAt };
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalSave(data: string, updatedAt = new Date().toISOString()): boolean {
+  try {
+    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ data, updatedAt }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function clearLocalSave() {
+  try {
+    localStorage.removeItem(LOCAL_SAVE_KEY);
+  } catch {
+    /* 忽略 */
+  }
+}
+
+/* 備份碼：存檔 JSON 以 base64 包裝，方便複製貼上搬移進度 */
+function encodeSaveCode(json: string): string {
+  const bytes = new TextEncoder().encode(json);
+  let bin = "";
+  bytes.forEach((b) => {
+    bin += String.fromCharCode(b);
+  });
+  return `AONOREN1.${btoa(bin)}`;
+}
+
+function decodeSaveCode(code: string): string | null {
+  try {
+    const trimmed = code.trim();
+    const payload = trimmed.startsWith("AONOREN1.") ? trimmed.slice("AONOREN1.".length) : trimmed;
+    const bin = atob(payload.replace(/\s+/g, ""));
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+/* ============================== 經濟公式 ============================== */
+
+const fmt = (n: number): string => {
+  const v = Math.floor(n);
+  if (v < 1000) return String(v);
+  if (v < 1_000_000) return `${(v / 1000).toFixed(v < 10_000 ? 1 : 0)}k`;
+  if (v < 1_000_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
+  return `${(v / 1_000_000_000).toFixed(1)}B`;
+};
+
+// 四個按鈕的成本刻意拉近回本速度：加壽司補貨快、合成解鎖新售價、
+// 增設站點多一個觸發點、強化站點 效果立刻變強，沒有哪個是永遠最划算。
+const addCost = (g: Game) =>
+  Math.round(30 * Math.pow(1.38, Math.max(0, g.sushi.length - 4)));
+const mergePair = (g: Game): { tier: number; a: Sushi; b: Sushi } | null => {
+  for (let tier = 1; tier < MAX_TIER; tier++) {
+    const same = g.sushi.filter((s) => s.tier === tier);
+    if (same.length >= 2) return { tier, a: same[0] as Sushi, b: same[1] as Sushi };
+  }
+  return null;
+};
+const mergeCost = (tier: number) => Math.round(25 * Math.pow(2.0, tier - 1));
+const gateCost = (g: Game) =>
+  Math.round(160 * Math.pow(2.4, Math.max(0, g.gates.length - 1)));
+const upgradeCost = (gate: Gate) => Math.round(80 * Math.pow(1.8, gate.level - 1));
+const convertCost = (gate: Gate) => 100 * gate.level;
+
+/* 合成路徑：客人點的餐點要怎麼拼出來。
+   need 是「從零做一貫目標」在每一級需要的貫數（目標級 1、下一級 2、再下一級 4…），
+   have 是目前帶上該級的貫數。材料進度用玉子燒份量換算（第 i 級 = 2^(i-1) 份），
+   預估花費照實際按鈕行為模擬：有同級一對就拼最低級那對（跟拼盤按鈕一致），
+   沒有就出餐玉子燒，直到拼出目標；帶子滿了又沒得拼就標 blocked。 */
+interface MergePlan {
+  target: number;
+  rows: { tier: number; need: number; have: number }[];
+  onBelt: boolean;
+  canMergeTier: number | null;
+  equivNeed: number;
+  equivHave: number;
+  missingEquiv: number;
+  estCost: number;
+  blocked: boolean;
+}
+function mergePlan(g: Game, target: number): MergePlan {
+  const counts: Record<number, number> = {};
+  for (const s of g.sushi) counts[s.tier] = (counts[s.tier] ?? 0) + 1;
+  const rows = Array.from({ length: target }, (_, i) => {
+    const tier = i + 1;
+    return { tier, need: 2 ** (target - tier), have: counts[tier] ?? 0 };
+  });
+  const onBelt = (counts[target] ?? 0) >= 1;
+  const equivNeed = 2 ** (target - 1);
+  let equivRaw = 0;
+  for (let tier = 1; tier < target; tier++) equivRaw += (counts[tier] ?? 0) * 2 ** (tier - 1);
+  const equivHave = onBelt ? equivNeed : Math.min(equivNeed, equivRaw);
+  const missingEquiv = onBelt ? 0 : Math.max(0, equivNeed - equivRaw);
+  // 拼盤按鈕拼的是全帶最低級的一對；那對低於目標級才對這條路徑有幫助
+  let canMergeTier: number | null = null;
+  for (let tier = 1; tier < MAX_TIER; tier++) {
+    if ((counts[tier] ?? 0) >= 2) {
+      if (tier < target) canMergeTier = tier;
+      break;
+    }
+  }
+  let estCost = 0;
+  let blocked = false;
+  if (!onBelt) {
+    const sim: Record<number, number> = { ...counts };
+    let beltCount = g.sushi.length;
+    for (let guard = 0; guard < 600 && (sim[target] ?? 0) < 1; guard++) {
+      let pairTier = 0;
+      for (let tier = 1; tier < target; tier++) {
+        if ((sim[tier] ?? 0) >= 2) { pairTier = tier; break; }
+      }
+      if (pairTier > 0) {
+        estCost += mergeCost(pairTier);
+        sim[pairTier] = (sim[pairTier] ?? 0) - 2;
+        sim[pairTier + 1] = (sim[pairTier + 1] ?? 0) + 1;
+        beltCount -= 1;
+      } else if (beltCount < MAX_SUSHI) {
+        estCost += Math.round(30 * Math.pow(1.38, Math.max(0, beltCount - 4)));
+        sim[1] = (sim[1] ?? 0) + 1;
+        beltCount += 1;
+      } else {
+        blocked = true;
+        break;
+      }
+    }
+  }
+  return { target, rows, onBelt, canMergeTier, equivNeed, equivHave, missingEquiv, estCost, blocked };
+}
+
+/* 點餐泡泡位置：客人頭上。頂排座位頭上沒空間（會出界或蓋住臉），
+   改放斜上方、尾巴朝客人；其餘座位正上方，左右夾在棋盤內。 */
+function bubblePos(p: Pt): Pt {
+  let bx = p.x;
+  let by = p.y - 11;
+  if (p.y < 16) {
+    bx = p.x + (p.x <= 50 ? 10.5 : -10.5);
+    by = Math.max(6.8, p.y - 5.5);
+  }
+  return {
+    x: Math.min(91.5, Math.max(8.5, bx)),
+    y: Math.min(93, Math.max(6.8, by)),
+  };
+}
+
+function globalMult(g: Game): number {
+  let bonus = 0;
+  for (const set of SETS) {
+    if (set.tiers.every((t) => (g.collection[t] ?? 0) > 0)) bonus += set.bonus;
+  }
+  if (TIERS.every((_, i) => (g.collection[i + 1] ?? 0) > 0)) bonus += 0.5;
+  const boost = Date.now() < g.boostUntilTs ? 2 : 1;
+  return Math.pow(1.6, g.prestige) * (1 + bonus) * boost;
+}
+/* 新鮮度：前期是提醒、後期才是壓力。
+   本店繞一圈只掉 6 點、售價最低還保有 72%，先讓玩家感受到冷藏站的價值；
+   分店越後面掉越快、折扣越深，保鮮與加速才變成真正的策略。 */
+const FRESH_DECAY_PER_LAP = [6, 8, 10, 12, 15];
+const FRESH_PRICE_FLOOR = [0.72, 0.65, 0.58, 0.5, 0.42];
+const STALE_REFUND_RATE = [0.3, 0.25, 0.2, 0.1, 0];
+const freshFactor = (g: Game, fresh: number) => {
+  const floor = FRESH_PRICE_FLOOR[Math.min(g.branch, FRESH_PRICE_FLOOR.length - 1)] ?? 0.42;
+  return floor + (1 - floor) * (Math.min(100, Math.max(0, fresh)) / 100);
+};
+const comboMult = (g: Game) => 1 + Math.min(g.combo, 20) * 0.08;
+
+/* 開新店 = 轉生：金幣/站點/壽司/連擊重算，保留圖鑑、成就、已開分店、
+   客人故事、外觀與代幣，聲望星 +1（收益永久 x1.6）。
+   超過開店費的金幣有 2% 轉成開店基金（上限 5000），多存一點不全浪費。 */
+const prestigeAgainCost = (g: Game) =>
+  Math.round(1_000_000 * Math.pow(4, Math.max(0, g.prestige - (BRANCHES.length - 1))));
+function prestigeReset(g: Game, targetBranch: number, cost: number): number {
+  const fund = Math.min(5000, Math.floor(Math.max(0, g.coins - cost) * 0.02));
+  g.coins = 120 + fund;
+  g.gates = [{ slot: 1, type: "coin", level: 1, cooldownUntil: 0 }];
+  g.sushi = [];
+  for (let i = 0; i < 4; i++) {
+    g.sushi.push({
+      id: g.nextId++, tier: 1, t: i / 4 + 0.05, fresh: 100,
+      boostUntil: 0, boostMult: 1, bornAt: g.time,
+    });
+  }
+  g.combo = 0;
+  g.comboTimer = 0;
+  g.customers = [];
+  g.popups = [];
+  g.spawned = 0;
+  g.spawnTimer = 0.3;
+  g.chefTimer = 0;
+  g.rateEma = 0;
+  g.earnWindow = 0;
+  g.rush = null;
+  g.rushTimer = 75;
+  g.branch = targetBranch;
+  g.maxBranch = Math.max(g.maxBranch, targetBranch);
+  g.prestige += 1;
+  return fund;
+}
+const dailyProgress = (g: Game, task: DailyTaskDef): number =>
+  task.metric === "earned" ? Math.floor(g.daily.earned) : g.daily[task.metric];
+const dailyReward = (g: Game, task: DailyTaskDef) =>
+  Math.round(task.reward * Math.pow(1.6, g.prestige));
+const giftAmount = (g: Game) => Math.round(500 * Math.pow(1.6, g.prestige));
+const adReward = (g: Game) => giftAmount(g) * 2;
+const adFreePrice = (g: Game) => Math.round(60000 * Math.pow(1.6, g.prestige));
+
+/* ============================== 下一步建議 ==============================
+   依客人正在等什麼、帶上缺什麼、金幣夠做什麼，指出現在最值得的一步，
+   讓四個按鈕輪流有存在感，而不是永遠按最便宜的那個。 */
+type RecAction = "add" | "merge" | "gate" | "upgrade" | "branch" | null;
+interface Rec {
+  action: RecAction;
+  text: string;
+  gateType?: GateType;
+}
+
+function recommend(g: Game): Rec {
+  const pair = mergePair(g);
+  const aCost = addCost(g);
+  const gtCost = gateCost(g);
+  const cheapest = g.gates.length
+    ? [...g.gates].sort((a, b) => upgradeCost(a) - upgradeCost(b))[0]
+    : undefined;
+  const nextBranch = BRANCHES[g.maxBranch + 1];
+
+  // 1. 金幣夠開分店：這是收益的階梯，優先提醒
+  if (nextBranch && g.coins >= nextBranch.cost) {
+    return {
+      action: "branch",
+      text: S().recBranch(branchName(g.maxBranch + 1)),
+    };
+  }
+
+  // 2. 有客人等著帶上沒有的壽司：先解決他的訂單
+  const waiting = g.customers.filter((c) => c.state === "waiting");
+  const missing = waiting
+    .filter((c) => !g.sushi.some((s) => s.tier === c.order))
+    .sort((a, b) => a.patience / a.maxPatience - b.patience / b.maxPatience)[0];
+  if (missing) {
+    const name = tierName(missing.order);
+    const who = missing.kind === "vip" ? S().whoVip : missing.kind === "critic" ? S().whoCritic : missing.kind === "regular" ? S().whoRegular : missing.kind === "cat" ? S().whoCat : S().whoGuest;
+    if (pair && pair.tier + 1 === missing.order) {
+      return { action: "merge", text: S().recWaitMerge(who, name) };
+    }
+    if (missing.order === 1) {
+      return { action: "add", text: S().recWaitAdd(who, name) };
+    }
+    if (pair && pair.tier < missing.order) {
+      return { action: "merge", text: S().recWaitMergeUp(who, name) };
+    }
+    return { action: "add", text: S().recWaitAddMat(who, name) };
+  }
+
+  // 3. 合成能解鎖圖鑑新壽司：開局第一步，也是一直以來的里程碑
+  if (pair && (g.collection[pair.tier + 1] ?? 0) === 0) {
+    return {
+      action: "merge",
+      text: S().recUnlock(tierName(pair.tier), tierName(pair.tier + 1)),
+    };
+  }
+
+  // 4. 帶上太空：補貨，不然客人沒得吃
+  if (g.sushi.length < 5) {
+    return { action: "add", text: S().recLowBelt(g.sushi.length) };
+  }
+
+  // 5. 壽司開始不新鮮又沒有冷藏站：提醒它的價值
+  const avgFresh = g.sushi.length
+    ? g.sushi.reduce((sum, s) => sum + s.fresh, 0) / g.sushi.length
+    : 100;
+  if (avgFresh < 50 && !g.gates.some((gt) => gt.type === "fresh") && g.gates.length < 8) {
+    return {
+      action: "gate",
+      gateType: "fresh",
+      text: S().recFreshGate,
+    };
+  }
+
+  // 6. 帶上太擠或同級太多：合成騰空間、拉高單價
+  const dupCount = pair ? g.sushi.filter((s) => s.tier === pair.tier).length : 0;
+  if (pair && (g.sushi.length >= 11 || dupCount >= 5)) {
+    return {
+      action: "merge",
+      text: S().recDup(tierName(pair.tier), dupCount, tierName(pair.tier + 1)),
+    };
+  }
+
+  // 7. 站點還少：鼓勵選種類（第一次選站點要快發生）
+  if (g.gates.length < 3 && g.coins >= gtCost * 0.7) {
+    const suggest: GateType =
+      dupCount >= 3 ? "merge" : !g.gates.some((gt) => gt.type === "speed") ? "speed" : "coin";
+    return {
+      action: "gate",
+      gateType: suggest,
+      text:
+        g.coins >= gtCost
+          ? S().recGate(g.gates.length + 1, gateName(suggest))
+          : S().recGateSave(fmt(gtCost - g.coins)),
+    };
+  }
+
+  // 8. 金幣寬裕：強化站點 效果立刻變強
+  if (cheapest && g.gates.length >= 2 && g.coins >= upgradeCost(cheapest) * 1.5) {
+    return {
+      action: "upgrade",
+      text: S().recUpgrade(gateName(cheapest.type), cheapest.level + 1),
+    };
+  }
+
+  // 9. 站點還沒滿且買得起
+  if (g.gates.length < 8 && g.coins >= gtCost) {
+    const suggest: GateType = !g.gates.some((gt) => gt.type === "merge")
+      ? "merge"
+      : !g.gates.some((gt) => gt.type === "fresh")
+        ? "fresh"
+        : "coin";
+    return {
+      action: "gate",
+      gateType: suggest,
+      text: S().recGateMore(gateName(suggest)),
+    };
+  }
+
+  // 10. 有閒錢就合成往上，或存錢等分店
+  if (pair && g.coins >= mergeCost(pair.tier) * 2) {
+    return {
+      action: "merge",
+      text: S().recMergeValue(tierName(pair.tier + 1), tierName(pair.tier)),
+    };
+  }
+  if (nextBranch && g.coins >= nextBranch.cost * 0.6) {
+    return { action: null, text: S().recSaveBranch(branchName(g.maxBranch + 1)) };
+  }
+  if (g.coins >= aCost) {
+    return { action: "add", text: S().recAdd };
+  }
+  return { action: null, text: S().recWait };
+}
+
+/* ============================== 壽司與客人造型 (SVG) ============================== */
+
+/* 俯視盤面 + 原創擬人臉：每級一種盤色（迴轉壽司店用盤子分價），
+   飯糰斜放、料覆在上面，臉畫在料的正面中央，表情隨等級變化，
+   跟側面卡通壽司的常見畫法不同。 */
+const PLATE_COLORS = [
+  "#e8e2d4", "#b9c8a8", "#7fb3d5", "#5b7fb8", "#8e6cc8",
+  "#e08a3c", "#d96a8a", "#3f7d6b", "#c9a227",
+];
+const PLATE_DARK = [
+  "#c9bfa6", "#93a97e", "#5d93ba", "#40619a", "#6d4da8",
+  "#bd6a24", "#b44a6c", "#2c5f4f", "#9c7c14",
+];
+
+/* 擬人臉：眼睛三種輪替（彎彎笑眼 / 圓眼 / 眨眼），嘴巴與腮紅隨等級變化 */
+function SushiFace({ tier }: { tier: number }) {
+  const ink = "#4a2c1a";
+  const eyeStyle = tier % 3;
+  return (
+    <g>
+      {/* 腮紅 */}
+      <ellipse cx="-1.95" cy="0.55" rx="0.62" ry="0.38" fill="#ff9db0" opacity="0.75" />
+      <ellipse cx="1.95" cy="0.55" rx="0.62" ry="0.38" fill="#ff9db0" opacity="0.75" />
+      {eyeStyle === 0 ? (
+        <g stroke={ink} strokeWidth="0.34" fill="none" strokeLinecap="round">
+          <path d="M-1.55,-0.35 Q-1.1,-0.85 -0.65,-0.35" />
+          <path d="M0.65,-0.35 Q1.1,-0.85 1.55,-0.35" />
+        </g>
+      ) : eyeStyle === 1 ? (
+        <g>
+          <circle cx="-1.1" cy="-0.45" r="0.34" fill={ink} />
+          <circle cx="1.1" cy="-0.45" r="0.34" fill={ink} />
+          <circle cx="-0.98" cy="-0.58" r="0.12" fill="#fff" />
+          <circle cx="1.22" cy="-0.58" r="0.12" fill="#fff" />
+        </g>
+      ) : (
+        <g>
+          <circle cx="-1.1" cy="-0.45" r="0.34" fill={ink} />
+          <circle cx="-0.98" cy="-0.58" r="0.12" fill="#fff" />
+          <path d="M0.65,-0.45 Q1.1,-0.15 1.55,-0.45" stroke={ink} strokeWidth="0.34" fill="none" strokeLinecap="round" />
+        </g>
+      )}
+      {tier >= 7 ? (
+        <ellipse cx="0" cy="0.55" rx="0.42" ry="0.5" fill="#a34a3a" />
+      ) : tier % 2 === 0 ? (
+        <path d="M-0.45,0.35 Q0,0.95 0.45,0.35 Q0,0.6 -0.45,0.35 Z" fill="#a34a3a" />
+      ) : (
+        <path d="M-0.5,0.3 Q0,0.85 0.5,0.3" stroke={ink} strokeWidth="0.32" fill="none" strokeLinecap="round" />
+      )}
+    </g>
+  );
+}
+
+function SushiShape({ tier, scale = 1, dull = 0 }: { tier: number; scale?: number; dull?: number }) {
+  const def = tierDef(tier);
+  const plate =
+    PLATE_SKIN === "plate-sakura" ? "#f2c4ce"
+    : PLATE_SKIN === "plate-gold" ? "#e8c85a"
+    : PLATE_COLORS[Math.min(MAX_TIER, Math.max(1, tier)) - 1] ?? "#e8e2d4";
+  const plateDark =
+    PLATE_SKIN === "plate-sakura" ? "#d99aab"
+    : PLATE_SKIN === "plate-gold" ? "#b8912a"
+    : PLATE_DARK[Math.min(MAX_TIER, Math.max(1, tier)) - 1] ?? "#c9bfa6";
+  const sc = scale * (1 + (tier - 1) * 0.03);
+  const clipId = `sushi-clip-${tier}`;
+  return (
+    <g transform={`scale(${sc})`} opacity={1 - dull * 0.45}>
+      <defs>
+        <clipPath id={clipId}>
+          <rect x="-3.35" y="-1.8" width="6.7" height="3.3" rx="1.65" />
+        </clipPath>
+      </defs>
+      {/* 盤子（俯視）：影子、盤緣、點紋、內圈、光澤 */}
+      <ellipse cx="0" cy="0.55" rx="5.05" ry="4.85" fill="rgba(0,0,0,0.38)" />
+      <circle cx="0" cy="0" r="5" fill={plateDark} />
+      <circle cx="0" cy="-0.18" r="4.92" fill={plate} />
+      <circle cx="0" cy="-0.18" r="4.35" fill="none" stroke="rgba(255,255,255,0.65)" strokeWidth="0.5" strokeDasharray="0.1 1.15" strokeLinecap="round" />
+      <circle cx="0" cy="-0.18" r="3.6" fill="#f9f3e3" />
+      <circle cx="0" cy="-0.18" r="3.6" fill="none" stroke="rgba(0,0,0,0.08)" strokeWidth="0.35" />
+      <ellipse cx="-2.2" cy="-3.1" rx="1.7" ry="0.55" fill="rgba(255,255,255,0.5)" transform="rotate(-28 -2.2 -3.1)" />
+      {/* 小手（擬人） */}
+      <ellipse cx="-3.85" cy="1.15" rx="0.85" ry="0.5" fill="#fff6e8" stroke="#e3d9c2" strokeWidth="0.25" transform="rotate(32 -3.85 1.15)" />
+      <ellipse cx="3.85" cy="1.15" rx="0.85" ry="0.5" fill="#fff6e8" stroke="#e3d9c2" strokeWidth="0.25" transform="rotate(-32 3.85 1.15)" />
+      {/* 飯糰 + 料，斜放 */}
+      <g transform="rotate(-14)">
+        <rect x="-3.15" y="-1.35" width="6.3" height="3.15" rx="1.55" fill="#fffdf6" stroke="#e3d9c2" strokeWidth="0.3" />
+        {/* 米粒紋 */}
+        <g fill="#efe4cb">
+          <ellipse cx="-2.5" cy="1.25" rx="0.42" ry="0.2" />
+          <ellipse cx="-0.9" cy="1.45" rx="0.42" ry="0.2" />
+          <ellipse cx="0.8" cy="1.4" rx="0.42" ry="0.2" />
+          <ellipse cx="2.4" cy="1.2" rx="0.42" ry="0.2" />
+        </g>
+        {tier === 6 ? (
+          <g>
+            <rect x="-3.15" y="-1.7" width="6.3" height="3.2" rx="1.55" fill="#2f4f3e" />
+            <rect x="-3.15" y="0.55" width="6.3" height="0.95" fill="#24402f" opacity="0.65" />
+            {[-2.15, -0.72, 0.72, 2.15].map((x) => (
+              <g key={x}>
+                <circle cx={x} cy={-0.85} r="0.92" fill={def.topping} stroke={def.topping2} strokeWidth="0.3" />
+                <circle cx={x - 0.3} cy={-1.15} r="0.28" fill="rgba(255,255,255,0.75)" />
+              </g>
+            ))}
+            {[-1.45, 0, 1.45].map((x) => (
+              <g key={x}>
+                <circle cx={x} cy={0.45} r="0.86" fill={def.topping} stroke={def.topping2} strokeWidth="0.3" />
+                <circle cx={x - 0.28} cy={0.18} r="0.25" fill="rgba(255,255,255,0.75)" />
+              </g>
+            ))}
+          </g>
+        ) : tier === 8 ? (
+          <g>
+            <rect x="-3.15" y="-1.7" width="6.3" height="3.2" rx="1.55" fill={def.accent} />
+            <path d="M-2.75,0.75 Q-1.95,-1.85 -0.75,0.05 Q0.25,-2.1 1.3,-0.05 Q2.2,-1.6 2.75,0.75 Q0,1.6 -2.75,0.75 Z" fill={def.topping} />
+            <path d="M-2.75,0.75 Q0,1.6 2.75,0.75 Q0,1.15 -2.75,0.75 Z" fill={def.topping2} opacity="0.55" />
+            <ellipse cx="-1.3" cy="-0.9" rx="0.85" ry="0.32" fill="rgba(255,255,255,0.55)" transform="rotate(-18 -1.3 -0.9)" />
+          </g>
+        ) : (
+          <g>
+            <g clipPath={`url(#${clipId})`}>
+              <rect x="-3.35" y="-1.8" width="6.7" height="3.3" fill={def.topping} />
+              <rect x="-3.35" y="0.45" width="6.7" height="1.05" fill={def.topping2} opacity="0.6" />
+              {(tier === 3 || tier === 4 || tier === 9) &&
+                [-2.5, -0.85, 0.85, 2.5].map((x) => (
+                  <path key={x} d={`M${x},-1.9 Q${x + 0.95},-0.15 ${x},1.6`} stroke={def.accent} strokeWidth="0.62" fill="none" strokeLinecap="round" opacity="0.85" />
+                ))}
+              {tier === 5 &&
+                [-1.05, 0.05, 1.1].map((y) => (
+                  <path key={y} d={`M-3.2,${y} Q-1.2,${y - 0.55} 0.9,${y} Q2.2,${y + 0.4} 3.2,${y}`} stroke={def.accent} strokeWidth="0.5" fill="none" strokeLinecap="round" opacity="0.8" />
+                ))}
+              {tier === 1 &&
+                [-0.95, 0.55].map((y) => (
+                  <path key={y} d={`M-3.2,${y} Q0,${y + 0.4} 3.2,${y}`} stroke={def.topping2} strokeWidth="0.45" fill="none" opacity="0.7" />
+                ))}
+              {tier === 7 &&
+                [-2.2, -0.4, 1.4].map((x) => (
+                  <path key={x} d={`M${x},-1.8 Q${x + 0.7},0 ${x},1.5`} stroke={def.accent} strokeWidth="0.55" fill="none" strokeLinecap="round" opacity="0.75" />
+                ))}
+              <ellipse cx="-1.55" cy="-1.05" rx="1.5" ry="0.45" fill="rgba(255,255,255,0.5)" transform="rotate(-14 -1.55 -1.05)" />
+            </g>
+            <rect x="-3.35" y="-1.8" width="6.7" height="3.3" rx="1.65" fill="none" stroke="rgba(0,0,0,0.12)" strokeWidth="0.3" />
+            {tier === 1 && <rect x="-0.52" y="-1.8" width="1.04" height="3.3" fill={def.accent} opacity="0.92" />}
+            {tier === 2 && (
+              <g>
+                <ellipse cx="0" cy="-0.15" rx="1.65" ry="1.1" fill="#fff3dd" />
+                <ellipse cx="-0.45" cy="-0.5" rx="0.7" ry="0.35" fill="rgba(255,255,255,0.8)" />
+              </g>
+            )}
+            {tier === 7 && (
+              <path d="M2.75,-1.55 Q4.75,-2.85 4.7,-0.55 Q3.6,-0.7 2.95,0.15 Z" fill={def.accent} stroke={def.topping2} strokeWidth="0.25" />
+            )}
+          </g>
+        )}
+        {/* 擬人臉（玉子燒的海苔帶在臉後方，臉仍置中） */}
+        <SushiFace tier={tier} />
+      </g>
+      {/* 山葵與薑片小點綴 */}
+      <circle cx="3.45" cy="3.05" r="0.78" fill="#7fae4c" />
+      <circle cx="3.22" cy="2.85" r="0.3" fill="#a8cc7a" />
+      <ellipse cx="-3.55" cy="2.95" rx="1" ry="0.62" fill="#f2c4ce" transform="rotate(-24 -3.55 2.95)" />
+      <ellipse cx="-3.55" cy="2.95" rx="0.62" ry="0.36" fill="#f8dbe2" transform="rotate(-24 -3.55 2.95)" />
+      {tier >= 8 && (
+        <g fill="#f0b84a">
+          <path d="M-4.6,-4.3 l0.45,1 1,0.45 -1,0.45 -0.45,1 -0.45,-1 -1,-0.45 1,-0.45 Z" />
+          <path d="M4.35,-3.7 l0.32,0.72 0.72,0.32 -0.72,0.32 -0.32,0.72 -0.32,-0.72 -0.72,-0.32 0.72,-0.32 Z" opacity="0.85" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+const SKIN = ["#ffe0bd", "#f7cfa5", "#e8b088", "#c98a5e"];
+const HAIR = ["#4a2f23", "#7a4a21", "#22223b", "#b5654d", "#5b7a5e", "#8e6cc8"];
+const CLOTHES = ["#e4572e", "#2fae9c", "#5aa9e6", "#e08a3c", "#8e6cc8", "#d96a8a"];
+
+function CustomerShape({ c }: { c: Customer }) {
+  const skin = SKIN[c.hue % SKIN.length] as string;
+  const hair = HAIR[c.hue % HAIR.length] as string;
+  const clothes = CLOTHES[c.hue % CLOTHES.length] as string;
+  const impatient = c.state === "waiting" && c.patience / c.maxPatience < 0.3;
+  const eating = c.state === "eating";
+  return (
+    <g opacity={c.state === "leaving" ? Math.max(0, c.stateTimer / 0.9) : 1}>
+      <ellipse cx="0" cy="5.5" rx="3.9" ry="1" fill="rgba(0,0,0,0.3)" />
+      {(c.kind === "cat" || c.guestId === "catboss") && (
+        <g>
+          <path d="M-3.4,-2.6 L-4,-5.6 L-1.1,-4.1 Z" fill="#f4a259" stroke="#d97f36" strokeWidth="0.3" strokeLinejoin="round" />
+          <path d="M3.4,-2.6 L4,-5.6 L1.1,-4.1 Z" fill="#f4a259" stroke="#d97f36" strokeWidth="0.3" strokeLinejoin="round" />
+          <path d="M-3.35,-3.4 L-3.65,-4.9 L-1.9,-4.05 Z" fill="#ffd9ae" />
+          <path d="M3.35,-3.4 L3.65,-4.9 L1.9,-4.05 Z" fill="#ffd9ae" />
+        </g>
+      )}
+      {/* 身體：衣著 + 領口 + 陰影 */}
+      <path d="M-3.7,5.5 Q-3.7,1.5 0,1.5 Q3.7,1.5 3.7,5.5 Z"
+        fill={
+          c.kind === "vip" || c.kind === "critic" ? "#5b3a8e"
+          : c.kind === "cat" ? "#f4a259"
+          : c.kind === "regular" && c.guestId ? (guestDef(c.guestId)?.color ?? clothes)
+          : clothes
+        } />
+      <path d="M-3.7,5.5 Q-3.7,1.5 0,1.5 L0,5.5 Z" fill="rgba(255,255,255,0.14)" />
+      <path d="M-1.25,1.65 Q0,2.6 1.25,1.65 L0.85,1.35 Q0,2 -0.85,1.35 Z" fill="#fff6e8" opacity="0.9" />
+      {/* 頭 */}
+      <circle cx="0" cy="-1.2" r="3.55" fill={c.kind === "cat" || c.guestId === "catboss" ? "#ffd9ae" : skin} />
+      <ellipse cx="-1.25" cy="-2.35" rx="1.35" ry="0.8" fill="rgba(255,255,255,0.35)" transform="rotate(-24 -1.25 -2.35)" />
+      {c.kind !== "cat" && c.guestId !== "catboss" && (
+        <g>
+          <path d="M-3.55,-1.55 Q-3.45,-5 0,-5 Q3.45,-5 3.55,-1.55 Q1.85,-3.15 0,-3.05 Q-1.85,-3.15 -3.55,-1.55 Z" fill={hair} />
+          <path d="M-2.6,-4.15 Q-1.2,-4.75 0.5,-4.6" stroke="rgba(255,255,255,0.4)" strokeWidth="0.5" fill="none" strokeLinecap="round" />
+        </g>
+      )}
+      {(c.kind === "cat" || c.guestId === "catboss") && (
+        <g>
+          <path d="M-1.5,-4.55 Q0,-4.9 1.5,-4.55" stroke="#d97f36" strokeWidth="0.4" fill="none" strokeLinecap="round" />
+          <g stroke="#d97f36" strokeWidth="0.28" strokeLinecap="round">
+            <path d="M-3.4,-0.4 L-5.1,-0.95" /><path d="M-3.4,0.4 L-5.1,0.55" />
+            <path d="M3.4,-0.4 L5.1,-0.95" /><path d="M3.4,0.4 L5.1,0.55" />
+          </g>
+        </g>
+      )}
+      {c.kind === "vip" && (
+        <g>
+          <path d="M-3.45,-2.95 Q0,-4.5 3.45,-2.95 L3.45,-1.9 Q0,-3.4 -3.45,-1.9 Z" fill="#f0b84a" />
+          <path d="M-3.45,-2.95 Q0,-4.5 3.45,-2.95" stroke="#ffe1a0" strokeWidth="0.45" fill="none" strokeLinecap="round" />
+          <circle cx="0" cy="-3.55" r="0.5" fill="#e4572e" stroke="#ffe1a0" strokeWidth="0.22" />
+        </g>
+      )}
+      {/* 腮紅 */}
+      <ellipse cx="-2.05" cy="0.15" rx="0.68" ry="0.42" fill="#ff9db0" opacity="0.65" />
+      <ellipse cx="2.05" cy="0.15" rx="0.68" ry="0.42" fill="#ff9db0" opacity="0.65" />
+      {eating ? (
+        <g stroke="#4a2f23" strokeWidth="0.34" fill="none" strokeLinecap="round">
+          <path d="M-1.65,-1.15 Q-1.2,-1.65 -0.75,-1.15" />
+          <path d="M0.75,-1.15 Q1.2,-1.65 1.65,-1.15" />
+        </g>
+      ) : (
+        <g>
+          <circle cx="-1.2" cy="-1.1" r="0.38" fill="#4a2f23" />
+          <circle cx="1.2" cy="-1.1" r="0.38" fill="#4a2f23" />
+          <circle cx="-1.07" cy="-1.24" r="0.13" fill="#fff" />
+          <circle cx="1.33" cy="-1.24" r="0.13" fill="#fff" />
+        </g>
+      )}
+      {c.kind === "cat" && <path d="M-0.32,-0.25 Q0,-0.5 0.32,-0.25 Q0,0.02 -0.32,-0.25 Z" fill="#e08a7a" />}
+      {eating ? (
+        <ellipse cx="0" cy="0.62" rx="0.88" ry="0.68" fill="#a34a3a" />
+      ) : impatient ? (
+        <path d="M-0.7,0.92 Q0,0.32 0.7,0.92" stroke="#4a2f23" strokeWidth="0.32" fill="none" strokeLinecap="round" />
+      ) : c.kind === "cat" ? (
+        <path d="M0,0.05 Q-0.45,0.55 -0.85,0.25 M0,0.05 Q0.45,0.55 0.85,0.25" stroke="#4a2f23" strokeWidth="0.3" fill="none" strokeLinecap="round" />
+      ) : (
+        <path d="M-0.7,0.35 Q0,0.98 0.7,0.35" stroke="#4a2f23" strokeWidth="0.32" fill="none" strokeLinecap="round" />
+      )}
+      {c.kind === "critic" && (
+        <g>
+          <ellipse cx="0" cy="-4.35" rx="3.1" ry="1.05" fill="#3a2a5e" />
+          <circle cx="0.9" cy="-5.15" r="0.42" fill="#3a2a5e" />
+          <g fill="none" stroke="#2b2b3a" strokeWidth="0.34">
+            <circle cx="-1.2" cy="-1.1" r="0.95" />
+            <circle cx="1.2" cy="-1.1" r="0.95" />
+            <path d="M-0.25,-1.25 Q0,-1.45 0.25,-1.25" />
+          </g>
+          <rect x="2.15" y="2.1" width="1.7" height="2.3" rx="0.3" fill="#fff6e8" stroke="#c9bfa6" strokeWidth="0.25" transform="rotate(12 3 3.25)" />
+          <path d="M2.45,2.75 h1.15 M2.5,3.35 h1.05" stroke="#8a7a5a" strokeWidth="0.28" strokeLinecap="round" />
+        </g>
+      )}
+      {c.kind === "regular" && c.guestId !== "catboss" && (
+        <path d="M-2.1,1.7 Q0,2.9 2.1,1.7 L1.8,2.75 Q0,3.8 -1.8,2.75 Z" fill="#f6c453" opacity="0.95" />
+      )}
+      {(c.kind === "cat" || c.guestId === "catboss") && CAT_SKIN === "cat-bell" && (
+        <g>
+          <path d="M-1.9,1.55 Q0,2.55 1.9,1.55 L1.9,2.15 Q0,3.1 -1.9,2.15 Z" fill="#a33327" />
+          <circle cx="0" cy="2.85" r="0.72" fill="#f6c453" stroke="#c98a1b" strokeWidth="0.28" />
+          <path d="M-0.55,3.05 Q0,3.3 0.55,3.05" stroke="#c98a1b" strokeWidth="0.28" fill="none" />
+        </g>
+      )}
+      {(c.kind === "cat" || c.guestId === "catboss") && CAT_SKIN === "cat-scarf" && (
+        <g>
+          <path d="M-2.2,1.6 Q0,3 2.2,1.6 L2,2.8 Q0,4 -2,2.8 Z" fill="#e4572e" />
+          <path d="M1.15,2.7 L1.95,2.45 L2.25,4.6 L1.45,4.75 Z" fill="#c7431f" />
+          <path d="M-2.2,2.05 Q0,3.35 2.2,2.05" stroke="#ffb59a" strokeWidth="0.32" fill="none" />
+        </g>
+      )}
+      {c.kind === "vip" && (
+        <g>
+          <path d="M0,2.75 L-1.8,1.8 L-1.8,3.7 Z M0,2.75 L1.8,1.8 L1.8,3.7 Z" fill="#f0b84a" />
+          <circle cx="0" cy="2.75" r="0.42" fill="#c98a1b" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+/* ============================== 引擎 ============================== */
+
+function addPopup(g: Game, x: number, y: number, text: string, color: string, big = false) {
+  g.popups.push({ id: g.nextId++, x, y, text, color, big });
+  if (g.popups.length > 24) g.popups.splice(0, g.popups.length - 24);
+}
+
+function earn(g: Game, amount: number) {
+  g.coins += amount;
+  g.totalEarned += amount;
+  g.earnWindow += amount;
+  g.daily.earned += amount;
+}
+
+function unlockTier(g: Game, tier: number, x: number, y: number) {
+  const first = (g.collection[tier] ?? 0) === 0;
+  g.collection[tier] = (g.collection[tier] ?? 0) + 1;
+  if (first && tier > 1) {
+    playSfx("unlock");
+    addPopup(g, x, y - 6, S().unlock(tierName(tier)), "#ff7a59", true);
+  }
+}
+
+function spawnCustomer(g: Game) {
+  const taken = new Set(g.customers.map((c) => c.seat));
+  const free = [0, 1, 2, 3, 4, 5].filter((s) => !taken.has(s));
+  if (free.length === 0) return;
+  const seat = free[Math.floor(Math.random() * free.length)] as number;
+  const maxTierOnBelt = Math.max(1, ...g.sushi.map((s) => s.tier));
+  // 開局節奏：第 3 位客人保證是貓客人，讓人很快看到小費與不同客人
+  const isEarlyCat = g.spawned === 2;
+  g.spawned += 1;
+  const roll = Math.random();
+  const catChance = currentEvent().id === "catfest" ? 0.55 : 0.4;
+  let kind: CustomerKind = isEarlyCat
+    ? "cat"
+    : roll < (maxTierOnBelt >= 4 || g.maxBranch >= 1 ? 0.09 : 0.03)
+      ? "vip"
+      : roll < catChance
+        ? "cat"
+        : "normal";
+  // 稀有客人與熟客：評論家少而貴，熟客有固定最愛與故事
+  let guestId: string | undefined;
+  if (!isEarlyCat && g.served >= 15 && Math.random() < 0.025) {
+    kind = "critic";
+    guestId = "critic";
+  } else if (!isEarlyCat && g.served >= 8 && Math.random() < 0.09) {
+    const regulars = GUESTS.filter((x) => x.kind === "regular");
+    const pick = regulars[Math.floor(Math.random() * regulars.length)] as GuestDef;
+    kind = "regular";
+    guestId = pick.id;
+  }
+  // 點餐：多半點帶上有的，偶爾點高一級逼你合成（前期機率低一點，先學會基本循環）
+  let order: number;
+  const r = Math.random();
+  if (kind === "critic") {
+    order = Math.min(MAX_TIER, maxTierOnBelt + (r < 0.6 ? 1 : 0));
+  } else if (kind === "regular" && guestId) {
+    const fav = (guestDef(guestId) as GuestDef).favorite;
+    order = r < 0.7 ? Math.min(fav, maxTierOnBelt + 1) : Math.max(1, Math.min(maxTierOnBelt, fav));
+  } else if (kind === "vip") {
+    order = Math.min(MAX_TIER, maxTierOnBelt + (r < (maxTierOnBelt < 3 ? 0.3 : 0.45) ? 1 : 0));
+  } else if (
+    r < (maxTierOnBelt < 3 ? 0.07 : 0.16) &&
+    maxTierOnBelt >= 2 &&
+    maxTierOnBelt < MAX_TIER
+  ) {
+    order = maxTierOnBelt + 1;
+  } else if (g.sushi.length > 0) {
+    const pick = g.sushi[Math.floor(Math.random() * g.sushi.length)] as Sushi;
+    order = pick.tier;
+  } else {
+    order = 1;
+  }
+  // 耐心跟著輸送帶一圈的時間走：帶上有他要的，至少等得到繞過來；
+  // 點到帶上沒有的（要你現做），客人願意多等一圈多，不會壽司還沒做好就走
+  const lapSeconds = BELTS[(BRANCHES[g.branch] as BranchDef).shape].length / BELT_SPEED;
+  const baseLaps =
+    kind === "vip" ? 2.6 : kind === "critic" ? 2.9 : kind === "regular" ? 3.7 : kind === "cat" ? 3.0 : 3.4;
+  const onBelt = g.sushi.some((s) => s.tier === order);
+  const summerBonus = currentEvent().id === "summer" ? 1.3 : 1;
+  const patience = Math.round(lapSeconds * (baseLaps + (onBelt ? 0 : 1.2)) * summerBonus);
+  g.customers.push({
+    id: g.nextId++, seat, kind, order,
+    patience, maxPatience: patience,
+    state: "waiting", stateTimer: 0,
+    hue: Math.floor(Math.random() * 24),
+    guestId,
+  });
+}
+
+function tickGame(g: Game, dt: number) {
+  g.time += dt;
+  if (g.daily.date !== todayKey()) {
+    g.daily = { date: todayKey(), served: 0, earned: 0, merges: 0, cats: 0, high: 0, combo: 0, claimed: [] };
+  }
+  // 限時急單：偶爾出現，限時內賣出指定壽司拿額外獎勵
+  if (g.rush && g.time > g.rush.until) {
+    addPopup(g, 50, 40, S().rushExpired, "#a3b3d6", true);
+    g.rush = null;
+    g.rushTimer = 100 + Math.random() * 60;
+  } else if (!g.rush && g.served >= 10) {
+    g.rushTimer -= dt;
+    if (g.rushTimer <= 0) {
+      const maxTierOnBelt = Math.max(1, ...g.sushi.map((x) => x.tier));
+      const tier = Math.min(MAX_TIER, Math.max(2, maxTierOnBelt + (Math.random() < 0.5 ? 1 : 0)));
+      g.rush = {
+        tier,
+        until: g.time + 75,
+        reward: Math.round(tierDef(tier).value * 25 * globalMult(g)),
+      };
+      playSfx("rush");
+      addPopup(g, 50, 40, S().rushTitle(tierName(tier)), "#e4572e", true);
+    }
+  }
+  const branch = BRANCHES[g.branch] as BranchDef;
+  const belt = BELTS[branch.shape];
+  const slots = SLOTS[branch.shape];
+  const seatT = SEAT_T[branch.shape];
+  const seatPos = SEAT_POS[branch.shape];
+  const mult = globalMult(g);
+
+  // 收益速率估計（離線收益用）
+  g.earnWindow *= Math.exp(-dt / 18);
+  const instantRate = g.earnWindow / 18;
+  g.rateEma += (instantRate - g.rateEma) * Math.min(1, dt / 6);
+
+  // 連擊衰減（斷掉時給個提示，不要默默消失）
+  if (g.combo > 0) {
+    g.comboTimer -= dt;
+    if (g.comboTimer <= 0) {
+      if (g.combo >= 5) addPopup(g, 50, 42, S().comboEnd(g.combo), "#a3b3d6", true);
+      g.combo = 0;
+    }
+  }
+
+  // 客人生成：開局先來 3 位學基本循環，之後座位越空補越快
+  g.spawnTimer -= dt;
+  const maxCustomers = g.served < 5 ? 3 : 4 + Math.min(2, g.maxBranch);
+  if (g.spawnTimer <= 0) {
+    const waitingCount = g.customers.filter((c) => c.state === "waiting").length;
+    if (waitingCount < maxCustomers) {
+      spawnCustomer(g);
+    }
+    g.spawnTimer = waitingCount < 2 ? 1.2 : 2.6;
+  }
+
+  // 廚師保底補貨
+  if (g.sushi.length < 3) {
+    g.chefTimer -= dt;
+    if (g.chefTimer <= 0) {
+      g.sushi.push({
+        id: g.nextId++, tier: 1, t: Math.random(), fresh: 100,
+        boostUntil: 0, boostMult: 1, bornAt: g.time,
+      });
+      g.collection[1] = (g.collection[1] ?? 0) + 1;
+      addPopup(g, 50, 46, S().chefRestock, "#a3b3d6");
+      g.chefTimer = 2.5;
+    }
+  } else {
+    g.chefTimer = 1;
+  }
+
+  // 客人耐心
+  for (const c of g.customers) {
+    if (c.state === "waiting") {
+      c.patience -= dt;
+      if (c.patience <= 0) {
+        c.state = "leaving";
+        c.stateTimer = 0.9;
+        const comboHurt = g.combo >= 4;
+        g.combo = Math.floor(g.combo / 2);
+        const p = seatPos[c.seat] as Pt;
+        playSfx("leave");
+        addPopup(g, p.x, p.y - 5, comboHurt ? S().waitedCombo : S().waited, "#a3b3d6");
+      }
+    } else {
+      c.stateTimer -= dt;
+    }
+  }
+  g.customers = g.customers.filter((c) => c.state === "waiting" || c.stateTimer > 0);
+
+  // 壽司移動 + 站點 + 客人吃壽司
+  const eaten = new Set<number>();
+  const mergedAway = new Set<number>();
+  for (const s of g.sushi) {
+    if (eaten.has(s.id) || mergedAway.has(s.id)) continue;
+    const boost = g.time < s.boostUntil ? s.boostMult : 1;
+    const dist = BELT_SPEED * boost * dt;
+    const prev = s.t;
+    const next = prev + dist / belt.length;
+    s.t = next % 1;
+    // 新鮮度：掉多快看分店進度，前期慢、後期快（見 FRESH_DECAY_PER_LAP）
+    const decay =
+      (FRESH_DECAY_PER_LAP[Math.min(g.branch, FRESH_DECAY_PER_LAP.length - 1)] ?? 15) *
+      (currentEvent().id === "sakura" ? 0.7 : 1);
+    s.fresh -= (dist / belt.length) * decay;
+    const pos = posAt(belt, s.t);
+    // 先提醒、再懲罰：快不新鮮時浮字提醒一次，給玩家反應時間
+    if (s.fresh < 30 && s.fresh > 0 && !s.warned) {
+      s.warned = true;
+      addPopup(g, pos.x, pos.y - 5, S().staleSoon(tierName(s.tier)), "#d97f36");
+    }
+
+    // 站點觸發
+    for (const gate of g.gates) {
+      const slot = slots[gate.slot];
+      if (!slot) continue;
+      const hit =
+        crossed(prev, next, slot.t) ||
+        (slot.extraT !== undefined && crossed(prev, next, slot.extraT));
+      if (!hit) continue;
+      const gatePos = gateDisplayPos(branch.shape, gate.slot);
+      if (gate.type === "coin") {
+        const amount =
+          tierDef(s.tier).value * 0.65 * (1 + 0.75 * (gate.level - 1)) *
+          freshFactor(g, s.fresh) * mult *
+          (currentEvent().id === "star" ? 1.3 : 1);
+        earn(g, amount);
+        playSfx("coin");
+        addPopup(g, gatePos.x, gatePos.y - 4, `+${fmt(amount)}`, "#c98a1b");
+      } else if (gate.type === "speed") {
+        s.boostMult = 1.8 + 0.4 * gate.level;
+        s.boostUntil = g.time + 3 + gate.level;
+        playSfx("speed");
+        addPopup(g, gatePos.x, gatePos.y - 4, S().rush, "#2fae9c");
+      } else if (gate.type === "fresh") {
+        playSfx("fresh");
+        const before = s.fresh;
+        s.fresh = Math.min(100, s.fresh + 45 + 15 * gate.level);
+        if (s.fresh > 50) s.warned = false;
+        if (before >= 85) {
+          // 本來就新鮮：冷藏站前期也不是擺設，客人給新鮮小費
+          const tip = tierDef(s.tier).value * 0.2 * mult;
+          earn(g, tip);
+          addPopup(g, gatePos.x, gatePos.y - 4, S().freshTip(fmt(tip)), "#3ec6a7");
+        } else {
+          addPopup(g, gatePos.x, gatePos.y - 4, S().keepFresh, "#3ec6a7");
+        }
+      } else if (gate.type === "merge") {
+        if (
+          s.tier < MAX_TIER &&
+          g.time >= gate.cooldownUntil &&
+          Math.random() < Math.min(0.75, 0.2 + 0.08 * gate.level)
+        ) {
+          const partner = g.sushi.find(
+            (o) => o.id !== s.id && o.tier === s.tier && !eaten.has(o.id) && !mergedAway.has(o.id),
+          );
+          if (partner) {
+            mergedAway.add(partner.id);
+            g.daily.merges += 1;
+            s.tier += 1;
+            s.fresh = 100;
+            s.warned = false;
+            gate.cooldownUntil = g.time + 2.5;
+            playSfx("merge");
+            unlockTier(g, s.tier, pos.x, pos.y);
+            addPopup(g, gatePos.x, gatePos.y - 5, S().mergedTo(tierName(s.tier)), "#ff7a59", true);
+          }
+        }
+      }
+    }
+
+    // 客人吃壽司
+    for (const c of g.customers) {
+      if (c.state !== "waiting" || c.order !== s.tier) continue;
+      if (!crossed(prev, next, seatT[c.seat] as number)) continue;
+      eaten.add(s.id);
+      c.state = "eating";
+      c.stateTimer = 1.1;
+      g.combo += 1;
+      g.comboTimer = currentEvent().id === "onsen" ? 22 : 14;
+      g.bestCombo = Math.max(g.bestCombo, g.combo);
+      g.served += 1;
+      g.daily.served += 1;
+      g.daily.combo = Math.max(g.daily.combo, g.combo);
+      if (c.kind === "cat") g.daily.cats += 1;
+      if (s.tier >= 4) g.daily.high += 1;
+      const typeMult =
+        c.kind === "critic" ? 4
+        : c.kind === "vip" ? 2.2
+        : c.kind === "regular" ? 1.8
+        : c.kind === "cat" ? 1.4 * (currentEvent().id === "catfest" ? 1.5 : 1)
+        : 1;
+      const autumnMult = currentEvent().id === "autumn" && s.tier >= 5 ? 1.5 : 1;
+      const amount =
+        tierDef(s.tier).value * 7 * freshFactor(g, s.fresh) * comboMult(g) * mult * typeMult * autumnMult;
+      earn(g, amount);
+      playSfx(c.kind === "cat" ? "cat" : "eat", g.combo);
+      const p = seatPos[c.seat] as Pt;
+      addPopup(
+        g, p.x, p.y - 6,
+        `+${fmt(amount)}${c.kind === "cat" ? S().tipSuffix : c.kind === "vip" ? " VIP" : ""}`,
+        "#ff7a59", true,
+      );
+      // 活動代幣：每位客人 1 枚，稀有客人更多，星空祭有機會雙倍
+      let tokenGain = c.kind === "critic" ? 3 : c.kind === "regular" ? 2 : 1;
+      if (currentEvent().id === "star" && Math.random() < 0.35) tokenGain *= 2;
+      g.tokens += tokenGain;
+      g.tokensEarned += tokenGain;
+      if (c.guestId) {
+        const first = (g.guests[c.guestId] ?? 0) === 0;
+        g.guests[c.guestId] = (g.guests[c.guestId] ?? 0) + 1;
+        const def = guestDef(c.guestId);
+        if (first && def) {
+          addPopup(g, 50, 36, S().guestFirst(lt(def.names)), "#c98a1b", true);
+        }
+      }
+      if (g.rush && s.tier === g.rush.tier && g.time <= g.rush.until) {
+        earn(g, g.rush.reward);
+        playSfx("claim");
+        addPopup(g, 50, 40, S().rushDone(fmt(g.rush.reward)), "#e4572e", true);
+        g.rush = null;
+        g.rushTimer = 100 + Math.random() * 60;
+      }
+      break;
+    }
+  }
+  g.sushi = g.sushi.filter((s) => !eaten.has(s.id) && !mergedAway.has(s.id));
+
+  // 不新鮮撤下：前期廚師回收還退一點成本，後期分店就真的虧掉
+  const stale = g.sushi.filter((s) => s.fresh <= 0);
+  for (const s of stale) {
+    const pos = posAt(belt, s.t);
+    const refundRate =
+      STALE_REFUND_RATE[Math.min(g.branch, STALE_REFUND_RATE.length - 1)] ?? 0;
+    const refund = tierDef(s.tier).value * 1.5 * refundRate * mult;
+    if (refund >= 1) {
+      earn(g, refund);
+      addPopup(g, pos.x, pos.y - 4, S().staleRefund(fmt(refund)), "#a3b3d6");
+    } else {
+      addPopup(g, pos.x, pos.y - 4, S().stale, "#a3b3d6");
+    }
+  }
+  if (stale.length > 0) g.sushi = g.sushi.filter((s) => s.fresh > 0);
+}
+
+/* ============================== 主畫面 ============================== */
+
+type Panel = "none" | "menu" | "collection" | "branch" | "gateType" | "gateDetail" | "help" | "language" | "achievements" | "path" | "daily" | "guests" | "event" | "shop";
+
+function RecBadge() {
+  return (
+    <span className="absolute -top-2 right-1 z-10 rounded-sm bg-[#e4572e] px-1.5 py-px text-[10px] font-black text-white shadow">
+      {S().recommended}
+    </span>
+  );
+}
+
+export function App() {
+  const gameRef = useRef<Game>(freshGame());
+  const initRef = useRef(false);
+  const [, setFrame] = useState(0);
+  const [ready, setReady] = useState(false);
+  const [panel, setPanel] = useState<Panel>("none");
+  const [placingType, setPlacingType] = useState<GateType | null>(null);
+  const [pendingSlot, setPendingSlot] = useState<number | null>(null);
+  const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
+  const [pathOrder, setPathOrder] = useState<{ tier: number; customerId: number } | null>(null);
+  const [toast, setToast] = useState("");
+  const [offlineGain, setOfflineGain] = useState(0);
+  const [wipeNotice, setWipeNotice] = useState(false);
+  const [saveNote, setSaveNote] = useState("");
+  const [resetArmed, setResetArmed] = useState(false);
+  const [saveCode, setSaveCode] = useState("");
+  const [importArmed, setImportArmed] = useState(false);
+  const [prestigeArmed, setPrestigeArmed] = useState<number | null>(null); // 待確認轉生的分店 idx（-1 = 聲望傳承）
+  const [adWaitSec, setAdWaitSec] = useState(0); // 模擬獎勵廣告倒數
+  const [lang, setLangState] = useState<Lang>(LANG);
+  const [audioPrefs, setAudioPrefsState] = useState<AudioPrefs>(() => getAudioPrefs());
+  const updateAudio = (next: Partial<AudioPrefs>) =>
+    setAudioPrefsState(setAudioPrefs(next));
+  const t = S();
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(""), 2600);
+  }, []);
+
+  const errToast = useCallback(
+    (msg: string) => {
+      playSfx("error");
+      showToast(msg);
+    },
+    [showToast],
+  );
+
+  const saveNow = useCallback(() => {
+    if (!initRef.current) return;
+    const data = serialize(gameRef.current);
+    // 網站版存檔只放瀏覽器本機（localStorage）
+    setSaveNote(writeLocalSave(data) ? S().saved : S().saveFailed);
+  }, []);
+
+  // 載入本機存檔 + 離線收益（網站版沒有伺服器存檔）
+  useEffect(() => {
+    if (initRef.current) return;
+    initRef.current = true;
+    const local = readLocalSave();
+    const loaded = local ? deserialize(local.data) : null;
+    if (loaded && local) {
+      gameRef.current = loaded;
+      if (loaded.wipedNotice) {
+        // 舊存檔已全部清掉：跳通知並立刻存檔（寫入新世代，只清這一次）
+        loaded.wipedNotice = false;
+        setWipeNotice(true);
+        saveNow();
+      } else if (loaded.rateEma > 0.05) {
+        const elapsed = (Date.now() - new Date(local.updatedAt).getTime()) / 1000;
+        const capped = Math.min(elapsed, 8 * 3600);
+        const gain = Math.floor(loaded.rateEma * capped * 0.5);
+        if (elapsed > 120 && gain >= 50) setOfflineGain(gain);
+      }
+    }
+    setLangState(LANG);
+    setReady(true);
+  }, [saveNow]);
+
+  // 音效/音樂：瀏覽器規定先有使用者互動才能出聲
+  useEffect(() => {
+    const unlock = () => unlockAudio();
+    window.addEventListener("pointerdown", unlock);
+    window.addEventListener("keydown", unlock);
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
+
+  // 遊戲迴圈
+  useEffect(() => {
+    if (!ready) return;
+    let raf = 0;
+    let last = performance.now();
+    let acc = 0;
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      acc += dt;
+      if (acc >= 1 / 30) {
+        tickGame(gameRef.current, acc);
+        acc = 0;
+        setFrame((f) => f + 1);
+      }
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [ready]);
+
+  // 自動存檔
+  useEffect(() => {
+    if (!ready) return;
+    const iv = setInterval(saveNow, 8000);
+    const onVis = () => {
+      if (document.visibilityState === "hidden") saveNow();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("beforeunload", saveNow);
+    return () => {
+      clearInterval(iv);
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("beforeunload", saveNow);
+    };
+  }, [ready, saveNow]);
+
+  const g = gameRef.current;
+  const branch = BRANCHES[g.branch] as BranchDef;
+  const belt = BELTS[branch.shape];
+  const slots = SLOTS[branch.shape];
+  const seatPos = SEAT_POS[branch.shape];
+  const pair = mergePair(g);
+  const aCost = addCost(g);
+  const mCost = pair ? mergeCost(pair.tier) : 0;
+  const gtCost = gateCost(g);
+  const cheapestGate = g.gates.length
+    ? [...g.gates].sort((a, b) => upgradeCost(a) - upgradeCost(b))[0]
+    : undefined;
+  const nextBranch = BRANCHES[g.maxBranch + 1];
+  const collectedCount = TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length;
+  const rec = recommend(g);
+  const recCost =
+    rec.action === "add" ? aCost
+    : rec.action === "merge" ? mCost
+    : rec.action === "gate" ? gtCost
+    : rec.action === "upgrade" && cheapestGate ? upgradeCost(cheapestGate)
+    : 0;
+  const recShortBy = recCost > g.coins ? Math.ceil(recCost - g.coins) : 0;
+  const claimableAch = ACHIEVEMENTS.filter((a) => {
+    const [cur, target] = a.progress(g);
+    return cur >= target && !g.claimed.includes(a.id);
+  }).length;
+  const todaysTasks = dailyTasks(g.daily.date);
+  const claimableDaily = todaysTasks.filter(
+    (task) => dailyProgress(g, task) >= task.target && !g.daily.claimed.includes(task.id),
+  ).length;
+  const menuBadge = claimableAch + claimableDaily;
+  const boostLeftMin = Math.max(0, Math.ceil((g.boostUntilTs - Date.now()) / 60000));
+  const lanternColor =
+    g.cosmeticsEquipped.lantern === "lantern-sakura" ? "#f2a7bb"
+    : g.cosmeticsEquipped.lantern === "lantern-star" ? "#b79ae0"
+    : "#f6c453";
+  const beltWood =
+    g.cosmeticsEquipped.belt === "belt-walnut" ? "#4a2f1d"
+    : g.cosmeticsEquipped.belt === "belt-mint" ? "#1e7d6f"
+    : "#8a5a3b";
+  const beltWoodDark =
+    g.cosmeticsEquipped.belt === "belt-walnut" ? "#33200f"
+    : g.cosmeticsEquipped.belt === "belt-mint" ? "#14564c"
+    : "#5d3c20";
+
+  /* ---------- 玩家操作 ---------- */
+
+  const bump = () => setFrame((f) => f + 1);
+
+  function doSetLanguage(next: Lang) {
+    LANG = next;
+    setLangState(next);
+    try {
+      localStorage.setItem("ao-noren-lang", next);
+    } catch {
+      /* 存檔仍會記住 */
+    }
+    playSfx("click");
+    setPanel("none");
+    saveNow();
+    bump();
+  }
+
+  function doClaimAchievement(a: Achievement) {
+    const [cur, target] = a.progress(g);
+    if (cur < target || g.claimed.includes(a.id)) return;
+    g.claimed = [...g.claimed, a.id];
+    earn(g, a.reward);
+    playSfx("claim");
+    showToast(S().achToast(lt(a.names), fmt(a.reward)));
+    saveNow();
+    bump();
+  }
+
+  function doClaimDaily(task: DailyTaskDef) {
+    if (dailyProgress(g, task) < task.target || g.daily.claimed.includes(task.id)) return;
+    g.daily.claimed = [...g.daily.claimed, task.id];
+    g.tasksClaimedTotal += 1;
+    earn(g, dailyReward(g, task));
+    playSfx("claim");
+    if (todaysTasks.every((x) => g.daily.claimed.includes(x.id))) {
+      g.boostTickets += 1;
+      showToast(S().dailyAllBonus);
+    }
+    saveNow();
+    bump();
+  }
+
+  function doClaimGift() {
+    if (g.giftDate === todayKey()) return;
+    g.giftDate = todayKey();
+    earn(g, giftAmount(g));
+    playSfx("claim");
+    showToast(`${S().giftTitle} +${fmt(giftAmount(g))}`);
+    saveNow();
+    bump();
+  }
+
+  function doUseBoost() {
+    if (g.boostTickets <= 0) return;
+    g.boostTickets -= 1;
+    g.boostUntilTs = Math.max(Date.now(), g.boostUntilTs) + 10 * 60 * 1000;
+    playSfx("speed");
+    showToast(S().boostStarted);
+    saveNow();
+    bump();
+  }
+
+  function doBuyBoost() {
+    if (g.tokens < 25) return errToast(S().notEnough(`25 ${S().eventTokenUnit}`));
+    g.tokens -= 25;
+    g.boostTickets += 1;
+    saveNow();
+    bump();
+  }
+
+  function doClaimStarter() {
+    if (g.starterClaimed) return;
+    g.starterClaimed = true;
+    earn(g, giftAmount(g) * 4);
+    playSfx("claim");
+    g.boostTickets += 2;
+    showToast(`${S().starterPack} +${fmt(giftAmount(g) * 4)}`);
+    saveNow();
+    bump();
+  }
+
+  function doBuyMonthCard() {
+    if (g.tokens < 60) return errToast(S().notEnough(`60 ${S().eventTokenUnit}`));
+    g.tokens -= 60;
+    g.monthCardUntilTs = Math.max(Date.now(), g.monthCardUntilTs) + 30 * 24 * 3600 * 1000;
+    saveNow();
+    bump();
+  }
+
+  function doClaimMonthCard() {
+    if (Date.now() >= g.monthCardUntilTs || g.monthClaimedDate === todayKey()) return;
+    g.monthClaimedDate = todayKey();
+    earn(g, giftAmount(g));
+    playSfx("claim");
+    saveNow();
+    bump();
+  }
+
+  function doWatchAd() {
+    if (adWaitSec > 0 || Date.now() < g.adCooldownUntilTs) return;
+    const finish = () => {
+      earn(g, adReward(g));
+      playSfx("claim");
+      g.adCooldownUntilTs = Date.now() + 30 * 60 * 1000;
+      showToast(`${S().adTitle} +${fmt(adReward(g))}`);
+      saveNow();
+      bump();
+    };
+    if (g.adFree) {
+      finish();
+      return;
+    }
+    setAdWaitSec(5);
+    const iv = setInterval(() => {
+      setAdWaitSec((sec) => {
+        if (sec <= 1) {
+          clearInterval(iv);
+          finish();
+          return 0;
+        }
+        return sec - 1;
+      });
+    }, 1000);
+  }
+
+  function doBuyAdFree() {
+    if (g.adFree) return;
+    const price = adFreePrice(g);
+    if (g.coins < price) return errToast(S().notEnough(fmt(price)));
+    g.coins -= price;
+    g.adFree = true;
+    saveNow();
+    bump();
+  }
+
+  function doCosmetic(c: CosmeticDef) {
+    if (g.cosmeticsOwned.includes(c.id)) {
+      g.cosmeticsEquipped = { ...g.cosmeticsEquipped, [c.slot]: c.id };
+    } else if (c.priceTokens !== undefined) {
+      if (g.tokens < c.priceTokens) return errToast(S().notEnough(`${c.priceTokens} ${S().eventTokenUnit}`));
+      g.tokens -= c.priceTokens;
+      g.cosmeticsOwned = [...g.cosmeticsOwned, c.id];
+      g.cosmeticsEquipped = { ...g.cosmeticsEquipped, [c.slot]: c.id };
+    } else {
+      const price = c.priceCoins ?? 0;
+      if (g.coins < price) return errToast(S().notEnough(fmt(price)));
+      g.coins -= price;
+      g.cosmeticsOwned = [...g.cosmeticsOwned, c.id];
+      g.cosmeticsEquipped = { ...g.cosmeticsEquipped, [c.slot]: c.id };
+    }
+    playSfx("place");
+    PLATE_SKIN = g.cosmeticsEquipped.plate ?? "";
+    CAT_SKIN = g.cosmeticsEquipped.cat ?? "";
+    saveNow();
+    bump();
+  }
+
+  function doAddSushi() {
+    if (g.sushi.length >= MAX_SUSHI) return errToast(S().beltFull);
+    if (g.coins < aCost) return errToast(S().notEnough(fmt(aCost)));
+    g.coins -= aCost;
+    // 放在最大空隙中間，避免疊在一起
+    const ts = g.sushi.map((s) => s.t).sort((x, y) => x - y);
+    let bestT = 0.1;
+    let bestGap = -1;
+    for (let i = 0; i < ts.length; i++) {
+      const cur = ts[i] as number;
+      const nxt = i + 1 < ts.length ? (ts[i + 1] as number) : (ts[0] as number) + 1;
+      if (nxt - cur > bestGap) {
+        bestGap = nxt - cur;
+        bestT = (cur + nxt) / 2;
+      }
+    }
+    g.sushi.push({
+      id: g.nextId++, tier: 1, t: bestT % 1, fresh: 100,
+      boostUntil: 0, boostMult: 1, bornAt: g.time,
+    });
+    g.collection[1] = (g.collection[1] ?? 0) + 1;
+    playSfx("pop");
+    bump();
+  }
+
+  function doMerge() {
+    if (!pair) return errToast(S().noPair);
+    if (g.coins < mCost) return errToast(S().notEnough(fmt(mCost)));
+    g.coins -= mCost;
+    g.daily.merges += 1;
+    const keep = pair.a;
+    g.sushi = g.sushi.filter((s) => s.id !== pair.b.id);
+    keep.tier += 1;
+    keep.fresh = 100;
+    keep.warned = false;
+    const pos = posAt(belt, keep.t);
+    playSfx("merge");
+    unlockTier(g, keep.tier, pos.x, pos.y);
+    addPopup(g, pos.x, pos.y - 5, S().tierBang(tierName(keep.tier)), "#ff7a59", true);
+    bump();
+  }
+
+  function placeGate(slotIdx: number, type: GateType) {
+    if (g.gates.some((gt) => gt.slot === slotIdx)) return;
+    if (g.coins < gtCost) return errToast(S().notEnough(fmt(gtCost)));
+    g.coins -= gtCost;
+    g.gates.push({ slot: slotIdx, type, level: 1, cooldownUntil: 0 });
+    setPlacingType(null);
+    setPendingSlot(null);
+    setPanel("none");
+    const pos = gateDisplayPos(branch.shape, slotIdx);
+    playSfx("place");
+    addPopup(g, pos.x, pos.y - 6, S().gateDone(gateName(type)), GATE_DEFS[type].dark, true);
+    saveNow();
+    bump();
+  }
+
+  function chooseGateType(type: GateType) {
+    if (pendingSlot !== null) {
+      placeGate(pendingSlot, type);
+    } else {
+      setPlacingType(type);
+      setPanel("none");
+      showToast(S().placeHint(gateName(type)));
+    }
+  }
+
+  function doUpgradeGate(gate: Gate) {
+    const cost = upgradeCost(gate);
+    if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
+    g.coins -= cost;
+    gate.level += 1;
+    playSfx("upgrade");
+    const pos = gateDisplayPos(branch.shape, gate.slot);
+    addPopup(g, pos.x, pos.y - 6, `${gateName(gate.type)} Lv.${gate.level}`, GATE_DEFS[gate.type].dark, true);
+    saveNow();
+    bump();
+  }
+
+  function doConvertGate(gate: Gate, type: GateType) {
+    const cost = convertCost(gate);
+    if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
+    g.coins -= cost;
+    gate.type = type;
+    playSfx("upgrade");
+    showToast(S().converted(gateName(type)));
+    saveNow();
+    bump();
+  }
+
+  function doRemoveGate(gate: Gate) {
+    const refund = Math.floor(gateCost({ ...g, gates: g.gates.slice(0, -1) }) * 0.4);
+    g.gates = g.gates.filter((gt) => gt.slot !== gate.slot);
+    g.coins += refund;
+    playSfx("coin");
+    setPanel("none");
+    showToast(S().removed(fmt(refund)));
+    saveNow();
+    bump();
+  }
+
+  function doBranch(idx: number) {
+    const target = BRANCHES[idx] as BranchDef;
+    if (idx <= g.maxBranch) {
+      g.branch = idx;
+      g.customers = [];
+      playSfx("click");
+      setPrestigeArmed(null);
+      showToast(S().switched(branchName(idx)));
+    } else if (idx === g.maxBranch + 1) {
+      if (g.coins < target.cost) return errToast(S().notEnough(fmt(target.cost)));
+      // 開新店是轉生：先按一次看確認說明，再按一次才真的重置
+      if (prestigeArmed !== idx) {
+        setPrestigeArmed(idx);
+        return;
+      }
+      setPrestigeArmed(null);
+      playSfx("fanfare");
+    const fund = prestigeReset(g, idx, target.cost);
+      showToast(
+        `${S().opened(branchName(idx))} ${S().prestigeStars(g.prestige)}${fund > 0 ? ` ${S().prestigeFund(fmt(fund))}` : ""}`,
+      );
+    } else {
+      return errToast(S().needPrev);
+    }
+    setPanel("none");
+    saveNow();
+    bump();
+  }
+
+  function doPrestigeAgain() {
+    const cost = prestigeAgainCost(g);
+    if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
+    if (prestigeArmed !== -1) {
+      setPrestigeArmed(-1);
+      return;
+    }
+    setPrestigeArmed(null);
+    playSfx("fanfare");
+    const fund = prestigeReset(g, 0, cost);
+    showToast(
+      `${S().opened(branchName(0))} ${S().prestigeStars(g.prestige)}${fund > 0 ? ` ${S().prestigeFund(fmt(fund))}` : ""}`,
+    );
+    setPanel("none");
+    saveNow();
+    bump();
+  }
+
+  function doReset() {
+    if (!resetArmed) {
+      setResetArmed(true);
+      return;
+    }
+    setResetArmed(false);
+    PLATE_SKIN = "";
+    CAT_SKIN = "";
+    gameRef.current = freshGame();
+    setPanel("none");
+    // 本機鏡像也要清掉並寫入新局，避免下次載入把舊進度撿回來
+    clearLocalSave();
+    writeLocalSave(serialize(gameRef.current));
+    showToast(S().resetDone);
+    bump();
+  }
+
+  function doExportSave() {
+    setSaveCode(encodeSaveCode(serialize(gameRef.current)));
+    setImportArmed(false);
+    playSfx("click");
+  }
+
+  async function doCopySaveCode() {
+    if (!saveCode.trim()) return;
+    try {
+      await navigator.clipboard.writeText(saveCode.trim());
+      playSfx("claim");
+      showToast(S().copiedToast);
+    } catch {
+      errToast(S().copyFail);
+    }
+  }
+
+  function doImportSave() {
+    const json = decodeSaveCode(saveCode);
+    const loaded = json ? deserialize(json) : null;
+    if (!loaded || loaded.wipedNotice) {
+      errToast(S().importInvalid);
+      return;
+    }
+    if (!importArmed) {
+      setImportArmed(true);
+      return;
+    }
+    setImportArmed(false);
+    gameRef.current = loaded;
+    setLangState(LANG);
+    setPanel("none");
+    playSfx("fanfare");
+    showToast(S().importDone);
+    saveNow();
+    bump();
+  }
+
+  const selectedGate =
+    selectedSlot !== null ? g.gates.find((gt) => gt.slot === selectedSlot) : undefined;
+  const pathCustomer = pathOrder
+    ? g.customers.find((c) => c.id === pathOrder.customerId)
+    : undefined;
+  const plan = pathOrder ? mergePlan(g, pathOrder.tier) : null;
+
+  const navBtnClass =
+    "chunky relative flex min-h-[70px] flex-col items-center justify-center gap-0.5 rounded-xl bg-gradient-to-b from-[#2c4472] to-[#24365e] px-1 py-1.5 text-center ring-1 ring-[#3d5a94]/80";
+  const navIconClass =
+    "flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]";
+  const navTitleClass = "block w-full truncate text-[11px] font-black leading-tight sm:text-[13px]";
+  const navSubClass =
+    "block min-h-[20px] w-full text-[9px] font-bold leading-[1.15] text-[#b9c8e8] line-clamp-2 sm:text-[10px]";
+  const navPriceClass =
+    "shrink-0 rounded-md bg-gradient-to-b from-[#ffd97a] to-[#f0b84a] px-1.5 py-px text-[11px] font-black tabular-nums text-[#4a3419] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] sm:text-xs";
+
+  if (!ready) {
+    return (
+      <div className="floor-checker flex min-h-dvh items-center justify-center">
+        <p className="text-lg font-bold text-[#a3b3d6]">{S().loading}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="floor-checker">
+      <div className="mx-auto flex h-dvh w-full max-w-[42rem] flex-col px-2 pt-[env(safe-area-inset-top)]">
+        {/* HUD */}
+        <header className="pt-1.5">
+          {/* 頂列：金幣 + 選單按鈕（圖鑑/分店/成就/玩法/語言收進選單），把高度讓給輸送帶 */}
+          <div className="flex items-center gap-2">
+            <div
+              className="flex items-center gap-1.5 rounded-lg bg-gradient-to-b from-[#fdf6e3] to-[#f3e3bc] py-0.5 pl-0.5 pr-2.5 text-[#4a3419] shadow-[0_2px_0_rgba(5,9,20,0.55),inset_0_1px_0_rgba(255,255,255,0.8)] ring-1 ring-[#d9c48f]"
+              aria-label={t.coinLabel(fmt(g.coins))}
+            >
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-b from-[#ffd97a] to-[#e8a91c] text-[12px] font-black text-[#8a5a00] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] ring-2 ring-[#c98a1b]">
+                {t.coinSymbol}
+              </span>
+              <span className="min-w-11 text-base font-black tabular-nums">{fmt(g.coins)}</span>
+            </div>
+            <span
+              className="flex items-center gap-1 rounded-lg bg-[#24365e] px-2 py-1 text-[11px] font-black tabular-nums text-[#f0b84a] ring-1 ring-[#33477a]"
+              aria-label={t.tokenLabel(g.tokens)}
+            >
+              <span aria-hidden="true">★</span>
+              {g.tokens}
+            </span>
+            <span className="hidden text-sm font-black tracking-[0.25em] text-[#a3b3d6] sm:block" aria-hidden="true">
+              {t.shop}
+            </span>
+            <button
+              type="button"
+              aria-label={audioPrefs.muted ? t.unmuteLabel : t.muteLabel}
+              aria-pressed={audioPrefs.muted}
+              onClick={() => {
+                const next = !audioPrefs.muted;
+                updateAudio({ muted: next });
+                if (!next) {
+                  unlockAudio();
+                  playSfx("click");
+                }
+              }}
+              className="chunky ml-auto flex h-8 w-9 items-center justify-center rounded-lg bg-gradient-to-b from-[#2a3c66] to-[#1e2c4d] ring-1 ring-[#33477a]"
+            >
+              <svg viewBox="0 0 24 24" className={`h-[18px] w-[18px] ${audioPrefs.muted ? "text-[#a3b3d6]" : "text-[#f0b84a]"}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none" />
+                {audioPrefs.muted ? (
+                  <path d="m15 9.5 5 5M20 9.5l-5 5" />
+                ) : (
+                  <>
+                    <path d="M14.5 9.2a4 4 0 0 1 0 5.6" />
+                    <path d="M17.2 6.8a7.4 7.4 0 0 1 0 10.4" />
+                  </>
+                )}
+              </svg>
+            </button>
+            <button
+              type="button"
+              aria-label={t.menuBtn}
+              onClick={() => {
+                playSfx("click");
+                setPanel("menu");
+              }}
+              className={`chunky relative flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-b from-[#2a3c66] to-[#1e2c4d] px-3 text-[13px] font-black ring-1 ring-[#f0b84a]/60 ${
+                menuBadge > 0 || rec.action === "branch" ? "rec-glow" : ""
+              }`}
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#f0b84a]" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+              {t.menuBtn}
+              {menuBadge > 0 && (
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e4572e] px-0.5 text-[9px] font-black text-white">
+                  {menuBadge}
+                </span>
+              )}
+            </button>
+          </div>
+          <div className="mt-1 flex items-center gap-x-2 text-[11px] font-bold text-[#a3b3d6]">
+            <p className="min-w-0 flex-1 truncate">
+              <span className="text-[#f2ead9]">{branchName(g.branch)}</span>
+              {" · "}
+              {t.income(globalMult(g).toFixed(2))}
+              {g.prestige > 0 && <>{" · "}{t.prestigeStars(g.prestige)}</>}
+              {" · "}
+              {t.served(g.served)}
+            </p>
+            {saveNote && <span className="hidden shrink-0 opacity-70 sm:inline">{saveNote}</span>}
+            {g.combo >= 2 && (
+              <span className="wiggle shrink-0 whitespace-nowrap rounded-full bg-gradient-to-b from-[#ff7a4d] to-[#e4572e] px-2 py-px text-[10px] font-black text-white shadow-[0_2px_0_rgba(5,9,20,0.55)] ring-1 ring-[#ffb59a]/60">
+                {t.combo(g.combo, comboMult(g).toFixed(2))}
+              </span>
+            )}
+          </div>
+          {nextBranch ? (
+            <div className="mt-1 flex items-center gap-2">
+              <div className="h-1.5 min-w-14 flex-1 overflow-hidden rounded-full bg-[#16213a] shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] ring-1 ring-[#33477a]">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#e8a91c] via-[#f0b84a] to-[#ffd97a] transition-[width] duration-300"
+                  style={{ width: `${Math.min(100, (g.coins / nextBranch.cost) * 100)}%` }}
+                />
+              </div>
+              <p className="max-w-[62%] shrink-0 text-right text-[10px] font-bold leading-tight text-[#a3b3d6]">
+                {t.branchProgress(fmt(nextBranch.cost), branchName(g.maxBranch + 1), fmt(g.coins))}
+              </p>
+            </div>
+          ) : (
+            <div className="mt-1 flex items-center gap-2">
+              <div className="h-1.5 min-w-14 flex-1 overflow-hidden rounded-full bg-[#16213a] shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] ring-1 ring-[#33477a]">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#8e6cc8] to-[#c9a7eb] transition-[width] duration-300"
+                  style={{ width: `${Math.min(100, (g.coins / prestigeAgainCost(g)) * 100)}%` }}
+                />
+              </div>
+              <p className="max-w-[62%] shrink-0 text-right text-[10px] font-bold leading-tight text-[#a3b3d6]">
+                {t.branchProgress(fmt(prestigeAgainCost(g)), t.prestigeAgain, fmt(g.coins))}
+              </p>
+            </div>
+          )}
+          {(g.rush || boostLeftMin > 0) && (
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              {g.rush && (
+                <button
+                  type="button"
+                  aria-label={t.rushAria(tierName(g.rush.tier))}
+                  onClick={() => {
+                    setPathOrder({ tier: (g.rush as { tier: number }).tier, customerId: -1 });
+                    setPanel("path");
+                  }}
+                  className="chunky flex items-center gap-1.5 rounded-full bg-gradient-to-b from-[#ff7a4d] to-[#e4572e] px-2.5 py-1 text-[11px] font-black text-white"
+                >
+                  {t.rushTitle(tierName(g.rush.tier))}
+                  <span className="tabular-nums opacity-90">
+                    {Math.max(0, Math.ceil(g.rush.until - g.time))}s · +{fmt(g.rush.reward)}
+                  </span>
+                </button>
+              )}
+              {boostLeftMin > 0 && (
+                <span className="rounded-full bg-gradient-to-b from-[#a987dd] to-[#8e6cc8] px-2.5 py-1 text-[11px] font-black text-white">
+                  {t.boostActive(boostLeftMin)}
+                </span>
+              )}
+            </div>
+          )}
+          {!placingType && (
+            <p
+              role="status"
+              className="mt-1 rounded-lg bg-gradient-to-b from-[#fdf6e3] to-[#f7efdc] px-2.5 py-1 text-center text-[11px] font-bold leading-snug text-[#4a3419] shadow-[0_2px_0_rgba(5,9,20,0.4)] ring-1 ring-[#d9c48f]"
+            >
+              <span className="mr-1.5 rounded-sm bg-[#e4572e] px-1.5 py-px text-[10px] font-black text-white">
+                {t.nextStep}
+              </span>
+              {rec.text}
+              {recShortBy > 0 && (
+                <span className="text-[#8a6d3b]">{t.shortBy(fmt(recShortBy))}</span>
+              )}
+              {g.served < 3 && (
+                <span className="mt-0.5 block text-[10px] font-bold text-[#8a6d3b]">
+                  {t.earlyHint}
+                </span>
+              )}
+            </p>
+          )}
+          {placingType && (
+            <div className="mt-1 flex items-center justify-center gap-2 rounded-xl bg-[#e4572e] px-3 py-1 text-[13px] font-bold text-white">
+              {t.placing(gateName(placingType), fmt(gtCost))}
+              <button
+                type="button"
+                aria-label={t.cancelPlacingAria}
+                onClick={() => setPlacingType(null)}
+                className="rounded-full bg-white/20 px-2.5 py-0.5"
+              >
+                {t.cancel}
+              </button>
+            </div>
+          )}
+        </header>
+
+        {/* 輸送帶舞台 */}
+        <div className="flex min-h-0 flex-1 items-center justify-center py-0.5 [container-type:size]">
+          {/* 棋盤同時受寬度與剩餘高度限制，避免上下壓到建議條與操作列（cqh 不支援時退回 class 的寬度上限） */}
+          <div
+            className="relative aspect-square w-full"
+            style={{ width: "min(calc(100% - 0.25rem), calc(100cqh - 0.5rem))" }}
+          >
+            <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden="true">
+              <defs>
+                <radialGradient id="lantern-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="rgba(246,196,83,0.5)" />
+                  <stop offset="55%" stopColor="rgba(246,196,83,0.16)" />
+                  <stop offset="100%" stopColor="rgba(246,196,83,0)" />
+                </radialGradient>
+                <radialGradient id="island-shade" cx="50%" cy="42%" r="65%">
+                  <stop offset="0%" stopColor="#21335c" />
+                  <stop offset="100%" stopColor="#141f3a" />
+                </radialGradient>
+                <pattern id="seigaiha" width="8" height="4" patternUnits="userSpaceOnUse">
+                  <path d="M0,4 A4,4 0 0 1 8,4 M-4,4 A4,4 0 0 1 4,4 M4,4 A4,4 0 0 1 12,4" fill="none" stroke="rgba(110,150,220,0.16)" strokeWidth="0.45" />
+                  <path d="M0,4 A2.4,2.4 0 0 1 4.8,4 M3.2,4 A2.4,2.4 0 0 1 8,4" fill="none" stroke="rgba(110,150,220,0.1)" strokeWidth="0.4" />
+                </pattern>
+              </defs>
+              {/* 櫃檯內場：深靛島面 + 青海波紋 + 中央燈籠 */}
+              <path d={belt.path} fill="url(#island-shade)" stroke="none" />
+              <path d={belt.path} fill="url(#seigaiha)" stroke="none" />
+              {branch.shape !== "fig8" && (
+                <g className="lantern-sway">
+                  <circle cx="50" cy="50" r="15" fill="url(#lantern-glow)" />
+                  <line x1="50" y1="38.5" x2="50" y2="42.4" stroke="#8a5a3b" strokeWidth="0.7" />
+                  <ellipse cx="50" cy="50" rx="5.4" ry="6.6" fill={lanternColor} />
+                  <ellipse cx="50" cy="50" rx="5.4" ry="6.6" fill="none" stroke="#d99a26" strokeWidth="0.4" />
+                  <path d="M45.2,46.4 Q50,48.3 54.8,46.4 M44.7,50 Q50,51.9 55.3,50 M45.2,53.6 Q50,55.5 54.8,53.6"
+                    stroke="#c98a1b" strokeWidth="0.55" fill="none" />
+                  <ellipse cx="48.1" cy="47" rx="1.5" ry="2.6" fill="rgba(255,255,255,0.45)" transform="rotate(-14 48.1 47)" />
+                  <rect x="48.1" y="42.5" width="3.8" height="1.5" rx="0.5" fill="#8a5a3b" />
+                  <rect x="48.1" y="56" width="3.8" height="1.5" rx="0.5" fill="#8a5a3b" />
+                  <path d="M50,57.5 v2.6 M48.9,60.1 h2.2" stroke="#e4572e" strokeWidth="0.8" strokeLinecap="round" />
+                  <text x="50" y="52.1" textAnchor="middle" fontSize="4.8" fontWeight="900" fill="#7a3b12">藍</text>
+                </g>
+              )}
+              {/* 輸送帶：木質櫃檯邊（木紋）+ 深色軌道 + 流動枕木紋 + 邊光 */}
+              <path d={belt.path} fill="none" stroke={beltWoodDark} strokeWidth="13" strokeLinejoin="round" />
+              <path d={belt.path} fill="none" stroke={beltWood} strokeWidth="12" strokeLinejoin="round" />
+              <path d={belt.path} fill="none" stroke="rgba(255,220,170,0.35)" strokeWidth="12" strokeLinejoin="round" strokeDasharray="5.5 7.5" />
+              <path d={belt.path} fill="none" stroke="rgba(60,35,15,0.45)" strokeWidth="12" strokeLinejoin="round" strokeDasharray="0.8 12.2" strokeDashoffset="4" />
+              <path d={belt.path} fill="none" stroke="#1b2745" strokeWidth="9.4" strokeLinejoin="round" />
+              <path d={belt.path} fill="none" stroke="#27365c" strokeWidth="8.6" strokeLinejoin="round" />
+              <path
+                d={belt.path} fill="none" stroke="rgba(240,184,74,0.3)" strokeWidth="8.6"
+                strokeDasharray="0.7 3.6" strokeDashoffset={-(g.time * 7) % 4.3}
+              />
+              <path d={belt.path} fill="none" stroke="rgba(242,234,217,0.55)" strokeWidth="0.55" strokeLinejoin="round" />
+              {/* 站點在軌道內圈：虛線連到軌道上的觸發點（壽司畫在上面，不擋畫面） */}
+              {slots.map((slot, idx) => {
+                if (slot.center) return null;
+                const gate = g.gates.find((gt) => gt.slot === idx);
+                if (!gate && !placingType) return null;
+                const from = gateDisplayPos(branch.shape, idx);
+                const to = posAt(belt, slot.t);
+                const color = gate ? GATE_DEFS[gate.type].color : "#f0b84a";
+                return (
+                  <g key={idx} opacity={gate ? 0.75 : 0.55}>
+                    <line
+                      x1={from.x} y1={from.y} x2={to.x} y2={to.y}
+                      stroke={color} strokeWidth="0.55" strokeDasharray="1.3 1.3" strokeLinecap="round"
+                    />
+                    <circle cx={to.x} cy={to.y} r="1.15" fill={color} stroke="#0d1526" strokeWidth="0.35" />
+                  </g>
+                );
+              })}
+              {/* 座位：木凳 + 座墊 */}
+              {seatPos.map((p, i) => (
+                <g key={i}>
+                  <ellipse cx={p.x} cy={p.y + 0.7} rx="6" ry="5.4" fill="rgba(0,0,0,0.35)" />
+                  <circle cx={p.x} cy={p.y} r="5.9" fill="#5d3c20" />
+                  <circle cx={p.x} cy={p.y} r="5.15" fill="#8a5a3b" />
+                  <circle cx={p.x} cy={p.y} r="4.55" fill="#a33327" />
+                  <circle cx={p.x} cy={p.y} r="4.55" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.4" strokeDasharray="0.1 1.05" strokeLinecap="round" />
+                  <circle cx={p.x} cy={p.y} r="3.4" fill="#b8402f" />
+                </g>
+              ))}
+              {/* 客人 */}
+              {g.customers.map((c) => {
+                const p = seatPos[c.seat] as Pt;
+                return (
+                  <g key={c.id}>
+                    <g transform={`translate(${p.x},${p.y})`}>
+                      <CustomerShape c={c} />
+                    </g>
+                    {c.state === "eating" && (
+                      <text x={p.x} y={p.y - 7} textAnchor="middle" fontSize="4.4" fontWeight="900" fill="#f0b84a" stroke="rgba(13,21,38,0.65)" strokeWidth="0.35" paintOrder="stroke">
+                        {t.eating}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+              {/* 壽司 */}
+              {g.sushi.map((s) => {
+                const pos = posAt(belt, s.t);
+                const age = g.time - s.bornAt;
+                const pop = age < 0.25 ? 0.6 + (age / 0.25) * 0.4 : 1;
+                return (
+                  <g key={s.id} transform={`translate(${pos.x},${pos.y}) scale(${pop})`}>
+                    <SushiShape tier={s.tier} dull={1 - s.fresh / 100} />
+                    <circle cx="4.3" cy="-4.3" r="1.9" fill="#16213a" stroke="#f0b84a" strokeWidth="0.35" />
+                    <text x="4.3" y="-3.55" textAnchor="middle" fontSize="2.5" fontWeight="900" fill="#fff">
+                      {s.tier}
+                    </text>
+                    {s.fresh < 75 && (
+                      <g>
+                        <rect x="-3.6" y="5.7" width="7.2" height="1.05" rx="0.5" fill="rgba(13,21,38,0.65)" />
+                        <rect
+                          x="-3.6" y="5.7" width={7.2 * Math.max(0, s.fresh / 100)} height="1.05" rx="0.5"
+                          fill={s.fresh < 30 ? "#ff6b6b" : "#3ec6a7"}
+                        />
+                      </g>
+                    )}
+                    {g.time < s.boostUntil && (
+                      <path d="M-6.4,0.8 h-2.4 M-6.1,-1 h-1.8" stroke="#2fae9c" strokeWidth="0.7" strokeLinecap="round" />
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+
+            {/* 站點與空位（可點）：都在軌道內圈，不擋壽司 */}
+            {slots.map((slot, idx) => {
+              const gate = g.gates.find((gt) => gt.slot === idx);
+              const pos = gateDisplayPos(branch.shape, idx);
+              const style = { left: `${pos.x}%`, top: `${pos.y}%` };
+              if (gate) {
+                const def = GATE_DEFS[gate.type];
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    aria-label={t.gateAria(gateName(gate.type), gate.level, !!slot.center)}
+                    onClick={() => {
+                      setSelectedSlot(idx);
+                      setPanel("gateDetail");
+                    }}
+                    style={style}
+                    className="absolute z-10 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
+                  >
+                    <span className="chunky relative block h-[34px] w-[34px]">
+                      <img
+                        src={GATE_IMAGES[gate.type]}
+                        alt=""
+                        draggable={false}
+                        style={{ borderColor: def.dark }}
+                        className="h-full w-full rounded-full border-2 object-cover shadow-[0_2px_6px_rgba(0,0,0,0.5)] ring-1 ring-[#0d1526]/60"
+                      />
+                      <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0d1526]/90 px-1 text-[8px] font-black leading-tight text-[#f2ead9] ring-1 ring-[#f0b84a]/70">
+                        Lv.{gate.level}
+                      </span>
+                      {slot.center && (
+                        <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#e4572e] text-[8px] font-black text-white">
+                          x2
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                );
+              }
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  aria-label={slot.center ? t.emptyCenterAria : t.emptySlotAria}
+                  onClick={() => {
+                    if (placingType) placeGate(idx, placingType);
+                    else {
+                      setPendingSlot(idx);
+                      setPanel("gateType");
+                    }
+                  }}
+                  style={style}
+                  className="absolute z-10 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
+                >
+                  {placingType ? (
+                    <img
+                      src={GATE_IMAGES[placingType]}
+                      alt=""
+                      draggable={false}
+                      className="h-[34px] w-[34px] rounded-full border-2 border-dashed border-[#f0b84a] object-cover opacity-75 shadow-[0_0_0_4px_rgba(240,184,74,0.25)]"
+                    />
+                  ) : (
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full border border-dashed border-[#f0b84a]/40 bg-[#0d1526]/35 text-[11px] font-black text-[#f0b84a]/70">
+                      +
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+
+            {/* 客人頭上的點餐泡泡：點了看這貫的合成路徑 */}
+            {g.customers
+              .filter((c) => c.state === "waiting")
+              .map((c) => {
+                const seat = seatPos[c.seat] as Pt;
+                const pos = bubblePos(seat);
+                const patienceFrac = Math.max(0, Math.min(1, c.patience / c.maxPatience));
+                const impatient = patienceFrac < 0.3;
+                const who =
+                  c.kind === "vip" ? t.whoVip
+                  : c.kind === "critic" ? t.whoCritic
+                  : c.kind === "regular" ? t.whoRegular
+                  : c.kind === "cat" ? t.whoCat : t.whoGuest;
+                const ring = impatient
+                  ? "#e4572e"
+                  : c.kind === "critic" ? "#8e6cc8"
+                  : c.kind === "regular" ? "#2fae9c"
+                  : c.kind === "vip" ? "#c98a1b" : c.kind === "cat" ? "#e08a3c" : "#b8a888";
+                const tailLeft = Math.min(82, Math.max(18, 50 + (seat.x - pos.x) * 4));
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-label={t.orderAria(who, tierName(c.order))}
+                    onClick={() => {
+                      setPathOrder({ tier: c.order, customerId: c.id });
+                      setPanel("path");
+                    }}
+                    style={{ left: `${pos.x}%`, top: `${pos.y}%`, width: "11.5%" }}
+                    className={`absolute z-[15] -translate-x-1/2 -translate-y-1/2 ${impatient ? "wiggle" : ""}`}
+                  >
+                    <span
+                      className="chunky relative block rounded-xl bg-[#fffdf6] px-0.5 pb-1 pt-0.5"
+                      style={{ boxShadow: `0 0 0 2px ${ring}, 0 3px 0 rgba(5,9,20,0.55)` }}
+                    >
+                      <svg viewBox="-5.7 -5.7 11.4 11.4" className="mx-auto block w-full" aria-hidden="true">
+                        <SushiShape tier={c.order} scale={0.95} />
+                      </svg>
+                      <span className="mx-0.5 block h-[5px] overflow-hidden rounded-full bg-[#e0d3b4]">
+                        <span
+                          className="block h-full rounded-full"
+                          style={{
+                            width: `${patienceFrac * 100}%`,
+                            background: impatient ? "#e4572e" : "#2fae9c",
+                          }}
+                        />
+                      </span>
+                      <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#16213a] text-[9px] font-black text-white ring-1 ring-[#f0b84a]">
+                        {c.order}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="absolute -bottom-[5px] h-2.5 w-2.5 -translate-x-1/2 rotate-45 bg-[#fffdf6]"
+                        style={{
+                          left: `${tailLeft}%`,
+                          boxShadow: `2px 2px 0 0 ${ring}`,
+                        }}
+                      />
+                    </span>
+                  </button>
+                );
+              })}
+
+            {/* 浮字 */}
+            {g.popups.map((p) => (
+              <span
+                key={p.id}
+                className="popup-float absolute z-20 whitespace-nowrap font-black"
+                style={{
+                  left: `${p.x}%`,
+                  top: `${p.y}%`,
+                  color: p.color,
+                  fontSize: p.big ? 17 : 13,
+                  textShadow: "0 1px 0 #0d1526, 0 -1px 0 #0d1526, 1px 0 0 #0d1526, -1px 0 0 #0d1526",
+                }}
+              >
+                {p.text}
+              </span>
+            ))}
+
+            {toast && (
+              <div
+                role="status"
+                className="absolute bottom-1 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0d1526] px-4 py-1.5 text-sm font-bold text-[#f2ead9] shadow-lg ring-1 ring-[#f0b84a]/60"
+              >
+                {toast}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* 櫃檯操作列：一列四顆小按鈕，高度讓給輸送帶 */}
+        <nav className="grid grid-cols-4 gap-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]" aria-label={t.navLabel}>
+          <button
+            type="button"
+            aria-label={t.addAria(rec.action === "add" ? t.recPrefix : "", fmt(aCost), g.sushi.length)}
+            onClick={doAddSushi}
+            className={`${navBtnClass} ${g.coins < aCost ? "opacity-60" : ""} ${rec.action === "add" ? "rec-glow" : ""}`}
+          >
+            {rec.action === "add" && <RecBadge />}
+            <span className="flex w-full items-center justify-between px-0.5">
+              <span className={`${navIconClass} bg-gradient-to-b from-[#ff7a4d] to-[#e4572e]`}>{t.addIcon}</span>
+              <span className={navPriceClass}>{fmt(aCost)}</span>
+            </span>
+            <span className={navTitleClass}>{t.addTitle}</span>
+            <span className={navSubClass}>{t.addSub(tierName(1), g.sushi.length, MAX_SUSHI)}</span>
+          </button>
+          <button
+            type="button"
+            aria-label={
+              pair
+                ? t.mergeAria(rec.action === "merge" ? t.recPrefix : "", tierName(pair.tier), tierName(pair.tier + 1), fmt(mCost))
+                : t.mergeNoneAria
+            }
+            onClick={doMerge}
+            className={`${navBtnClass} ${!pair || g.coins < mCost ? "opacity-60" : ""} ${rec.action === "merge" ? "rec-glow" : ""}`}
+          >
+            {rec.action === "merge" && <RecBadge />}
+            <span className="flex w-full items-center justify-between px-0.5">
+              <span className={`${navIconClass} bg-gradient-to-b from-[#a987dd] to-[#8e6cc8]`}>{t.mergeIcon}</span>
+              <span className={navPriceClass}>{pair ? fmt(mCost) : "—"}</span>
+            </span>
+            <span className={navTitleClass}>{t.mergeTitle}</span>
+            <span className={navSubClass}>
+              {pair ? t.mergeSub(tierName(pair.tier), tierName(pair.tier + 1)) : t.mergeNone}
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-label={t.addGateAria(rec.action === "gate" ? t.recPrefix : "", fmt(gtCost))}
+            onClick={() => {
+              if (g.gates.length >= 8) return showToast(t.gateFull);
+              setPendingSlot(null);
+              setPanel("gateType");
+            }}
+            className={`${navBtnClass} ${g.coins < gtCost ? "opacity-60" : ""} ${rec.action === "gate" ? "rec-glow" : ""}`}
+          >
+            {rec.action === "gate" && <RecBadge />}
+            <span className="flex w-full items-center justify-between px-0.5">
+              <span className={`${navIconClass} bg-gradient-to-b from-[#5fd3bf] to-[#2fae9c]`}>{t.gateIcon}</span>
+              <span className={navPriceClass}>{fmt(gtCost)}</span>
+            </span>
+            <span className={navTitleClass}>{t.gateTitle}</span>
+            <span className={navSubClass}>
+              {rec.action === "gate" && rec.gateType
+                ? t.gateSubRec(g.gates.length, gateName(rec.gateType))
+                : t.gateSub(g.gates.length)}
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-label={
+              cheapestGate
+                ? t.upgradeAria(rec.action === "upgrade" ? t.recPrefix : "", gateName(cheapestGate.type), cheapestGate.level + 1, fmt(upgradeCost(cheapestGate)))
+                : t.upgradeNoneAria
+            }
+            onClick={() => {
+              if (!cheapestGate) return showToast(t.noGateUpgrade);
+              doUpgradeGate(cheapestGate);
+            }}
+            className={`${navBtnClass} ${
+              !cheapestGate || g.coins < upgradeCost(cheapestGate) ? "opacity-60" : ""
+            } ${rec.action === "upgrade" ? "rec-glow" : ""}`}
+          >
+            {rec.action === "upgrade" && <RecBadge />}
+            <span className="flex w-full items-center justify-between px-0.5">
+              <span className={`${navIconClass} bg-gradient-to-b from-[#93c9f5] to-[#5aa9e6]`}>{t.upgradeIcon}</span>
+              <span className={navPriceClass}>{cheapestGate ? fmt(upgradeCost(cheapestGate)) : "—"}</span>
+            </span>
+            <span className={navTitleClass}>{t.upgradeTitle}</span>
+            <span className={navSubClass}>
+              {cheapestGate ? t.upgradeSub(gateName(cheapestGate.type), cheapestGate.level) : t.upgradeNone}
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      {/* 舊存檔全部清掉通知 */}
+      {wipeNotice && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-6">
+          <div className="sheet-up w-full max-w-xs rounded-3xl bg-[#1e2c4d] p-5 text-center shadow-xl">
+            <p className="text-lg font-black">{t.wipeTitle}</p>
+            <p className="mt-2 text-sm font-bold leading-relaxed text-[#a3b3d6]">{t.wipeDesc}</p>
+            <button
+              type="button"
+              aria-label={t.wipeOk}
+              onClick={() => setWipeNotice(false)}
+              className="chunky mt-4 w-full rounded-full bg-[#e4572e] py-2.5 font-black text-white"
+            >
+              {t.wipeOk}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 離線收益 */}
+      {offlineGain > 0 && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-6">
+          <div className="sheet-up w-full max-w-xs rounded-3xl bg-[#1e2c4d] p-5 text-center shadow-xl">
+            <p className="text-lg font-black">{t.offlineTitle}</p>
+            <p className="mt-1 text-sm font-bold text-[#a3b3d6]">{t.offlineDesc}</p>
+            <p className="my-3 text-3xl font-black text-[#f0b84a]">{t.coinsUnit(fmt(offlineGain))}</p>
+            <button
+              type="button"
+              aria-label={t.claimAria}
+              onClick={() => {
+                earn(g, offlineGain);
+                setOfflineGain(0);
+                saveNow();
+                bump();
+              }}
+              className="chunky w-full rounded-full bg-[#e4572e] py-2.5 font-black text-white"
+            >
+              {t.claim}
+            </button>
+            <button
+              type="button"
+              aria-label={t.offlineDouble(fmt(offlineGain * 2))}
+              disabled={g.boostTickets <= 0}
+              onClick={() => {
+                if (g.boostTickets <= 0) return;
+                g.boostTickets -= 1;
+                earn(g, offlineGain * 2);
+                setOfflineGain(0);
+                saveNow();
+                bump();
+              }}
+              className={`chunky mt-2 w-full rounded-full py-2.5 font-black text-white ${
+                g.boostTickets > 0 ? "bg-gradient-to-b from-[#a987dd] to-[#8e6cc8]" : "bg-[#33477a] opacity-60"
+              }`}
+            >
+              {g.boostTickets > 0 ? t.offlineDouble(fmt(offlineGain * 2)) : t.offlineNoTicket}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 面板 */}
+      {panel !== "none" && (
+        <div
+          className="fixed inset-0 z-40 flex items-end justify-center bg-black/40"
+          onClick={() => setPanel("none")}
+        >
+          <div
+            className="sheet-up max-h-[84vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-gradient-to-b from-[#24365e] to-[#1e2c4d] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_32px_rgba(0,0,0,0.5)] ring-1 ring-[#3d5a94]/60"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-label={
+              panel === "menu" ? t.shop
+              : panel === "collection" ? t.collectionTitle(collectedCount)
+              : panel === "branch" ? t.branchTitle
+              : panel === "gateType" ? t.gateTypeTitle
+              : panel === "gateDetail" && selectedGate ? `${gateName(selectedGate.type)} Lv.${selectedGate.level}`
+              : panel === "language" ? t.langTitle
+              : panel === "achievements" ? t.achievementsTitle
+              : panel === "daily" ? t.dailyTitle
+              : panel === "guests" ? t.guestTitle
+              : panel === "event" ? t.eventTitle
+              : panel === "shop" ? t.shopTitle
+              : panel === "path" && pathOrder ? t.pathTitle(tierName(pathOrder.tier))
+              : t.helpTitle
+            }
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-lg font-black">
+                {panel === "menu" && t.shop}
+                {panel === "collection" && t.collectionTitle(collectedCount)}
+                {panel === "branch" && t.branchTitle}
+                {panel === "gateType" && t.gateTypeTitle}
+                {panel === "gateDetail" && selectedGate && `${gateName(selectedGate.type)} Lv.${selectedGate.level}`}
+                {panel === "help" && t.helpTitle}
+                {panel === "language" && t.langTitle}
+                {panel === "achievements" && t.achievementsTitle}
+                {panel === "daily" && t.dailyTitle}
+                {panel === "guests" && t.guestTitle}
+                {panel === "event" && t.eventTitle}
+                {panel === "shop" && t.shopTitle}
+                {panel === "path" && pathOrder && t.pathTitle(tierName(pathOrder.tier))}
+              </h2>
+              <button
+                type="button"
+                aria-label={t.closePanel}
+                onClick={() => setPanel("none")}
+                className="chunky flex h-9 w-9 items-center justify-center rounded-full bg-[#2a3c66] font-black"
+              >
+                ✕
+              </button>
+            </div>
+
+            {panel === "menu" && (
+              <div className="space-y-2">
+                <div className="noren-cloth mb-2 h-3 rounded-b-md ring-1 ring-[#3d5a94]/70" aria-hidden="true" />
+                {(
+                  [
+                    ["collection", t.collectionTitle(collectedCount), t.fullCollection, 0, false],
+                    [
+                      "branch",
+                      t.branchTitle,
+                      `${branchName(g.branch)} · ${t.income(globalMult(g).toFixed(2))}`,
+                      0,
+                      rec.action === "branch",
+                    ],
+                    [
+                      "achievements",
+                      t.achievementsTitle,
+                      t.achievementsBtn(g.claimed.length, ACHIEVEMENTS.length),
+                      claimableAch,
+                      claimableAch > 0,
+                    ],
+                    [
+                      "daily",
+                      t.dailyTitle,
+                      `${g.daily.claimed.length}/3 · ${t.tickets(g.boostTickets)}`,
+                      claimableDaily,
+                      claimableDaily > 0,
+                    ],
+                    [
+                      "guests",
+                      t.guestTitle,
+                      `${GUESTS.filter((x) => (g.guests[x.id] ?? 0) > 0).length}/${GUESTS.length}`,
+                      0,
+                      false,
+                    ],
+                    [
+                      "event",
+                      t.eventTitle,
+                      `${eventName()} · ${t.eventTokens(g.tokens)}`,
+                      0,
+                      false,
+                    ],
+                    [
+                      "shop",
+                      t.shopTitle,
+                      `${t.cosmeticTitle} ${g.cosmeticsOwned.length}/${COSMETICS.length}`,
+                      0,
+                      g.giftDate !== todayKey(),
+                    ],
+                    ["help", t.helpTitle, t.served(g.served), 0, false],
+                    [
+                      "language",
+                      t.langTitle,
+                      (LANGS.find((l) => l.id === lang) as (typeof LANGS)[number]).label,
+                      0,
+                      false,
+                    ],
+                  ] as [Panel, string, string, number, boolean][]
+                ).map(([pnl, label, sub, badge, glow]) => (
+                  <button
+                    key={pnl}
+                    type="button"
+                    aria-label={label}
+                    onClick={() => setPanel(pnl)}
+                    className={`chunky relative flex w-full items-center gap-3 rounded-2xl bg-[#24365e] px-3.5 py-3 text-left ring-1 ring-[#33477a]/60 ${
+                      glow ? "rec-glow" : ""
+                    }`}
+                  >
+                    {pnl === "branch" && rec.action === "branch" && <RecBadge />}
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-black leading-tight">{label}</span>
+                      <span className="block truncate text-xs font-bold text-[#a3b3d6]">{sub}</span>
+                    </span>
+                    {badge > 0 && (
+                      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#e4572e] px-1 text-[11px] font-black text-white">
+                        {badge}
+                      </span>
+                    )}
+                    <span className="shrink-0 text-xl font-black text-[#a3b3d6]" aria-hidden="true">
+                      ›
+                    </span>
+                  </button>
+                ))}
+                {/* 音效與音樂設定 */}
+                <div className="rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
+                  <p className="font-black leading-tight">{t.soundTitle}</p>
+                  <p className="mt-0.5 text-xs font-bold text-[#a3b3d6]">{t.soundDesc}</p>
+                  {(
+                    [
+                      ["music", t.musicLabel, audioPrefs.music],
+                      ["sfx", t.sfxLabel, audioPrefs.sfx],
+                    ] as ["music" | "sfx", string, boolean][]
+                  ).map(([key, label, on]) => (
+                    <div key={key} className="mt-2.5 flex items-center gap-3">
+                      <span className="min-w-0 flex-1 text-sm font-black">{label}</span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={on}
+                        aria-label={label}
+                        onClick={() => {
+                          updateAudio({ [key]: !on, muted: false });
+                          unlockAudio();
+                          if (key === "sfx" && !on) playSfx("click");
+                        }}
+                        className={`chunky relative h-7 w-14 shrink-0 rounded-full ring-1 transition-colors ${
+                          on
+                            ? "bg-gradient-to-b from-[#2fae9c] to-[#1e7d6f] ring-[#3ec6a7]/60"
+                            : "bg-[#16213a] ring-[#33477a]"
+                        }`}
+                      >
+                        <span
+                          className={`absolute top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#fdf6e3] text-[9px] font-black text-[#4a3419] shadow transition-all ${
+                            on ? "left-[26px]" : "left-0.5"
+                          }`}
+                        >
+                          {on ? t.soundOn : t.soundOff}
+                        </span>
+                      </button>
+                    </div>
+                  ))}
+                  <div className="mt-2.5 flex items-center gap-3">
+                    <label htmlFor="audio-volume" className="shrink-0 text-sm font-black">
+                      {t.volumeLabel}
+                    </label>
+                    <input
+                      id="audio-volume"
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={5}
+                      value={Math.round(audioPrefs.volume * 100)}
+                      aria-label={t.volumeLabel}
+                      onChange={(e) => {
+                        updateAudio({ volume: Number(e.target.value) / 100, muted: false });
+                        unlockAudio();
+                      }}
+                      onPointerUp={() => playSfx("coin")}
+                      className="min-w-0 flex-1 accent-[#f0b84a]"
+                    />
+                    <span className="w-10 shrink-0 text-right text-xs font-black tabular-nums text-[#a3b3d6]">
+                      {Math.round(audioPrefs.volume * 100)}%
+                    </span>
+                  </div>
+                </div>
+                {/* 存檔備份：本機存檔 + 備份碼搬移（網站版/換裝置） */}
+                <div className="rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
+                  <p className="font-black leading-tight">{t.saveTitle}</p>
+                  <p className="mt-0.5 text-xs font-bold text-[#a3b3d6]">{t.saveDesc}</p>
+                  <textarea
+                    value={saveCode}
+                    onChange={(e) => {
+                      setSaveCode(e.target.value);
+                      setImportArmed(false);
+                    }}
+                    placeholder={t.saveCodePlaceholder}
+                    aria-label={t.saveTitle}
+                    rows={3}
+                    spellCheck={false}
+                    className="mt-2.5 w-full resize-none break-all rounded-xl bg-[#16213a] px-3 py-2 text-[11px] font-bold leading-snug text-[#dbe6ff] ring-1 ring-[#33477a] placeholder:text-[#7e93c4] focus:outline-none focus:ring-[#f0b84a]"
+                  />
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      aria-label={t.exportBtn}
+                      onClick={doExportSave}
+                      className="chunky rounded-xl bg-gradient-to-b from-[#2c4472] to-[#24365e] px-3 py-2 text-xs font-black ring-1 ring-[#3d5a94]/80"
+                    >
+                      {t.exportBtn}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t.copyBtn}
+                      disabled={!saveCode.trim()}
+                      onClick={doCopySaveCode}
+                      className="chunky rounded-xl bg-gradient-to-b from-[#2c4472] to-[#24365e] px-3 py-2 text-xs font-black ring-1 ring-[#3d5a94]/80"
+                    >
+                      {t.copyBtn}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={importArmed ? t.importArm : t.importBtn}
+                      disabled={!saveCode.trim()}
+                      onClick={doImportSave}
+                      className={`chunky rounded-xl px-3 py-2 text-xs font-black ring-1 ${
+                        importArmed
+                          ? "bg-gradient-to-b from-[#e4572e] to-[#c7431f] text-white ring-[#ff8a5c]/70"
+                          : "bg-gradient-to-b from-[#2fae9c] to-[#1e7d6f] text-white ring-[#3ec6a7]/60"
+                      }`}
+                    >
+                      {importArmed ? t.importArm : t.importBtn}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {panel === "collection" && (
+              <div>
+                <div className="grid grid-cols-3 gap-2">
+                  {TIERS.map((def, i) => {
+                    const tier = i + 1;
+                    const count = g.collection[tier] ?? 0;
+                    const unlocked = count > 0;
+                    return (
+                      <div
+                        key={tier}
+                        className={`rounded-2xl p-2 text-center ${unlocked ? "bg-[#2a3c66]" : "bg-[#33477a] opacity-60"}`}
+                      >
+                        <svg viewBox="-8 -8 16 16" className="mx-auto h-14 w-14" aria-hidden="true">
+                          <SushiShape tier={tier} dull={unlocked ? 0 : 0.85} />
+                        </svg>
+                        <p className="text-sm font-black">
+                          {unlocked ? tierName(tier) : t.unknownTier}
+                        </p>
+                        <p className="text-[11px] font-bold leading-snug text-[#a3b3d6]">
+                          {t.tierPrice(tier, fmt(def.value * 7))}
+                          {unlocked ? t.madeCount(count) : t.mergeUnlock}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-3 space-y-1.5">
+                  {SETS.map((set, setIdx) => {
+                    const done = set.tiers.every((tier) => (g.collection[tier] ?? 0) > 0);
+                    return (
+                      <p key={setIdx} className="flex justify-between gap-2 rounded-xl bg-[#24365e] px-3 py-2 text-sm font-bold">
+                        <span>
+                          {setName(setIdx)}（{set.tiers.map((tier) => tierName(tier)).join("、")}）
+                        </span>
+                        <span className={`shrink-0 ${done ? "text-[#3ec6a7]" : "text-[#a3b3d6]"}`}>
+                          {t.setBonus(Math.round(set.bonus * 100), done)}
+                        </span>
+                      </p>
+                    );
+                  })}
+                  <p className="flex justify-between gap-2 rounded-xl bg-[#24365e] px-3 py-2 text-sm font-bold">
+                    <span>{t.fullCollection}</span>
+                    <span className={`shrink-0 ${collectedCount === 9 ? "text-[#3ec6a7]" : "text-[#a3b3d6]"}`}>
+                      {t.setBonus(50, collectedCount === 9)}
+                    </span>
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {panel === "branch" && (
+              <div className="space-y-2">
+                <p className="text-sm font-bold leading-relaxed text-[#a3b3d6]">{t.branchDesc}</p>
+                <div className="rounded-2xl bg-[#24365e] px-3 py-2.5 ring-1 ring-[#f0b84a]/50">
+                  <p className="font-black text-[#f0b84a]">
+                    {t.prestigeStars(g.prestige)} · {t.income(globalMult(g).toFixed(2))}
+                  </p>
+                  <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#a3b3d6]">
+                    {t.prestigeResetList}
+                    <br />
+                    {t.prestigeKeepList} · {t.switchNote}
+                  </p>
+                </div>
+                {BRANCHES.map((b, idx) => {
+                  const state =
+                    idx === g.branch ? "current"
+                    : idx <= g.maxBranch ? "switch"
+                    : idx === g.maxBranch + 1 ? "buy"
+                    : "locked";
+                  return (
+                    <div key={idx} className="flex items-center gap-3 rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#33477a]/60">
+                      <svg viewBox="0 0 100 100" className="h-16 w-16 shrink-0" aria-hidden="true">
+                        <path d={BELTS[b.shape].path} fill="#182544" stroke="#8a5a3b" strokeWidth="9" strokeLinejoin="round" />
+                        <path d={BELTS[b.shape].path} fill="none" stroke="#232f4d" strokeWidth="6" strokeLinejoin="round" />
+                      </svg>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-black">{branchName(idx)}</p>
+                        <p className="text-xs font-bold leading-snug text-[#a3b3d6]">{branchTrait(idx)}</p>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={
+                          state === "current" ? t.branchAriaCurrent(branchName(idx))
+                          : state === "switch" ? t.branchAriaSwitch(branchName(idx))
+                          : state === "buy" ? t.branchAriaBuy(branchName(idx), fmt(b.cost))
+                          : t.branchAriaLocked(branchName(idx))
+                        }
+                        disabled={state === "current" || state === "locked"}
+                        onClick={() => doBranch(idx)}
+                        className={`chunky relative shrink-0 rounded-full px-3.5 py-2 text-sm font-black ${
+                          state === "current" ? "bg-[#2bb3a3] text-white"
+                          : state === "locked" ? "bg-[#33477a] text-[#a3b3d6]"
+                          : "bg-[#f0b84a] text-[#4a3419]"
+                        } ${state === "buy" && rec.action === "branch" ? "rec-glow" : ""}`}
+                      >
+                        {state === "buy" && rec.action === "branch" && <RecBadge />}
+                        {state === "current" ? t.current
+                          : state === "switch" ? t.switchTo
+                          : state === "buy"
+                            ? prestigeArmed === idx
+                              ? t.prestigeConfirmShort
+                              : t.openShop(fmt(b.cost))
+                          : t.locked}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {panel === "branch" && !nextBranch && (
+              <div className="mt-2 rounded-2xl bg-gradient-to-b from-[#3a2a5e] to-[#2a1f4d] p-3 ring-1 ring-[#8e6cc8]/70">
+                <p className="font-black">{t.prestigeAgain}</p>
+                <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#c9b8ec]">
+                  {t.prestigeAgainDesc(fmt(prestigeAgainCost(g)))}
+                </p>
+                <button
+                  type="button"
+                  aria-label={t.prestigeAgain}
+                  onClick={doPrestigeAgain}
+                  className={`chunky mt-2 w-full rounded-full py-2.5 font-black text-white ${
+                    prestigeArmed === -1 ? "bg-[#e4572e]" : "bg-gradient-to-b from-[#a987dd] to-[#8e6cc8]"
+                  }`}
+                >
+                  {prestigeArmed === -1
+                    ? t.prestigeConfirmShort
+                    : `${t.prestigeAgain} · ${fmt(prestigeAgainCost(g))}`}
+                </button>
+              </div>
+            )}
+
+            {panel === "daily" && (
+              <div className="space-y-2">
+                <p className="text-sm font-bold text-[#a3b3d6]">{t.dailyIntro}</p>
+                {g.rush && (
+                  <button
+                    type="button"
+                    aria-label={t.rushAria(tierName(g.rush.tier))}
+                    onClick={() => {
+                      setPathOrder({ tier: (g.rush as { tier: number }).tier, customerId: -1 });
+                      setPanel("path");
+                    }}
+                    className="chunky w-full rounded-2xl bg-gradient-to-b from-[#ff7a4d] to-[#e4572e] p-3 text-left text-white"
+                  >
+                    <span className="block font-black">{t.rushTitle(tierName(g.rush.tier))}</span>
+                    <span className="block text-xs font-bold text-white/90">
+                      {t.rushDesc(Math.max(0, Math.ceil(g.rush.until - g.time)), fmt(g.rush.reward))}
+                    </span>
+                  </button>
+                )}
+                {todaysTasks.map((task) => {
+                  const cur = dailyProgress(g, task);
+                  const done = cur >= task.target;
+                  const claimed = g.daily.claimed.includes(task.id);
+                  return (
+                    <div
+                      key={task.id}
+                      className={`flex items-center gap-3 rounded-2xl p-3 ring-1 ${
+                        done && !claimed
+                          ? "bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] text-[#4a3419] ring-[#f0b84a]"
+                          : "bg-[#24365e] ring-[#33477a]/60"
+                      } ${claimed ? "opacity-70" : ""}`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="font-black leading-tight">
+                          {lt(task.names).replace("{n}", fmt(task.target))}
+                        </p>
+                        <p className={`text-xs font-bold ${done && !claimed ? "text-[#8a6d3b]" : "text-[#a3b3d6]"}`}>
+                          {t.dailyReward(fmt(dailyReward(g, task)))}・{fmt(Math.min(cur, task.target))} / {fmt(task.target)}
+                        </p>
+                        <div className={`mt-1.5 h-2 overflow-hidden rounded-full ${done && !claimed ? "bg-[#e3d3a8]" : "bg-[#16213a]"}`}>
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-[#2fae9c] to-[#3ec6a7]"
+                            style={{ width: `${Math.min(100, (cur / task.target) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                      {claimed ? (
+                        <span className="shrink-0 rounded-full bg-[#2bb3a3]/20 px-3 py-1.5 text-sm font-black text-[#3ec6a7]">
+                          {t.dailyClaimed}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          aria-label={`${lt(task.names).replace("{n}", fmt(task.target))} ${t.dailyReward(fmt(dailyReward(g, task)))}`}
+                          disabled={!done}
+                          onClick={() => doClaimDaily(task)}
+                          className={`chunky shrink-0 rounded-full px-3 py-1.5 text-sm font-black ${
+                            done ? "bg-[#e4572e] text-white" : "bg-[#33477a] text-[#a3b3d6]"
+                          }`}
+                        >
+                          {done ? `${t.dailyClaim} ${fmt(dailyReward(g, task))}` : fmt(dailyReward(g, task))}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {panel === "guests" && (
+              <div className="space-y-2">
+                <p className="text-sm font-bold text-[#a3b3d6]">{t.guestIntro}</p>
+                {GUESTS.map((guest) => {
+                  const visits = g.guests[guest.id] ?? 0;
+                  const met = visits > 0;
+                  return (
+                    <div
+                      key={guest.id}
+                      className={`flex items-start gap-3 rounded-2xl p-3 ring-1 ring-[#33477a]/60 ${
+                        met ? "bg-[#24365e]" : "bg-[#24365e] opacity-60"
+                      }`}
+                    >
+                      <span
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-black text-white"
+                        style={{ background: met ? guest.color : "#33477a" }}
+                        aria-hidden="true"
+                      >
+                        {met ? lt(guest.names).slice(0, 1) : "?"}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-black leading-tight">
+                          {met ? lt(guest.names) : t.guestLocked}
+                          <span className="ml-2 text-[11px] font-bold text-[#f0b84a]">
+                            {guest.kind === "critic" ? t.whoCritic : t.whoRegular}
+                          </span>
+                        </p>
+                        {met ? (
+                          <>
+                            <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#a3b3d6]">
+                              {lt(guest.stories)}
+                            </p>
+                            <p className="mt-1 text-[11px] font-black text-[#3ec6a7]">
+                              {t.guestFavorite(tierName(guest.favorite))}・{t.guestVisits(visits)}
+                            </p>
+                          </>
+                        ) : (
+                          <p className="mt-0.5 text-xs font-bold text-[#a3b3d6]">
+                            {t.guestFavorite(tierName(guest.favorite))}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {panel === "event" && (
+              <div className="space-y-3">
+                <div
+                  className="rounded-3xl p-4 ring-1 ring-white/20"
+                  style={{ background: `linear-gradient(135deg, ${currentEvent().color}, #1e2c4d 130%)` }}
+                >
+                  <p className="text-xl font-black text-white">{t.eventNow(eventName())}</p>
+                  <p className="mt-1 text-sm font-bold leading-relaxed text-white/90">
+                    {lt(currentEvent().descs)}
+                  </p>
+                  <p className="mt-3 inline-block rounded-full bg-black/30 px-3 py-1 text-sm font-black tabular-nums text-[#ffd97a]">
+                    {t.eventTokens(g.tokens)}
+                  </p>
+                </div>
+                <p className="text-sm font-bold leading-relaxed text-[#a3b3d6]">{t.eventEndsNote}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {EVENTS.map((ev) => (
+                    <div
+                      key={ev.id}
+                      className={`rounded-2xl px-3 py-2 ring-1 ${
+                        ev.id === currentEvent().id
+                          ? "bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] text-[#4a3419] ring-[#f0b84a]"
+                          : "bg-[#24365e] ring-[#33477a]/60"
+                      }`}
+                    >
+                      <span
+                        className="mb-1 block h-2.5 w-2.5 rounded-full"
+                        style={{ background: ev.color }}
+                        aria-hidden="true"
+                      />
+                      <p className="text-sm font-black leading-tight">{lt(ev.names)}</p>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  aria-label={t.eventGoShop}
+                  onClick={() => setPanel("shop")}
+                  className="chunky w-full rounded-full bg-[#e4572e] py-2.5 font-black text-white"
+                >
+                  {t.eventGoShop}
+                </button>
+              </div>
+            )}
+
+            {panel === "shop" && (
+              <div className="space-y-3">
+                <p className="text-sm font-bold leading-relaxed text-[#a3b3d6]">{t.shopIntro}</p>
+                <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] p-3 text-[#4a3419] ring-1 ring-[#f0b84a]">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-black leading-tight">{t.giftTitle}</p>
+                    <p className="text-xs font-bold text-[#8a6d3b]">{t.giftDesc(fmt(giftAmount(g)))}</p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={t.giftTitle}
+                    disabled={g.giftDate === todayKey()}
+                    onClick={doClaimGift}
+                    className={`chunky shrink-0 rounded-full px-3.5 py-2 text-sm font-black ${
+                      g.giftDate === todayKey() ? "bg-[#d9c48f] text-[#8a6d3b]" : "bg-[#e4572e] text-white"
+                    }`}
+                  >
+                    {g.giftDate === todayKey() ? t.giftClaimedToday : t.giftClaim}
+                  </button>
+                </div>
+                <div className="rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#33477a]/60">
+                  <p className="font-black">
+                    {t.boostTitle} · {t.tickets(g.boostTickets)}
+                    {boostLeftMin > 0 && (
+                      <span className="ml-2 text-xs font-black text-[#c9a7eb]">{t.boostActive(boostLeftMin)}</span>
+                    )}
+                  </p>
+                  <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#a3b3d6]">{t.boostDesc}</p>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      aria-label={t.boostUse(g.boostTickets)}
+                      disabled={g.boostTickets <= 0}
+                      onClick={doUseBoost}
+                      className={`chunky rounded-full py-2 text-sm font-black text-white ${
+                        g.boostTickets > 0 ? "bg-gradient-to-b from-[#a987dd] to-[#8e6cc8]" : "bg-[#33477a] opacity-60"
+                      }`}
+                    >
+                      {t.boostUse(g.boostTickets)}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t.boostBuy(25)}
+                      disabled={g.tokens < 25}
+                      onClick={doBuyBoost}
+                      className={`chunky rounded-full py-2 text-sm font-black ${
+                        g.tokens >= 25 ? "bg-[#f0b84a] text-[#4a3419]" : "bg-[#33477a] text-[#a3b3d6] opacity-60"
+                      }`}
+                    >
+                      {t.boostBuy(25)}
+                    </button>
+                  </div>
+                </div>
+                <p className="text-sm font-black">{t.packTitle}</p>
+                <p className="text-[11px] font-bold leading-relaxed text-[#a3b3d6]">{t.simNote}</p>
+                {!g.starterClaimed && (
+                  <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[#ffe9c9] to-[#f7d9a8] p-3 text-[#4a3419] ring-1 ring-[#f0b84a]">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-black leading-tight">{t.starterPack}</p>
+                      <p className="text-xs font-bold text-[#8a6d3b]">{t.starterDesc(fmt(giftAmount(g) * 4))}</p>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={t.starterClaim}
+                      onClick={doClaimStarter}
+                      className="chunky shrink-0 rounded-full bg-[#e4572e] px-3.5 py-2 text-sm font-black text-white"
+                    >
+                      {t.giftClaim}
+                    </button>
+                  </div>
+                )}
+                <div className="rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#33477a]/60">
+                  <p className="font-black">
+                    {t.monthCard}
+                    {Date.now() < g.monthCardUntilTs && (
+                      <span className="ml-2 text-xs font-black text-[#3ec6a7]">
+                        {t.monthActive(Math.max(1, Math.ceil((g.monthCardUntilTs - Date.now()) / 86400000)))}
+                      </span>
+                    )}
+                  </p>
+                  <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#a3b3d6]">{t.monthDesc}</p>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      aria-label={t.monthBuy(60)}
+                      disabled={g.tokens < 60}
+                      onClick={doBuyMonthCard}
+                      className={`chunky rounded-full py-2 text-sm font-black ${
+                        g.tokens >= 60 ? "bg-[#f0b84a] text-[#4a3419]" : "bg-[#33477a] text-[#a3b3d6] opacity-60"
+                      }`}
+                    >
+                      {t.monthBuy(60)}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t.monthClaimDaily(fmt(giftAmount(g)))}
+                      disabled={Date.now() >= g.monthCardUntilTs || g.monthClaimedDate === todayKey()}
+                      onClick={doClaimMonthCard}
+                      className={`chunky rounded-full py-2 text-sm font-black text-white ${
+                        Date.now() < g.monthCardUntilTs && g.monthClaimedDate !== todayKey()
+                          ? "bg-[#2fae9c]"
+                          : "bg-[#33477a] opacity-60"
+                      }`}
+                    >
+                      {g.monthClaimedDate === todayKey() && Date.now() < g.monthCardUntilTs
+                        ? t.monthClaimedToday
+                        : t.monthClaimDaily(fmt(giftAmount(g)))}
+                    </button>
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#33477a]/60">
+                  <p className="font-black">{t.adTitle}</p>
+                  <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#a3b3d6]">
+                    {t.adDesc(fmt(adReward(g)))}
+                  </p>
+                  <button
+                    type="button"
+                    aria-label={t.adWatch}
+                    disabled={adWaitSec > 0 || Date.now() < g.adCooldownUntilTs}
+                    onClick={doWatchAd}
+                    className={`chunky mt-2 w-full rounded-full py-2 text-sm font-black text-white ${
+                      adWaitSec > 0 || Date.now() < g.adCooldownUntilTs
+                        ? "bg-[#33477a] opacity-70"
+                        : "bg-gradient-to-b from-[#ff7a4d] to-[#e4572e]"
+                    }`}
+                  >
+                    {adWaitSec > 0
+                      ? t.adWaiting(adWaitSec)
+                      : Date.now() < g.adCooldownUntilTs
+                        ? t.adCooldown(Math.max(1, Math.ceil((g.adCooldownUntilTs - Date.now()) / 60000)))
+                        : t.adWatch}
+                  </button>
+                  <p className="mt-3 font-black">{t.adFreeTitle}</p>
+                  <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#a3b3d6]">{t.adFreeDesc}</p>
+                  <button
+                    type="button"
+                    aria-label={g.adFree ? t.adFreeOwned : t.adFreeBuy(fmt(adFreePrice(g)))}
+                    disabled={g.adFree}
+                    onClick={doBuyAdFree}
+                    className={`chunky mt-2 w-full rounded-full py-2 text-sm font-black ${
+                      g.adFree ? "bg-[#2bb3a3] text-white" : "bg-[#f0b84a] text-[#4a3419]"
+                    }`}
+                  >
+                    {g.adFree ? t.adFreeOwned : t.adFreeBuy(fmt(adFreePrice(g)))}
+                  </button>
+                </div>
+                <p className="text-sm font-black">
+                  {t.cosmeticTitle} · {t.eventTokens(g.tokens)}
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {COSMETICS.map((c) => {
+                    const owned = g.cosmeticsOwned.includes(c.id);
+                    const equipped = g.cosmeticsEquipped[c.slot] === c.id;
+                    const priceLabel = c.priceTokens !== undefined
+                      ? t.buyTokens(c.priceTokens)
+                      : t.buyCoins(fmt(c.priceCoins ?? 0));
+                    return (
+                      <div
+                        key={c.id}
+                        className={`rounded-2xl p-3 ring-1 ${
+                          equipped
+                            ? "bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] text-[#4a3419] ring-[#f0b84a]"
+                            : "bg-[#24365e] ring-[#33477a]/60"
+                        }`}
+                      >
+                        <span
+                          className="block h-9 w-9 rounded-full ring-2 ring-white/40"
+                          style={{ background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.75), ${c.swatch} 65%)` }}
+                          aria-hidden="true"
+                        />
+                        <p className="mt-1.5 text-sm font-black leading-tight">{cosmeticName(c)}</p>
+                        <button
+                          type="button"
+                          aria-label={`${cosmeticName(c)} ${equipped ? t.equipped : owned ? t.equip : priceLabel}`}
+                          disabled={equipped}
+                          onClick={() => doCosmetic(c)}
+                          className={`chunky mt-2 w-full rounded-full py-1.5 text-[13px] font-black ${
+                            equipped
+                              ? "bg-[#2bb3a3] text-white"
+                              : owned
+                                ? "bg-[#2fae9c] text-white"
+                                : "bg-[#f0b84a] text-[#4a3419]"
+                          }`}
+                        >
+                          {equipped ? t.equipped : owned ? `${t.owned} · ${t.equip}` : priceLabel}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {panel === "gateType" && (
+              <div className="space-y-2">
+                <p className="text-sm font-bold leading-relaxed text-[#a3b3d6]">
+                  {t.gateTypeDesc}
+                  {branch.shape === "fig8" && t.fig8Note}
+                </p>
+                {GATE_TYPES.map((type) => {
+                  const def = GATE_DEFS[type];
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      aria-label={t.chooseGateAria(rec.action === "gate" && rec.gateType === type ? t.recPrefix : "", gateName(type), fmt(gtCost))}
+                      onClick={() => chooseGateType(type)}
+                      className={`chunky relative flex w-full items-center gap-3 rounded-2xl bg-[#24365e] p-3 text-left ${
+                        rec.action === "gate" && rec.gateType === type ? "rec-glow" : ""
+                      }`}
+                    >
+                      {rec.action === "gate" && rec.gateType === type && <RecBadge />}
+                      <img
+                        src={GATE_IMAGES[type]}
+                        alt=""
+                        draggable={false}
+                        style={{ borderColor: def.dark }}
+                        className="h-12 w-12 shrink-0 rounded-full border-[3px] object-cover"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-black">{gateName(type)}</span>
+                        <span className="block text-xs font-bold leading-snug text-[#a3b3d6]">{gateDesc(type, 1)}</span>
+                      </span>
+                      <span className="rounded-sm bg-[#f0b84a] px-3 py-1 font-black tabular-nums text-[#4a3419]">
+                        {fmt(gtCost)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {panel === "gateDetail" && selectedGate && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <img
+                    src={GATE_IMAGES[selectedGate.type]}
+                    alt=""
+                    draggable={false}
+                    style={{ borderColor: GATE_DEFS[selectedGate.type].dark }}
+                    className="h-14 w-14 shrink-0 rounded-full border-[3px] object-cover"
+                  />
+                  <p className="text-sm font-bold leading-relaxed text-[#a3b3d6]">
+                    {gateDesc(selectedGate.type, selectedGate.level)}
+                    {(slots[selectedGate.slot] as Slot).center && t.centerNote}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label={t.upgradeGateAria(selectedGate.level + 1, fmt(upgradeCost(selectedGate)))}
+                  onClick={() => doUpgradeGate(selectedGate)}
+                  className="chunky w-full rounded-lg bg-[#f0b84a] py-2.5 font-black text-[#4a3419]"
+                >
+                  {t.upgradeGateBtn(selectedGate.level, fmt(upgradeCost(selectedGate)))}
+                </button>
+                <p className="text-sm font-black">{t.convertTitle(fmt(convertCost(selectedGate)))}</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {GATE_TYPES.filter((gt) => gt !== selectedGate.type).map((type) => (
+                    <button
+                      key={type}
+                      type="button"
+                      aria-label={t.convertAria(gateName(type))}
+                      onClick={() => doConvertGate(selectedGate, type)}
+                      className="chunky flex flex-col items-center gap-1 rounded-lg py-2 font-black text-white"
+                      style={{
+                        background: `linear-gradient(180deg, ${GATE_DEFS[type].light}, ${GATE_DEFS[type].color} 55%, ${GATE_DEFS[type].dark})`,
+                      }}
+                    >
+                      <img
+                        src={GATE_IMAGES[type]}
+                        alt=""
+                        draggable={false}
+                        className="h-10 w-10 rounded-full border-2 border-white/60 object-cover"
+                      />
+                      <span className="text-sm leading-tight">{gateName(type)}</span>
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  aria-label={t.removeGateBtn}
+                  onClick={() => doRemoveGate(selectedGate)}
+                  className="w-full rounded-full bg-[#33477a] py-2 text-sm font-bold text-[#a3b3d6]"
+                >
+                  {t.removeGateBtn}
+                </button>
+              </div>
+            )}
+
+            {panel === "help" && (
+              <div className="space-y-2 text-sm font-bold leading-relaxed">
+                {t.helpParas.map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+                {t.helpExtra.map((para, i) => (
+                  <p key={`x${i}`}>{para}</p>
+                ))}
+                <div className="grid grid-cols-3 gap-2 pt-1 text-center">
+                  <div className="rounded-2xl bg-[#24365e] p-2">
+                    <p className="text-lg font-black">{g.served}</p>
+                    <p className="text-[11px] leading-snug text-[#a3b3d6]">{t.statServed}</p>
+                  </div>
+                  <div className="rounded-2xl bg-[#24365e] p-2">
+                    <p className="text-lg font-black">x{g.bestCombo}</p>
+                    <p className="text-[11px] leading-snug text-[#a3b3d6]">{t.statCombo}</p>
+                  </div>
+                  <div className="rounded-2xl bg-[#24365e] p-2">
+                    <p className="text-lg font-black">{fmt(g.totalEarned)}</p>
+                    <p className="text-[11px] leading-snug text-[#a3b3d6]">{t.statEarned}</p>
+                  </div>
+                  <div className="rounded-2xl bg-[#24365e] p-2">
+                    <p className="text-lg font-black">★{g.prestige}</p>
+                    <p className="text-[11px] leading-snug text-[#a3b3d6]">{t.statPrestige}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  aria-label={t.langBtn}
+                  onClick={() => setPanel("language")}
+                  className="chunky w-full rounded-full bg-[#24365e] py-2 text-sm font-bold ring-1 ring-[#f0b84a]/50"
+                >
+                  {t.langBtn}：{(LANGS.find((l) => l.id === lang) as (typeof LANGS)[number]).label}
+                </button>
+                <button
+                  type="button"
+                  aria-label={resetArmed ? t.resetConfirmAria : t.resetAria}
+                  onClick={doReset}
+                  className={`w-full rounded-full py-2 text-sm font-bold ${
+                    resetArmed ? "bg-[#ff6b6b] text-white" : "bg-[#33477a] text-[#a3b3d6]"
+                  }`}
+                >
+                  {resetArmed ? t.resetConfirm : t.resetBtn}
+                </button>
+              </div>
+            )}
+
+            {panel === "language" && (
+              <div className="space-y-2">
+                <p className="text-sm font-bold text-[#a3b3d6]">{t.langDesc}</p>
+                {LANGS.map((l) => {
+                  const active = lang === l.id;
+                  return (
+                    <button
+                      key={l.id}
+                      type="button"
+                      aria-label={l.label}
+                      aria-pressed={active}
+                      onClick={() => doSetLanguage(l.id)}
+                      className={`chunky flex w-full items-center gap-3 rounded-2xl p-3 text-left ring-1 ${
+                        active
+                          ? "bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] text-[#4a3419] ring-[#f0b84a]"
+                          : "bg-[#24365e] ring-[#33477a]/70"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-black ${
+                          active ? "bg-[#e4572e] text-white" : "bg-[#2a3c66] text-[#f0b84a]"
+                        }`}
+                      >
+                        {l.short}
+                      </span>
+                      <span className="flex-1 text-base font-black">{l.label}</span>
+                      {active && <span className="text-lg font-black text-[#e4572e]">✓</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {panel === "path" && pathOrder && plan && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <svg viewBox="-6.5 -6.5 13 13" className="h-16 w-16 shrink-0" aria-hidden="true">
+                    <SushiShape tier={plan.target} />
+                  </svg>
+                  <div className="min-w-0">
+                    {pathCustomer && (
+                      <p className="font-black leading-tight">
+                        {t.pathWho(
+                          pathCustomer.kind === "vip" ? t.whoVip
+                            : pathCustomer.kind === "critic" ? t.whoCritic
+                            : pathCustomer.kind === "regular" ? t.whoRegular
+                            : pathCustomer.kind === "cat" ? t.whoCat : t.whoGuest,
+                          tierName(plan.target),
+                        )}
+                      </p>
+                    )}
+                    <p className="mt-0.5 text-sm font-bold leading-snug text-[#a3b3d6]">
+                      {pathCustomer?.state === "eating"
+                        ? t.pathEating
+                        : plan.onBelt
+                          ? t.pathOnBelt
+                          : plan.canMergeTier !== null
+                            ? t.pathCanMerge(tierName(plan.canMergeTier), tierName(plan.canMergeTier + 1))
+                            : t.pathNeedAdd(plan.missingEquiv, tierName(1))}
+                    </p>
+                  </div>
+                </div>
+
+                <p className="text-xs font-bold leading-relaxed text-[#a3b3d6]">
+                  {plan.target === 1 ? t.pathTier1Note : t.pathChainNote}
+                </p>
+
+                <div>
+                  {plan.rows.map((row, i) => (
+                    <div key={row.tier}>
+                      {i > 0 && (
+                        <p className="py-1 text-center text-[11px] font-black text-[#f0b84a]">
+                          ↓ {t.pathMergeStep(fmt(mergeCost(row.tier - 1)))}
+                        </p>
+                      )}
+                      <div
+                        className={`flex items-center gap-3 rounded-2xl px-3 py-1.5 ring-1 ${
+                          row.tier === plan.target
+                            ? "bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] text-[#4a3419] ring-[#f0b84a]"
+                            : "bg-[#24365e] ring-[#33477a]/60"
+                        }`}
+                      >
+                        <svg viewBox="-6.5 -6.5 13 13" className="h-11 w-11 shrink-0" aria-hidden="true">
+                          <SushiShape tier={row.tier} />
+                        </svg>
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-black leading-tight">
+                            {tierName(row.tier)}
+                            <span className={`ml-1.5 text-[11px] font-bold ${row.tier === plan.target ? "text-[#8a6d3b]" : "text-[#a3b3d6]"}`}>
+                              Tier {row.tier}
+                            </span>
+                            {row.tier === plan.target && (
+                              <span className="ml-1.5 rounded-sm bg-[#e4572e] px-1.5 py-px text-[10px] font-black text-white">
+                                {t.pathTargetBadge}
+                              </span>
+                            )}
+                          </span>
+                          <span className={`block text-xs font-bold ${row.tier === plan.target ? "text-[#8a6d3b]" : "text-[#a3b3d6]"}`}>
+                            {t.pathNeedHave(row.need, row.have)}
+                          </span>
+                        </span>
+                        {row.have >= row.need && (
+                          <span className="shrink-0 text-lg font-black text-[#2fae9c]" aria-hidden="true">✓</span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {!plan.onBelt && plan.target > 1 && (
+                  <div className="rounded-2xl bg-[#24365e] px-3 py-2.5 ring-1 ring-[#33477a]/60">
+                    <div className="flex items-baseline justify-between gap-2 text-sm font-black">
+                      <span>{t.pathEquiv(plan.equivHave, plan.equivNeed, tierName(1))}</span>
+                      <span className="shrink-0 text-[#f0b84a]">
+                        {plan.blocked ? t.beltFull : t.pathEstCost(fmt(plan.estCost))}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#16213a]">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#2fae9c] to-[#3ec6a7] transition-[width] duration-300"
+                        style={{ width: `${(plan.equivHave / plan.equivNeed) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {!plan.onBelt && pathCustomer?.state !== "eating" && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      aria-label={t.addAria("", fmt(aCost), g.sushi.length)}
+                      disabled={g.coins < aCost || g.sushi.length >= MAX_SUSHI}
+                      onClick={doAddSushi}
+                      className={`chunky rounded-2xl bg-gradient-to-b from-[#ff7a4d] to-[#e4572e] px-3 py-2.5 text-left text-white ${
+                        plan.canMergeTier === null && g.coins >= aCost && g.sushi.length < MAX_SUSHI ? "rec-glow" : ""
+                      }`}
+                    >
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="font-black">{t.addTitle}</span>
+                        <span className="rounded-md bg-[#f0b84a] px-1.5 py-px text-xs font-black tabular-nums text-[#4a3419]">
+                          {fmt(aCost)}
+                        </span>
+                      </span>
+                      <span className="mt-0.5 block text-[11px] font-bold text-white/85">
+                        {g.sushi.length >= MAX_SUSHI ? t.beltFull : t.addSub(tierName(1), g.sushi.length, MAX_SUSHI)}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={
+                        pair && pair.tier < plan.target
+                          ? t.mergeAria("", tierName(pair.tier), tierName(pair.tier + 1), fmt(mCost))
+                          : pair
+                            ? t.pathMergeOther(tierName(pair.tier), tierName(pair.tier + 1))
+                            : t.mergeNoneAria
+                      }
+                      disabled={!pair || pair.tier >= plan.target || g.coins < mCost}
+                      onClick={doMerge}
+                      className={`chunky rounded-2xl bg-gradient-to-b from-[#a987dd] to-[#8e6cc8] px-3 py-2.5 text-left text-white ${
+                        plan.canMergeTier !== null && g.coins >= mCost ? "rec-glow" : ""
+                      }`}
+                    >
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="font-black">{t.mergeTitle}</span>
+                        <span className="rounded-md bg-[#f0b84a] px-1.5 py-px text-xs font-black tabular-nums text-[#4a3419]">
+                          {pair && pair.tier < plan.target ? fmt(mCost) : "—"}
+                        </span>
+                      </span>
+                      <span className="mt-0.5 block text-[11px] font-bold text-white/85">
+                        {pair && pair.tier < plan.target
+                          ? t.mergeSub(tierName(pair.tier), tierName(pair.tier + 1))
+                          : pair
+                            ? t.pathMergeOther(tierName(pair.tier), tierName(pair.tier + 1))
+                            : t.mergeNone}
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {panel === "achievements" && (
+              <div className="space-y-2">
+                <p className="text-sm font-bold text-[#a3b3d6]">{t.achIntro}</p>
+                {ACHIEVEMENTS.map((a) => {
+                  const [cur, target] = a.progress(g);
+                  const done = cur >= target;
+                  const claimed = g.claimed.includes(a.id);
+                  return (
+                    <div
+                      key={a.id}
+                      className={`flex items-center gap-3 rounded-2xl p-3 ring-1 ${
+                        done && !claimed
+                          ? "bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] text-[#4a3419] ring-[#f0b84a]"
+                          : "bg-[#24365e] ring-[#33477a]/60"
+                      } ${claimed ? "opacity-70" : ""}`}
+                    >
+                      <span
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-black ${
+                          claimed
+                            ? "bg-[#2bb3a3] text-white"
+                            : done
+                              ? "bg-[#e4572e] text-white"
+                              : "bg-[#2a3c66] text-[#a3b3d6]"
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {claimed ? "✓" : "★"}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-black leading-tight">{lt(a.names)}</p>
+                        <p className={`text-xs font-bold leading-snug ${done && !claimed ? "text-[#8a6d3b]" : "text-[#a3b3d6]"}`}>
+                          {lt(a.descs)}・{t.achProgress(fmt(cur), fmt(target))}
+                        </p>
+                        <div className={`mt-1.5 h-2 overflow-hidden rounded-full ${done && !claimed ? "bg-[#e3d3a8]" : "bg-[#16213a]"}`}>
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-[#e8a91c] to-[#ffd97a]"
+                            style={{ width: `${Math.min(100, (cur / target) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                      {claimed ? (
+                        <span className="shrink-0 rounded-full bg-[#2bb3a3]/20 px-3 py-1.5 text-sm font-black text-[#3ec6a7]">
+                          {t.achClaimed}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          aria-label={`${lt(a.names)} ${t.achReward(fmt(a.reward))}`}
+                          disabled={!done}
+                          onClick={() => doClaimAchievement(a)}
+                          className={`chunky shrink-0 rounded-full px-3 py-1.5 text-sm font-black ${
+                            done
+                              ? "bg-[#e4572e] text-white"
+                              : "bg-[#33477a] text-[#a3b3d6]"
+                          }`}
+                        >
+                          {done ? `${t.achClaim} ${fmt(a.reward)}` : fmt(a.reward)}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}

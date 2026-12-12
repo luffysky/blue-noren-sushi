@@ -20,7 +20,8 @@ export type SfxName =
   | "leave"
   | "rush"
   | "tea"
-  | "cheer";
+  | "cheer"
+  | "golden";
 
 export interface AudioPrefs {
   music: boolean;
@@ -363,6 +364,12 @@ export function playSfx(name: SfxName, intensity = 0) {
       [659.25, 783.99, 1046.5].forEach((f, i) =>
         tone(f, 0.4, { type: "triangle", gain: 0.08, at: t + 0.38 + i * 0.09 }),
       );
+      break;
+    case "golden": // 稀有金盤：閃亮琶音 + 星塵噪聲
+      [1567.98, 2093, 2637, 3135.96].forEach((f, i) =>
+        tone(f * jitter, 0.4, { type: "triangle", gain: 0.055, at: t + i * 0.07 }),
+      );
+      noise(0.35, { gain: 0.018, at: t, from: 6000, type: "highpass" });
       break;
     case "rush": // 限時急單出現
       tone(880, 0.14, { type: "triangle", gain: 0.08, at: t });

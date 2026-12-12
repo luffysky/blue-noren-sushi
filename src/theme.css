@@ -138,8 +138,24 @@ body {
   animation: wiggle 0.5s ease-in-out infinite;
 }
 
+/* 稀有金盤：金色光圈一圈圈擴散，提醒玩家點它 */
+@keyframes gold-ring {
+  0% { transform: translate(-50%, -50%) scale(0.72); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+}
+.gold-ring {
+  animation: gold-ring 0.9s ease-out infinite;
+}
+@keyframes gold-bob {
+  0%, 100% { transform: translate(-50%, -54%) scale(1.06); }
+  50% { transform: translate(-50%, -46%) scale(1.14); }
+}
+.gold-bob {
+  animation: gold-bob 0.7s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .slot-pulse, .wiggle, .rec-glow, .noren-cloth, .lantern-sway { animation: none; }
+  .slot-pulse, .wiggle, .rec-glow, .noren-cloth, .lantern-sway, .gold-ring, .gold-bob { animation: none; }
   .rec-glow { box-shadow: 0 0 0 2px #f0b84a, 0 3px 0 rgba(5, 9, 20, 0.55); }
   .popup-float { animation-duration: 0.01s; }
 }

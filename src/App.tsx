@@ -352,6 +352,73 @@ let CAT_SKIN = "";
 let SUSHI_SKIN = "";
 let GUEST_SKIN = "";
 
+/* ============================== 員工 ==============================
+   三位店員站在老闆旁邊自動幫忙：出餐員補貨、合成師免費拼盤、
+   招呼員回復客人耐心。雇用後可升級到 Lv.5，轉生開新店時跟著走。 */
+type StaffRole = "server" | "merger" | "host";
+const STAFF_ROLES: StaffRole[] = ["server", "merger", "host"];
+const STAFF_MAX_LV = 5;
+const serverInterval = (lv: number) => Math.max(5, 16 - 2 * lv);
+const serverTarget = (lv: number) => 6 + 2 * lv;
+const mergerInterval = (lv: number) => Math.max(7, 24 - 3 * lv);
+const hostRegen = (lv: number) => 0.07 * lv;
+interface StaffDef {
+  role: StaffRole;
+  names: LText;
+  color: string;
+  dark: string;
+  baseCost: number;
+  desc: Record<Lang, (lv: number) => string>;
+}
+const STAFF: StaffDef[] = [
+  {
+    role: "server", color: "#2fae9c", dark: "#1e7d6f", baseCost: 800,
+    names: { "zh-TW": "出餐員・阿福", "zh-CN": "出餐员・阿福", en: "Server Fu", ja: "配膳の福さん", ko: "서빙 담당 아복" },
+    desc: {
+      "zh-TW": (lv) => `每 ${serverInterval(lv)} 秒自動出餐一貫玉子燒（帶上少於 ${serverTarget(lv)} 貫時），不用花金幣`,
+      "zh-CN": (lv) => `每 ${serverInterval(lv)} 秒自动出餐一贯玉子烧（带上少于 ${serverTarget(lv)} 贯时），不用花金币`,
+      en: (lv) => `Adds a free Tamago every ${serverInterval(lv)}s while the belt has fewer than ${serverTarget(lv)} plates`,
+      ja: (lv) => `${serverInterval(lv)}秒ごとに玉子を無料で補充（皿が${serverTarget(lv)}貫未満のとき）`,
+      ko: (lv) => `${serverInterval(lv)}초마다 계란말이를 무료로 보충 (접시가 ${serverTarget(lv)}개 미만일 때)`,
+    },
+  },
+  {
+    role: "merger", color: "#e4572e", dark: "#b23c1a", baseCost: 1600,
+    names: { "zh-TW": "合成師・小滿", "zh-CN": "合成师・小满", en: "Merger Man", ja: "合体職人の満ちゃん", ko: "합체 장인 샤오만" },
+    desc: {
+      "zh-TW": (lv) => `每 ${mergerInterval(lv)} 秒免費把兩貫同級壽司拼成更高級（拼最低級的那對）`,
+      "zh-CN": (lv) => `每 ${mergerInterval(lv)} 秒免费把两贯同级寿司拼成更高级（拼最低级的那对）`,
+      en: (lv) => `Merges the lowest same-tier pair for free every ${mergerInterval(lv)}s`,
+      ja: (lv) => `${mergerInterval(lv)}秒ごとに同じ級の皿を無料で合体（いちばん低い級から）`,
+      ko: (lv) => `${mergerInterval(lv)}초마다 같은 등급 접시를 무료로 합체 (가장 낮은 등급부터)`,
+    },
+  },
+  {
+    role: "host", color: "#8e6cc8", dark: "#6d4da8", baseCost: 1000,
+    names: { "zh-TW": "招呼員・阿茶", "zh-CN": "招呼员・阿茶", en: "Host Cha", ja: "接客の茶さん", ko: "접객 담당 아차" },
+    desc: {
+      "zh-TW": (lv) => `招呼等候客人，耐心每秒回復 ${hostRegen(lv).toFixed(2)} 秒，比較不會等到走掉`,
+      "zh-CN": (lv) => `招呼等候客人，耐心每秒回复 ${hostRegen(lv).toFixed(2)} 秒，比较不会等到走掉`,
+      en: (lv) => `Looks after waiting guests: their patience recovers ${hostRegen(lv).toFixed(2)}s per second`,
+      ja: (lv) => `待っている客の忍耐が毎秒${hostRegen(lv).toFixed(2)}秒回復し、帰りにくくなります`,
+      ko: (lv) => `기다리는 손님의 인내심이 초당 ${hostRegen(lv).toFixed(2)}초 회복되어 덜 떠납니다`,
+    },
+  },
+];
+const staffDef = (role: StaffRole): StaffDef =>
+  STAFF.find((x) => x.role === role) as StaffDef;
+const staffName = (role: StaffRole) => lt(staffDef(role).names);
+const staffDesc = (role: StaffRole, lv: number) => staffDef(role).desc[LANG](lv);
+
+/* 今日特餐：每天選 3 種主推，客人更常點、售價 +40% */
+const SPECIAL_MAX = 3;
+const SPECIAL_PRICE_MULT = 1.4;
+const SPECIAL_ORDER_CHANCE = 0.5;
+/* 稀有金盤：偶爾出現的金光壽司，限時點到拿大獎勵 */
+const GOLD_LIFETIME = 30;
+const GOLD_REWARD_MULT = 25;
+const GOLD_TOKENS = 5;
+
 const MAX_SUSHI = 18;
 const BELT_SPEED = 23; // units / sec in the 100x100 arena
 
@@ -630,7 +697,7 @@ const STR_ZH_TW = {
   prestigeStars: (n: number) => `聲望 ★${n}`,
   prestigeDesc: "開新店是轉生：金幣、站點、帶上壽司與連擊全部重算，從小店重新做起；圖鑑、成就、已開分店、客人故事與外觀保留，並獲得 1 顆聲望星，全店收益永久 x1.6。",
   prestigeResetList: "重置：金幣、站點、壽司、連擊",
-  prestigeKeepList: "保留：圖鑑、成就、分店、故事、外觀",
+  prestigeKeepList: "保留：圖鑑、成就、分店、故事、外觀、員工",
   prestigeConfirm: (name: string, cost: string) => `確定轉生開${name}？花 ${cost} 金幣，其餘金幣與站點重置`,
   prestigeConfirmShort: "確定轉生？重置金幣與站點",
   prestigeAgain: "聲望傳承（再轉生）",
@@ -668,6 +735,40 @@ const STR_ZH_TW = {
   adFreeDesc: "買斷後獎勵廣告免等待、直接領獎。",
   adFreeBuy: (n: string) => `${n} 金幣買斷去廣告`,
   adFreeOwned: "已去廣告，獎勵直接領",
+  staffBtn: "員工",
+  staffTitle: "員工",
+  staffIntro: "雇店員站在老闆旁邊幫忙：出餐員自動補貨、合成師自動拼盤、招呼員顧客人耐心。升級讓他們動作更快，轉生開新店時員工會跟著你走。",
+  staffHire: (cost: string) => `雇用（${cost} 金幣）`,
+  staffUpgrade: (lv: number, cost: string) => `升級 Lv.${lv} → ${lv + 1}（${cost} 金幣）`,
+  staffMax: "已滿級",
+  staffNotHired: "尚未雇用",
+  staffLv: (lv: number) => `Lv.${lv}`,
+  staffHiredToast: (name: string) => `${name} 上工了！`,
+  staffUpgradedToast: (name: string, lv: number) => `${name} 升到 Lv.${lv}`,
+  staffServerPopup: "出餐員補貨",
+  staffMergerPopup: (name: string) => `合成師拼成 ${name}！`,
+  staffAria: (name: string, lv: number) => `${name} 等級 ${lv}，點開看員工`,
+  staffMenuSub: (n: number) => `已雇用 ${n}/3`,
+  recStaff: "金幣夠了，雇一位出餐員自動補貨，店裡就有人幫忙顧",
+  specialBtn: "今日特餐",
+  specialTitle: "今日特餐",
+  specialIntro: "選 3 種今天主推的壽司：客人更常點它們，賣出價格 +40%。主打平價走量還是高級大單，由你決定；隨時可以換，明天重新選。",
+  specialNone: "尚未選特餐",
+  specialSelected: (n: number) => `已選 ${n}/3`,
+  specialFull: "特餐最多選 3 種，先取消一種",
+  specialClear: "清除特餐",
+  specialAuto: "推薦組合（最高級三種）",
+  specialTag: "特",
+  specialAria: (name: string, selected: boolean) =>
+    selected ? `${name}（今日特餐，點了取消）` : `${name}（點了設為今日特餐）`,
+  specialChipAria: "今日特餐，點開選擇",
+  recSpecial: "還沒選今日特餐，選 3 種主推壽司讓客人更常點、賣更貴",
+  goldAppear: "稀有金盤出現了！點它拿獎勵",
+  goldCaught: (n: string) => `金盤獎勵 +${n}`,
+  goldEaten: "金盤被客人吃掉了",
+  goldGone: "金盤轉走了…",
+  goldAria: (name: string, sec: number) => `稀有金盤${name}，剩 ${sec} 秒，點了拿獎勵`,
+  helpNew: "員工、今日特餐與稀有金盤：雇出餐員、合成師、招呼員站在老闆旁邊自動幫忙（選單「員工」）；每天選 3 種今日特餐，客人更常點、售價 +40%；輸送帶上偶爾會出現金光閃閃的稀有金盤，限時點到拿一大筆獎勵，沒點到可能被客人吃掉。",
   simNote: "目前是遊戲內模擬版：禮包、月卡與廣告都用遊戲貨幣運作，不收真錢。",
 };
 type Strings = typeof STR_ZH_TW;
@@ -923,7 +1024,7 @@ const STR_ZH_CN: Strings = {
   prestigeStars: (n) => `声望 ★${n}`,
   prestigeDesc: "开新店是转生：金币、站点、带上寿司与连击全部重算，从小店重新做起；图鉴、成就、已开分店、客人故事与外观保留，并获得 1 颗声望星，全店收益永久 x1.6。",
   prestigeResetList: "重置：金币、站点、寿司、连击",
-  prestigeKeepList: "保留：图鉴、成就、分店、故事、外观",
+  prestigeKeepList: "保留：图鉴、成就、分店、故事、外观、员工",
   prestigeConfirm: (name, cost) => `确定转生开${name}？花 ${cost} 金币，其余金币与站点重置`,
   prestigeConfirmShort: "确定转生？重置金币与站点",
   prestigeAgain: "声望传承（再转生）",
@@ -961,6 +1062,40 @@ const STR_ZH_CN: Strings = {
   adFreeDesc: "买断后奖励广告免等待、直接领奖。",
   adFreeBuy: (n) => `${n} 金币买断去广告`,
   adFreeOwned: "已去广告，奖励直接领",
+  staffBtn: "员工",
+  staffTitle: "员工",
+  staffIntro: "雇店员站在老板旁边帮忙：出餐员自动补货、合成师自动拼盘、招呼员顾客人耐心。升级让他们动作更快，转生开新店时员工会跟着你走。",
+  staffHire: (cost: string) => `雇用（${cost} 金币）`,
+  staffUpgrade: (lv: number, cost: string) => `升级 Lv.${lv} → ${lv + 1}（${cost} 金币）`,
+  staffMax: "已满级",
+  staffNotHired: "尚未雇用",
+  staffLv: (lv: number) => `Lv.${lv}`,
+  staffHiredToast: (name: string) => `${name} 上工了！`,
+  staffUpgradedToast: (name: string, lv: number) => `${name} 升到 Lv.${lv}`,
+  staffServerPopup: "出餐员补货",
+  staffMergerPopup: (name: string) => `合成师拼成 ${name}！`,
+  staffAria: (name: string, lv: number) => `${name} 等级 ${lv}，点开看员工`,
+  staffMenuSub: (n: number) => `已雇用 ${n}/3`,
+  recStaff: "金币够了，雇一位出餐员自动补货，店里就有人帮忙顾",
+  specialBtn: "今日特餐",
+  specialTitle: "今日特餐",
+  specialIntro: "选 3 种今天主推的寿司：客人更常点它们，卖出价格 +40%。主打平价走量还是高级大单，由你决定；随时可以换，明天重新选。",
+  specialNone: "尚未选特餐",
+  specialSelected: (n: number) => `已选 ${n}/3`,
+  specialFull: "特餐最多选 3 种，先取消一种",
+  specialClear: "清除特餐",
+  specialAuto: "推荐组合（最高级三种）",
+  specialTag: "特",
+  specialAria: (name: string, selected: boolean) =>
+    selected ? `${name}（今日特餐，点了取消）` : `${name}（点了设为今日特餐）`,
+  specialChipAria: "今日特餐，点开选择",
+  recSpecial: "还没选今日特餐，选 3 种主推寿司让客人更常点、卖更贵",
+  goldAppear: "稀有金盘出现了！点它拿奖励",
+  goldCaught: (n: string) => `金盘奖励 +${n}`,
+  goldEaten: "金盘被客人吃掉了",
+  goldGone: "金盘转走了…",
+  goldAria: (name: string, sec: number) => `稀有金盘${name}，剩 ${sec} 秒，点了拿奖励`,
+  helpNew: "员工、今日特餐与稀有金盘：雇出餐员、合成师、招呼员站在老板旁边自动帮忙（菜单「员工」）；每天选 3 种今日特餐，客人更常点、售价 +40%；输送带上偶尔会出现金光闪闪的稀有金盘，限时点到拿一大笔奖励，没点到可能被客人吃掉。",
   simNote: "目前是游戏内模拟版：礼包、月卡与广告都用游戏货币运作，不收真钱。",
 };
 
@@ -1232,7 +1367,7 @@ const STR_EN: Strings = {
   prestigeStars: (n) => `Prestige ★${n}`,
   prestigeDesc: "Opening a new shop is a prestige reset: coins, stations, belt sushi and combo start over, while your dex, achievements, opened shops, guest stories and decor stay — plus a prestige star for permanent x1.6 earnings.",
   prestigeResetList: "Resets: coins, stations, sushi, combo",
-  prestigeKeepList: "Keeps: dex, achievements, shops, stories, decor",
+  prestigeKeepList: "Keeps: dex, achievements, shops, stories, decor, staff",
   prestigeConfirm: (name, cost) => `Prestige into ${name} for ${cost} coins? Other coins and stations reset`,
   prestigeConfirmShort: "Prestige? Coins & stations reset",
   prestigeAgain: "Prestige again",
@@ -1270,6 +1405,40 @@ const STR_EN: Strings = {
   adFreeDesc: "Buy once: rewarded ads pay out instantly, no waiting.",
   adFreeBuy: (n) => `Remove ads for ${n} coins`,
   adFreeOwned: "Ads removed — instant rewards",
+  staffBtn: "Staff",
+  staffTitle: "Staff",
+  staffIntro: "Hire staff to stand beside the boss and help out: the server restocks plates, the merger merges sushi, the host looks after guest patience. Level them up to work faster; they follow you when you prestige into a new shop.",
+  staffHire: (cost: string) => `Hire (${cost} coins)`,
+  staffUpgrade: (lv: number, cost: string) => `Upgrade Lv.${lv} → ${lv + 1} (${cost} coins)`,
+  staffMax: "Max level",
+  staffNotHired: "Not hired yet",
+  staffLv: (lv: number) => `Lv.${lv}`,
+  staffHiredToast: (name: string) => `${name} is on the job!`,
+  staffUpgradedToast: (name: string, lv: number) => `${name} reached Lv.${lv}`,
+  staffServerPopup: "Server restocked",
+  staffMergerPopup: (name: string) => `Merger made ${name}!`,
+  staffAria: (name: string, lv: number) => `${name} level ${lv}, tap to view staff`,
+  staffMenuSub: (n: number) => `${n}/3 hired`,
+  recStaff: "You can afford a server to restock plates automatically",
+  specialBtn: "Today's Specials",
+  specialTitle: "Today's Specials",
+  specialIntro: "Pick 3 sushi to push today: guests order them more often and they sell for +40%. Go for cheap volume or premium orders — your call. Change anytime; pick again tomorrow.",
+  specialNone: "No specials picked",
+  specialSelected: (n: number) => `${n}/3 picked`,
+  specialFull: "At most 3 specials — remove one first",
+  specialClear: "Clear specials",
+  specialAuto: "Suggested combo (top 3 tiers)",
+  specialTag: "★",
+  specialAria: (name: string, selected: boolean) =>
+    selected ? `${name} (today's special, tap to remove)` : `${name} (tap to make it a special)`,
+  specialChipAria: "Today's specials, tap to choose",
+  recSpecial: "No specials picked yet — choose 3 to get ordered more and sell for more",
+  goldAppear: "A rare golden plate appeared! Tap it for a reward",
+  goldCaught: (n: string) => `Golden plate +${n}`,
+  goldEaten: "A guest ate the golden plate",
+  goldGone: "The golden plate rolled away…",
+  goldAria: (name: string, sec: number) => `Rare golden plate ${name}, ${sec}s left, tap for the reward`,
+  helpNew: "Staff, specials and golden plates: hire a server, merger and host to help beside the boss (Menu → Staff). Pick 3 daily specials that guests order more often at +40% price. A glittering golden plate sometimes rides the belt — tap it in time for a big reward, or a guest may eat it first.",
   simNote: "In-game simulation for now: packs, the monthly card and ads run on game currency, no real money.",
 };
 
@@ -1541,7 +1710,7 @@ const STR_JA: Strings = {
   prestigeStars: (n) => `名声 ★${n}`,
   prestigeDesc: "新店舗は転生です。コイン・駅・ベルトの寿司・コンボはリセットされ、図鑑・実績・開いた店舗・物語・装飾は残り、名声の星で収益が永久 x1.6 になります。",
   prestigeResetList: "リセット：コイン、駅、寿司、コンボ",
-  prestigeKeepList: "保持：図鑑、実績、店舗、物語、装飾",
+  prestigeKeepList: "保持：図鑑、実績、店舗、物語、装飾、スタッフ",
   prestigeConfirm: (name, cost) => `${cost} コインで${name}へ転生しますか？他のコインと駅はリセットされます`,
   prestigeConfirmShort: "転生する？コインと駅はリセット",
   prestigeAgain: "名声を継ぐ（再転生）",
@@ -1579,6 +1748,40 @@ const STR_JA: Strings = {
   adFreeDesc: "買い切りでリワード広告の待ち時間がなくなります。",
   adFreeBuy: (n) => `${n} コインで広告除去`,
   adFreeOwned: "広告除去済み、即受け取り",
+  staffBtn: "スタッフ",
+  staffTitle: "スタッフ",
+  staffIntro: "店主の隣で手伝うスタッフを雇いましょう。配膳は皿を補充し、合体職人は寿司を合体し、接客は客の忍耐を見守ります。レベルアップで速くなり、転生してもついてきます。",
+  staffHire: (cost: string) => `雇う（${cost}コイン）`,
+  staffUpgrade: (lv: number, cost: string) => `Lv.${lv} → ${lv + 1} に強化（${cost}コイン）`,
+  staffMax: "最大レベル",
+  staffNotHired: "まだ雇っていません",
+  staffLv: (lv: number) => `Lv.${lv}`,
+  staffHiredToast: (name: string) => `${name}が働き始めました！`,
+  staffUpgradedToast: (name: string, lv: number) => `${name}が Lv.${lv} になりました`,
+  staffServerPopup: "配膳が補充",
+  staffMergerPopup: (name: string) => `合体職人が${name}を作った！`,
+  staffAria: (name: string, lv: number) => `${name} レベル${lv}、タップでスタッフを見る`,
+  staffMenuSub: (n: number) => `${n}/3 雇用中`,
+  recStaff: "コインが足ります。配膳を雇って自動補充してもらいましょう",
+  specialBtn: "今日のおすすめ",
+  specialTitle: "今日のおすすめ",
+  specialIntro: "今日推す寿司を3種選ぶと、客が注文しやすくなり売値が +40% になります。安く回すか高級で稼ぐかはあなた次第。いつでも変更でき、明日また選び直します。",
+  specialNone: "まだ選んでいません",
+  specialSelected: (n: number) => `${n}/3 選択中`,
+  specialFull: "おすすめは最大3種です。先に1種外してください",
+  specialClear: "おすすめを消す",
+  specialAuto: "おすすめ編成（上位3種）",
+  specialTag: "推",
+  specialAria: (name: string, selected: boolean) =>
+    selected ? `${name}（今日のおすすめ、タップで解除）` : `${name}（タップでおすすめにする）`,
+  specialChipAria: "今日のおすすめ、タップで選ぶ",
+  recSpecial: "今日のおすすめが未選択です。3種選ぶと注文されやすく高く売れます",
+  goldAppear: "レアな金皿が登場！タップで報酬",
+  goldCaught: (n: string) => `金皿ボーナス +${n}`,
+  goldEaten: "金皿を客に食べられました",
+  goldGone: "金皿は流れていきました…",
+  goldAria: (name: string, sec: number) => `レア金皿${name}、残り${sec}秒、タップで報酬`,
+  helpNew: "スタッフ・今日のおすすめ・金皿：配膳・合体職人・接客を雇うと店主の隣で自動で手伝います（メニュー「スタッフ」）。毎日3種のおすすめを選ぶと注文されやすく売値 +40%。ベルトに金色のレア皿が現れたら、時間内にタップして大きな報酬を。客に食べられることもあります。",
   simNote: "現在はゲーム内シミュレーション版。パック・月額・広告はゲーム内通貨で動き、実費はかかりません。",
 };
 
@@ -1850,7 +2053,7 @@ const STR_KO: Strings = {
   prestigeStars: (n) => `명성 ★${n}`,
   prestigeDesc: "새 지점은 환생입니다. 코인·스테이션·벨트 초밥·콤보가 초기화되고, 도감·업적·연 지점·손님 이야기·장식은 남으며, 명성 별로 수익이 영구 x1.6 됩니다.",
   prestigeResetList: "초기화: 코인, 스테이션, 초밥, 콤보",
-  prestigeKeepList: "유지: 도감, 업적, 지점, 이야기, 장식",
+  prestigeKeepList: "유지: 도감, 업적, 지점, 이야기, 장식, 직원",
   prestigeConfirm: (name, cost) => `${cost} 코인으로 ${name}에 환생할까요? 나머지 코인과 스테이션은 초기화됩니다`,
   prestigeConfirmShort: "환생할까요? 코인과 스테이션 초기화",
   prestigeAgain: "명성 계승 (재환생)",
@@ -1888,6 +2091,40 @@ const STR_KO: Strings = {
   adFreeDesc: "한 번 사면 보상 광고 대기 없이 바로 받습니다.",
   adFreeBuy: (n) => `${n} 코인으로 광고 제거`,
   adFreeOwned: "광고 제거됨, 바로 받기",
+  staffBtn: "직원",
+  staffTitle: "직원",
+  staffIntro: "사장님 옆에서 돕는 직원을 고용하세요. 서빙 담당은 접시를 보충하고, 합체 장인은 초밥을 합치고, 접객 담당은 손님 인내심을 챙깁니다. 레벨을 올리면 빨라지고, 환생해도 따라옵니다.",
+  staffHire: (cost: string) => `고용 (${cost}코인)`,
+  staffUpgrade: (lv: number, cost: string) => `Lv.${lv} → ${lv + 1} 강화 (${cost}코인)`,
+  staffMax: "최대 레벨",
+  staffNotHired: "아직 고용 안 함",
+  staffLv: (lv: number) => `Lv.${lv}`,
+  staffHiredToast: (name: string) => `${name} 근무 시작!`,
+  staffUpgradedToast: (name: string, lv: number) => `${name} Lv.${lv} 달성`,
+  staffServerPopup: "서빙 보충",
+  staffMergerPopup: (name: string) => `합체 장인이 ${name} 완성!`,
+  staffAria: (name: string, lv: number) => `${name} 레벨 ${lv}, 눌러서 직원 보기`,
+  staffMenuSub: (n: number) => `${n}/3 고용 중`,
+  recStaff: "코인이 충분합니다. 서빙 담당을 고용해 자동 보충을 맡기세요",
+  specialBtn: "오늘의 특선",
+  specialTitle: "오늘의 특선",
+  specialIntro: "오늘 밀 초밥 3종을 고르면 손님이 더 자주 주문하고 가격이 +40% 됩니다. 저렴하게 많이 팔지, 고급으로 크게 벌지는 당신의 선택. 언제든 바꿀 수 있고 내일 다시 고릅니다.",
+  specialNone: "아직 특선 없음",
+  specialSelected: (n: number) => `${n}/3 선택`,
+  specialFull: "특선은 최대 3종입니다. 먼저 하나를 빼세요",
+  specialClear: "특선 지우기",
+  specialAuto: "추천 조합 (최상위 3종)",
+  specialTag: "특",
+  specialAria: (name: string, selected: boolean) =>
+    selected ? `${name} (오늘의 특선, 눌러서 해제)` : `${name} (눌러서 특선으로)`,
+  specialChipAria: "오늘의 특선, 눌러서 고르기",
+  recSpecial: "오늘의 특선을 아직 안 골랐습니다. 3종을 고르면 주문이 늘고 더 비싸게 팔립니다",
+  goldAppear: "희귀 황금 접시 등장! 눌러서 보상 받기",
+  goldCaught: (n: string) => `황금 접시 보상 +${n}`,
+  goldEaten: "손님이 황금 접시를 먹었습니다",
+  goldGone: "황금 접시가 지나갔습니다…",
+  goldAria: (name: string, sec: number) => `희귀 황금 접시 ${name}, ${sec}초 남음, 눌러서 보상`,
+  helpNew: "직원·오늘의 특선·황금 접시: 서빙·합체·접객 직원을 고용하면 사장님 옆에서 자동으로 돕습니다(메뉴「직원」). 매일 특선 3종을 고르면 주문이 늘고 가격 +40%. 벨트에 반짝이는 황금 접시가 나타나면 시간 안에 눌러 큰 보상을 받으세요. 손님이 먼저 먹을 수도 있습니다.",
   simNote: "현재는 게임 내 시뮬레이션 버전입니다. 패키지·월정액·광고 모두 게임 화폐로 동작하며 실제 돈은 들지 않습니다.",
 };
 
@@ -2161,6 +2398,26 @@ const GATE_POS: Record<ShapeKind, Pt[]> = {
 const gateDisplayPos = (shape: ShapeKind, slotIdx: number): Pt =>
   GATE_POS[shape][slotIdx] ?? { x: 50, y: 50 };
 
+/* 員工站位：出餐員與合成師站在老闆兩側，招呼員在招牌下方；
+   8 字型中央是交會點，改站上圈島面與下圈兩側。 */
+const STAFF_POS_DEFAULT: Record<StaffRole, Pt> = {
+  server: { x: 36.5, y: 53 },
+  merger: { x: 63.5, y: 53 },
+  host: { x: 50, y: 71.5 },
+};
+const STAFF_POS: Record<ShapeKind, Record<StaffRole, Pt>> = {
+  rect: STAFF_POS_DEFAULT,
+  oval: STAFF_POS_DEFAULT,
+  u: STAFF_POS_DEFAULT,
+  hex: STAFF_POS_DEFAULT,
+  fig8: {
+    server: { x: 38, y: 68 },
+    merger: { x: 62, y: 68 },
+    host: { x: 50, y: 33 },
+  },
+};
+const staffPos = (shape: ShapeKind, role: StaffRole): Pt => STAFF_POS[shape][role];
+
 /* ============================== 遊戲狀態 ============================== */
 
 interface Sushi {
@@ -2172,6 +2429,9 @@ interface Sushi {
   boostMult: number;
   bornAt: number;
   warned?: boolean; // 已提醒過快不新鮮，避免浮字洗版
+  golden?: boolean; // 稀有金盤：限時點到拿大獎勵
+  goldenUntil?: number; // 金盤消失的遊戲時間
+  goldenSafeUntil?: number; // 保護期：這之前客人不能吃，給玩家點的時間
 }
 interface Gate {
   slot: number;
@@ -2248,6 +2508,12 @@ interface Game {
   cheerUntil: number; // 老闆打氣到期（遊戲時間），期間收益 +50%
   cheerReadyAt: number; // 下次可以打氣的遊戲時間
   cheers: number; // 累計打氣次數（成就用）
+  staff: Record<StaffRole, number>; // 員工等級（0 = 未雇用），轉生保留
+  staffTimers: Record<StaffRole, number>; // 員工下次動作倒數（不存檔）
+  specials: { date: string; tiers: number[] }; // 今日特餐（每天重選）
+  specialsSold: number; // 累計賣出特餐貫數（成就用）
+  goldTimer: number; // 下一盤金盤倒數（不存檔）
+  goldCaught: number; // 累計點到金盤次數（成就用）
   wipedNotice: boolean; // 載入時舊存檔已被全部清掉（不存檔，通知用）
 }
 
@@ -2296,6 +2562,12 @@ function freshGame(): Game {
     cheerUntil: 0,
     cheerReadyAt: 0,
     cheers: 0,
+    staff: { server: 0, merger: 0, host: 0 },
+    staffTimers: { server: 6, merger: 10, host: 0 },
+    specials: { date: todayKey(), tiers: [] },
+    specialsSold: 0,
+    goldTimer: 45,
+    goldCaught: 0,
     wipedNotice: false,
   };
   for (let i = 0; i < 4; i++) {
@@ -2407,6 +2679,36 @@ const ACHIEVEMENTS: Achievement[] = [
     descs: { "zh-TW": "擁有 3 件店面外觀", "zh-CN": "拥有 3 件店面外观", en: "Own 3 decor items", ja: "装飾を3つ所有", ko: "장식 3개 보유" },
     progress: (g) => [Math.min(g.cosmeticsOwned.length, 3), 3],
   },
+  {
+    id: "staff-1", reward: 3000,
+    names: { "zh-TW": "第一位店員", "zh-CN": "第一位店员", en: "First Hire", ja: "初めてのスタッフ", ko: "첫 직원" },
+    descs: { "zh-TW": "雇用 1 位員工", "zh-CN": "雇用 1 位员工", en: "Hire 1 staff member", ja: "スタッフを1人雇う", ko: "직원 1명 고용" },
+    progress: (g) => [Math.min(STAFF_ROLES.filter((r) => g.staff[r] > 0).length, 1), 1],
+  },
+  {
+    id: "staff-all", reward: 20000,
+    names: { "zh-TW": "黃金團隊", "zh-CN": "黄金团队", en: "Dream Team", ja: "黄金チーム", ko: "황금 팀" },
+    descs: { "zh-TW": "三位員工全部雇用", "zh-CN": "三位员工全部雇用", en: "Hire all 3 staff members", ja: "スタッフ3人全員を雇う", ko: "직원 3명 모두 고용" },
+    progress: (g) => [STAFF_ROLES.filter((r) => g.staff[r] > 0).length, 3],
+  },
+  {
+    id: "special-30", reward: 12000,
+    names: { "zh-TW": "特餐主打星", "zh-CN": "特餐主打星", en: "Specials Star", ja: "おすすめの星", ko: "특선의 별" },
+    descs: { "zh-TW": "累計賣出 30 貫今日特餐", "zh-CN": "累计卖出 30 贯今日特餐", en: "Sell 30 daily specials total", ja: "今日のおすすめを累計30貫売る", ko: "오늘의 특선 누적 30개 판매" },
+    progress: (g) => [Math.min(g.specialsSold, 30), 30],
+  },
+  {
+    id: "gold-1", reward: 5000,
+    names: { "zh-TW": "金光閃閃", "zh-CN": "金光闪闪", en: "Golden Touch", ja: "金色の輝き", ko: "황금빛" },
+    descs: { "zh-TW": "點到 1 盤稀有金盤", "zh-CN": "点到 1 盘稀有金盘", en: "Tap 1 rare golden plate", ja: "レア金皿を1回タップ", ko: "희귀 황금 접시 1회 누르기" },
+    progress: (g) => [Math.min(g.goldCaught, 1), 1],
+  },
+  {
+    id: "gold-10", reward: 40000,
+    names: { "zh-TW": "金盤獵人", "zh-CN": "金盘猎人", en: "Golden Hunter", ja: "金皿ハンター", ko: "황금 접시 사냥꾼" },
+    descs: { "zh-TW": "累計點到 10 盤稀有金盤", "zh-CN": "累计点到 10 盘稀有金盘", en: "Tap 10 rare golden plates total", ja: "レア金皿を累計10回タップ", ko: "희귀 황금 접시 누적 10회 누르기" },
+    progress: (g) => [Math.min(g.goldCaught, 10), 10],
+  },
 ];
 
 /* 存檔世代：2 = 全部清掉重來之後。舊世代存檔載入時整份清除（只保留語言），
@@ -2445,6 +2747,10 @@ interface SaveData {
   adFree?: boolean;
   adCooldownUntilTs?: number;
   cheers?: number;
+  staff?: Partial<Record<StaffRole, number>>;
+  specials?: { date: string; tiers: number[] };
+  specialsSold?: number;
+  goldCaught?: number;
   saveVersion?: number;
 }
 
@@ -2483,6 +2789,10 @@ function serialize(g: Game): string {
     adFree: g.adFree,
     adCooldownUntilTs: g.adCooldownUntilTs,
     cheers: g.cheers,
+    staff: g.staff,
+    specials: g.specials,
+    specialsSold: g.specialsSold,
+    goldCaught: g.goldCaught,
     saveVersion: SAVE_VERSION,
   };
   return JSON.stringify(data);
@@ -2585,6 +2895,25 @@ function deserialize(raw: string): Game | null {
     g.adFree = d.adFree === true;
     g.adCooldownUntilTs = Math.max(0, d.adCooldownUntilTs ?? 0);
     g.cheers = Math.max(0, Math.floor(d.cheers ?? 0));
+    g.staff = { server: 0, merger: 0, host: 0 };
+    if (d.staff) {
+      for (const role of STAFF_ROLES) {
+        const lv = d.staff[role];
+        if (typeof lv === "number") {
+          g.staff[role] = Math.min(STAFF_MAX_LV, Math.max(0, Math.floor(lv)));
+        }
+      }
+    }
+    if (d.specials && d.specials.date === todayKey() && Array.isArray(d.specials.tiers)) {
+      g.specials = {
+        date: d.specials.date,
+        tiers: [...new Set(d.specials.tiers)]
+          .filter((tier) => Number.isInteger(tier) && tier >= 1 && tier <= MAX_TIER)
+          .slice(0, SPECIAL_MAX),
+      };
+    }
+    g.specialsSold = Math.max(0, Math.floor(d.specialsSold ?? 0));
+    g.goldCaught = Math.max(0, Math.floor(d.goldCaught ?? 0));
     PLATE_SKIN = g.cosmeticsEquipped.plate ?? "";
     CAT_SKIN = g.cosmeticsEquipped.cat ?? "";
     SUSHI_SKIN = g.cosmeticsEquipped.sushi ?? "";
@@ -2673,7 +3002,7 @@ const addCost = (g: Game) =>
   Math.round(30 * Math.pow(1.38, Math.max(0, g.sushi.length - 4)));
 const mergePair = (g: Game): { tier: number; a: Sushi; b: Sushi } | null => {
   for (let tier = 1; tier < MAX_TIER; tier++) {
-    const same = g.sushi.filter((s) => s.tier === tier);
+    const same = g.sushi.filter((s) => s.tier === tier && !s.golden);
     if (same.length >= 2) return { tier, a: same[0] as Sushi, b: same[1] as Sushi };
   }
   return null;
@@ -2683,6 +3012,17 @@ const gateCost = (g: Game) =>
   Math.round(160 * Math.pow(2.4, Math.max(0, g.gates.length - 1)));
 const upgradeCost = (gate: Gate) => Math.round(80 * Math.pow(1.8, gate.level - 1));
 const convertCost = (gate: Gate) => 100 * gate.level;
+/* 員工雇用/升級成本：隨等級與聲望星一起漲，轉生後員工保留但升級變貴 */
+const staffCost = (g: Game, role: StaffRole) =>
+  Math.round(
+    staffDef(role).baseCost *
+      Math.pow(2.6, g.staff[role]) *
+      Math.pow(1.6, g.prestige),
+  );
+const staffHiredCount = (g: Game) =>
+  STAFF_ROLES.filter((r) => g.staff[r] > 0).length;
+const isSpecial = (g: Game, tier: number) =>
+  g.specials.date === todayKey() && g.specials.tiers.includes(tier);
 
 /* 合成路徑：客人點的餐點要怎麼拼出來。
    need 是「從零做一貫目標」在每一級需要的貫數（目標級 1、下一級 2、再下一級 4…），
@@ -2816,6 +3156,8 @@ function prestigeReset(g: Game, targetBranch: number, cost: number): number {
   g.rushTimer = 75;
   g.cheerUntil = 0;
   g.cheerReadyAt = 0;
+  g.staffTimers = { server: 6, merger: 10, host: 0 };
+  g.goldTimer = 70;
   g.branch = targetBranch;
   g.maxBranch = Math.max(g.maxBranch, targetBranch);
   g.prestige += 1;
@@ -2832,7 +3174,7 @@ const adFreePrice = (g: Game) => Math.round(60000 * Math.pow(1.6, g.prestige));
 /* ============================== 下一步建議 ==============================
    依客人正在等什麼、帶上缺什麼、金幣夠做什麼，指出現在最值得的一步，
    讓四個按鈕輪流有存在感，而不是永遠按最便宜的那個。 */
-type RecAction = "add" | "merge" | "gate" | "upgrade" | "branch" | null;
+type RecAction = "add" | "merge" | "gate" | "upgrade" | "branch" | "staff" | "special" | null;
 interface Rec {
   action: RecAction;
   text: string;
@@ -2887,6 +3229,11 @@ function recommend(g: Game): Rec {
   // 4. 帶上太空：補貨，不然客人沒得吃
   if (g.sushi.length < 5) {
     return { action: "add", text: S().recLowBelt(g.sushi.length) };
+  }
+
+  // 4.5 還沒雇員工且買得起出餐員：店裡有人幫忙顧
+  if (g.served >= 15 && staffHiredCount(g) === 0 && g.coins >= staffCost(g, "server")) {
+    return { action: "staff", text: S().recStaff };
   }
 
   // 5. 壽司開始不新鮮又沒有冷藏站：提醒它的價值
@@ -2957,6 +3304,11 @@ function recommend(g: Game): Rec {
       gateType: suggest,
       text: S().recGateMore(gateName(suggest)),
     };
+  }
+
+  // 9.5 還沒選今日特餐：主推三種讓客人更常點、賣更貴
+  if (g.served >= 8 && g.specials.tiers.length === 0) {
+    return { action: "special", text: S().recSpecial };
   }
 
   // 10. 有閒錢就合成往上，或存錢等分店
@@ -3031,19 +3383,22 @@ function SushiFace({ tier }: { tier: number }) {
 }
 
 function SushiShape({
-  tier, scale = 1, dull = 0, skin, plateSkin,
+  tier, scale = 1, dull = 0, skin, plateSkin, golden = false,
 }: {
   tier: number; scale?: number; dull?: number; skin?: string; plateSkin?: string;
+  golden?: boolean;
 }) {
   const def = tierDef(tier);
   const sushiSkin = skin ?? SUSHI_SKIN;
   const plateId = plateSkin ?? PLATE_SKIN;
-  const plate =
-    plateId === "plate-sakura" ? "#f2c4ce"
+  const plate = golden
+    ? "#f6c453"
+    : plateId === "plate-sakura" ? "#f2c4ce"
     : plateId === "plate-gold" ? "#e8c85a"
     : PLATE_COLORS[Math.min(MAX_TIER, Math.max(1, tier)) - 1] ?? "#e8e2d4";
-  const plateDark =
-    plateId === "plate-sakura" ? "#d99aab"
+  const plateDark = golden
+    ? "#b97f14"
+    : plateId === "plate-sakura" ? "#d99aab"
     : plateId === "plate-gold" ? "#b8912a"
     : PLATE_DARK[Math.min(MAX_TIER, Math.max(1, tier)) - 1] ?? "#c9bfa6";
   const sc = scale * (1 + (tier - 1) * 0.03);
@@ -3506,6 +3861,96 @@ function BossShape({
   );
 }
 
+/* 員工造型：比老闆小一號的店員，各有招牌道具——
+   出餐員托盤、合成師菜刀、招呼員鈴鐺。本地座標約 x -7..7、y -9..8.5。 */
+function StaffShape({
+  role, time = 0,
+}: {
+  role: StaffRole; time?: number;
+}) {
+  const def = staffDef(role);
+  const phase = role === "server" ? 0 : role === "merger" ? 2.1 : 4.2;
+  const bob = Math.sin(time * 2.6 + phase) * 0.32;
+  const blink = (time + phase) % 3.7 < 0.12;
+  const emblem = role === "server" ? "出" : role === "merger" ? "合" : "茶";
+  return (
+    <g>
+      <ellipse cx="0" cy="8.3" rx="4.6" ry="1" fill="rgba(0,0,0,0.35)" />
+      <g transform={`translate(0 ${bob})`}>
+        {/* 身體法被 + 領口 + 前掛 */}
+        <path d="M-3.9,8.2 Q-4.1,1.8 -2.3,0.2 L2.3,0.2 Q4.1,1.8 3.9,8.2 Z" fill={def.color} stroke={def.dark} strokeWidth="0.32" strokeLinejoin="round" />
+        <path d="M-2.3,0.2 L0,3.2 L2.3,0.2 L1.4,-0.5 L0,2.1 L-1.4,-0.5 Z" fill="#fff6e8" />
+        <path d="M-3.95,5 L3.95,5 L3.9,6.1 L-3.9,6.1 Z" fill={def.dark} opacity="0.75" />
+        <rect x="-2.3" y="6.1" width="4.6" height="2.1" fill="#24365e" />
+        {/* 左臂 + 道具 */}
+        {role === "server" && (
+          <g>
+            <path d="M-2.9,2.6 Q-4.8,2.2 -5.4,3.5 L-4.1,4.4 Q-3.3,3.5 -2,3.3 Z" fill={def.color} stroke={def.dark} strokeWidth="0.3" strokeLinejoin="round" />
+            <ellipse cx="-5.6" cy="3.1" rx="2.1" ry="0.55" fill="#5d3c20" />
+            <ellipse cx="-5.6" cy="2.92" rx="2.1" ry="0.55" fill="#8a5a3b" />
+            <rect x="-6.7" y="1.6" width="2.2" height="1.2" rx="0.55" fill="#fffdf6" stroke="#e3d9c2" strokeWidth="0.24" />
+            <rect x="-6.85" y="1.15" width="2.5" height="0.95" rx="0.45" fill="#ff9a66" stroke="#f9733c" strokeWidth="0.24" />
+            <path d="M2.9,2.6 Q4.6,1.4 4.9,-0.6 L3.4,-1 Q3,0.8 2,1.6 Z" fill={def.color} stroke={def.dark} strokeWidth="0.3" strokeLinejoin="round" />
+            <circle cx="4.75" cy="-1.3" r="0.95" fill="#ffe0bd" stroke="#e8b088" strokeWidth="0.28" />
+          </g>
+        )}
+        {role === "merger" && (
+          <g>
+            <path d="M-2.9,2.6 Q-4.4,3.4 -4.6,5 L-3.2,5.4 Q-3,4 -2,3.3 Z" fill={def.color} stroke={def.dark} strokeWidth="0.3" strokeLinejoin="round" />
+            <circle cx="-4.35" cy="5.5" r="0.9" fill="#ffe0bd" stroke="#e8b088" strokeWidth="0.28" />
+            {/* 右手菜刀，輕輕上下切 */}
+            <g transform={`translate(0 ${Math.sin(time * 5 + phase) * 0.35})`}>
+              <path d="M2.9,2.6 Q4.8,2.4 5.3,4 L3.9,4.7 Q3.4,3.7 2,3.3 Z" fill={def.color} stroke={def.dark} strokeWidth="0.3" strokeLinejoin="round" />
+              <circle cx="5.15" cy="4.35" r="0.9" fill="#ffe0bd" stroke="#e8b088" strokeWidth="0.28" />
+              <rect x="5.5" y="2.2" width="0.75" height="2.1" rx="0.35" fill="#5d3c20" transform="rotate(18 5.9 3.2)" />
+              <path d="M6.15,0.1 L7.5,0.55 L7.15,2.6 L5.95,2.35 Z" fill="#dbe6ff" stroke="#93a9cc" strokeWidth="0.26" strokeLinejoin="round" />
+            </g>
+          </g>
+        )}
+        {role === "host" && (
+          <g>
+            <path d="M-2.9,2.6 Q-4.8,1.8 -5.2,0.2 L-3.8,-0.3 Q-3.3,1.2 -2,1.7 Z" fill={def.color} stroke={def.dark} strokeWidth="0.3" strokeLinejoin="round" />
+            <circle cx="-5.05" cy="-0.45" r="0.95" fill="#ffe0bd" stroke="#e8b088" strokeWidth="0.28" />
+            <path d="M2.9,2.6 Q4.8,2.2 5.4,3.6 L4.1,4.5 Q3.3,3.6 2,3.3 Z" fill={def.color} stroke={def.dark} strokeWidth="0.3" strokeLinejoin="round" />
+            {/* 右手鈴鐺 */}
+            <g transform={`rotate(${Math.sin(time * 4 + phase) * 14} 5.3 3.9)`}>
+              <path d="M4.55,5.3 Q4.55,3.7 5.65,3.7 Q6.75,3.7 6.75,5.3 L7.05,5.95 L4.25,5.95 Z" fill="#f6c453" stroke="#c98a1b" strokeWidth="0.3" strokeLinejoin="round" />
+              <circle cx="5.65" cy="6.35" r="0.42" fill="#c98a1b" />
+            </g>
+          </g>
+        )}
+        {/* 頭 */}
+        <circle cx="-3.45" cy="-2.9" r="0.75" fill="#ffe0bd" />
+        <circle cx="3.45" cy="-2.9" r="0.75" fill="#ffe0bd" />
+        <circle cx="0" cy="-3.1" r="3.55" fill="#ffe0bd" stroke="#e8b088" strokeWidth="0.3" />
+        <ellipse cx="-1.3" cy="-4.5" rx="1.3" ry="0.75" fill="rgba(255,255,255,0.4)" transform="rotate(-24 -1.3 -4.5)" />
+        {/* 頭巾 + 職務字 */}
+        <path d="M-3.6,-4.75 Q0,-5.85 3.6,-4.75 L3.6,-3.65 Q0,-4.65 -3.6,-3.65 Z" fill="#f2ead9" stroke="rgba(0,0,0,0.14)" strokeWidth="0.26" />
+        <path d="M3.55,-4.55 L5.1,-3.9 L4.7,-2.6 L3.55,-3.45 Z" fill="#f2ead9" stroke="rgba(0,0,0,0.14)" strokeWidth="0.24" strokeLinejoin="round" />
+        <circle cx="0" cy="-4.72" r="0.85" fill={def.color} />
+        <text x="0" y="-4.32" textAnchor="middle" fontSize="1.15" fontWeight="900" fill="#fff">{emblem}</text>
+        {/* 臉 */}
+        <ellipse cx="-2" cy="-1.7" rx="0.68" ry="0.42" fill="#ff9db0" opacity="0.7" />
+        <ellipse cx="2" cy="-1.7" rx="0.68" ry="0.42" fill="#ff9db0" opacity="0.7" />
+        {blink ? (
+          <g stroke="#4a2f23" strokeWidth="0.36" fill="none" strokeLinecap="round">
+            <path d="M-1.7,-2.85 Q-1.15,-2.55 -0.6,-2.85" />
+            <path d="M0.6,-2.85 Q1.15,-2.55 1.7,-2.85" />
+          </g>
+        ) : (
+          <g>
+            <circle cx="-1.15" cy="-2.8" r="0.4" fill="#4a2f23" />
+            <circle cx="1.15" cy="-2.8" r="0.4" fill="#4a2f23" />
+            <circle cx="-1.02" cy="-2.95" r="0.14" fill="#fff" />
+            <circle cx="1.28" cy="-2.95" r="0.14" fill="#fff" />
+          </g>
+        )}
+        <path d="M-0.75,-1.15 Q0,-0.35 0.75,-1.15 Q0,-0.72 -0.75,-1.15 Z" fill="#a34a3a" />
+      </g>
+    </g>
+  );
+}
+
 /* 商城外觀預覽：直接畫真的造型，不只色票 */
 function CosmeticPreview({ c }: { c: CosmeticDef }) {
   if (c.slot === "boss") {
@@ -3605,7 +4050,17 @@ function spawnCustomer(g: Game) {
   // 點餐：多半點帶上有的，偶爾點高一級逼你合成（前期機率低一點，先學會基本循環）
   let order: number;
   const r = Math.random();
-  if (kind === "critic") {
+  const specialCandidates =
+    kind === "normal" || kind === "cat" || kind === "vip"
+      ? g.specials.tiers.filter(
+          (tier) => isSpecial(g, tier) && tier <= maxTierOnBelt + 1,
+        )
+      : [];
+  if (specialCandidates.length > 0 && Math.random() < SPECIAL_ORDER_CHANCE) {
+    order = specialCandidates[
+      Math.floor(Math.random() * specialCandidates.length)
+    ] as number;
+  } else if (kind === "critic") {
     order = Math.min(MAX_TIER, maxTierOnBelt + (r < 0.6 ? 1 : 0));
   } else if (kind === "regular" && guestId) {
     const fav = (guestDef(guestId) as GuestDef).favorite;
@@ -3645,6 +4100,9 @@ function tickGame(g: Game, dt: number) {
   g.time += dt;
   if (g.daily.date !== todayKey()) {
     g.daily = { date: todayKey(), served: 0, earned: 0, merges: 0, cats: 0, high: 0, combo: 0, claimed: [] };
+  }
+  if (g.specials.date !== todayKey()) {
+    g.specials = { date: todayKey(), tiers: [] };
   }
   // 限時急單：偶爾出現，限時內賣出指定壽司拿額外獎勵
   if (g.rush && g.time > g.rush.until) {
@@ -3713,10 +4171,93 @@ function tickGame(g: Game, dt: number) {
     g.chefTimer = 1;
   }
 
-  // 客人耐心
+  // 員工自動幫忙：出餐員補貨、合成師免費拼盤（招呼員在耐心段落生效）
+  const serverLv = g.staff.server;
+  if (serverLv > 0) {
+    g.staffTimers.server -= dt;
+    if (g.staffTimers.server <= 0) {
+      if (g.sushi.length < Math.min(MAX_SUSHI, serverTarget(serverLv))) {
+        g.sushi.push({
+          id: g.nextId++, tier: 1, t: Math.random(), fresh: 100,
+          boostUntil: 0, boostMult: 1, bornAt: g.time,
+        });
+        g.collection[1] = (g.collection[1] ?? 0) + 1;
+        const sp = staffPos(branch.shape, "server");
+        addPopup(g, sp.x, sp.y - 7, S().staffServerPopup, "#2fae9c");
+        playSfx("pop");
+        g.staffTimers.server = serverInterval(serverLv);
+      } else {
+        g.staffTimers.server = 2;
+      }
+    }
+  }
+  const mergerLv = g.staff.merger;
+  if (mergerLv > 0) {
+    g.staffTimers.merger -= dt;
+    if (g.staffTimers.merger <= 0) {
+      const pair = mergePair(g);
+      if (pair) {
+        g.sushi = g.sushi.filter((x) => x.id !== pair.b.id);
+        pair.a.tier += 1;
+        pair.a.fresh = 100;
+        pair.a.warned = false;
+        g.daily.merges += 1;
+        const mp = staffPos(branch.shape, "merger");
+        playSfx("merge");
+        unlockTier(g, pair.a.tier, mp.x, mp.y - 7);
+        addPopup(g, mp.x, mp.y - 7, S().staffMergerPopup(tierName(pair.a.tier)), "#ff7a59", true);
+        g.staffTimers.merger = mergerInterval(mergerLv);
+      } else {
+        g.staffTimers.merger = 3;
+      }
+    }
+  }
+
+  // 稀有金盤：偶爾出現一盤金光壽司，限時點到拿大獎勵
+  if (g.served >= 5 && !g.sushi.some((x) => x.golden)) {
+    g.goldTimer -= dt;
+    if (g.goldTimer <= 0) {
+      if (g.sushi.length < MAX_SUSHI) {
+        const maxTierOnBelt = Math.max(1, ...g.sushi.map((x) => x.tier));
+        const tier = Math.min(
+          MAX_TIER,
+          Math.max(2, maxTierOnBelt + (Math.random() < 0.4 ? 1 : 0)),
+        );
+        g.sushi.push({
+          id: g.nextId++, tier, t: Math.random(), fresh: 100,
+          boostUntil: 0, boostMult: 1, bornAt: g.time,
+          golden: true,
+          goldenUntil: g.time + GOLD_LIFETIME,
+          goldenSafeUntil: g.time + 15,
+        });
+        g.collection[tier] = Math.max(g.collection[tier] ?? 0, 0);
+        playSfx("golden");
+        addPopup(g, 50, 34, S().goldAppear, "#c98a1b", true);
+        g.goldTimer = 80 + Math.random() * 70;
+      } else {
+        g.goldTimer = 10;
+      }
+    }
+  }
+  const goldGone = g.sushi.filter(
+    (x) => x.golden && g.time > (x.goldenUntil ?? 0),
+  );
+  if (goldGone.length > 0) {
+    for (const x of goldGone) {
+      const pos = posAt(belt, x.t);
+      addPopup(g, pos.x, pos.y - 5, S().goldGone, "#c98a1b");
+    }
+    g.sushi = g.sushi.filter((x) => !goldGone.includes(x));
+  }
+
+  // 客人耐心（招呼員在場時耐心慢慢回復）
+  const hostLv = g.staff.host;
   for (const c of g.customers) {
     if (c.state === "waiting") {
       c.patience -= dt;
+      if (hostLv > 0) {
+        c.patience = Math.min(c.maxPatience, c.patience + hostRegen(hostLv) * dt);
+      }
       if (c.patience <= 0) {
         c.state = "leaving";
         c.stateTimer = 0.9;
@@ -3746,7 +4287,7 @@ function tickGame(g: Game, dt: number) {
     const decay =
       (FRESH_DECAY_PER_LAP[Math.min(g.branch, FRESH_DECAY_PER_LAP.length - 1)] ?? 15) *
       (currentEvent().id === "sakura" ? 0.7 : 1);
-    s.fresh -= (dist / belt.length) * decay;
+    if (!s.golden) s.fresh -= (dist / belt.length) * decay;
     const pos = posAt(belt, s.t);
     // 先提醒、再懲罰：快不新鮮時浮字提醒一次，給玩家反應時間
     if (s.fresh < 30 && s.fresh > 0 && !s.warned) {
@@ -3791,12 +4332,13 @@ function tickGame(g: Game, dt: number) {
         }
       } else if (gate.type === "merge") {
         if (
+          !s.golden &&
           s.tier < MAX_TIER &&
           g.time >= gate.cooldownUntil &&
           Math.random() < Math.min(0.75, 0.2 + 0.08 * gate.level)
         ) {
           const partner = g.sushi.find(
-            (o) => o.id !== s.id && o.tier === s.tier && !eaten.has(o.id) && !mergedAway.has(o.id),
+            (o) => o.id !== s.id && o.tier === s.tier && !o.golden && !eaten.has(o.id) && !mergedAway.has(o.id),
           );
           if (partner) {
             mergedAway.add(partner.id);
@@ -3836,6 +4378,8 @@ function tickGame(g: Game, dt: number) {
     // 客人吃壽司
     for (const c of g.customers) {
       if (c.state !== "waiting" || c.order !== s.tier) continue;
+      // 金盤保護期內客人不能吃，先給玩家點的機會
+      if (s.golden && g.time < (s.goldenSafeUntil ?? 0)) continue;
       if (!crossed(prev, next, seatT[c.seat] as number)) continue;
       eaten.add(s.id);
       c.state = "eating";
@@ -3855,15 +4399,21 @@ function tickGame(g: Game, dt: number) {
         : c.kind === "cat" ? 1.4 * (currentEvent().id === "catfest" ? 1.5 : 1)
         : 1;
       const autumnMult = currentEvent().id === "autumn" && s.tier >= 5 ? 1.5 : 1;
+      const specialMult = isSpecial(g, s.tier) ? SPECIAL_PRICE_MULT : 1;
+      if (specialMult > 1) g.specialsSold += 1;
+      const goldMult = s.golden ? 3 : 1;
       const amount =
-        tierDef(s.tier).value * 7 * freshFactor(g, s.fresh) * comboMult(g) * mult * typeMult * autumnMult;
+        tierDef(s.tier).value * 7 * freshFactor(g, s.fresh) * comboMult(g) * mult * typeMult * autumnMult * specialMult * goldMult;
       earn(g, amount);
-      playSfx(c.kind === "cat" ? "cat" : "eat", g.combo);
+      playSfx(s.golden ? "golden" : c.kind === "cat" ? "cat" : "eat", g.combo);
       const p = seatPos[c.seat] as Pt;
+      if (s.golden) {
+        addPopup(g, p.x, p.y - 9, S().goldEaten, "#c98a1b", true);
+      }
       addPopup(
         g, p.x, p.y - 6,
-        `+${fmt(amount)}${c.kind === "cat" ? S().tipSuffix : c.kind === "vip" ? " VIP" : ""}`,
-        "#ff7a59", true,
+        `+${fmt(amount)}${s.golden ? " ★" : specialMult > 1 ? ` ${S().specialTag}` : c.kind === "cat" ? S().tipSuffix : c.kind === "vip" ? " VIP" : ""}`,
+        s.golden ? "#c98a1b" : "#ff7a59", true,
       );
       // 活動代幣：每位客人 1 枚，稀有客人更多，星空祭有機會雙倍
       let tokenGain = c.kind === "critic" ? 3 : c.kind === "regular" ? 2 : 1;
@@ -3909,7 +4459,7 @@ function tickGame(g: Game, dt: number) {
 
 /* ============================== 主畫面 ============================== */
 
-type Panel = "none" | "menu" | "collection" | "branch" | "gateType" | "gateDetail" | "help" | "language" | "achievements" | "path" | "daily" | "guests" | "event" | "shop";
+type Panel = "none" | "menu" | "collection" | "branch" | "gateType" | "gateDetail" | "help" | "language" | "achievements" | "path" | "daily" | "guests" | "event" | "shop" | "staff" | "special";
 
 function RecBadge() {
   return (
@@ -4548,6 +5098,78 @@ export function App() {
     bump();
   }
 
+  function doStaff(role: StaffRole) {
+    const lv = g.staff[role];
+    if (lv >= STAFF_MAX_LV) return;
+    const cost = staffCost(g, role);
+    if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
+    g.coins -= cost;
+    g.staff[role] = lv + 1;
+    if (role === "server") g.staffTimers.server = Math.min(g.staffTimers.server, 3);
+    if (role === "merger") g.staffTimers.merger = Math.min(g.staffTimers.merger, 4);
+    playSfx(lv === 0 ? "fanfare" : "upgrade");
+    showToast(
+      lv === 0
+        ? S().staffHiredToast(staffName(role))
+        : S().staffUpgradedToast(staffName(role), lv + 1),
+    );
+    saveNow();
+    bump();
+  }
+
+  function doToggleSpecial(tier: number) {
+    if (g.specials.date !== todayKey()) {
+      g.specials = { date: todayKey(), tiers: [] };
+    }
+    if (g.specials.tiers.includes(tier)) {
+      g.specials.tiers = g.specials.tiers.filter((x) => x !== tier);
+    } else {
+      if (g.specials.tiers.length >= SPECIAL_MAX) {
+        return errToast(S().specialFull);
+      }
+      g.specials.tiers = [...g.specials.tiers, tier].sort((a, b) => a - b);
+    }
+    playSfx("click");
+    saveNow();
+    bump();
+  }
+
+  function doAutoSpecials() {
+    const unlocked = TIERS.map((_, i) => i + 1).filter(
+      (tier) => (g.collection[tier] ?? 0) > 0,
+    );
+    g.specials = {
+      date: todayKey(),
+      tiers: unlocked.slice(-SPECIAL_MAX),
+    };
+    playSfx("claim");
+    saveNow();
+    bump();
+  }
+
+  function doCatchGolden(id: number) {
+    const idx = g.sushi.findIndex((x) => x.id === id && x.golden);
+    if (idx < 0) return;
+    const plate = g.sushi[idx] as Sushi;
+    g.sushi.splice(idx, 1);
+    const reward = Math.round(
+      tierDef(plate.tier).value * GOLD_REWARD_MULT * globalMult(g),
+    );
+    earn(g, reward);
+    g.tokens += GOLD_TOKENS;
+    g.tokensEarned += GOLD_TOKENS;
+    g.goldCaught += 1;
+    g.combo += 1;
+    g.comboTimer = Math.max(g.comboTimer, 10);
+    g.bestCombo = Math.max(g.bestCombo, g.combo);
+    const pos = posAt(belt, plate.t);
+    playSfx("golden");
+    playSfx("claim");
+    addPopup(g, pos.x, pos.y - 6, S().goldCaught(fmt(reward)), "#c98a1b", true);
+    saveNow();
+    bump();
+  }
+
   function doAddSushi() {
     if (g.sushi.length >= MAX_SUSHI) return errToast(S().beltFull);
     if (g.coins < aCost) return errToast(S().notEnough(fmt(aCost)));
@@ -4878,7 +5500,7 @@ export function App() {
                 setPanel("menu");
               }}
               className={`chunky relative flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-b from-[#2a3c66] to-[#1e2c4d] px-3 text-[13px] font-black ring-1 ring-[#f0b84a]/60 ${
-                menuBadge > 0 || rec.action === "branch" ? "rec-glow" : ""
+                menuBadge > 0 || rec.action === "branch" || rec.action === "staff" ? "rec-glow" : ""
               }`}
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#f0b84a]" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
@@ -4935,8 +5557,31 @@ export function App() {
               </p>
             </div>
           )}
-          {(g.rush || boostLeftMin > 0) && (
-            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                aria-label={t.specialChipAria}
+                onClick={() => {
+                  playSfx("click");
+                  setPanel("special");
+                }}
+                className={`chunky flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black ring-1 ${
+                  g.specials.tiers.length > 0
+                    ? "bg-gradient-to-b from-[#fdf6e3] to-[#f3e3bc] text-[#4a3419] ring-[#d9c48f]"
+                    : "bg-[#24365e] text-[#a3b3d6] ring-[#33477a]"
+                } ${rec.action === "special" ? "rec-glow" : ""}`}
+              >
+                <span className="text-[#e4572e]">{t.specialBtn}</span>
+                {g.specials.tiers.length > 0 ? (
+                  g.specials.tiers.map((tier) => (
+                    <svg key={tier} viewBox="-5.7 -5.7 11.4 11.4" className="h-5 w-5" aria-hidden="true">
+                      <SushiShape tier={tier} scale={0.95} />
+                    </svg>
+                  ))
+                ) : (
+                  <span>{t.specialNone}</span>
+                )}
+              </button>
               {g.rush && (
                 <button
                   type="button"
@@ -4958,8 +5603,7 @@ export function App() {
                   {t.boostActive(boostLeftMin)}
                 </span>
               )}
-            </div>
-          )}
+          </div>
           {!placingType && (
             <p
               role="status"
@@ -5108,6 +5752,18 @@ export function App() {
                   {signName}
                 </text>
               </g>
+              {/* 員工：站在老闆兩側與招牌下方幫忙（雇用後才出現） */}
+              {STAFF_ROLES.filter((role) => g.staff[role] > 0).map((role) => {
+                const sp = staffPos(branch.shape, role);
+                return (
+                  <g
+                    key={role}
+                    transform={`translate(${sp.x} ${sp.y}) scale(0.58)`}
+                  >
+                    <StaffShape role={role} time={g.time} />
+                  </g>
+                );
+              })}
               {/* 座位：木凳 + 座墊 */}
               {seatPos.map((p, i) => (
                 <g key={i}>
@@ -5142,7 +5798,35 @@ export function App() {
                 const pop = age < 0.25 ? 0.6 + (age / 0.25) * 0.4 : 1;
                 return (
                   <g key={s.id} transform={`translate(${pos.x},${pos.y}) scale(${pop})`}>
-                    <SushiShape tier={s.tier} dull={1 - s.fresh / 100} />
+                    {s.golden && (
+                      <g>
+                        <circle cx="0" cy="0" r="7.6" fill="rgba(246,196,83,0.35)" />
+                        <circle cx="0" cy="0" r="6.1" fill="none" stroke="#f0b84a" strokeWidth="0.55" strokeDasharray="1.4 1.1" strokeDashoffset={-(g.time * 6) % 2.5} />
+                        {[0, 90, 180, 270].map((deg) => {
+                          const rad = ((deg + g.time * 40) * Math.PI) / 180;
+                          const sx = Math.cos(rad) * 6.9;
+                          const sy = Math.sin(rad) * 6.9;
+                          return (
+                            <path
+                              key={deg}
+                              d={`M${sx},${sy - 1.15} L${sx + 0.32},${sy - 0.32} L${sx + 1.15},${sy} L${sx + 0.32},${sy + 0.32} L${sx},${sy + 1.15} L${sx - 0.32},${sy + 0.32} L${sx - 1.15},${sy} L${sx - 0.32},${sy - 0.32} Z`}
+                              fill="#ffd97a"
+                              stroke="#c98a1b"
+                              strokeWidth="0.18"
+                            />
+                          );
+                        })}
+                      </g>
+                    )}
+                    <SushiShape tier={s.tier} dull={1 - s.fresh / 100} golden={!!s.golden} />
+                    {!s.golden && isSpecial(g, s.tier) && (
+                      <g>
+                        <circle cx="-4.3" cy="-4.3" r="1.9" fill="#e4572e" stroke="#f0b84a" strokeWidth="0.35" />
+                        <text x="-4.3" y="-3.55" textAnchor="middle" fontSize="2.3" fontWeight="900" fill="#fff">
+                          {t.specialTag}
+                        </text>
+                      </g>
+                    )}
                     <circle cx="4.3" cy="-4.3" r="1.9" fill="#16213a" stroke="#f0b84a" strokeWidth="0.35" />
                     <text x="4.3" y="-3.55" textAnchor="middle" fontSize="2.5" fontWeight="900" fill="#fff">
                       {s.tier}
@@ -5206,6 +5890,51 @@ export function App() {
                 </button>
               );
             })()}
+
+            {/* 員工可點：開員工面板看等級與升級 */}
+            {STAFF_ROLES.filter((role) => g.staff[role] > 0).map((role) => {
+              const sp = staffPos(branch.shape, role);
+              return (
+                <button
+                  key={role}
+                  type="button"
+                  aria-label={t.staffAria(staffName(role), g.staff[role])}
+                  onClick={() => setPanel("staff")}
+                  style={{ left: `${sp.x}%`, top: `${sp.y}%` }}
+                  className="absolute z-[4] h-[13%] w-[12%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                >
+                  <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#0d1526]/85 px-1.5 py-px text-[9px] font-black leading-tight text-[#f2ead9] ring-1 ring-[#f0b84a]/70">
+                    Lv.{g.staff[role]}
+                  </span>
+                </button>
+              );
+            })}
+
+            {/* 稀有金盤可點：限時點到拿大獎勵 */}
+            {g.sushi
+              .filter((x) => x.golden)
+              .map((x) => {
+                const pos = posAt(belt, x.t);
+                const sec = Math.max(0, Math.ceil((x.goldenUntil ?? 0) - g.time));
+                return (
+                  <button
+                    key={x.id}
+                    type="button"
+                    aria-label={t.goldAria(tierName(x.tier), sec)}
+                    onClick={() => doCatchGolden(x.id)}
+                    style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
+                    className="absolute z-[16] h-[15%] w-[15%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="gold-ring absolute left-1/2 top-1/2 h-[86%] w-[86%] rounded-full border-[3px] border-[#f0b84a]"
+                    />
+                    <span className="gold-bob absolute left-1/2 top-1/2 whitespace-nowrap rounded-full bg-gradient-to-b from-[#ffd97a] to-[#f0b84a] px-2 py-0.5 text-[10px] font-black leading-tight text-[#4a3419] shadow-[0_2px_0_rgba(5,9,20,0.55)] ring-1 ring-[#c98a1b]">
+                      ★ {sec}s
+                    </span>
+                  </button>
+                );
+              })}
 
             {/* 站點與空位（可點）：都在軌道內圈，不擋壽司 */}
             {slots.map((slot, idx) => {
@@ -5292,6 +6021,7 @@ export function App() {
                   : c.kind === "cat" ? t.whoCat : t.whoGuest;
                 const ring = impatient
                   ? "#e4572e"
+                  : isSpecial(g, c.order) ? "#c98a1b"
                   : c.kind === "critic" ? "#8e6cc8"
                   : c.kind === "regular" ? "#2fae9c"
                   : c.kind === "vip" ? "#c98a1b" : c.kind === "cat" ? "#e08a3c" : "#b8a888";
@@ -5327,6 +6057,11 @@ export function App() {
                       <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#16213a] text-[9px] font-black text-white ring-1 ring-[#f0b84a]">
                         {c.order}
                       </span>
+                      {isSpecial(g, c.order) && (
+                        <span className="absolute -left-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#e4572e] text-[9px] font-black text-white ring-1 ring-[#f0b84a]">
+                          {t.specialTag}
+                        </span>
+                      )}
                       <span
                         aria-hidden="true"
                         className="absolute -bottom-[5px] h-2.5 w-2.5 -translate-x-1/2 rotate-45 bg-[#fffdf6]"
@@ -5581,6 +6316,8 @@ export function App() {
               : panel === "guests" ? t.guestTitle
               : panel === "event" ? t.eventTitle
               : panel === "shop" ? t.shopTitle
+              : panel === "staff" ? t.staffTitle
+              : panel === "special" ? t.specialTitle
               : panel === "path" && pathOrder ? t.pathTitle(tierName(pathOrder.tier))
               : t.helpTitle
             }
@@ -5599,6 +6336,8 @@ export function App() {
                 {panel === "guests" && t.guestTitle}
                 {panel === "event" && t.eventTitle}
                 {panel === "shop" && t.shopTitle}
+                {panel === "staff" && t.staffTitle}
+                {panel === "special" && t.specialTitle}
                 {panel === "path" && pathOrder && t.pathTitle(tierName(pathOrder.tier))}
               </h2>
               <button
@@ -5623,6 +6362,22 @@ export function App() {
                       `${branchName(g.branch)} · ${t.income(globalMult(g).toFixed(2))}`,
                       0,
                       rec.action === "branch",
+                    ],
+                    [
+                      "staff",
+                      t.staffTitle,
+                      t.staffMenuSub(staffHiredCount(g)),
+                      0,
+                      rec.action === "staff",
+                    ],
+                    [
+                      "special",
+                      t.specialTitle,
+                      g.specials.tiers.length > 0
+                        ? g.specials.tiers.map((tier) => tierName(tier)).join(" · ")
+                        : t.specialNone,
+                      0,
+                      rec.action === "special",
                     ],
                     [
                       "achievements",
@@ -5803,6 +6558,172 @@ export function App() {
                       {importArmed ? t.importArm : t.importBtn}
                     </button>
                   </div>
+                </div>
+              </div>
+            )}
+
+            {panel === "staff" && (
+              <div>
+                <p className="text-sm font-bold leading-relaxed text-[#a3b3d6]">
+                  {t.staffIntro}
+                </p>
+                <div className="mt-3 space-y-2">
+                  {STAFF.map((def) => {
+                    const lv = g.staff[def.role];
+                    const cost = staffCost(g, def.role);
+                    const maxed = lv >= STAFF_MAX_LV;
+                    return (
+                      <div
+                        key={def.role}
+                        className="flex items-center gap-3 rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#33477a]/60"
+                      >
+                        <svg viewBox="-8.5 -10.2 17 19.4" className="h-16 w-14 shrink-0" aria-hidden="true">
+                          <StaffShape role={def.role} time={g.time} />
+                        </svg>
+                        <div className="min-w-0 flex-1">
+                          <p className="flex flex-wrap items-center gap-2 font-black leading-tight">
+                            {staffName(def.role)}
+                            <span
+                              className="rounded-full px-2 py-px text-[11px] font-black text-white"
+                              style={{ background: def.color }}
+                            >
+                              {lv > 0 ? t.staffLv(lv) : t.staffNotHired}
+                            </span>
+                          </p>
+                          <span className="mt-1 flex gap-1" aria-hidden="true">
+                            {Array.from({ length: STAFF_MAX_LV }, (_, i) => (
+                              <span
+                                key={i}
+                                className="h-1.5 w-5 rounded-full"
+                                style={{
+                                  background: i < lv ? def.color : "#16213a",
+                                }}
+                              />
+                            ))}
+                          </span>
+                          <p className="mt-1 text-xs font-bold leading-relaxed text-[#a3b3d6]">
+                            {staffDesc(def.role, Math.max(1, lv))}
+                          </p>
+                          {!maxed && lv > 0 && (
+                            <p className="mt-0.5 text-[11px] font-bold leading-relaxed text-[#7e93c4]">
+                              → {staffDesc(def.role, lv + 1)}
+                            </p>
+                          )}
+                          <button
+                            type="button"
+                            aria-label={
+                              maxed
+                                ? `${staffName(def.role)} ${t.staffMax}`
+                                : lv === 0
+                                  ? `${staffName(def.role)} ${t.staffHire(fmt(cost))}`
+                                  : `${staffName(def.role)} ${t.staffUpgrade(lv, fmt(cost))}`
+                            }
+                            disabled={maxed}
+                            onClick={() => doStaff(def.role)}
+                            className={`chunky mt-2 rounded-full px-4 py-1.5 text-[13px] font-black ${
+                              maxed
+                                ? "bg-[#33477a] text-[#a3b3d6]"
+                                : g.coins >= cost
+                                  ? "bg-gradient-to-b from-[#ffd97a] to-[#f0b84a] text-[#4a3419]"
+                                  : "bg-[#33477a] text-[#a3b3d6]"
+                            }`}
+                          >
+                            {maxed
+                              ? t.staffMax
+                              : lv === 0
+                                ? t.staffHire(fmt(cost))
+                                : t.staffUpgrade(lv, fmt(cost))}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {panel === "special" && (
+              <div>
+                <p className="text-sm font-bold leading-relaxed text-[#a3b3d6]">
+                  {t.specialIntro}
+                </p>
+                <p className="mt-2 text-sm font-black text-[#f0b84a]">
+                  {t.specialSelected(g.specials.tiers.length)}
+                  {g.specials.tiers.length > 0 && (
+                    <span className="ml-2 font-bold text-[#f2ead9]">
+                      {g.specials.tiers.map((tier) => tierName(tier)).join(" · ")}
+                    </span>
+                  )}
+                </p>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {TIERS.map((def, i) => {
+                    const tier = i + 1;
+                    const unlocked = (g.collection[tier] ?? 0) > 0;
+                    const selected = g.specials.tiers.includes(tier);
+                    return (
+                      <button
+                        key={tier}
+                        type="button"
+                        disabled={!unlocked}
+                        aria-label={t.specialAria(
+                          unlocked ? tierName(tier) : t.unknownTier,
+                          selected,
+                        )}
+                        aria-pressed={selected}
+                        onClick={() => doToggleSpecial(tier)}
+                        className={`chunky relative rounded-2xl p-2 text-center ring-2 ${
+                          selected
+                            ? "bg-gradient-to-b from-[#fdf6e3] to-[#f3e3bc] text-[#4a3419] ring-[#f0b84a]"
+                            : unlocked
+                              ? "bg-[#2a3c66] ring-[#33477a]/60"
+                              : "bg-[#33477a] opacity-55 ring-transparent"
+                        }`}
+                      >
+                        <svg viewBox="-8 -8 16 16" className="mx-auto h-14 w-14" aria-hidden="true">
+                          <SushiShape tier={tier} dull={unlocked ? 0 : 0.85} />
+                        </svg>
+                        <span className="block truncate text-[13px] font-black leading-tight">
+                          {unlocked ? tierName(tier) : t.unknownTier}
+                        </span>
+                        <span
+                          className={`block text-[11px] font-bold ${
+                            selected ? "text-[#8a6d3b]" : "text-[#a3b3d6]"
+                          }`}
+                        >
+                          {t.tierPrice(tier, fmt(def.value * 7))}
+                        </span>
+                        {selected && (
+                          <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#e4572e] text-[11px] font-black text-white ring-1 ring-[#f0b84a]">
+                            {t.specialTag}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    aria-label={t.specialAuto}
+                    onClick={doAutoSpecials}
+                    className="chunky rounded-full bg-gradient-to-b from-[#2fae9c] to-[#1e7d6f] px-4 py-2 text-[13px] font-black text-white"
+                  >
+                    {t.specialAuto}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t.specialClear}
+                    disabled={g.specials.tiers.length === 0}
+                    onClick={() => {
+                      g.specials = { date: todayKey(), tiers: [] };
+                      playSfx("click");
+                      saveNow();
+                      bump();
+                    }}
+                    className="chunky rounded-full bg-[#33477a] px-4 py-2 text-[13px] font-black text-[#f2ead9]"
+                  >
+                    {t.specialClear}
+                  </button>
                 </div>
               </div>
             )}
@@ -6407,6 +7328,7 @@ export function App() {
                 {t.helpExtra.map((para, i) => (
                   <p key={`x${i}`}>{para}</p>
                 ))}
+                <p>{t.helpNew}</p>
                 <div className="grid grid-cols-3 gap-2 pt-1 text-center">
                   <div className="rounded-2xl bg-[#24365e] p-2">
                     <p className="text-lg font-black">{g.served}</p>

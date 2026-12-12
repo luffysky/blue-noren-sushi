@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import {
   gateCoinImg,
   gateFreshImg,
@@ -314,6 +320,10 @@ const STR_ZH_TW = {
   soundOff: "關",
   muteLabel: "靜音",
   unmuteLabel: "取消靜音",
+  zoomInLabel: "放大畫面",
+  zoomOutLabel: "縮小畫面",
+  zoomFitLabel: "回到全景",
+  zoomHint: "拖曳移動 · 雙指或雙點縮放",
   soundDesc: "第一次點畫面後開始播放，設定會記住。",
   saveTitle: "存檔備份",
   saveDesc: "進度會同時存在這台裝置上。換裝置或搬到網站版時，用備份碼帶走進度。",
@@ -607,6 +617,10 @@ const STR_ZH_CN: Strings = {
   soundOff: "关",
   muteLabel: "静音",
   unmuteLabel: "取消静音",
+  zoomInLabel: "放大画面",
+  zoomOutLabel: "缩小画面",
+  zoomFitLabel: "回到全景",
+  zoomHint: "拖动移动 · 双指或双击缩放",
   soundDesc: "第一次点画面后开始播放，设置会记住。",
   saveTitle: "存档备份",
   saveDesc: "进度会同时存在这台设备上。换设备或搬到网站版时，用备份码带走进度。",
@@ -875,6 +889,10 @@ const STR_EN: Strings = {
   soundOff: "Off",
   muteLabel: "Mute",
   unmuteLabel: "Unmute",
+  zoomInLabel: "Zoom in",
+  zoomOutLabel: "Zoom out",
+  zoomFitLabel: "Fit whole board",
+  zoomHint: "Drag to pan · pinch or double-tap to zoom",
   soundDesc: "Starts after your first tap. Your settings are remembered.",
   saveTitle: "Save backup",
   saveDesc: "Progress is also kept on this device. Use a backup code to move it to another device or the web version.",
@@ -1161,6 +1179,10 @@ const STR_JA: Strings = {
   soundOff: "オフ",
   muteLabel: "ミュート",
   unmuteLabel: "ミュート解除",
+  zoomInLabel: "拡大",
+  zoomOutLabel: "縮小",
+  zoomFitLabel: "全体表示",
+  zoomHint: "ドラッグで移動 · ピンチ/ダブルタップで拡大",
   soundDesc: "最初のタップで再生が始まります。設定は保存されます。",
   saveTitle: "セーブバックアップ",
   saveDesc: "進捗はこの端末にも保存されます。別の端末やWeb版へはバックアップコードで移せます。",
@@ -1447,6 +1469,10 @@ const STR_KO: Strings = {
   soundOff: "끄기",
   muteLabel: "음소거",
   unmuteLabel: "음소거 해제",
+  zoomInLabel: "확대",
+  zoomOutLabel: "축소",
+  zoomFitLabel: "전체 보기",
+  zoomHint: "드래그로 이동 · 핀치/더블탭으로 확대",
   soundDesc: "처음 화면을 누르면 재생이 시작되고, 설정이 저장됩니다.",
   saveTitle: "저장 백업",
   saveDesc: "진행 상황은 이 기기에도 저장됩니다. 다른 기기나 웹 버전으로는 백업 코드로 옮길 수 있습니다.",
@@ -3395,6 +3421,53 @@ function RecBadge() {
   );
 }
 
+/* ============================== 舞台縮放/拖曳 ============================== */
+/* 棋盤可放大拖曳：k=1 是全景（棋盤貼齊舞台短邊），x/y 是相對舞台中心的平移 px。
+   手機直向舞台比棋盤高很多，預設先放大一點填掉上下空白，拖曳看兩側；
+   使用者調整過的倍率/位置會記在 localStorage。 */
+
+interface StageView {
+  k: number;
+  x: number;
+  y: number;
+}
+const VIEW_MIN_K = 1;
+const VIEW_MAX_K = 2.6;
+
+function clampStageView(v: StageView, w: number, h: number): StageView {
+  const k = Math.min(VIEW_MAX_K, Math.max(VIEW_MIN_K, v.k));
+  if (!w || !h) return { k, x: v.x, y: v.y };
+  const board = Math.min(w, h) * k;
+  const maxX = board > w ? (board - w) / 2 + 16 : 0;
+  const maxY = board > h ? (board - h) / 2 + 16 : 0;
+  return {
+    k,
+    x: Math.min(maxX, Math.max(-maxX, v.x)),
+    y: Math.min(maxY, Math.max(-maxY, v.y)),
+  };
+}
+
+function defaultStageView(w: number, h: number): StageView {
+  const ratio = w ? h / w : 1;
+  const k = ratio > 1.12 ? Math.min(1.18, 1 + (ratio - 1.12) * 0.38) : 1;
+  return { k, x: 0, y: 0 };
+}
+
+function loadStoredView(): StageView | null {
+  try {
+    const raw = localStorage.getItem("ao-noren-view");
+    if (!raw) return null;
+    const v = JSON.parse(raw) as Partial<StageView>;
+    if (
+      typeof v.k !== "number" || typeof v.x !== "number" || typeof v.y !== "number" ||
+      !Number.isFinite(v.k) || !Number.isFinite(v.x) || !Number.isFinite(v.y)
+    ) return null;
+    return { k: v.k, x: v.x, y: v.y };
+  } catch {
+    return null;
+  }
+}
+
 export function App() {
   const gameRef = useRef<Game>(freshGame());
   const initRef = useRef(false);
@@ -3418,6 +3491,103 @@ export function App() {
   const [audioPrefs, setAudioPrefsState] = useState<AudioPrefs>(() => getAudioPrefs());
   const updateAudio = (next: Partial<AudioPrefs>) =>
     setAudioPrefsState(setAudioPrefs(next));
+
+  /* 舞台視圖：null = 尚未調整，用依舞台比例算的預設倍率 */
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [stageSize, setStageSize] = useState({ w: 0, h: 0 });
+  const [view, setViewState] = useState<StageView | null>(() => loadStoredView());
+  const [viewAnim, setViewAnim] = useState(false);
+  const [viewHintSeen, setViewHintSeen] = useState(false);
+  const stageBase = Math.min(stageSize.w, stageSize.h);
+  const effView = clampStageView(
+    view ?? defaultStageView(stageSize.w, stageSize.h),
+    stageSize.w,
+    stageSize.h,
+  );
+  const viewRef = useRef(effView);
+  viewRef.current = effView;
+  const stageSizeRef = useRef(stageSize);
+  stageSizeRef.current = stageSize;
+
+  const applyView = useCallback((v: StageView, persist = true) => {
+    const { w, h } = stageSizeRef.current;
+    const next = clampStageView(v, w, h);
+    viewRef.current = next;
+    setViewState(next);
+    if (persist) {
+      try {
+        localStorage.setItem("ao-noren-view", JSON.stringify(next));
+      } catch {
+        /* 記不住就算了，下次用預設倍率 */
+      }
+    }
+    return next;
+  }, []);
+
+  /* 以舞台中心為原點的焦點 (fx, fy) 為中心縮放，焦點下的棋盤點保持不動 */
+  const zoomTo = useCallback(
+    (k: number, fx = 0, fy = 0, animate = true) => {
+      const cur = viewRef.current;
+      const nk = Math.min(VIEW_MAX_K, Math.max(VIEW_MIN_K, k));
+      const ratio = nk / cur.k;
+      setViewAnim(animate);
+      setViewHintSeen(true);
+      applyView({ k: nk, x: fx - (fx - cur.x) * ratio, y: fy - (fy - cur.y) * ratio });
+    },
+    [applyView],
+  );
+
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const gestureRef = useRef<{
+    startView: StageView;
+    startMid: { x: number; y: number };
+    startDist: number;
+    downX: number;
+    downY: number;
+    moved: boolean;
+    pinch: boolean;
+  } | null>(null);
+  const suppressClickRef = useRef(false);
+  const lastTapRef = useRef<{ at: number; x: number; y: number } | null>(null);
+
+  const stagePoint = useCallback((clientX: number, clientY: number) => {
+    const rect = stageRef.current?.getBoundingClientRect();
+    if (!rect) return { x: 0, y: 0 };
+    return { x: clientX - rect.left - rect.width / 2, y: clientY - rect.top - rect.height / 2 };
+  }, []);
+
+  const onStagePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    setViewAnim(false);
+    if (pointersRef.current.size === 1) {
+      gestureRef.current = {
+        startView: viewRef.current,
+        startMid: stagePoint(e.clientX, e.clientY),
+        startDist: 0,
+        downX: e.clientX,
+        downY: e.clientY,
+        moved: false,
+        pinch: false,
+      };
+    } else if (pointersRef.current.size === 2) {
+      const [a, b] = [...pointersRef.current.values()] as [
+        { x: number; y: number },
+        { x: number; y: number },
+      ];
+      gestureRef.current = {
+        startView: viewRef.current,
+        startMid: stagePoint((a.x + b.x) / 2, (a.y + b.y) / 2),
+        startDist: Math.hypot(a.x - b.x, a.y - b.y),
+        downX: e.clientX,
+        downY: e.clientY,
+        moved: true,
+        pinch: true,
+      };
+      suppressClickRef.current = true;
+      setViewHintSeen(true);
+    }
+  };
   const t = S();
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -3513,6 +3683,139 @@ export function App() {
       window.removeEventListener("beforeunload", saveNow);
     };
   }, [ready, saveNow]);
+
+  /* 量舞台尺寸（棋盤邊長 = 舞台短邊），轉向/縮放視窗時跟著更新 */
+  useEffect(() => {
+    if (!ready) return;
+    const el = stageRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (rect) setStageSize({ w: rect.width, h: rect.height });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ready]);
+
+  /* 拖曳平移 + 雙指縮放：move/up 掛在 window，手指滑出舞台也不斷 */
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      const pointers = pointersRef.current;
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const gesture = gestureRef.current;
+      if (!gesture) return;
+      if (pointers.size === 1 && !gesture.pinch) {
+        const dx = e.clientX - gesture.downX;
+        const dy = e.clientY - gesture.downY;
+        if (!gesture.moved && Math.hypot(dx, dy) > 7) {
+          gesture.moved = true;
+          suppressClickRef.current = true;
+          setViewHintSeen(true);
+        }
+        if (gesture.moved) {
+          applyView(
+            { k: gesture.startView.k, x: gesture.startView.x + dx, y: gesture.startView.y + dy },
+            false,
+          );
+        }
+      } else if (pointers.size === 2 && gesture.pinch && gesture.startDist > 0) {
+        const [a, b] = [...pointers.values()] as [
+          { x: number; y: number },
+          { x: number; y: number },
+        ];
+        const mid = stagePoint((a.x + b.x) / 2, (a.y + b.y) / 2);
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        const nk = Math.min(
+          VIEW_MAX_K,
+          Math.max(VIEW_MIN_K, (gesture.startView.k * dist) / gesture.startDist),
+        );
+        const ratio = nk / gesture.startView.k;
+        applyView(
+          {
+            k: nk,
+            x: mid.x - (gesture.startMid.x - gesture.startView.x) * ratio,
+            y: mid.y - (gesture.startMid.y - gesture.startView.y) * ratio,
+          },
+          false,
+        );
+      }
+    };
+    const onUp = (e: PointerEvent) => {
+      const pointers = pointersRef.current;
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      const gesture = gestureRef.current;
+      if (!gesture) return;
+      if (pointers.size === 1) {
+        /* 雙指放開一指：以剩下那指為新的拖曳起點，避免畫面跳動 */
+        const rest = [...pointers.values()][0] as { x: number; y: number };
+        gestureRef.current = {
+          startView: viewRef.current,
+          startMid: stagePoint(rest.x, rest.y),
+          startDist: 0,
+          downX: rest.x,
+          downY: rest.y,
+          moved: true,
+          pinch: false,
+        };
+        return;
+      }
+      if (pointers.size > 0) return;
+      gestureRef.current = null;
+      if (gesture.moved) {
+        applyView(viewRef.current);
+        /* 拖曳後的 click 要吞掉（不觸發站點/泡泡）；click 沒來也要清掉旗標 */
+        setTimeout(() => {
+          suppressClickRef.current = false;
+        }, 400);
+        return;
+      }
+      /* 輕點：雙點切換全景/放大（放大以點的位置為中心） */
+      const now = performance.now();
+      const last = lastTapRef.current;
+      if (last && now - last.at < 330 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 44) {
+        lastTapRef.current = null;
+        suppressClickRef.current = true;
+        setTimeout(() => {
+          suppressClickRef.current = false;
+        }, 400);
+        if (viewRef.current.k > VIEW_MIN_K + 0.05) {
+          setViewAnim(true);
+          setViewHintSeen(true);
+          applyView({ k: VIEW_MIN_K, x: 0, y: 0 });
+        } else {
+          const pt = stagePoint(e.clientX, e.clientY);
+          zoomTo(1.9, pt.x, pt.y);
+        }
+      } else {
+        lastTapRef.current = { at: now, x: e.clientX, y: e.clientY };
+      }
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+  }, [applyView, stagePoint, zoomTo]);
+
+  /* 桌面滾輪縮放（passive:false 才能 preventDefault，不讓頁面跟著捲） */
+  useEffect(() => {
+    if (!ready) return;
+    const el = stageRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      const pt = stagePoint(e.clientX, e.clientY);
+      zoomTo(viewRef.current.k * Math.exp(-delta * 0.0016), pt.x, pt.y, false);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [ready, stagePoint, zoomTo]);
 
   const g = gameRef.current;
   const branch = BRANCHES[g.branch] as BranchDef;
@@ -4120,12 +4423,32 @@ export function App() {
         </header>
 
         {/* 輸送帶舞台 */}
-        <div className="flex min-h-0 flex-1 items-center justify-center py-0.5 [container-type:size]">
-          {/* 棋盤同時受寬度與剩餘高度限制，避免上下壓到建議條與操作列（cqh 不支援時退回 class 的寬度上限） */}
+        <div className="relative min-h-0 flex-1 overflow-hidden [container-type:size]">
+          {/* 舞台：拖曳平移、雙指/滾輪/雙點縮放棋盤；HUD 與操作列不跟著縮放 */}
           <div
-            className="relative aspect-square w-full"
-            style={{ width: "min(calc(100% - 0.25rem), calc(100cqh - 0.5rem))" }}
+            ref={stageRef}
+            className="absolute inset-0 cursor-grab touch-none overflow-hidden active:cursor-grabbing"
+            onPointerDown={onStagePointerDown}
+            onContextMenu={(e) => e.preventDefault()}
+            onClickCapture={(e) => {
+              if (suppressClickRef.current) {
+                e.preventDefault();
+                e.stopPropagation();
+                suppressClickRef.current = false;
+              }
+            }}
           >
+            {/* 棋盤邊長 = 舞台短邊（全景）；量到尺寸前先用 cqh 退路 */}
+            <div
+              className="absolute left-1/2 top-1/2 aspect-square will-change-transform"
+              style={{
+                width: stageBase
+                  ? `${stageBase}px`
+                  : "min(calc(100% - 0.25rem), calc(100cqh - 0.5rem))",
+                transform: `translate(calc(-50% + ${effView.x}px), calc(-50% + ${effView.y}px)) scale(${effView.k})`,
+                transition: viewAnim ? "transform 0.22s ease" : undefined,
+              }}
+            >
             <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden="true">
               <defs>
                 <radialGradient id="lantern-glow" cx="50%" cy="50%" r="50%">
@@ -4396,14 +4719,59 @@ export function App() {
               </span>
             ))}
 
+            </div>
+
             {toast && (
               <div
                 role="status"
-                className="absolute bottom-1 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0d1526] px-4 py-1.5 text-sm font-bold text-[#f2ead9] shadow-lg ring-1 ring-[#f0b84a]/60"
+                className="absolute bottom-12 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0d1526] px-4 py-1.5 text-sm font-bold text-[#f2ead9] shadow-lg ring-1 ring-[#f0b84a]/60"
               >
                 {toast}
               </div>
             )}
+
+            {!viewHintSeen && (
+              <p className="pointer-events-none absolute bottom-2 left-2 z-40 max-w-[58%] rounded-full bg-[#0d1526]/85 px-2.5 py-1 text-[10px] font-bold leading-tight text-[#b9c8e8] ring-1 ring-[#33477a]">
+                {t.zoomHint}
+              </p>
+            )}
+
+            {/* 縮放控制：− / 倍率（點了回全景）/ ＋ */}
+            <div
+              className="absolute bottom-2 right-2 z-40 flex items-center gap-0.5 rounded-full bg-[#0d1526]/85 p-1 ring-1 ring-[#33477a]"
+              onPointerDown={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                aria-label={t.zoomOutLabel}
+                disabled={effView.k <= VIEW_MIN_K + 0.001}
+                onClick={() => zoomTo(effView.k / 1.3)}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-base font-black text-[#f0b84a] disabled:opacity-35"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                aria-label={t.zoomFitLabel}
+                onClick={() => {
+                  setViewAnim(true);
+                  setViewHintSeen(true);
+                  applyView({ k: VIEW_MIN_K, x: 0, y: 0 });
+                }}
+                className="min-w-11 rounded-full px-1 text-center text-[11px] font-black tabular-nums text-[#f2ead9]"
+              >
+                {Math.round(effView.k * 100)}%
+              </button>
+              <button
+                type="button"
+                aria-label={t.zoomInLabel}
+                disabled={effView.k >= VIEW_MAX_K - 0.001}
+                onClick={() => zoomTo(effView.k * 1.3)}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-base font-black text-[#f0b84a] disabled:opacity-35"
+              >
+                +
+              </button>
+            </div>
           </div>
         </div>
 

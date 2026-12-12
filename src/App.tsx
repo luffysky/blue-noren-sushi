@@ -39,7 +39,7 @@ const LANGS: { id: Lang; label: string; short: string }[] = [
 const isLang = (v: unknown): v is Lang =>
   v === "zh-TW" || v === "zh-CN" || v === "en" || v === "ja" || v === "ko";
 /* 目前語言（引擎的浮字/建議也讀它）；React state 同步更新並存檔 */
-let LANG: Lang = "zh-TW";
+let LANG: Lang = "zh-CN";
 try {
   const stored = localStorage.getItem("ao-noren-lang");
   if (isLang(stored)) LANG = stored;
@@ -70,6 +70,14 @@ const TIERS: TierDef[] = [
   { names: { "zh-TW": "干貝", "zh-CN": "干贝", en: "Scallop", ja: "ホタテ", ko: "가리비" }, topping: "#fff4e0", topping2: "#f2d5a0", accent: "#ff8a3c", value: 9800 },
   { names: { "zh-TW": "鮑魚", "zh-CN": "鲍鱼", en: "Abalone", ja: "アワビ", ko: "전복" }, topping: "#cbb59a", topping2: "#a8895f", accent: "#6e5636", value: 23000 },
   { names: { "zh-TW": "金箔大腹", "zh-CN": "金箔大腹", en: "Gold Otoro", ja: "金箔大トロ", ko: "금박 오도로" }, topping: "#ffe3ec", topping2: "#ffb4c8", accent: "#f0b84a", value: 56000 },
+  { names: { "zh-TW": "黑松露和牛", "zh-CN": "黑松露和牛", en: "Truffle Wagyu", ja: "黒トリュフ和牛", ko: "블랙 트러플 와규" }, topping: "#b5654d", topping2: "#8a4430", accent: "#2b2b3a", value: 132000 },
+  { names: { "zh-TW": "魚子醬海膽", "zh-CN": "鱼子酱海胆", en: "Caviar Uni", ja: "キャビアうに", ko: "캐비아 우니" }, topping: "#f5a623", topping2: "#d9820a", accent: "#1d2c4e", value: 310000 },
+  { names: { "zh-TW": "藍鰭大腹", "zh-CN": "蓝鳍大腹", en: "Bluefin Otoro", ja: "本マグロ大トロ", ko: "참다랑어 오도로" }, topping: "#ffb4c8", topping2: "#ff7d9c", accent: "#33508c", value: 730000 },
+  { names: { "zh-TW": "帝王蟹", "zh-CN": "帝王蟹", en: "King Crab", ja: "タラバガニ", ko: "킹크랩" }, topping: "#ff8a5c", topping2: "#e4572e", accent: "#fff4e0", value: 1700000 },
+  { names: { "zh-TW": "白松露干貝", "zh-CN": "白松露干贝", en: "White Truffle Scallop", ja: "白トリュフホタテ", ko: "화이트 트러플 가리비" }, topping: "#fff8ea", topping2: "#e8dcc0", accent: "#c9a227", value: 4000000 },
+  { names: { "zh-TW": "金箔魚子醬", "zh-CN": "金箔鱼子酱", en: "Gold Caviar", ja: "金箔キャビア", ko: "금박 캐비아" }, topping: "#2b2b3a", topping2: "#17171f", accent: "#f0b84a", value: 9500000 },
+  { names: { "zh-TW": "龍蝦刺身", "zh-CN": "龙虾刺身", en: "Lobster Sashimi", ja: "伊勢海老", ko: "랍스터 사시미" }, topping: "#ffb59a", topping2: "#ff8a5c", accent: "#b23c1a", value: 22000000 },
+  { names: { "zh-TW": "傳說龍宮宴", "zh-CN": "传说龙宫宴", en: "Dragon Palace Feast", ja: "竜宮の宴", ko: "용궁 연회" }, topping: "#ffe3ec", topping2: "#c9a227", accent: "#3ec6a7", value: 52000000 },
 ];
 const MAX_TIER = TIERS.length;
 const tierDef = (tier: number): TierDef =>
@@ -206,6 +214,9 @@ const SETS: { names: LText; tiers: number[]; bonus: number }[] = [
   { names: { "zh-TW": "海味三貫", "zh-CN": "海味三贯", en: "Ocean Trio", ja: "海の幸三貫", ko: "바다 3종" }, tiers: [4, 5, 6], bonus: 0.2 },
   { names: { "zh-TW": "極上三貫", "zh-CN": "极上三贯", en: "Supreme Trio", ja: "極上三貫", ko: "최상급 3종" }, tiers: [7, 8, 9], bonus: 0.35 },
   { names: { "zh-TW": "傳說三貫", "zh-CN": "传说三贯", en: "Legendary Trio", ja: "伝説の三貫", ko: "전설의 3종" }, tiers: [10, 11, 12], bonus: 0.5 },
+  { names: { "zh-TW": "奢華三貫", "zh-CN": "奢华三贯", en: "Luxury Trio", ja: "贅沢三貫", ko: "럭셔리 3종" }, tiers: [13, 14, 15], bonus: 0.7 },
+  { names: { "zh-TW": "龍宮三貫", "zh-CN": "龙宫三贯", en: "Dragon Trio", ja: "竜宮三貫", ko: "용궁 3종" }, tiers: [16, 17, 18], bonus: 0.9 },
+  { names: { "zh-TW": "終極雙貫", "zh-CN": "终极双贯", en: "Ultimate Duo", ja: "究極二貫", ko: "궁극의 2종" }, tiers: [19, 20], bonus: 1.2 },
 ];
 const setName = (idx: number) => lt((SETS[idx] as (typeof SETS)[number]).names);
 
@@ -758,7 +769,7 @@ const STR_ZH_TW = {
   mergeCrit: (name: string) => `暴擊合成！${name}`,
   pathAltNote: "不想慢慢合成？出餐有機會隨機出到，或到圖鑑直接進貨這一貫。",
   autoTitle: "自動化",
-  autoIntro: "服務滿 100 位客人（或開分店/有聲望星）解鎖永久自動出餐與自動合成。看廣告可提前體驗 10 分鐘，已解鎖則變加速版。成本照常扣金幣。",
+  autoIntro: "玩到一定階段後，分開買自動出餐站（服務150位）與自動合成站（服務250位），不要太早。每天看一次廣告，當天全天自動；已買站看廣告加速。成本照常扣金幣，手動增設/升級站點、擴建、特餐仍由你決定。",
   autoLocked: (n: number) => `尚未解鎖：再服務 ${n} 位客人`,
   autoSpawn: "自動出餐",
   autoMerge: "自動合成",
@@ -766,13 +777,13 @@ const STR_ZH_TW = {
   autoOff: "關",
   autoLv: (lv: number, sec: string) => `Lv.${lv}・每 ${sec} 秒`,
   autoUpgrade: (cost: string) => `升級 ${cost}`,
-  autoAdBtn: "看廣告：自動化 10 分鐘",
+  autoAdBtn: "每天看一次廣告：今天全天自動",
   autoAdLeft: (min: number, sec: number) => `廣告自動化 ${min}:${String(sec).padStart(2, "0")}`,
-  autoAdDaily: (n: number) => `今日廣告自動化剩 ${n} 次`,
+  autoAdDaily: (n: number) => `今天廣告自動化剩 ${n} 次`,
   autoUnlockedToast: "自動化解鎖！到選單「自動化」開啟自動出餐/合成",
   autoNoCoins: "金幣不足，自動化暫停",
   autoPopup: "自動",
-  helpAuto: "自動化：服務滿 100 位客人解鎖永久自動出餐/合成（選單「自動化」開關與升級速度，轉生保留）；看廣告可提前體驗 10 分鐘或加速，已解鎖看廣告速度加倍。",
+  helpAuto: "自動化：玩到一定階段分開買自動出餐站（服務150位）和自動合成站（服務250位）；每天看一次廣告，當天全天自動，已買站看廣告加速。",
   expandTitle: "店面擴建",
   expandIntro: "在原本這間店直接擴大：擴座位、飲料吧、小菜區、包廂、廚房、豪華裝潢。擴建與服務員轉生保留，不會消失。",
   expandStage: (lv: number) => `擴建 ${lv}/6`,
@@ -789,7 +800,17 @@ const STR_ZH_TW = {
   sideNames: ["味噌湯", "毛豆", "茶碗蒸", "布丁"],
   addonPopup: (name: string, amt: string) => `${name} +${amt}`,
   expandDone: (name: string) => `擴建完成：${name}`,
-  helpExpand: "店面擴建：後期金幣花在同一間店擴大——座位、飲料吧、小菜區、包廂、廚房、裝潢，還能雇服務員送飲料小菜；擴建與服務員轉生保留。",
+  helpExpand: "店面擴建：後期金幣花在同一間店擴大——座位、飲料吧、小菜區、包廂、廚房、裝潢，還能雇服務員送飲料小菜；擴建與服務員開新店後保留。",
+  stageTitle: "關卡",
+  stageLevel: (n: number) => `第 ${n} 關`,
+  stageGoalServe: (n: number) => `服務 ${n} 位客人`,
+  stageGoalEarn: (n: string) => `賺 ${n} 金幣`,
+  stageGoalAddon: (n: number) => `賣出 ${n} 份飲料/小菜`,
+  stageGoalFive: (n: number) => `拿到 ${n} 則五星好評`,
+  stageGoalMerge: (n: number) => `做出 ${n} 貫新食材（圖鑑累計）`,
+  stageReward: (n: string) => `獎勵 ${n} 金幣`,
+  stageDone: (n: number, amt: string) => `第 ${n} 關完成！+${amt} 金幣`,
+  stageIntro: "關卡一關接一關，幾百關玩不完：目標輪換、獎勵越來越大，食材也一直升級到 20 級，之後靠店鋪等級與口碑繼續成長。",
   sfxLabel: "音效",
   volumeLabel: "音量",
   soundOn: "開",
@@ -1261,7 +1282,7 @@ const STR_ZH_CN: Strings = {
   mergeCrit: (name) => `暴击合成！${name}`,
   pathAltNote: "不想慢慢合成？出餐有机会随机出到，或到图鉴直接进货这一贯。",
   autoTitle: "自动化",
-  autoIntro: "服务满 100 位客人（或开分店/有声望星）解锁永久自动出餐与自动合成。看广告可提前体验 10 分钟，已解锁则变加速版。成本照常扣金币。",
+  autoIntro: "玩到一定阶段后，分开买自动出餐站（服务150位）与自动合成站（服务250位），不要太早。每天看一次广告，当天全天自动；已买站看广告加速。成本照常扣金币，手动增设/升级站点、扩建、特餐仍由你决定。",
   autoLocked: (n) => `尚未解锁：再服务 ${n} 位客人`,
   autoSpawn: "自动出餐",
   autoMerge: "自动合成",
@@ -1269,15 +1290,15 @@ const STR_ZH_CN: Strings = {
   autoOff: "关",
   autoLv: (lv, sec) => `Lv.${lv}・每 ${sec} 秒`,
   autoUpgrade: (cost) => `升级 ${cost}`,
-  autoAdBtn: "看广告：自动化 10 分钟",
+  autoAdBtn: "每天看一次广告：今天全天自动",
   autoAdLeft: (min, sec) => `广告自动化 ${min}:${String(sec).padStart(2, "0")}`,
-  autoAdDaily: (n) => `今日广告自动化剩 ${n} 次`,
+  autoAdDaily: (n) => `今天广告自动化剩 ${n} 次`,
   autoUnlockedToast: "自动化解锁！到菜单「自动化」开启自动出餐/合成",
   autoNoCoins: "金币不足，自动化暂停",
   autoPopup: "自动",
-  helpAuto: "自动化：服务满 100 位客人解锁永久自动出餐/合成（菜单「自动化」开关与升级速度，转生保留）；看广告可提前体验 10 分钟或加速，已解锁看广告速度加倍。",
+  helpAuto: "自动化：玩到一定阶段分开买自动出餐站（服务150位）和自动合成站（服务250位），菜单「自动化」开关与升级速度，开新店后保留；每天看一次广告，当天全天自动，已买站看广告加速。",
   expandTitle: "店面扩建",
-  expandIntro: "在原本这间店直接扩大：扩座位、饮料吧、小菜区、包厢、厨房、豪华装潢。扩建与服务员转生保留，不会消失。",
+  expandIntro: "在原本这间店直接扩大：扩座位、饮料吧、小菜区、包厢、厨房、豪华装潢。扩建与服务员开新店后保留，不会消失。",
   expandStage: (lv) => `扩建 ${lv}/6`,
   expandNext: (name, cost) => `下一阶：${name}・${cost} 金币`,
   expandBuy: (cost) => `扩建 ${cost}`,
@@ -1292,7 +1313,17 @@ const STR_ZH_CN: Strings = {
   sideNames: ["味噌汤", "毛豆", "茶碗蒸", "布丁"],
   addonPopup: (name, amt) => `${name} +${amt}`,
   expandDone: (name) => `扩建完成：${name}`,
-  helpExpand: "店面扩建：后期金币花在同一间店扩大——座位、饮料吧、小菜区、包厢、厨房、装潢，还能雇服务员送饮料小菜；扩建与服务员转生保留。",
+  helpExpand: "店面扩建：后期金币花在同一间店扩大——座位、饮料吧、小菜区、包厢、厨房、装潢，还能雇服务员送饮料小菜；扩建与服务员开新店后保留。",
+  stageTitle: "关卡",
+  stageLevel: (n) => `第 ${n} 关`,
+  stageGoalServe: (n) => `服务 ${n} 位客人`,
+  stageGoalEarn: (n) => `赚 ${n} 金币`,
+  stageGoalAddon: (n) => `卖出 ${n} 份饮料/小菜`,
+  stageGoalFive: (n) => `拿到 ${n} 则五星好评`,
+  stageGoalMerge: (n) => `做出 ${n} 贯食材（图鉴累计）`,
+  stageReward: (n) => `奖励 ${n} 金币`,
+  stageDone: (n, amt) => `第 ${n} 关完成！+${amt} 金币`,
+  stageIntro: "关卡一关接一关，几百关玩不完：目标轮换、奖励越来越大，食材也一直升级到 20 级，之后靠店铺等级与口碑继续成长。",
   sfxLabel: "音效",
   volumeLabel: "音量",
   soundOn: "开",
@@ -1329,7 +1360,7 @@ const STR_ZH_CN: Strings = {
   saveFailed: "存档失败",
   saveLoadFail: "存档读取失败，先开新店",
   branchProgress: (cost, name, coins) => `存到 ${cost} 开${name}（目前 ${coins}）`,
-  allBranches: "分店全开，可在分店面板声望传承再转生",
+  allBranches: "分店全开，还能继续扩建、冲店铺等级和口碑，或开新店重新挑战",
   nextStep: "下一步",
   shortBy: (n) => `（还差 ${n} 金币）`,
   earlyHint: "客人头上是想吃的寿司，转到他面前就会被吃掉赚大钱；经过站点也会入账。",
@@ -1349,6 +1380,7 @@ const STR_ZH_CN: Strings = {
   gateSub: (n) => `${n}/8・五种可选`,
   addGateAria: (rec, cost) => `${rec}增设站点，花 ${cost} 金币，可选收银、急行、冷藏、主厨、茶水`,
   upgradeTitle: "强化站点",
+  upgradeIcon: "强",
   upgradeNone: "尚无站点",
   upgradeAria: (rec, name, lv, cost) => `${rec}强化站点，${name}升到等级 ${lv}，花 ${cost} 金币`,
   upgradeNoneAria: "强化站点，目前没有站点",
@@ -1387,7 +1419,7 @@ const STR_ZH_CN: Strings = {
   unlock: (name) => `图鉴解锁 ${name}！`,
   staleSoon: (name) => `${name}快不新鲜了`,
   whoCat: "猫客人",
-  recBranch: (name) => `金币够了，转生开${name}：重置金币与站点，换声望星让收益永久 x1.6`,
+  recBranch: (name) => `金币够了，开新店：${name}：重置金币与站点，换声望星让收益永久 x1.6`,
   recWaitMerge: (who, name) => `${who}在等${name}，拼一贯给他`,
   recWaitAdd: (who, name) => `${who}在等${name}，出餐一贯上带`,
   recWaitMergeUp: (who, name) => `${who}在等${name}，先拼盘往上做`,
@@ -1419,7 +1451,7 @@ const STR_ZH_CN: Strings = {
   mergeUnlock: "・拼盘解锁",
   setBonus: (pct, active) => `收益 +${pct}%${active ? " 已生效" : ""}`,
   fullCollection: "全图鉴收集",
-  branchDesc: "开新分店是转生：金币、站点、寿司与连击重算，保留图鉴、成就、已开分店与外观，获得声望星使全店收益永久 x1.6。",
+  branchDesc: "开新分店是重新挑战：金币、站点、寿司与连击重算，保留图鉴、成就、已开分店与外观，获得声望星使全店收益永久 x1.6。",
   current: "营业中",
   switchTo: "切换",
   openShop: (cost) => `开店 ${cost}`,
@@ -1536,24 +1568,24 @@ const STR_ZH_CN: Strings = {
   equipped: "使用中",
   owned: "已拥有",
   prestigeStars: (n) => `声望 ★${n}`,
-  prestigeDesc: "开新店是转生：金币、站点、带上寿司与连击全部重算，从小店重新做起；图鉴、成就、已开分店、客人故事与外观保留，并获得 1 颗声望星，全店收益永久 x1.6。",
+  prestigeDesc: "开新店重新挑战（完全自愿，不开也能继续把这间店做大）：金币、站点、带上寿司与连击重新算，从小店做起；图鉴、成就、已开分店、客人故事、外观、扩建、服务员和自动站都保留，并多 1 颗声望星，全店收益永久 x1.6。",
   prestigeResetList: "重置：金币、站点、寿司、连击",
   prestigeKeepList: "保留：图鉴、成就、分店、故事、外观、员工",
-  prestigeConfirm: (name, cost) => `确定转生开${name}？花 ${cost} 金币，其余金币与站点重置`,
-  prestigeConfirmShort: "确定转生？重置金币与站点",
-  prestigeAgain: "声望传承（再转生）",
+  prestigeConfirm: (name, cost) => `确定开新店：${name}？花 ${cost} 金币，其余金币与站点重置`,
+  prestigeConfirmShort: "确定开新店重新挑战？重置金币与站点",
+  prestigeAgain: "声望传承（再开新店挑战）",
   prestigeAgainDesc: (cost) => `分店全开了。花 ${cost} 金币回到本店重新经营，再得 1 颗声望星，收益再 x1.6。`,
   prestigeFund: (n) => `开店基金 +${n}`,
   switchNote: "切换已开分店只是换输送带形状，不会重置。",
   wipeTitle: "已全部清掉，重新开始",
-  wipeDesc: "旧存档已全部清除：金币、站点、寿司、图鉴、成就、已开分店、声望星、代币与外观都归零，只保留语言设置。从本店重新经营，开新分店时金币与站点会照转生制重算。",
+  wipeDesc: "旧存档已全部清除：金币、站点、寿司、图鉴、成就、已开分店、声望星、代币与外观都归零，只保留语言设置。从本店重新经营，开新分店时金币与站点会照开新店规则重算。",
   wipeOk: "知道了，开始经营",
   offlineDouble: (n) => `用加速券翻倍领 ${n}`,
   offlineNoTicket: "没有加速券（每日任务可获得）",
   tokenLabel: (n) => `活动代币 ${n}`,
   statPrestige: "声望星级",
   helpExtra: [
-    "开新店是转生制：金币、站点与带上寿司重算，保留图鉴、成就与已开分店，并获得声望星让全店收益永久 x1.6。分店全开后还能声望传承，回到本店再转生一次。",
+    "开新店重新挑战：金币、站点与带上寿司重算，保留图鉴、成就与已开分店，并获得声望星让全店收益永久 x1.6。分店全开后还能声望传承，回到本店再挑战一次。",
     "每日任务每天重置，限时急单会突然出现；美食评论家与熟客来访时招待好他们，能解锁客人故事与额外小费。",
     "季节活动每月轮替，服务客人赚活动代币，在商店换装潢、盘面与猫客人外观；加速券让 10 分钟收益 x2，也能翻倍领离线收益。",
   ],
@@ -1578,7 +1610,7 @@ const STR_ZH_CN: Strings = {
   adFreeOwned: "已去广告，奖励直接领",
   staffBtn: "员工",
   staffTitle: "员工",
-  staffIntro: "雇店员站在老板旁边帮忙：出餐员自动补货、合成师自动拼盘、招呼员顾客人耐心。升级让他们动作更快，转生开新店时员工会跟着你走。",
+  staffIntro: "雇店员站在老板旁边帮忙：出餐员自动补货、合成师自动拼盘、招呼员顾客人耐心。升级让他们动作更快，开新店：新店时员工会跟着你走。",
   staffHire: (cost: string) => `雇用（${cost} 金币）`,
   staffUpgrade: (lv: number, cost: string) => `升级 Lv.${lv} → ${lv + 1}（${cost} 金币）`,
   staffMax: "已满级",
@@ -1734,7 +1766,7 @@ const STR_EN: Strings = {
   mergeCrit: (name) => `Crit merge! ${name}`,
   pathAltNote: "Don't want to merge slowly? Serving may roll it, or buy this piece in the collection.",
   autoTitle: "Automation",
-  autoIntro: "Serve 100 guests (or open a branch / gain prestige) to unlock permanent auto-serve and auto-merge. Watch an ad for 10 minutes early, or a speed boost if already unlocked. Costs still apply.",
+  autoIntro: "Later in the game, buy the auto-serve station (150 guests) and auto-merge station (250 guests) separately. One ad per day gives all-day automation; owners get a speed boost. Costs still apply.",
   autoLocked: (n) => `Locked: serve ${n} more guests`,
   autoSpawn: "Auto-serve",
   autoMerge: "Auto-merge",
@@ -1742,13 +1774,13 @@ const STR_EN: Strings = {
   autoOff: "Off",
   autoLv: (lv, sec) => `Lv.${lv} · every ${sec}s`,
   autoUpgrade: (cost) => `Upgrade ${cost}`,
-  autoAdBtn: "Watch ad: 10 min automation",
+  autoAdBtn: "One ad a day: all-day automation",
   autoAdLeft: (min, sec) => `Ad automation ${min}:${String(sec).padStart(2, "0")}`,
   autoAdDaily: (n) => `${n} ad automation uses left today`,
   autoUnlockedToast: "Automation unlocked! Toggle it in Menu > Automation",
   autoNoCoins: "Not enough coins — automation paused",
   autoPopup: "Auto",
-  helpAuto: "Automation: serve 100 guests to unlock permanent auto-serve/merge (Menu > Automation; kept after prestige). Ads grant 10 minutes early or double speed if unlocked.",
+  helpAuto: "Automation: buy auto-serve (150 guests) and auto-merge (250 guests) stations separately later in the game. One ad a day gives all-day automation; owners get speed boost.",
   expandTitle: "Shop expansion",
   expandIntro: "Expand this very shop: more seats, a drink bar, side dishes, private booths, a better kitchen, luxury decor. Expansion and waiters are kept after prestige.",
   expandStage: (lv) => `Expansion ${lv}/6`,
@@ -1766,6 +1798,16 @@ const STR_EN: Strings = {
   addonPopup: (name, amt) => `${name} +${amt}`,
   expandDone: (name) => `Expansion complete: ${name}`,
   helpExpand: "Expansion: spend late-game coins growing this shop — seats, drink bar, sides, booths, kitchen, decor, plus waiters. Kept after prestige.",
+  stageTitle: "Stages",
+  stageLevel: (n) => `Stage ${n}`,
+  stageGoalServe: (n) => `Serve ${n} guests`,
+  stageGoalEarn: (n) => `Earn ${n} coins`,
+  stageGoalAddon: (n) => `Sell ${n} drinks/sides`,
+  stageGoalFive: (n) => `Get ${n} five-star reviews`,
+  stageGoalMerge: (n) => `Make ${n} sushi (collection total)`,
+  stageReward: (n) => `Reward ${n} coins`,
+  stageDone: (n, amt) => `Stage ${n} clear! +${amt} coins`,
+  stageIntro: "Stages keep coming for hundreds of levels: rotating goals, growing rewards, ingredients up to tier 20, then shop level and reputation keep growing.",
   sfxLabel: "Sound effects",
   volumeLabel: "Volume",
   soundOn: "On",
@@ -2225,7 +2267,7 @@ const STR_JA: Strings = {
   mergeCrit: (name) => `クリティカル合成！${name}`,
   pathAltNote: "合成が面倒なら、配膳のランダムか図鑑の仕入れでも手に入ります。",
   autoTitle: "自動化",
-  autoIntro: "客100人接客（または支店/声望）で永久自動配膳・自動合成を解放。広告で10分先行体験、解放済みなら加速。コストは通常通りかかります。",
+  autoIntro: "進んでから自動配膳ステーション（150人）と自動合成ステーション（250人）を別々に購入。広告は1日1回でその日ずっと自動、購入済みは加速。",
   autoLocked: (n) => `未解放：あと${n}人接客`,
   autoSpawn: "自動配膳",
   autoMerge: "自動合成",
@@ -2233,13 +2275,13 @@ const STR_JA: Strings = {
   autoOff: "オフ",
   autoLv: (lv, sec) => `Lv.${lv}・${sec}秒ごと`,
   autoUpgrade: (cost) => `強化 ${cost}`,
-  autoAdBtn: "広告を見る：自動化10分",
+  autoAdBtn: "1日1回広告：今日ずっと自動",
   autoAdLeft: (min, sec) => `広告自動化 ${min}:${String(sec).padStart(2, "0")}`,
   autoAdDaily: (n) => `今日の広告自動化 残り${n}回`,
   autoUnlockedToast: "自動化解放！メニュー「自動化」でオンに",
   autoNoCoins: "コイン不足で自動化停止",
   autoPopup: "自動",
-  helpAuto: "自動化：客100人で永久自動配膳/合成を解放（転生後も保持）。広告で10分先行、または速度2倍。",
+  helpAuto: "自動化：自動配膳（150人）と自動合成（250人）ステーションを別々に購入。広告は1日1回でその日ずっと自動。",
   expandTitle: "店舗拡張",
   expandIntro: "この店を直接大きく：席数、ドリンクバー、小鉢、個室、厨房、豪華内装。拡張と店員は転生後も保持されます。",
   expandStage: (lv) => `拡張 ${lv}/6`,
@@ -2257,6 +2299,16 @@ const STR_JA: Strings = {
   addonPopup: (name, amt) => `${name} +${amt}`,
   expandDone: (name) => `拡張完了：${name}`,
   helpExpand: "店舗拡張：後半のコインでこの店を拡大。席、ドリンク、小鉢、個室、厨房、内装、店員。転生後も保持。",
+  stageTitle: "ステージ",
+  stageLevel: (n) => `第${n}ステージ`,
+  stageGoalServe: (n) => `客${n}人接客`,
+  stageGoalEarn: (n) => `${n}コイン稼ぐ`,
+  stageGoalAddon: (n) => `飲み物/小鉢を${n}個売る`,
+  stageGoalFive: (n) => `星5口コミ${n}件`,
+  stageGoalMerge: (n) => `寿司を${n}貫作る（図鑑累計）`,
+  stageReward: (n) => `報酬 ${n}コイン`,
+  stageDone: (n, amt) => `第${n}ステージ完了！+${amt}`,
+  stageIntro: "ステージは何百も続きます。目標は回転し報酬は増え、食材は20ランクまで。",
   sfxLabel: "効果音",
   volumeLabel: "音量",
   soundOn: "オン",
@@ -2716,7 +2768,7 @@ const STR_KO: Strings = {
   mergeCrit: (name) => `크리티컬 합성! ${name}`,
   pathAltNote: "합성이 느리다면 서빙 랜덤이나 도감 구매로도 얻을 수 있습니다.",
   autoTitle: "자동화",
-  autoIntro: "손님 100명 서빙(또는 지점/명성)으로 영구 자동 서빙·합성 해제. 광고로 10분 먼저 체험, 해제 후엔 속도 부스트. 비용은 그대로 듭니다.",
+  autoIntro: "진행 후 자동 서빙 스테이션(150명)과 자동 합성 스테이션(250명)을 따로 구매. 광고는 하루 1번, 그날 하루 종일 자동; 구매자는 속도 부스트.",
   autoLocked: (n) => `잠김: 손님 ${n}명 더 서빙`,
   autoSpawn: "자동 서빙",
   autoMerge: "자동 합성",
@@ -2724,13 +2776,13 @@ const STR_KO: Strings = {
   autoOff: "꺼짐",
   autoLv: (lv, sec) => `Lv.${lv} · ${sec}초마다`,
   autoUpgrade: (cost) => `업그레이드 ${cost}`,
-  autoAdBtn: "광고 보기: 자동화 10분",
+  autoAdBtn: "하루 1번 광고: 오늘 하루 자동",
   autoAdLeft: (min, sec) => `광고 자동화 ${min}:${String(sec).padStart(2, "0")}`,
   autoAdDaily: (n) => `오늘 광고 자동화 ${n}회 남음`,
   autoUnlockedToast: "자동화 해제! 메뉴 > 자동화에서 켜세요",
   autoNoCoins: "코인 부족으로 자동화 일시정지",
   autoPopup: "자동",
-  helpAuto: "자동화: 손님 100명으로 영구 자동 서빙/합성 해제(전생 후 유지). 광고로 10분 체험 또는 속도 2배.",
+  helpAuto: "자동화: 자동 서빙(150명)과 자동 합성(250명) 스테이션을 따로 구매. 광고는 하루 1번, 그날 하루 자동.",
   expandTitle: "가게 확장",
   expandIntro: "이 가게를 직접 키우세요: 좌석, 음료 바, 사이드, 룸, 주방, 고급 인테리어. 확장과 직원은 전생 후에도 유지됩니다.",
   expandStage: (lv) => `확장 ${lv}/6`,
@@ -2748,6 +2800,16 @@ const STR_KO: Strings = {
   addonPopup: (name, amt) => `${name} +${amt}`,
   expandDone: (name) => `확장 완료: ${name}`,
   helpExpand: "가게 확장: 후반 코인으로 이 가게를 키우세요. 좌석, 음료, 사이드, 룸, 주방, 인테리어, 직원. 전생 후 유지.",
+  stageTitle: "스테이지",
+  stageLevel: (n) => `${n}단계`,
+  stageGoalServe: (n) => `손님 ${n}명 서빙`,
+  stageGoalEarn: (n) => `${n}코인 벌기`,
+  stageGoalAddon: (n) => `음료/사이드 ${n}개 판매`,
+  stageGoalFive: (n) => `별5 리뷰 ${n}개`,
+  stageGoalMerge: (n) => `초밥 ${n}개 만들기(도감 누적)`,
+  stageReward: (n) => `보상 ${n}코인`,
+  stageDone: (n, amt) => `${n}단계 완료! +${amt}`,
+  stageIntro: "스테이지는 수백 단계까지 이어집니다. 목표가 바뀌고 보상이 커지며 재료는 20등급까지.",
   sfxLabel: "효과음",
   volumeLabel: "음량",
   soundOn: "켜기",
@@ -4201,9 +4263,10 @@ interface Game {
   regulars: Record<string, RegularMemory>; // 熟客好感度與記憶
   chatsTotal: number; // 累計聊天次數（成就用）
   rep: ReviewMeta; // 評語系統：口碑等級/任務/回覆/爆紅/招牌菜/口碑點數
-  auto: { seen: boolean; spawnOn: boolean; mergeOn: boolean; spawnLv: number; mergeLv: number; adUntilTs: number; adDate: string; adCount: number };
+  auto: { seen: boolean; spawnOn: boolean; mergeOn: boolean; spawnLv: number; mergeLv: number; adUntilTs: number; adDate: string; adCount: number; spawnOwned: boolean; mergeOwned: boolean };
   autoTimers: { spawn: number; merge: number; warnAt: number }; // 不存檔
-  expand: { level: number; waiters: number; waiterLv: number; addons: number }; // 店面擴建（轉生保留）
+  expand: { level: number; waiters: number; waiterLv: number; addons: number }; // 店面擴建（開新店保留）
+  stage: { level: number; served0: number; earned0: number; addons0: number; five0: number; made0: number };
   genLooks: GeneratedLook[]; // 外觀工坊「我的生成」收藏
   genEquipped: Partial<Record<GenSlot, string>>; // 各部位裝備的生成外觀 id
   genCount: number; // 累計生成次數（成就用）
@@ -4257,9 +4320,10 @@ function freshGame(): Game {
     cheers: 0,
     staff: { server: 0, merger: 0, host: 0 },
     staffTimers: { server: 6, merger: 10, host: 0 },
-    auto: { seen: false, spawnOn: false, mergeOn: false, spawnLv: 1, mergeLv: 1, adUntilTs: 0, adDate: "", adCount: 0 },
+    auto: { seen: false, spawnOn: false, mergeOn: false, spawnLv: 1, mergeLv: 1, adUntilTs: 0, adDate: "", adCount: 0, spawnOwned: false, mergeOwned: false },
     autoTimers: { spawn: 2, merge: 3, warnAt: 0 },
     expand: { level: 0, waiters: 0, waiterLv: 1, addons: 0 },
+    stage: { level: 1, served0: 0, earned0: 0, addons0: 0, five0: 0, made0: 0 },
     specials: { date: todayKey(), tiers: [] },
     specialsSold: 0,
     goldTimer: 45,
@@ -4346,7 +4410,7 @@ const ACHIEVEMENTS: Achievement[] = [
   {
     id: "prestige-1", reward: 5000,
     names: { "zh-TW": "聲望一星", "zh-CN": "声望一星", en: "First Prestige Star", ja: "名声の星ひとつ", ko: "명성 별 하나" },
-    descs: { "zh-TW": "轉生開新店 1 次", "zh-CN": "转生开新店 1 次", en: "Prestige into a new shop once", ja: "新店舗へ転生1回", ko: "새 지점으로 환생 1회" },
+    descs: { "zh-TW": "轉生開新店 1 次", "zh-CN": "开新店：新店 1 次", en: "Prestige into a new shop once", ja: "新店舗へ転生1回", ko: "새 지점으로 환생 1회" },
     progress: (g) => [Math.min(g.prestige, 1), 1],
   },
   {
@@ -4662,6 +4726,7 @@ interface SaveData {
   genCount?: number;
   auto?: Game["auto"];
   expand?: Game["expand"];
+  stage?: Game["stage"];
   saveVersion?: number;
 }
 
@@ -4715,6 +4780,7 @@ function serialize(g: Game): string {
     genCount: g.genCount,
     auto: g.auto,
     expand: g.expand,
+    stage: g.stage,
     saveVersion: SAVE_VERSION,
   };
   return JSON.stringify(data);
@@ -5033,6 +5099,8 @@ function deserialize(raw: string): Game | null {
       adUntilTs: Math.max(0, d.auto.adUntilTs ?? 0),
       adDate: typeof d.auto.adDate === "string" ? d.auto.adDate : "",
       adCount: Math.max(0, Math.floor(d.auto.adCount ?? 0)),
+      spawnOwned: d.auto.spawnOwned === true,
+      mergeOwned: d.auto.mergeOwned === true,
     };
   }
   if (d.expand && typeof d.expand === "object") {
@@ -5042,6 +5110,20 @@ function deserialize(raw: string): Game | null {
       waiterLv: Math.min(10, Math.max(1, Math.floor(d.expand.waiterLv ?? 1))),
       addons: Math.max(0, Math.floor(d.expand.addons ?? 0)),
     };
+  }
+  if (d.stage && typeof d.stage === "object" && (d.stage.level ?? 0) >= 1) {
+    g.stage = {
+      level: Math.max(1, Math.floor(d.stage.level ?? 1)),
+      served0: d.stage.served0 ?? g.served,
+      earned0: d.stage.earned0 ?? g.totalEarned,
+      addons0: d.stage.addons0 ?? g.expand.addons,
+      five0: d.stage.five0 ?? g.rep.fiveStar,
+      made0: d.stage.made0 ?? madeTotal(g),
+    };
+  } else {
+    // 舊存檔依現有進度換算關卡，不從第 1 關重刷
+    g.stage.level = 1 + Math.floor(g.served / 25) + g.maxBranch * 5 + g.expand.level * 3 + g.prestige * 10;
+    snapshotStage(g);
   }
     g.cheers = Math.max(0, Math.floor(d.cheers ?? 0));
     g.staff = { server: 0, merger: 0, host: 0 };
@@ -5237,16 +5319,21 @@ const spawnFee = (tier: number) =>
 const buyCost = (tier: number) => Math.round(90 * Math.pow(2.05, tier - 1));
 /* 自動化：服務 100 位（或分店/聲望）解鎖永久版；廣告給 10 分鐘限時版，
    已解鎖時廣告改為速度加倍。轉生保留解鎖與等級。 */
-const autoUnlocked = (g: Game) => g.served >= 100 || g.maxBranch >= 1 || g.prestige >= 1;
-const autoAdActive = (g: Game) => Date.now() < g.auto.adUntilTs;
+const AUTO_SPAWN_UNLOCK_SERVED = 150;
+const AUTO_MERGE_UNLOCK_SERVED = 250;
+const autoSpawnUnlocked = (g: Game) => g.served >= AUTO_SPAWN_UNLOCK_SERVED || g.maxBranch >= 1 || g.prestige >= 1;
+const autoMergeUnlocked = (g: Game) => g.served >= AUTO_MERGE_UNLOCK_SERVED || g.maxBranch >= 2 || g.prestige >= 1;
+const autoUnlocked = (g: Game) => autoSpawnUnlocked(g);
+const autoStationCost = (g: Game, kind: "spawn" | "merge") =>
+  Math.round((kind === "spawn" ? 500_000 : 1_200_000) * Math.pow(1.6, g.prestige));
+const autoAdActive = (g: Game) => g.auto.adDate === todayKey();
 const autoSpawnInterval = (g: Game) =>
-  Math.max(1.2, 4 - 0.35 * (g.auto.spawnLv - 1) - g.staff.server * 0.15) * (autoAdActive(g) && autoUnlocked(g) ? 0.5 : 1);
+  Math.max(1.2, 4 - 0.35 * (g.auto.spawnLv - 1) - g.staff.server * 0.15) * (autoAdActive(g) && (g.auto.spawnOwned || g.auto.mergeOwned) ? 0.5 : 1);
 const autoMergeInterval = (g: Game) =>
-  Math.max(1.5, 5 - 0.4 * (g.auto.mergeLv - 1) - g.staff.merger * 0.15) * (autoAdActive(g) && autoUnlocked(g) ? 0.5 : 1);
+  Math.max(1.5, 5 - 0.4 * (g.auto.mergeLv - 1) - g.staff.merger * 0.15) * (autoAdActive(g) && (g.auto.spawnOwned || g.auto.mergeOwned) ? 0.5 : 1);
 const autoUpgradeCost = (g: Game, lv: number) =>
   Math.round(5000 * Math.pow(2.2, lv - 1) * Math.pow(1.6, g.prestige));
-const AUTO_AD_DAILY_MAX = 6;
-const AUTO_AD_MINUTES = 10;
+const AUTO_AD_DAILY_MAX = 1;
 /* 店面擴建：同一間店分 6 階擴大，後期大額金幣出口；轉生保留 */
 const EXPAND_COSTS = [200_000, 800_000, 2_500_000, 8_000_000, 25_000_000, 80_000_000];
 const expandCost = (g: Game) =>
@@ -5254,6 +5341,27 @@ const expandCost = (g: Game) =>
 const waiterHireCost = (g: Game) => Math.round(300_000 * Math.pow(3, g.expand.waiters) * Math.pow(1.6, g.prestige));
 const waiterUpgradeCost = (g: Game) => Math.round(500_000 * Math.pow(2.4, g.expand.waiterLv - 1) * Math.pow(1.6, g.prestige));
 const beltCap = (g: Game) => MAX_SUSHI + (g.expand.level >= 1 ? 4 : 0);
+/* 後期無盡進程：店鋪等級 = 分店+擴建+聲望+口碑，全開後仍有目標 */
+const shopLevel = (g: Game) => 1 + g.maxBranch * 2 + g.expand.level * 2 + g.prestige * 3 + repLevel(g);
+/* 關卡：幾百關無盡生成，目標輪換、難度獎勵平滑上升 */
+const madeTotal = (g: Game) => Object.values(g.collection).reduce((a, b) => a + b, 0);
+function stageGoal(g: Game): { kind: number; need: number; have: number } {
+  const lv = g.stage.level;
+  const kind = lv % 5;
+  if (kind === 1) return { kind, need: 10 + lv * 2, have: g.served - g.stage.served0 };
+  if (kind === 2) return { kind, need: Math.round(3000 * Math.pow(1.18, lv)), have: Math.floor(g.totalEarned - g.stage.earned0) };
+  if (kind === 3) return { kind, need: 5 + lv, have: g.expand.addons - g.stage.addons0 };
+  if (kind === 4) return { kind, need: 3 + Math.floor(lv / 2), have: g.rep.fiveStar - g.stage.five0 };
+  return { kind, need: 15 + lv * 3, have: madeTotal(g) - g.stage.made0 };
+}
+const stageRewardCoins = (g: Game) => Math.round(2000 * Math.pow(1.3, g.stage.level) * Math.pow(1.6, g.prestige));
+function snapshotStage(g: Game) {
+  g.stage.served0 = g.served;
+  g.stage.earned0 = g.totalEarned;
+  g.stage.addons0 = g.expand.addons;
+  g.stage.five0 = g.rep.fiveStar;
+  g.stage.made0 = madeTotal(g);
+}
 const gateCost = (g: Game) =>
   Math.round(160 * Math.pow(2.4, Math.max(0, g.gates.length - 1)));
 const upgradeCost = (gate: Gate) => Math.round(80 * Math.pow(1.8, gate.level - 1));
@@ -5587,12 +5695,14 @@ function recommend(g: Game): Rec {
 const PLATE_COLORS = [
   "#e8e2d4", "#b9c8a8", "#7fb3d5", "#5b7fb8", "#8e6cc8",
   "#e08a3c", "#d96a8a", "#3f7d6b", "#c9a227", "#f2e3c9",
-  "#7a8b6f", "#2b2b3a",
+  "#7a8b6f", "#2b2b3a", "#6e3b2a", "#24365e", "#33508c",
+  "#b23c1a", "#e8dcc0", "#17171f", "#8a4430", "#1e7d6f",
 ];
 const PLATE_DARK = [
   "#c9bfa6", "#93a97e", "#5d93ba", "#40619a", "#6d4da8",
   "#bd6a24", "#b44a6c", "#2c5f4f", "#9c7c14", "#d9bd8f",
-  "#5a6b50", "#17171f",
+  "#5a6b50", "#17171f", "#4a281a", "#16233f", "#24365e",
+  "#7d2a10", "#c9bfa6", "#0d0d14", "#5d2c1c", "#14524a",
 ];
 
 /* 擬人臉：眼睛三種輪替（彎彎笑眼 / 圓眼 / 眨眼），嘴巴與腮紅隨等級變化 */
@@ -7140,8 +7250,8 @@ function tickGame(g: Game, dt: number) {
   // 自動化：永久版（解鎖+開關）或廣告限時版；成本照扣，金幣不足暫停提示
   {
     const adOn = autoAdActive(g);
-    const spawnActive = adOn || (autoUnlocked(g) && g.auto.spawnOn);
-    const mergeActive = adOn || (autoUnlocked(g) && g.auto.mergeOn);
+    const spawnActive = adOn || (g.auto.spawnOwned && g.auto.spawnOn);
+    const mergeActive = adOn || (g.auto.mergeOwned && g.auto.mergeOn);
     if (spawnActive) {
       g.autoTimers.spawn -= dt;
       if (g.autoTimers.spawn <= 0) {
@@ -7210,6 +7320,20 @@ function tickGame(g: Game, dt: number) {
           }
         }
       }
+    }
+  }
+
+  // 關卡完成檢查
+  {
+    const goal = stageGoal(g);
+    if (goal.have >= goal.need) {
+      const reward = stageRewardCoins(g);
+      earn(g, reward);
+      if (g.stage.level % 5 === 0) { g.tokens += 5; g.tokensEarned += 5; }
+      playSfx("fanfare");
+      addPopup(g, 50, 30, S().stageDone(g.stage.level, fmt(reward)), "#f0b84a", true);
+      g.stage.level += 1;
+      snapshotStage(g);
     }
   }
 
@@ -8142,9 +8266,8 @@ export function App() {
     if (g.auto.adDate !== today) { g.auto.adDate = today; g.auto.adCount = 0; }
     if (adWaitSec > 0 || g.auto.adCount >= AUTO_AD_DAILY_MAX) return;
     const finish = () => {
-      g.auto.adCount += 1;
-      const cap = Date.now() + 60 * 60 * 1000;
-      g.auto.adUntilTs = Math.min(cap, Math.max(Date.now(), g.auto.adUntilTs) + AUTO_AD_MINUTES * 60 * 1000);
+      g.auto.adCount = 1;
+      g.auto.adUntilTs = new Date(new Date().setHours(23, 59, 59, 999)).getTime();
       playSfx("claim");
       showToast(t.autoAdBtn);
       saveNow();
@@ -8160,8 +8283,22 @@ export function App() {
     }, 1000);
   }
 
+  function doBuyAutoStation(kind: "spawn" | "merge") {
+    const unlocked = kind === "spawn" ? autoSpawnUnlocked(g) : autoMergeUnlocked(g);
+    if (!unlocked) return;
+    if (kind === "spawn" ? g.auto.spawnOwned : g.auto.mergeOwned) return;
+    const cost = autoStationCost(g, kind);
+    if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
+    g.coins -= cost;
+    if (kind === "spawn") { g.auto.spawnOwned = true; g.auto.spawnOn = true; }
+    else { g.auto.mergeOwned = true; g.auto.mergeOn = true; }
+    playSfx("fanfare");
+    saveNow();
+    bump();
+  }
+
   function doToggleAuto(kind: "spawn" | "merge") {
-    if (!autoUnlocked(g)) return;
+    if (!(kind === "spawn" ? g.auto.spawnOwned : g.auto.mergeOwned)) return;
     if (kind === "spawn") g.auto.spawnOn = !g.auto.spawnOn;
     else g.auto.mergeOn = !g.auto.mergeOn;
     g.auto.seen = true;
@@ -9254,6 +9391,14 @@ export function App() {
                   )}
                 </button>
               )}
+              <button
+                type="button"
+                aria-label={`${t.stageTitle} ${t.stageLevel(g.stage.level)}`}
+                onClick={() => { playSfx("click"); setPanel("expand"); }}
+                className="chunky flex items-center gap-1 rounded-full bg-[#24365e] px-2.5 py-1 text-[11px] font-black text-[#3ec6a7] ring-1 ring-[#33477a]"
+              >
+                {t.stageLevel(g.stage.level)} {fmt(Math.min(stageGoal(g).have, stageGoal(g).need))}/{fmt(stageGoal(g).need)}
+              </button>
               {g.rush && (
                 <button
                   type="button"
@@ -9427,6 +9572,23 @@ export function App() {
                 );
               })}
               {/* 店面擴建視覺：飲料吧/小菜區/包廂燈籠/服務員 */}
+              {g.auto.spawnOwned && (
+                <g transform="translate(16 50)">
+                  <rect x="-5" y="-6" width="10" height="12" rx="2" fill="#2fae9c" stroke="#1e7d6f" strokeWidth="0.5" />
+                  <rect x="-3.4" y="-4.4" width="6.8" height="4" rx="1" fill="#dff7f1" />
+                  <circle cx="0" cy="2.6" r="1.7" fill="#f0b84a" stroke="#c98a1b" strokeWidth="0.35" />
+                  <path d="M-2.6,5.2 L2.6,5.2" stroke="#dff7f1" strokeWidth="0.7" strokeLinecap="round" />
+                </g>
+              )}
+              {g.auto.mergeOwned && (
+                <g transform="translate(84 50)">
+                  <rect x="-5" y="-6" width="10" height="12" rx="2" fill="#8e6cc8" stroke="#6d4da8" strokeWidth="0.5" />
+                  <circle cx="-1.8" cy="-2.4" r="1.9" fill="#f2ead9" />
+                  <circle cx="1.8" cy="-2.4" r="1.9" fill="#f2ead9" />
+                  <path d="M-1.8,-0.2 L0,1.8 L1.8,-0.2" stroke="#f0b84a" strokeWidth="0.8" fill="none" strokeLinecap="round" />
+                  <circle cx="0" cy="4" r="1.6" fill="#ff7a59" />
+                </g>
+              )}
               {g.expand.level >= 2 && (
                 <g transform="translate(24 78)">
                   <rect x="-9" y="-2.5" width="18" height="5" rx="1.2" fill="#5d3c20" stroke="#8a5a3b" strokeWidth="0.4" />
@@ -10589,6 +10751,18 @@ export function App() {
               <div className="space-y-3 text-sm">
                 <p className="font-bold leading-relaxed text-[#c9d6f2]">{t.expandIntro}</p>
                 <p className="font-black text-[#f0b84a]">{t.expandStage(g.expand.level)}</p>
+                <div className="rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
+                  <p className="font-black text-[#3ec6a7]">{t.stageLevel(g.stage.level)}</p>
+                  <p className="mt-0.5 text-xs font-bold text-[#a3b3d6]">{t.stageIntro}</p>
+                  <p className="mt-1 font-bold">
+                    {stageGoal(g).kind === 1 ? t.stageGoalServe(stageGoal(g).need)
+                      : stageGoal(g).kind === 2 ? t.stageGoalEarn(fmt(stageGoal(g).need))
+                      : stageGoal(g).kind === 3 ? t.stageGoalAddon(stageGoal(g).need)
+                      : stageGoal(g).kind === 4 ? t.stageGoalFive(stageGoal(g).need)
+                      : t.stageGoalMerge(stageGoal(g).need)}
+                    {` ${Math.min(stageGoal(g).have, stageGoal(g).need)}/${stageGoal(g).need} · ${t.stageReward(fmt(stageRewardCoins(g)))}`}
+                  </p>
+                </div>
                 <div className="space-y-1.5">
                   {t.expandNames.map((name, i) => (
                     <p key={i} className={`flex justify-between gap-2 rounded-xl px-3 py-2 font-bold ${g.expand.level > i ? "bg-[#2fae9c]/20 text-[#3ec6a7]" : "bg-[#24365e] text-[#a3b3d6]"}`}>
@@ -10657,24 +10831,35 @@ export function App() {
                   </p>
                 )}
                 {([
-                  ["spawn", t.autoSpawn, g.auto.spawnOn, g.auto.spawnLv, autoSpawnInterval(g)],
-                  ["merge", t.autoMerge, g.auto.mergeOn, g.auto.mergeLv, autoMergeInterval(g)],
-                ] as ["spawn" | "merge", string, boolean, number, number][]).map(([kind, label, on, lv, sec]) => (
+                  ["spawn", t.autoSpawn, g.auto.spawnOn, g.auto.spawnLv, autoSpawnInterval(g), g.auto.spawnOwned, autoSpawnUnlocked(g), AUTO_SPAWN_UNLOCK_SERVED],
+                  ["merge", t.autoMerge, g.auto.mergeOn, g.auto.mergeLv, autoMergeInterval(g), g.auto.mergeOwned, autoMergeUnlocked(g), AUTO_MERGE_UNLOCK_SERVED],
+                ] as ["spawn" | "merge", string, boolean, number, number, boolean, boolean, number][]).map(([kind, label, on, lv, sec, owned, unlocked, need]) => (
                   <div key={kind} className="flex items-center gap-2 rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
                     <div className="min-w-0 flex-1">
                       <p className="font-black">{label}</p>
-                      <p className="text-xs font-bold text-[#a3b3d6]">{t.autoLv(lv, sec.toFixed(1))}</p>
+                      <p className="text-xs font-bold text-[#a3b3d6]">{owned ? t.autoLv(lv, sec.toFixed(1)) : unlocked ? fmt(autoStationCost(g, kind)) : t.autoLocked(Math.max(0, need - g.served))}</p>
                     </div>
+                    {owned ? (
                     <button
                       type="button"
                       aria-label={`${label} ${on ? t.autoOn : t.autoOff}`}
                       aria-pressed={on}
-                      disabled={!autoUnlocked(g)}
                       onClick={() => doToggleAuto(kind)}
-                      className={`chunky shrink-0 rounded-xl px-3.5 py-2 font-black text-white ${on ? "bg-[#2fae9c]" : "bg-[#33477a]"} disabled:opacity-50`}
+                      className={`chunky shrink-0 rounded-xl px-3.5 py-2 font-black text-white ${on ? "bg-[#2fae9c]" : "bg-[#33477a]"}`}
                     >
                       {on ? t.autoOn : t.autoOff}
                     </button>
+                    ) : (
+                    <button
+                      type="button"
+                      aria-label={`${label} ${fmt(autoStationCost(g, kind))}`}
+                      disabled={!unlocked || g.coins < autoStationCost(g, kind)}
+                      onClick={() => doBuyAutoStation(kind)}
+                      className="chunky shrink-0 rounded-xl bg-[#f0b84a] px-3.5 py-2 font-black text-[#3a2a05] disabled:opacity-50"
+                    >
+                      {fmt(autoStationCost(g, kind))}
+                    </button>
+                    )}
                     <button
                       type="button"
                       aria-label={`${label} ${t.autoUpgrade(fmt(autoUpgradeCost(g, lv)))}`}
@@ -10810,6 +10995,9 @@ export function App() {
             {panel === "branch" && (
               <div className="space-y-2">
                 <p className="text-sm font-bold leading-relaxed text-[#a3b3d6]">{t.branchDesc}</p>
+                <p className="rounded-2xl bg-[#24365e] px-3.5 py-2.5 font-black text-[#f0b84a] ring-1 ring-[#33477a]/60">
+                  {`Lv.${shopLevel(g)} · ${t.expandStage(g.expand.level)} · ${repLevelName(repLevel(g))}`}
+                </p>
                 <div className="rounded-2xl bg-[#24365e] px-3 py-2.5 ring-1 ring-[#f0b84a]/50">
                   <p className="font-black text-[#f0b84a]">
                     {t.prestigeStars(g.prestige)} · {t.income(globalMult(g).toFixed(2))}

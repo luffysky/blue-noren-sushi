@@ -10,6 +10,7 @@ import {
   gateFreshImg,
   gateMergeImg,
   gateSpeedImg,
+  gateTeaImg,
 } from "./gateImages";
 import {
   getAudioPrefs,
@@ -21,7 +22,7 @@ import {
 
 /* ============================== 資料定義 ============================== */
 
-type GateType = "coin" | "speed" | "fresh" | "merge";
+type GateType = "coin" | "speed" | "fresh" | "merge" | "tea";
 
 /* ============================== 語言 ============================== */
 
@@ -64,6 +65,9 @@ const TIERS: TierDef[] = [
   { names: { "zh-TW": "甜蝦", "zh-CN": "甜虾", en: "Sweet Shrimp", ja: "甘エビ", ko: "단새우" }, topping: "#ffc2d1", topping2: "#ff8fab", accent: "#ff7d9c", value: 800 },
   { names: { "zh-TW": "海膽", "zh-CN": "海胆", en: "Uni", ja: "うに", ko: "성게알" }, topping: "#f5a623", topping2: "#d9820a", accent: "#2f4f3e", value: 1800 },
   { names: { "zh-TW": "大腹", "zh-CN": "大腹", en: "Otoro", ja: "大トロ", ko: "오도로" }, topping: "#ffd0da", topping2: "#ff9db4", accent: "#ffffff", value: 4200 },
+  { names: { "zh-TW": "干貝", "zh-CN": "干贝", en: "Scallop", ja: "ホタテ", ko: "가리비" }, topping: "#fff4e0", topping2: "#f2d5a0", accent: "#ff8a3c", value: 9800 },
+  { names: { "zh-TW": "鮑魚", "zh-CN": "鲍鱼", en: "Abalone", ja: "アワビ", ko: "전복" }, topping: "#cbb59a", topping2: "#a8895f", accent: "#6e5636", value: 23000 },
+  { names: { "zh-TW": "金箔大腹", "zh-CN": "金箔大腹", en: "Gold Otoro", ja: "金箔大トロ", ko: "금박 오도로" }, topping: "#ffe3ec", topping2: "#ffb4c8", accent: "#f0b84a", value: 56000 },
 ];
 const MAX_TIER = TIERS.length;
 const tierDef = (tier: number): TierDef =>
@@ -132,8 +136,21 @@ const GATE_DEFS: Record<
       ko: (lv) => `${Math.min(75, 20 + 8 * lv)}% 확률로 같은 등급 접시와 합쳐 승급`,
     },
   },
+  tea: {
+    names: { "zh-TW": "茶水站", "zh-CN": "茶水站", en: "Tea House", ja: "お茶処", ko: "찻집" },
+    color: "#7fae4c",
+    light: "#a8cc7a",
+    dark: "#557a2e",
+    desc: {
+      "zh-TW": (lv) => `盤子經過時奉茶，全場等候客人耐心 +${2 + lv} 秒；沒人等候時改收茶資小費`,
+      "zh-CN": (lv) => `盘子经过时奉茶，全场等候客人耐心 +${2 + lv} 秒；没人等候时改收茶资小费`,
+      en: (lv) => `Serves tea as plates pass: every waiting guest gains +${2 + lv}s patience; with nobody waiting it earns a tea tip instead`,
+      ja: (lv) => `皿が通るたびにお茶を出し、待っている客全員の忍耐 +${2 + lv}秒。誰も待っていなければ茶代チップ`,
+      ko: (lv) => `접시가 지날 때마다 차를 대접해 기다리는 손님 전원 인내심 +${2 + lv}초. 기다리는 손님이 없으면 찻값 팁`,
+    },
+  },
 };
-const GATE_TYPES: GateType[] = ["coin", "speed", "fresh", "merge"];
+const GATE_TYPES: GateType[] = ["coin", "speed", "fresh", "merge", "tea"];
 const gateName = (type: GateType) => lt(GATE_DEFS[type].names);
 /* 站點用圖片表示（不用文字/圖示/emoji）：收銀機、急行列車、冷藏櫃、主廚工作台 */
 const GATE_IMAGES: Record<GateType, string> = {
@@ -141,6 +158,7 @@ const GATE_IMAGES: Record<GateType, string> = {
   speed: gateSpeedImg,
   fresh: gateFreshImg,
   merge: gateMergeImg,
+  tea: gateTeaImg,
 };
 const gateDesc = (type: GateType, lv: number) => GATE_DEFS[type].desc[LANG](lv);
 
@@ -185,6 +203,7 @@ const SETS: { names: LText; tiers: number[]; bonus: number }[] = [
   { names: { "zh-TW": "經典三貫", "zh-CN": "经典三贯", en: "Classic Trio", ja: "定番三貫", ko: "클래식 3종" }, tiers: [1, 2, 3], bonus: 0.1 },
   { names: { "zh-TW": "海味三貫", "zh-CN": "海味三贯", en: "Ocean Trio", ja: "海の幸三貫", ko: "바다 3종" }, tiers: [4, 5, 6], bonus: 0.2 },
   { names: { "zh-TW": "極上三貫", "zh-CN": "极上三贯", en: "Supreme Trio", ja: "極上三貫", ko: "최상급 3종" }, tiers: [7, 8, 9], bonus: 0.35 },
+  { names: { "zh-TW": "傳說三貫", "zh-CN": "传说三贯", en: "Legendary Trio", ja: "伝説の三貫", ko: "전설의 3종" }, tiers: [10, 11, 12], bonus: 0.5 },
 ];
 const setName = (idx: number) => lt((SETS[idx] as (typeof SETS)[number]).names);
 
@@ -369,7 +388,7 @@ const STR_ZH_TW = {
   coinLabel: (n: string) => `金幣 ${n}`,
   coinSymbol: "幣",
   combo: (n: number, m: string) => `連擊 x${n}（收益 x${m}）`,
-  collectionBtn: (n: number) => `圖鑑 ${n}/9`,
+  collectionBtn: (n: number) => `圖鑑 ${n}/12`,
   branchBtn: "分店",
   helpBtn: "玩法",
   langBtn: "語言",
@@ -406,9 +425,9 @@ const STR_ZH_TW = {
   mergeNoneAria: "拼盤升級，目前沒有兩貫同級壽司",
   gateTitle: "增設站點",
   gateIcon: "站",
-  gateSub: (n: number) => `${n}/8・四種可選`,
+  gateSub: (n: number) => `${n}/8・五種可選`,
   gateSubRec: (n: number, name: string) => `${n}/8・推${name}`,
-  addGateAria: (rec: string, cost: string) => `${rec}增設站點，花 ${cost} 金幣，可選收銀、急行、冷藏、主廚`,
+  addGateAria: (rec: string, cost: string) => `${rec}增設站點，花 ${cost} 金幣，可選收銀、急行、冷藏、主廚、茶水`,
   upgradeTitle: "強化站點",
   upgradeIcon: "強",
   upgradeSub: (name: string, lv: number) => `${name} Lv.${lv}→${lv + 1}`,
@@ -437,6 +456,14 @@ const STR_ZH_TW = {
   rush: "急行！",
   freshTip: (n: string) => `新鮮小費 +${n}`,
   keepFresh: "保鮮",
+  teaServed: "奉茶・耐心回復",
+  teaTip: (n: string) => `茶資 +${n}`,
+  cheerReady: "打氣！",
+  cheerPopup: "老闆打氣！收益 +50%",
+  cheerAriaReady: "老闆打氣，30 秒全店收益 +50%",
+  cheerAriaActive: (sec: number) => `老闆打氣中，收益 +50% 剩 ${sec} 秒`,
+  cheerAriaWait: (sec: number) => `老闆休息中，${sec} 秒後可以再打氣`,
+  recTeaGate: "客人快等不住了，加一個茶水站奉茶顧耐心",
   mergedTo: (name: string) => `拼成 ${name}！`,
   staleRefund: (n: string) => `不新鮮撤下，回收 +${n}`,
   stale: "不新鮮撤下",
@@ -470,7 +497,7 @@ const STR_ZH_TW = {
   claim: "領取",
   claimAria: "領取離線收益",
   closePanel: "關閉面板",
-  collectionTitle: (n: number) => `壽司圖鑑 ${n}/9`,
+  collectionTitle: (n: number) => `壽司圖鑑 ${n}/12`,
   branchTitle: "分店與輸送帶",
   gateTypeTitle: "選一種站點",
   helpTitle: "玩法",
@@ -490,7 +517,7 @@ const STR_ZH_TW = {
   branchAriaSwitch: (name: string) => `切換到${name}`,
   branchAriaBuy: (name: string, cost: string) => `開${name}，花 ${cost} 金幣`,
   branchAriaLocked: (name: string) => `${name} 尚未解鎖`,
-  gateTypeDesc: "每種站點效果不同，放的位置也有差：急行站放客人前、冷藏站放長路段、主廚站放壽司密集處。",
+  gateTypeDesc: "每種站點效果不同，放的位置也有差：急行站放客人前、冷藏站放長路段、主廚站放壽司密集處、茶水站顧客人耐心。",
   fig8Note: "8 字型中央交會點每圈觸發兩次。",
   chooseGateAria: (rec: string, name: string, cost: string) => `${rec}選擇${name}，花 ${cost} 金幣`,
   centerNote: "（交會點：每圈觸發兩次）",
@@ -508,7 +535,7 @@ const STR_ZH_TW = {
     "客人坐在輸送帶旁，頭上是想吃的壽司。壽司轉到他面前就會被吃掉，賺一大筆；連續滿足客人有連擊加成，等太久客人會走掉、連擊減半。點到帶上沒有的壽司，客人會多等一陣子讓你現做。點客人頭上的餐點泡泡，可以看這貫的合成路徑和還差多少材料。",
     "貓客人給小費，VIP 點高級壽司、付雙倍多，但耐心最短。",
     "畫面上方的「下一步」會依客人點餐和帶上狀況，指出現在最值得按的按鈕（發光的那個）。四個按鈕回本速度接近：出餐補貨、拼盤升級拉高售價、增設站點多觸發點、強化站點效果變強。",
-    "站點有四種：收銀、急行、冷藏、主廚。壽司繞圈會慢慢不新鮮、售價跟著掉，快不新鮮時會先提醒你。前期分店掉得很慢、撤下還退回收費；越後面的分店掉越快，冷藏站和急行站就越重要（壽司夠新鮮時，冷藏站還會帶來小費）。",
+    "站點有五種：收銀、急行、冷藏、主廚、茶水。茶水站奉茶回復等候客人的耐心。點輸送帶中央的老闆可以打氣：30 秒全店收益 +50%，還會招呼客人多等一下，冷卻 2 分鐘。壽司繞圈會慢慢不新鮮、售價跟著掉，快不新鮮時會先提醒你。前期分店掉得很慢、撤下還退回收費；越後面的分店掉越快，冷藏站和急行站就越重要（壽司夠新鮮時，冷藏站還會帶來小費）。",
     "兩貫同級拼成更高級，解鎖圖鑑與套裝加成。存夠錢開分店，輸送帶形狀會變，8 字型的交會點放站點每圈觸發兩次。",
     "離線也會營業，下次打開領收益。進度自動存檔。",
   ],
@@ -677,7 +704,7 @@ const STR_ZH_CN: Strings = {
   coinLabel: (n) => `金币 ${n}`,
   coinSymbol: "币",
   combo: (n, m) => `连击 x${n}（收益 x${m}）`,
-  collectionBtn: (n) => `图鉴 ${n}/9`,
+  collectionBtn: (n) => `图鉴 ${n}/12`,
   langBtn: "语言",
   langDesc: "选择界面语言，进度不受影响。",
   achievementsBtn: (n, total) => `成就 ${n}/${total}`,
@@ -704,8 +731,8 @@ const STR_ZH_CN: Strings = {
   mergeAria: (rec, from, to, cost) => `${rec}拼盘升级，两贯${from}拼成${to}，花 ${cost} 金币`,
   mergeNoneAria: "拼盘升级，目前没有两贯同级寿司",
   gateTitle: "增设站点",
-  gateSub: (n) => `${n}/8・四种可选`,
-  addGateAria: (rec, cost) => `${rec}增设站点，花 ${cost} 金币，可选收银、急行、冷藏、主厨`,
+  gateSub: (n) => `${n}/8・五种可选`,
+  addGateAria: (rec, cost) => `${rec}增设站点，花 ${cost} 金币，可选收银、急行、冷藏、主厨、茶水`,
   upgradeTitle: "强化站点",
   upgradeNone: "尚无站点",
   upgradeAria: (rec, name, lv, cost) => `${rec}强化站点，${name}升到等级 ${lv}，花 ${cost} 金币`,
@@ -730,6 +757,14 @@ const STR_ZH_CN: Strings = {
   rush: "急行！",
   freshTip: (n) => `新鲜小费 +${n}`,
   keepFresh: "保鲜",
+  teaServed: "奉茶・耐心回复",
+  teaTip: (n) => `茶资 +${n}`,
+  cheerReady: "打气！",
+  cheerPopup: "老板打气！收益 +50%",
+  cheerAriaReady: "老板打气，30 秒全店收益 +50%",
+  cheerAriaActive: (sec) => `老板打气中，收益 +50% 剩 ${sec} 秒`,
+  cheerAriaWait: (sec) => `老板休息中，${sec} 秒后可以再打气`,
+  recTeaGate: "客人快等不住了，加一个茶水站奉茶顾耐心",
   mergedTo: (name) => `拼成 ${name}！`,
   staleRefund: (n) => `不新鲜撤下，回收 +${n}`,
   stale: "不新鲜撤下",
@@ -760,7 +795,7 @@ const STR_ZH_CN: Strings = {
   claim: "领取",
   claimAria: "领取离线收益",
   closePanel: "关闭面板",
-  collectionTitle: (n) => `寿司图鉴 ${n}/9`,
+  collectionTitle: (n) => `寿司图鉴 ${n}/12`,
   branchTitle: "分店与输送带",
   gateTypeTitle: "选一种站点",
   achievementsTitle: "成就",
@@ -778,7 +813,7 @@ const STR_ZH_CN: Strings = {
   branchAriaSwitch: (name) => `切换到${name}`,
   branchAriaBuy: (name, cost) => `开${name}，花 ${cost} 金币`,
   branchAriaLocked: (name) => `${name} 尚未解锁`,
-  gateTypeDesc: "每种站点效果不同，放的位置也有差：急行站放客人前、冷藏站放长路段、主厨站放寿司密集处。",
+  gateTypeDesc: "每种站点效果不同，放的位置也有差：急行站放客人前、冷藏站放长路段、主厨站放寿司密集处、茶水站顾客人耐心。",
   fig8Note: "8 字型中央交会点每圈触发两次。",
   chooseGateAria: (rec, name, cost) => `${rec}选择${name}，花 ${cost} 金币`,
   centerNote: "（交会点：每圈触发两次）",
@@ -795,7 +830,7 @@ const STR_ZH_CN: Strings = {
     "客人坐在输送带旁，头上是想吃的寿司。寿司转到他面前就会被吃掉，赚一大笔；连续满足客人有连击加成，等太久客人会走掉、连击减半。点到带上没有的寿司，客人会多等一阵子让你现做。点客人头上的餐点泡泡，可以看这贯的合成路径和还差多少材料。",
     "猫客人给小费，VIP 点高级寿司、付双倍多，但耐心最短。",
     "画面上方的「下一步」会依客人点餐和带上状况，指出现在最值得按的按钮（发光的那个）。四个按钮回本速度接近：出餐补货、拼盘升级拉高售价、增设站点多触发点、强化站点效果变强。",
-    "站点有四种：收银、急行、冷藏、主厨。寿司绕圈会慢慢不新鲜、售价跟着掉，快不新鲜时会先提醒你。前期分店掉得很慢、撤下还退回收费；越后面的分店掉越快，冷藏站和急行站就越重要（寿司够新鲜时，冷藏站还会带来小费）。",
+    "站点有五种：收银、急行、冷藏、主厨、茶水。茶水站奉茶回复等候客人的耐心。点输送带中央的老板可以打气：30 秒全店收益 +50%，还会招呼客人多等一下，冷却 2 分钟。寿司绕圈会慢慢不新鲜、售价跟着掉，快不新鲜时会先提醒你。前期分店掉得很慢、撤下还退回收费；越后面的分店掉越快，冷藏站和急行站就越重要（寿司够新鲜时，冷藏站还会带来小费）。",
     "两贯同级拼成更高级，解锁图鉴与套装加成。存够钱开分店，输送带形状会变，8 字型的交会点放站点每圈触发两次。",
     "离线也会营业，下次打开领收益。进度自动存档。",
   ],
@@ -960,7 +995,7 @@ const STR_EN: Strings = {
   coinLabel: (n) => `${n} coins`,
   coinSymbol: "$",
   combo: (n, m) => `Combo x${n} (earnings x${m})`,
-  collectionBtn: (n) => `Dex ${n}/9`,
+  collectionBtn: (n) => `Dex ${n}/12`,
   branchBtn: "Shops",
   helpBtn: "How to play",
   langBtn: "Language",
@@ -995,9 +1030,9 @@ const STR_EN: Strings = {
   mergeNoneAria: "Merge up, no same-tier pair right now",
   gateTitle: "Add station",
   gateIcon: "✦",
-  gateSub: (n) => `${n}/8 · 4 types`,
+  gateSub: (n) => `${n}/8 · 5 types`,
   gateSubRec: (n, name) => `${n}/8 · try ${name}`,
-  addGateAria: (rec, cost) => `${rec}Add a station for ${cost} coins: Cashier, Express, Chiller or Chef`,
+  addGateAria: (rec, cost) => `${rec}Add a station for ${cost} coins: Cashier, Express, Chiller, Chef or Tea House`,
   upgradeTitle: "Upgrade",
   upgradeIcon: "⬆",
   upgradeSub: (name, lv) => `${name} Lv.${lv}→${lv + 1}`,
@@ -1025,6 +1060,14 @@ const STR_EN: Strings = {
   rush: "Express!",
   freshTip: (n) => `Fresh tip +${n}`,
   keepFresh: "Chilled",
+  teaServed: "Tea served · patience restored",
+  teaTip: (n) => `Tea tip +${n}`,
+  cheerReady: "Cheer!",
+  cheerPopup: "Boss cheer! Income +50%",
+  cheerAriaReady: "Boss cheer: +50% income for 30 seconds",
+  cheerAriaActive: (sec) => `Boss cheering, +50% income for ${sec} more seconds`,
+  cheerAriaWait: (sec) => `Boss is resting, cheer again in ${sec} seconds`,
+  recTeaGate: "Guests are running out of patience — add a Tea House",
   mergedTo: (name) => `Merged into ${name}!`,
   staleRefund: (n) => `Stale, removed, recycled +${n}`,
   stale: "Stale, removed",
@@ -1058,7 +1101,7 @@ const STR_EN: Strings = {
   claim: "Claim",
   claimAria: "Claim offline earnings",
   closePanel: "Close panel",
-  collectionTitle: (n) => `Sushi Dex ${n}/9`,
+  collectionTitle: (n) => `Sushi Dex ${n}/12`,
   branchTitle: "Shops & Belts",
   gateTypeTitle: "Choose a station",
   helpTitle: "How to play",
@@ -1078,7 +1121,7 @@ const STR_EN: Strings = {
   branchAriaSwitch: (name) => `Switch to ${name}`,
   branchAriaBuy: (name, cost) => `Open ${name} for ${cost} coins`,
   branchAriaLocked: (name) => `${name}, not unlocked yet`,
-  gateTypeDesc: "Each station works differently, and placement matters: Express before guests, Chiller on long stretches, Chef where plates cluster.",
+  gateTypeDesc: "Each station works differently, and placement matters: Express before guests, Chiller on long stretches, Chef where plates cluster, Tea House to keep guests patient.",
   fig8Note: "The figure-8 center crossing triggers twice per lap.",
   chooseGateAria: (rec, name, cost) => `${rec}Choose ${name} for ${cost} coins`,
   centerNote: " (crossing: triggers twice per lap)",
@@ -1095,7 +1138,7 @@ const STR_EN: Strings = {
     "Guests sit by the belt with the sushi they want overhead. When it reaches them they eat it and pay a lot; serving guests in a row builds a combo, but making one wait too long halves it. Guests ordering something not on the belt wait longer so you can make it. Tap the dish bubble over a guest's head to see its merge path and how much material is still missing.",
     "Cat guests tip, and VIPs order premium sushi and pay over double — but they are the least patient.",
     "The Next hint at the top reads guest orders and the belt to point at the best button (the glowing one). All four pay back at a similar pace: Serve restocks, Merge raises prices, Add station adds triggers, Upgrade strengthens effects.",
-    "There are four stations: Cashier, Express, Chiller and Chef. Plates slowly go stale as they loop and their price drops; you get a warning first. Early shops decay slowly and stale plates refund a little; later shops decay faster, making Chiller and Express matter more (a Chiller also earns tips from already-fresh plates).",
+    "There are five stations: Cashier, Express, Chiller, Chef and Tea House. The Tea House restores waiting guests' patience. Tap the boss in the middle of the belt to cheer: +50% income for 30 seconds and guests wait a little longer, on a 2-minute cooldown. Plates slowly go stale as they loop and their price drops; you get a warning first. Early shops decay slowly and stale plates refund a little; later shops decay faster, making Chiller and Express matter more (a Chiller also earns tips from already-fresh plates).",
     "Merge two same-tier plates into the next tier to unlock the dex and set bonuses. Save up to open shops with new belt shapes; a station on the figure-8 crossing triggers twice per lap.",
     "The shop earns while you're away — claim it when you return. Progress saves automatically.",
   ],
@@ -1261,7 +1304,7 @@ const STR_JA: Strings = {
   coinLabel: (n) => `コイン ${n}`,
   coinSymbol: "円",
   combo: (n, m) => `コンボ x${n}（収益 x${m}）`,
-  collectionBtn: (n) => `図鑑 ${n}/9`,
+  collectionBtn: (n) => `図鑑 ${n}/12`,
   branchBtn: "店舗",
   helpBtn: "遊び方",
   langBtn: "言語",
@@ -1296,9 +1339,9 @@ const STR_JA: Strings = {
   mergeNoneAria: "合体昇級、同じ級の組がありません",
   gateTitle: "駅を追加",
   gateIcon: "駅",
-  gateSub: (n) => `${n}/8・4種類`,
+  gateSub: (n) => `${n}/8・5種類`,
   gateSubRec: (n, name) => `${n}/8・${name}推し`,
-  addGateAria: (rec, cost) => `${rec}駅を追加、${cost} コイン、レジ・急行・冷蔵・職人から選択`,
+  addGateAria: (rec, cost) => `${rec}駅を追加、${cost} コイン、レジ・急行・冷蔵・職人・お茶処から選択`,
   upgradeTitle: "駅を強化",
   upgradeIcon: "強",
   upgradeSub: (name, lv) => `${name} Lv.${lv}→${lv + 1}`,
@@ -1326,6 +1369,14 @@ const STR_JA: Strings = {
   rush: "急行！",
   freshTip: (n) => `鮮度チップ +${n}`,
   keepFresh: "保冷",
+  teaServed: "お茶出し・忍耐回復",
+  teaTip: (n) => `茶代 +${n}`,
+  cheerReady: "応援！",
+  cheerPopup: "店主の応援！収益 +50%",
+  cheerAriaReady: "店主の応援、30秒間収益 +50%",
+  cheerAriaActive: (sec) => `応援中、収益 +50% 残り${sec}秒`,
+  cheerAriaWait: (sec) => `店主は休憩中、あと${sec}秒で応援できます`,
+  recTeaGate: "客の忍耐が限界です。お茶処を追加しましょう",
   mergedTo: (name) => `${name}に合体！`,
   staleRefund: (n) => `鮮度切れで撤去、回収 +${n}`,
   stale: "鮮度切れで撤去",
@@ -1359,7 +1410,7 @@ const STR_JA: Strings = {
   claim: "受け取る",
   claimAria: "オフライン収益を受け取る",
   closePanel: "パネルを閉じる",
-  collectionTitle: (n) => `寿司図鑑 ${n}/9`,
+  collectionTitle: (n) => `寿司図鑑 ${n}/12`,
   branchTitle: "店舗とベルト",
   gateTypeTitle: "駅の種類を選択",
   helpTitle: "遊び方",
@@ -1379,7 +1430,7 @@ const STR_JA: Strings = {
   branchAriaSwitch: (name) => `${name}に切り替え`,
   branchAriaBuy: (name, cost) => `${name}を開店、${cost} コイン`,
   branchAriaLocked: (name) => `${name} 未解放`,
-  gateTypeDesc: "駅ごとに効果が違い、置き場所も大事：急行は客の前、冷蔵は長い区間、職人は皿が集まる場所。",
+  gateTypeDesc: "駅ごとに効果が違い、置き場所も大事：急行は客の前、冷蔵は長い区間、職人は皿が集まる場所、お茶処は客の忍耐を守ります。",
   fig8Note: "8の字の中央交差点は1周で2回発動します。",
   chooseGateAria: (rec, name, cost) => `${rec}${name}を選択、${cost} コイン`,
   centerNote: "（交差点：1周で2回発動）",
@@ -1396,7 +1447,7 @@ const STR_JA: Strings = {
     "客はベルトのそばに座り、頭上に食べたい寿司が出ます。目の前に来ると食べて大金を払います。連続で満足させるとコンボボーナス、待ちすぎると客が帰ってコンボ半減。ベルトにない寿司を注文した客は、作る時間を待ってくれます。客の頭上の注文バブルをタップすると、合体ルートと不足材料が見られます。",
     "猫の客はチップをくれ、VIPは高級寿司を注文して2倍以上払いますが、我慢は一番短いです。",
     "上部の「次の一手」は注文とベルトの状況から、今一番押すべきボタン（光っているもの）を指します。4つのボタンは回収速度が近く、提供は補充、合体は売値アップ、駅追加は発動点増加、強化は効果アップです。",
-    "駅はレジ・急行・冷蔵・職人の4種類。寿司は回るほど鮮度が落ちて売値も下がり、落ちる前に警告が出ます。序盤の店舗はゆっくりで撤去返金もありますが、後の店舗ほど速く落ちるので冷蔵と急行が重要になります（鮮度が高い皿では冷蔵駅がチップも生みます）。",
+    "駅はレジ・急行・冷蔵・職人・お茶処の5種類。お茶処は待っている客の忍耐を回復します。ベルト中央の店主をタップすると応援：30秒間収益 +50%、客も少し長く待ってくれます（クールダウン2分）。寿司は回るほど鮮度が落ちて売値も下がり、落ちる前に警告が出ます。序盤の店舗はゆっくりで撤去返金もありますが、後の店舗ほど速く落ちるので冷蔵と急行が重要になります（鮮度が高い皿では冷蔵駅がチップも生みます）。",
     "同じ級2貫を合体して上位級にし、図鑑とセットボーナスを解放。貯金して新店舗を開くとベルトの形が変わり、8の字の交差点の駅は1周で2回発動します。",
     "オフラインでも営業します。次に開いたときに収益を受け取ってください。進行は自動保存されます。",
   ],
@@ -1562,7 +1613,7 @@ const STR_KO: Strings = {
   coinLabel: (n) => `코인 ${n}`,
   coinSymbol: "원",
   combo: (n, m) => `콤보 x${n} (수익 x${m})`,
-  collectionBtn: (n) => `도감 ${n}/9`,
+  collectionBtn: (n) => `도감 ${n}/12`,
   branchBtn: "지점",
   helpBtn: "놀이법",
   langBtn: "언어",
@@ -1597,9 +1648,9 @@ const STR_KO: Strings = {
   mergeNoneAria: "합쳐 승급, 같은 등급 쌍이 없습니다",
   gateTitle: "스테이션 추가",
   gateIcon: "역",
-  gateSub: (n) => `${n}/8 · 4종류`,
+  gateSub: (n) => `${n}/8 · 5종류`,
   gateSubRec: (n, name) => `${n}/8 · ${name} 추천`,
-  addGateAria: (rec, cost) => `${rec}스테이션 추가, ${cost}코인, 계산대·급행·냉장·셰프 중 선택`,
+  addGateAria: (rec, cost) => `${rec}스테이션 추가, ${cost}코인, 계산대·급행·냉장·셰프·찻집 중 선택`,
   upgradeTitle: "스테이션 강화",
   upgradeIcon: "강",
   upgradeSub: (name, lv) => `${name} Lv.${lv}→${lv + 1}`,
@@ -1627,6 +1678,14 @@ const STR_KO: Strings = {
   rush: "급행!",
   freshTip: (n) => `신선 팁 +${n}`,
   keepFresh: "냉장 보관",
+  teaServed: "차 대접・인내심 회복",
+  teaTip: (n) => `찻값 +${n}`,
+  cheerReady: "응원!",
+  cheerPopup: "사장님 응원! 수익 +50%",
+  cheerAriaReady: "사장님 응원, 30초간 수익 +50%",
+  cheerAriaActive: (sec) => `응원 중, 수익 +50% ${sec}초 남음`,
+  cheerAriaWait: (sec) => `사장님 휴식 중, ${sec}초 후 다시 응원 가능`,
+  recTeaGate: "손님 인내심이 한계입니다. 찻집을 추가하세요",
   mergedTo: (name) => `${name}(으)로 합체!`,
   staleRefund: (n) => `신선도 만료로 회수, +${n}`,
   stale: "신선도 만료로 회수",
@@ -1660,7 +1719,7 @@ const STR_KO: Strings = {
   claim: "받기",
   claimAria: "오프라인 수익 받기",
   closePanel: "패널 닫기",
-  collectionTitle: (n) => `초밥 도감 ${n}/9`,
+  collectionTitle: (n) => `초밥 도감 ${n}/12`,
   branchTitle: "지점과 벨트",
   gateTypeTitle: "스테이션 종류 선택",
   helpTitle: "놀이법",
@@ -1680,7 +1739,7 @@ const STR_KO: Strings = {
   branchAriaSwitch: (name) => `${name}(으)로 전환`,
   branchAriaBuy: (name, cost) => `${name} 열기, ${cost}코인`,
   branchAriaLocked: (name) => `${name} 아직 잠김`,
-  gateTypeDesc: "스테이션마다 효과가 다르고 위치도 중요합니다: 급행은 손님 앞, 냉장은 긴 구간, 셰프는 접시가 모이는 곳.",
+  gateTypeDesc: "스테이션마다 효과가 다르고 위치도 중요합니다: 급행은 손님 앞, 냉장은 긴 구간, 셰프는 접시가 모이는 곳, 찻집은 손님 인내심을 지켜줍니다.",
   fig8Note: "8자형 중앙 교차점은 한 바퀴에 두 번 발동합니다.",
   chooseGateAria: (rec, name, cost) => `${rec}${name} 선택, ${cost}코인`,
   centerNote: " (교차점: 한 바퀴에 두 번 발동)",
@@ -1697,7 +1756,7 @@ const STR_KO: Strings = {
     "손님은 벨트 옆에 앉고 머리 위에 먹고 싶은 초밥이 뜹니다. 앞까지 오면 먹고 큰돈을 냅니다. 연속으로 만족시키면 콤보 보너스, 너무 오래 기다리게 하면 손님이 떠나고 콤보가 절반이 됩니다. 벨트에 없는 초밥을 주문한 손님은 만들 시간을 기다려 줍니다. 손님 머리 위 주문 버블을 누르면 합체 경로와 부족한 재료를 볼 수 있습니다.",
     "고양이 손님은 팁을 주고, VIP는 고급 초밥을 주문해 두 배 넘게 내지만 인내심이 가장 짧습니다.",
     "위쪽 '다음 수'는 주문과 벨트 상황을 보고 지금 가장 누를 가치가 있는 버튼(빛나는 버튼)을 가리킵니다. 네 버튼의 회수 속도는 비슷합니다: 서빙은 보충, 합체는 가격 상승, 스테이션 추가는 발동 지점 증가, 강화는 효과 상승입니다.",
-    "스테이션은 계산대·급행·냉장·셰프 네 종류입니다. 초밥은 돌수록 신선도가 떨어져 가격도 내려가며, 떨어지기 전에 경고가 뜹니다. 초반 지점은 느리고 회수 환불도 있지만, 뒤 지점일수록 빨리 떨어져 냉장과 급행이 중요해집니다 (이미 신선한 접시에서는 냉장이 팁도 만듭니다).",
+    "스테이션은 계산대·급행·냉장·셰프·찻집 다섯 종류입니다. 찻집은 기다리는 손님의 인내심을 회복시켜 줍니다. 벨트 중앙의 사장님을 누르면 응원: 30초간 수익 +50%, 손님도 조금 더 기다려 줍니다 (쿨다운 2분). 초밥은 돌수록 신선도가 떨어져 가격도 내려가며, 떨어지기 전에 경고가 뜹니다. 초반 지점은 느리고 회수 환불도 있지만, 뒤 지점일수록 빨리 떨어져 냉장과 급행이 중요해집니다 (이미 신선한 접시에서는 냉장이 팁도 만듭니다).",
     "같은 등급 2개를 합쳐 상위 등급으로 만들고 도감과 세트 보너스를 해금하세요. 돈을 모아 지점을 열면 벨트 모양이 바뀌고, 8자형 교차점 스테이션은 한 바퀴에 두 번 발동합니다.",
     "오프라인에서도 영업합니다. 다음에 열 때 수익을 받으세요. 진행 상황은 자동 저장됩니다.",
   ],
@@ -2186,6 +2245,9 @@ interface Game {
   monthClaimedDate: string;
   adFree: boolean;
   adCooldownUntilTs: number;
+  cheerUntil: number; // 老闆打氣到期（遊戲時間），期間收益 +50%
+  cheerReadyAt: number; // 下次可以打氣的遊戲時間
+  cheers: number; // 累計打氣次數（成就用）
   wipedNotice: boolean; // 載入時舊存檔已被全部清掉（不存檔，通知用）
 }
 
@@ -2231,6 +2293,9 @@ function freshGame(): Game {
     monthClaimedDate: "",
     adFree: false,
     adCooldownUntilTs: 0,
+    cheerUntil: 0,
+    cheerReadyAt: 0,
+    cheers: 0,
     wipedNotice: false,
   };
   for (let i = 0; i < 4; i++) {
@@ -2279,7 +2344,7 @@ const ACHIEVEMENTS: Achievement[] = [
   {
     id: "dex-9", reward: 30000,
     names: { "zh-TW": "全圖鑑制霸", "zh-CN": "全图鉴制霸", en: "Complete Dex", ja: "図鑑コンプリート", ko: "도감 완성" },
-    descs: { "zh-TW": "圖鑑解鎖全部 9 種壽司", "zh-CN": "图鉴解锁全部 9 种寿司", en: "Unlock all 9 dex entries", ja: "図鑑を全9種解放", ko: "도감 9종 모두 해금" },
+    descs: { "zh-TW": "圖鑑解鎖 9 種壽司", "zh-CN": "图鉴解锁 9 种寿司", en: "Unlock 9 dex entries", ja: "図鑑を9種解放", ko: "도감 9종 해금" },
     progress: (g) => [TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length, 9],
   },
   {
@@ -2317,6 +2382,24 @@ const ACHIEVEMENTS: Achievement[] = [
     names: { "zh-TW": "評論家認證", "zh-CN": "评论家认证", en: "Critic Approved", ja: "評論家のお墨付き", ko: "평론가 인증" },
     descs: { "zh-TW": "招待美食評論家 1 次", "zh-CN": "招待美食评论家 1 次", en: "Serve the food critic once", ja: "美食評論家を1回接客", ko: "미식 평론가 1회 접대" },
     progress: (g) => [Math.min(g.guests["critic"] ?? 0, 1), 1],
+  },
+  {
+    id: "dex-12", reward: 150000,
+    names: { "zh-TW": "傳說制霸", "zh-CN": "传说制霸", en: "Legend Complete", ja: "伝説コンプリート", ko: "전설 완성" },
+    descs: { "zh-TW": "圖鑑解鎖全部 12 種壽司", "zh-CN": "图鉴解锁全部 12 种寿司", en: "Unlock all 12 dex entries", ja: "図鑑を全12種解放", ko: "도감 12종 모두 해금" },
+    progress: (g) => [TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length, 12],
+  },
+  {
+    id: "tea-1", reward: 6000,
+    names: { "zh-TW": "奉茶待客", "zh-CN": "奉茶待客", en: "Tea for Guests", ja: "お茶でおもてなし", ko: "차 대접" },
+    descs: { "zh-TW": "設置 1 個茶水站", "zh-CN": "设置 1 个茶水站", en: "Place a Tea House station", ja: "お茶処を1つ設置", ko: "찻집 스테이션 1개 설치" },
+    progress: (g) => [Math.min(g.gates.filter((gt) => gt.type === "tea").length, 1), 1],
+  },
+  {
+    id: "cheer-10", reward: 8000,
+    names: { "zh-TW": "熱血老闆", "zh-CN": "热血老板", en: "Passionate Boss", ja: "熱血店主", ko: "열혈 사장님" },
+    descs: { "zh-TW": "點老闆打氣 10 次", "zh-CN": "点老板打气 10 次", en: "Cheer with the boss 10 times", ja: "店主の応援を10回", ko: "사장님 응원 10회" },
+    progress: (g) => [Math.min(g.cheers, 10), 10],
   },
   {
     id: "decor-3", reward: 10000,
@@ -2361,6 +2444,7 @@ interface SaveData {
   monthClaimedDate?: string;
   adFree?: boolean;
   adCooldownUntilTs?: number;
+  cheers?: number;
   saveVersion?: number;
 }
 
@@ -2398,6 +2482,7 @@ function serialize(g: Game): string {
     monthClaimedDate: g.monthClaimedDate,
     adFree: g.adFree,
     adCooldownUntilTs: g.adCooldownUntilTs,
+    cheers: g.cheers,
     saveVersion: SAVE_VERSION,
   };
   return JSON.stringify(data);
@@ -2499,6 +2584,7 @@ function deserialize(raw: string): Game | null {
     g.monthClaimedDate = typeof d.monthClaimedDate === "string" ? d.monthClaimedDate : "";
     g.adFree = d.adFree === true;
     g.adCooldownUntilTs = Math.max(0, d.adCooldownUntilTs ?? 0);
+    g.cheers = Math.max(0, Math.floor(d.cheers ?? 0));
     PLATE_SKIN = g.cosmeticsEquipped.plate ?? "";
     CAT_SKIN = g.cosmeticsEquipped.cat ?? "";
     SUSHI_SKIN = g.cosmeticsEquipped.sushi ?? "";
@@ -2683,9 +2769,11 @@ function globalMult(g: Game): number {
   for (const set of SETS) {
     if (set.tiers.every((t) => (g.collection[t] ?? 0) > 0)) bonus += set.bonus;
   }
-  if (TIERS.every((_, i) => (g.collection[i + 1] ?? 0) > 0)) bonus += 0.5;
+  // 全圖鑑加成維持在解鎖 9 種（圖鑑擴到 12 種後不沒收舊加成，10-12 走傳說三貫）
+  if (TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length >= 9) bonus += 0.5;
   const boost = Date.now() < g.boostUntilTs ? 2 : 1;
-  return Math.pow(1.6, g.prestige) * (1 + bonus) * boost;
+  const cheer = g.time < g.cheerUntil ? 1.5 : 1;
+  return Math.pow(1.6, g.prestige) * (1 + bonus) * boost * cheer;
 }
 /* 新鮮度：前期是提醒、後期才是壓力。
    本店繞一圈只掉 6 點、售價最低還保有 72%，先讓玩家感受到冷藏站的價值；
@@ -2726,6 +2814,8 @@ function prestigeReset(g: Game, targetBranch: number, cost: number): number {
   g.earnWindow = 0;
   g.rush = null;
   g.rushTimer = 75;
+  g.cheerUntil = 0;
+  g.cheerReadyAt = 0;
   g.branch = targetBranch;
   g.maxBranch = Math.max(g.maxBranch, targetBranch);
   g.prestige += 1;
@@ -2811,6 +2901,17 @@ function recommend(g: Game): Rec {
     };
   }
 
+  // 5.5 客人快等不住了又沒有茶水站：奉茶顧耐心
+  const impatient = waiting.some((c) => c.patience / c.maxPatience < 0.35);
+  if (
+    impatient &&
+    !g.gates.some((gt) => gt.type === "tea") &&
+    g.gates.length < 8 &&
+    g.coins >= gtCost
+  ) {
+    return { action: "gate", gateType: "tea", text: S().recTeaGate };
+  }
+
   // 6. 帶上太擠或同級太多：合成騰空間、拉高單價
   const dupCount = pair ? g.sushi.filter((s) => s.tier === pair.tier).length : 0;
   if (pair && (g.sushi.length >= 11 || dupCount >= 5)) {
@@ -2848,7 +2949,9 @@ function recommend(g: Game): Rec {
       ? "merge"
       : !g.gates.some((gt) => gt.type === "fresh")
         ? "fresh"
-        : "coin";
+        : !g.gates.some((gt) => gt.type === "tea")
+          ? "tea"
+          : "coin";
     return {
       action: "gate",
       gateType: suggest,
@@ -2879,11 +2982,13 @@ function recommend(g: Game): Rec {
    跟側面卡通壽司的常見畫法不同。 */
 const PLATE_COLORS = [
   "#e8e2d4", "#b9c8a8", "#7fb3d5", "#5b7fb8", "#8e6cc8",
-  "#e08a3c", "#d96a8a", "#3f7d6b", "#c9a227",
+  "#e08a3c", "#d96a8a", "#3f7d6b", "#c9a227", "#f2e3c9",
+  "#7a8b6f", "#2b2b3a",
 ];
 const PLATE_DARK = [
   "#c9bfa6", "#93a97e", "#5d93ba", "#40619a", "#6d4da8",
-  "#bd6a24", "#b44a6c", "#2c5f4f", "#9c7c14",
+  "#bd6a24", "#b44a6c", "#2c5f4f", "#9c7c14", "#d9bd8f",
+  "#5a6b50", "#17171f",
 ];
 
 /* 擬人臉：眼睛三種輪替（彎彎笑眼 / 圓眼 / 眨眼），嘴巴與腮紅隨等級變化 */
@@ -3000,7 +3105,7 @@ function SushiShape({
             <g clipPath={`url(#${clipId})`}>
               <rect x="-3.35" y="-1.8" width="6.7" height="3.3" fill={def.topping} />
               <rect x="-3.35" y="0.45" width="6.7" height="1.05" fill={def.topping2} opacity="0.6" />
-              {(tier === 3 || tier === 4 || tier === 9) &&
+              {(tier === 3 || tier === 4 || tier === 9 || tier === 12) &&
                 [-2.5, -0.85, 0.85, 2.5].map((x) => (
                   <path key={x} d={`M${x},-1.9 Q${x + 0.95},-0.15 ${x},1.6`} stroke={def.accent} strokeWidth="0.62" fill="none" strokeLinecap="round" opacity="0.85" />
                 ))}
@@ -3028,6 +3133,32 @@ function SushiShape({
             )}
             {tier === 7 && (
               <path d="M2.75,-1.55 Q4.75,-2.85 4.7,-0.55 Q3.6,-0.7 2.95,0.15 Z" fill={def.accent} stroke={def.topping2} strokeWidth="0.25" />
+            )}
+            {tier === 10 && (
+              <g>
+                {/* 干貝：圓潤貝柱 + 橘色貝唇 */}
+                <ellipse cx="0" cy="-0.15" rx="2.15" ry="1.45" fill="#fffaf0" stroke={def.topping2} strokeWidth="0.3" />
+                <path d="M-2.15,-0.15 Q-2.9,0.9 -1.2,1.25 Q-2.2,0.35 -1.7,-0.75 Z" fill={def.accent} />
+                <ellipse cx="-0.7" cy="-0.75" rx="0.85" ry="0.32" fill="rgba(255,255,255,0.9)" transform="rotate(-16 -0.7 -0.75)" />
+              </g>
+            )}
+            {tier === 11 && (
+              <g fill="none" stroke={def.accent} strokeWidth="0.42" strokeLinecap="round" opacity="0.85">
+                {/* 鮑魚：殼紋弧線 */}
+                <path d="M-2.9,0.9 Q-1.6,-1.5 0.2,-1.55" />
+                <path d="M-1.9,1.25 Q-0.9,-0.9 1.1,-1.15" />
+                <path d="M-0.8,1.45 Q0.1,-0.35 2.1,-0.7" />
+                <path d="M0.4,1.5 Q1.1,0.25 2.9,-0.15" />
+              </g>
+            )}
+            {tier === 12 && (
+              <g fill="#f6c453" stroke="#c98a1b" strokeWidth="0.16">
+                {/* 金箔大腹：金箔碎片 */}
+                <path d="M-2.7,-1.35 l0.85,0.3 -0.35,0.7 -0.8,-0.25 Z" />
+                <path d="M1.55,-1.5 l0.9,0.35 -0.4,0.75 -0.85,-0.3 Z" />
+                <path d="M-0.35,0.95 l0.8,0.28 -0.32,0.66 -0.75,-0.22 Z" />
+                <path d="M2.45,0.55 l0.7,0.25 -0.28,0.58 -0.66,-0.2 Z" />
+              </g>
             )}
           </g>
         )}
@@ -3677,6 +3808,26 @@ function tickGame(g: Game, dt: number) {
             playSfx("merge");
             unlockTier(g, s.tier, pos.x, pos.y);
             addPopup(g, gatePos.x, gatePos.y - 5, S().mergedTo(tierName(s.tier)), "#ff7a59", true);
+          }
+        }
+      } else if (gate.type === "tea") {
+        // 茶水站：奉茶回復全場等候客人的耐心，有冷卻避免每盤都觸發洗版
+        if (g.time >= gate.cooldownUntil) {
+          gate.cooldownUntil = g.time + 7;
+          let helped = false;
+          for (const c of g.customers) {
+            if (c.state === "waiting" && c.patience < c.maxPatience) {
+              c.patience = Math.min(c.maxPatience, c.patience + 2 + gate.level);
+              helped = true;
+            }
+          }
+          playSfx("tea");
+          if (helped) {
+            addPopup(g, gatePos.x, gatePos.y - 4, S().teaServed, "#7fae4c");
+          } else {
+            const tip = tierDef(s.tier).value * 0.18 * mult;
+            earn(g, tip);
+            addPopup(g, gatePos.x, gatePos.y - 4, S().teaTip(fmt(tip)), "#7fae4c");
           }
         }
       }
@@ -4380,6 +4531,23 @@ export function App() {
     bump();
   }
 
+  function doCheer() {
+    if (g.time < g.cheerUntil || g.time < g.cheerReadyAt) return;
+    g.cheerUntil = g.time + 30;
+    g.cheerReadyAt = g.time + 120;
+    g.cheers += 1;
+    // 老闆招呼客人：等候客人多等一下，連擊也先穩住
+    for (const c of g.customers) {
+      if (c.state === "waiting") {
+        c.patience = Math.min(c.maxPatience, c.patience + 6);
+      }
+    }
+    if (g.combo > 0) g.comboTimer = Math.max(g.comboTimer, 10);
+    playSfx("cheer");
+    addPopup(g, 50, 41, S().cheerPopup, "#f0b84a", true);
+    bump();
+  }
+
   function doAddSushi() {
     if (g.sushi.length >= MAX_SUSHI) return errToast(S().beltFull);
     if (g.coins < aCost) return errToast(S().notEnough(fmt(aCost)));
@@ -4995,6 +5163,49 @@ export function App() {
                 );
               })}
             </svg>
+
+            {/* 老闆打氣：點中央老闆，30 秒收益 +50%（冷卻 2 分鐘） */}
+            {(() => {
+              const cheerActive = g.time < g.cheerUntil;
+              const cheerReady = !cheerActive && g.time >= g.cheerReadyAt;
+              const cheerSec = Math.ceil(
+                cheerActive ? g.cheerUntil - g.time : g.cheerReadyAt - g.time,
+              );
+              return (
+                <button
+                  type="button"
+                  aria-label={
+                    cheerActive
+                      ? t.cheerAriaActive(cheerSec)
+                      : cheerReady
+                        ? t.cheerAriaReady
+                        : t.cheerAriaWait(cheerSec)
+                  }
+                  onClick={doCheer}
+                  style={{
+                    left: "50%",
+                    top: branch.shape === "fig8" ? "50%" : "50.5%",
+                  }}
+                  className="absolute z-[5] h-[17%] w-[16%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                >
+                  <span
+                    className={`absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-black leading-tight ${
+                      cheerReady
+                        ? "wiggle bg-[#e4572e] text-white shadow-[0_2px_0_rgba(5,9,20,0.55)] ring-1 ring-[#f0b84a]"
+                        : cheerActive
+                          ? "bg-[#2fae9c] text-white ring-1 ring-[#0d1526]/50"
+                          : "bg-[#0d1526]/70 text-[#a3b3d6] ring-1 ring-[#33477a]"
+                    }`}
+                  >
+                    {cheerReady
+                      ? t.cheerReady
+                      : cheerActive
+                        ? `+50% ${cheerSec}s`
+                        : `${cheerSec}s`}
+                  </span>
+                </button>
+              );
+            })()}
 
             {/* 站點與空位（可點）：都在軌道內圈，不擋壽司 */}
             {slots.map((slot, idx) => {
@@ -5638,8 +5849,8 @@ export function App() {
                   })}
                   <p className="flex justify-between gap-2 rounded-xl bg-[#24365e] px-3 py-2 text-sm font-bold">
                     <span>{t.fullCollection}</span>
-                    <span className={`shrink-0 ${collectedCount === 9 ? "text-[#3ec6a7]" : "text-[#a3b3d6]"}`}>
-                      {t.setBonus(50, collectedCount === 9)}
+                    <span className={`shrink-0 ${collectedCount >= 9 ? "text-[#3ec6a7]" : "text-[#a3b3d6]"}`}>
+                      {t.setBonus(50, collectedCount >= 9)}
                     </span>
                   </p>
                 </div>

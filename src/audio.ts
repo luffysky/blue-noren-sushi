@@ -18,7 +18,9 @@ export type SfxName =
   | "speed"
   | "fresh"
   | "leave"
-  | "rush";
+  | "rush"
+  | "tea"
+  | "cheer";
 
 export interface AudioPrefs {
   music: boolean;
@@ -262,6 +264,7 @@ const THROTTLE_MS: Partial<Record<SfxName, number>> = {
   speed: 350,
   fresh: 350,
   leave: 400,
+  tea: 700,
   click: 60,
   pop: 70,
 };
@@ -346,6 +349,20 @@ export function playSfx(name: SfxName, intensity = 0) {
     case "leave": // 客人等太久離開
       tone(392, 0.22, { type: "triangle", gain: 0.05, at: t, slideTo: 330 });
       tone(330, 0.3, { type: "triangle", gain: 0.045, at: t + 0.16, slideTo: 262 });
+      break;
+    case "tea": // 茶水站奉茶：倒茶水聲 + 茶杯輕碰
+      noise(0.35, { gain: 0.03, at: t, from: 1400, to: 700, q: 1.2 });
+      tone(1975 * jitter, 0.22, { type: "triangle", gain: 0.035, at: t + 0.18 });
+      tone(2637 * jitter, 0.3, { type: "triangle", gain: 0.025, at: t + 0.3 });
+      break;
+    case "cheer": // 老闆打氣：太鼓兩下 + 上揚吆喝琶音
+      tone(150, 0.22, { gain: 0.16, at: t, slideTo: 82 });
+      noise(0.08, { gain: 0.05, at: t, from: 700, to: 240, q: 0.8 });
+      tone(150, 0.26, { gain: 0.16, at: t + 0.2, slideTo: 82 });
+      noise(0.08, { gain: 0.05, at: t + 0.2, from: 700, to: 240, q: 0.8 });
+      [659.25, 783.99, 1046.5].forEach((f, i) =>
+        tone(f, 0.4, { type: "triangle", gain: 0.08, at: t + 0.38 + i * 0.09 }),
+      );
       break;
     case "rush": // 限時急單出現
       tone(880, 0.14, { type: "triangle", gain: 0.08, at: t });

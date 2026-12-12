@@ -352,6 +352,317 @@ let CAT_SKIN = "";
 let SUSHI_SKIN = "";
 let GUEST_SKIN = "";
 
+/* ============================== 外觀工坊：程序化生成外觀 ==============================
+   本地演算法版（不接真 AI）：玩家輸入一句描述，關鍵詞庫 JSON 解析主題／顏色／
+   配件／圖案，認不出來的部分用描述雜湊出的固定種子決定——同一句永遠同一款，
+   換一句就換一款。架構預留：之後要換真 AI 生成，只要把 parseLookPrompt 換成
+   後端回傳同樣 GeneratedLook 結構即可，存檔與渲染不用改。 */
+type GenSlot = "boss" | "sushi" | "guest" | "decor";
+const GEN_SLOTS: GenSlot[] = ["boss", "sushi", "guest", "decor"];
+const GEN_MAX_LOOKS = 24;
+const GEN_COST_TOKENS = 15;
+const genCostCoins = (prestige: number) =>
+  Math.round(8000 * Math.pow(1.6, prestige));
+
+type AccessoryId =
+  | "catears" | "crown" | "bow" | "glasses" | "party" | "flower"
+  | "bell" | "scarf" | "star" | "moon" | "heart" | "leaf";
+type PatternId =
+  | "dots" | "stripes" | "waves" | "stars" | "petals" | "hearts" | "checks";
+
+interface LookPalette {
+  primary: string; secondary: string; accent: string; dark: string; light: string;
+}
+interface GeneratedLook {
+  id: string;
+  name: string;
+  prompt: string;
+  slot: GenSlot;
+  seed: number;
+  theme: string;
+  accessory: AccessoryId;
+  pattern: PatternId;
+  palette: LookPalette;
+  createdAt: number;
+}
+
+/* 配色庫：每個主題一組完整配色（主色／副色／點綴／深色／淺色） */
+interface PaletteDef { id: string; names: LText; palette: LookPalette }
+const LOOK_PALETTES: PaletteDef[] = [
+  { id: "sakura", names: { "zh-TW": "櫻花", "zh-CN": "樱花", en: "Sakura", ja: "桜", ko: "벚꽃" },
+    palette: { primary: "#e58bb0", secondary: "#f7c3d4", accent: "#c7431f", dark: "#a84a72", light: "#fdeef4" } },
+  { id: "night", names: { "zh-TW": "深夜", "zh-CN": "深夜", en: "Midnight", ja: "深夜", ko: "한밤중" },
+    palette: { primary: "#2b3a67", secondary: "#49639c", accent: "#f0b84a", dark: "#182544", light: "#dbe6ff" } },
+  { id: "ocean", names: { "zh-TW": "海洋", "zh-CN": "海洋", en: "Ocean", ja: "海", ko: "바다" },
+    palette: { primary: "#2a7fa8", secondary: "#5aa9e6", accent: "#ffd97a", dark: "#1c5a78", light: "#e3f2fb" } },
+  { id: "starlight", names: { "zh-TW": "星空", "zh-CN": "星空", en: "Starlight", ja: "星空", ko: "별빛" },
+    palette: { primary: "#6d4da8", secondary: "#a987dd", accent: "#ffd97a", dark: "#46306e", light: "#efe7fb" } },
+  { id: "gold", names: { "zh-TW": "金色", "zh-CN": "金色", en: "Golden", ja: "金色", ko: "황금" },
+    palette: { primary: "#c9a227", secondary: "#f6c453", accent: "#e4572e", dark: "#8a6d14", light: "#fdf3d0" } },
+  { id: "matcha", names: { "zh-TW": "抹茶", "zh-CN": "抹茶", en: "Matcha", ja: "抹茶", ko: "말차" },
+    palette: { primary: "#6d9c4a", secondary: "#a8cc7a", accent: "#f2ead9", dark: "#476b2c", light: "#eef6df" } },
+  { id: "strawberry", names: { "zh-TW": "草莓", "zh-CN": "草莓", en: "Strawberry", ja: "いちご", ko: "딸기" },
+    palette: { primary: "#d94f6a", secondary: "#f28bb4", accent: "#7fae4c", dark: "#a33327", light: "#fdeef1" } },
+  { id: "snow", names: { "zh-TW": "雪國", "zh-CN": "雪国", en: "Snow", ja: "雪国", ko: "눈" },
+    palette: { primary: "#a8c8e8", secondary: "#dbe6ff", accent: "#e4572e", dark: "#6d93bd", light: "#ffffff" } },
+  { id: "autumn", names: { "zh-TW": "秋日", "zh-CN": "秋日", en: "Autumn", ja: "秋", ko: "가을" },
+    palette: { primary: "#c96a2e", secondary: "#e8a15c", accent: "#7a3b12", dark: "#8a4520", light: "#fbeed9" } },
+  { id: "neon", names: { "zh-TW": "霓虹", "zh-CN": "霓虹", en: "Neon", ja: "ネオン", ko: "네온" },
+    palette: { primary: "#3a2a5e", secondary: "#e04f9c", accent: "#3ec6d8", dark: "#241a3d", light: "#ffe3f2" } },
+  { id: "royal", names: { "zh-TW": "皇家", "zh-CN": "皇家", en: "Royal", ja: "王室", ko: "로열" },
+    palette: { primary: "#5b3a8e", secondary: "#8e6cc8", accent: "#f0b84a", dark: "#3a2560", light: "#f3eafd" } },
+  { id: "mint", names: { "zh-TW": "薄荷", "zh-CN": "薄荷", en: "Mint", ja: "ミント", ko: "민트" },
+    palette: { primary: "#2fae9c", secondary: "#7fd8c8", accent: "#f28bb4", dark: "#1e7d6f", light: "#e6f7f2" } },
+  { id: "coral", names: { "zh-TW": "珊瑚", "zh-CN": "珊瑚", en: "Coral", ja: "サンゴ", ko: "산호" },
+    palette: { primary: "#f0765c", secondary: "#ffb59a", accent: "#2a7fa8", dark: "#b84a34", light: "#fdeee8" } },
+  { id: "lavender", names: { "zh-TW": "薰衣草", "zh-CN": "薰衣草", en: "Lavender", ja: "ラベンダー", ko: "라벤더" },
+    palette: { primary: "#9a86c8", secondary: "#c9b8ec", accent: "#f2c4ce", dark: "#6d5a9c", light: "#f4f0fc" } },
+  { id: "peach", names: { "zh-TW": "蜜桃", "zh-CN": "蜜桃", en: "Peach", ja: "桃", ko: "복숭아" },
+    palette: { primary: "#f2a488", secondary: "#ffc9b0", accent: "#d96a8a", dark: "#c4744f", light: "#fdf0e8" } },
+  { id: "mono", names: { "zh-TW": "黑白", "zh-CN": "黑白", en: "Mono", ja: "モノクロ", ko: "흑백" },
+    palette: { primary: "#2b2b3a", secondary: "#5a5a6e", accent: "#e4572e", dark: "#17171f", light: "#f2ead9" } },
+  { id: "crimson", names: { "zh-TW": "緋紅", "zh-CN": "绯红", en: "Crimson", ja: "緋色", ko: "진홍" },
+    palette: { primary: "#a33327", secondary: "#d95f4a", accent: "#f0b84a", dark: "#70221a", light: "#fbeae6" } },
+  { id: "indigo", names: { "zh-TW": "藍染", "zh-CN": "蓝染", en: "Indigo", ja: "藍染め", ko: "쪽빛" },
+    palette: { primary: "#33508c", secondary: "#5a7ab8", accent: "#f2ead9", dark: "#24365e", light: "#e6edfa" } },
+];
+const paletteDef = (id: string): PaletteDef =>
+  LOOK_PALETTES.find((p) => p.id === id) ?? (LOOK_PALETTES[0] as PaletteDef);
+
+/* 關鍵詞庫 JSON：主題／顏色／配件／圖案，中英日韓都能認 */
+interface KeywordDef {
+  id: string;
+  words: string[];
+  palette?: string;
+  accessory?: AccessoryId;
+  pattern?: PatternId;
+}
+const THEME_KEYWORDS: KeywordDef[] = [
+  { id: "sakura", palette: "sakura", pattern: "petals", accessory: "flower",
+    words: ["櫻花", "樱花", "sakura", "桜", "벚꽃", "cherry blossom", "櫻", "樱"] },
+  { id: "night", palette: "night", pattern: "stars", accessory: "moon",
+    words: ["深夜", "夜晚", "午夜", "midnight", "night", "夜", "밤", "한밤중"] },
+  { id: "ocean", palette: "ocean", pattern: "waves", accessory: "star",
+    words: ["海洋", "大海", "海邊", "海边", "ocean", "sea", "海", "바다"] },
+  { id: "starlight", palette: "starlight", pattern: "stars", accessory: "star",
+    words: ["星空", "滿天星", "满天星", "starlight", "starry", "星空", "별빛"] },
+  { id: "gold", palette: "gold", pattern: "dots", accessory: "crown",
+    words: ["金色", "黃金", "黄金", "金箔", "golden", "gold", "金", "황금"] },
+  { id: "matcha", palette: "matcha", pattern: "dots", accessory: "leaf",
+    words: ["抹茶", "matcha", "말차"] },
+  { id: "strawberry", palette: "strawberry", pattern: "dots", accessory: "heart",
+    words: ["草莓", "strawberry", "いちご", "딸기"] },
+  { id: "snow", palette: "snow", pattern: "dots", accessory: "scarf",
+    words: ["雪國", "雪国", "雪花", "snow", "雪", "눈"] },
+  { id: "autumn", palette: "autumn", pattern: "dots", accessory: "leaf",
+    words: ["秋天", "秋日", "autumn", "fall", "秋", "가을"] },
+  { id: "neon", palette: "neon", pattern: "stripes", accessory: "glasses",
+    words: ["霓虹", "賽博", "赛博", "neon", "cyber", "ネオン", "네온"] },
+  { id: "royal", palette: "royal", pattern: "checks", accessory: "crown",
+    words: ["皇家", "王室", "royal", "로열"] },
+  { id: "mint", palette: "mint", pattern: "stripes", accessory: "leaf",
+    words: ["薄荷", "mint", "ミント", "민트"] },
+  { id: "coral", palette: "coral", pattern: "waves", accessory: "flower",
+    words: ["珊瑚", "coral", "サンゴ", "산호"] },
+  { id: "lavender", palette: "lavender", pattern: "dots", accessory: "flower",
+    words: ["薰衣草", "lavender", "ラベンダー", "라벤더"] },
+  { id: "peach", palette: "peach", pattern: "dots", accessory: "heart",
+    words: ["蜜桃", "桃子", "peach", "桃", "복숭아"] },
+  { id: "festival", palette: "crimson", pattern: "stripes", accessory: "party",
+    words: ["祭典", "慶典", "庆典", "festival", "祭り", "축제", "祭"] },
+  { id: "party", palette: "starlight", pattern: "dots", accessory: "party",
+    words: ["派對", "派对", "生日", "party", "birthday", "パーティー", "파티"] },
+];
+const COLOR_KEYWORDS: KeywordDef[] = [
+  { id: "pink", palette: "sakura", words: ["粉紅", "粉红", "粉色", "pink", "ピンク", "핑크"] },
+  { id: "red", palette: "crimson", words: ["紅色", "红色", "大紅", "red", "赤", "빨강", "紅", "红"] },
+  { id: "blue", palette: "ocean", words: ["藍色", "蓝色", "blue", "青", "파랑", "藍", "蓝"] },
+  { id: "purple", palette: "royal", words: ["紫色", "purple", "紫", "보라"] },
+  { id: "green", palette: "matcha", words: ["綠色", "绿色", "green", "緑", "초록", "綠", "绿"] },
+  { id: "black", palette: "mono", words: ["黑色", "black", "黒", "검정", "黑"] },
+  { id: "white", palette: "snow", words: ["白色", "white", "白", "하양"] },
+  { id: "orange", palette: "autumn", words: ["橘色", "橙色", "orange", "オレンジ", "주황", "橘"] },
+  { id: "teal", palette: "mint", words: ["藍綠", "蓝绿", "湖水綠", "teal"] },
+  { id: "indigo", palette: "indigo", words: ["藍染", "蓝染", "indigo", "藍染め", "쪽빛"] },
+];
+const ACCESSORY_KEYWORDS: KeywordDef[] = [
+  { id: "catears", accessory: "catears",
+    words: ["貓耳", "猫耳", "貓耳朵", "cat ear", "cat-ear", "neko", "고양이귀", "貓", "猫"] },
+  { id: "crown", accessory: "crown", words: ["皇冠", "王冠", "crown", "왕관"] },
+  { id: "bow", accessory: "bow",
+    words: ["蝴蝶結", "蝴蝶结", "bow", "ribbon", "リボン", "리본"] },
+  { id: "glasses", accessory: "glasses",
+    words: ["墨鏡", "墨镜", "眼鏡", "眼镜", "sunglasses", "glasses", "メガネ", "안경"] },
+  { id: "party", accessory: "party",
+    words: ["派對帽", "派对帽", "尖帽", "party hat", "パーティーハット", "파티 모자"] },
+  { id: "flower", accessory: "flower",
+    words: ["髮夾", "发夹", "花飾", "花饰", "flower", "꽃", "花"] },
+  { id: "bell", accessory: "bell", words: ["鈴鐺", "铃铛", "bell", "鈴", "방울"] },
+  { id: "scarf", accessory: "scarf", words: ["圍巾", "围巾", "scarf", "マフラー", "목도리"] },
+  { id: "star", accessory: "star", words: ["星星", "star", "星", "별"] },
+  { id: "moon", accessory: "moon", words: ["月亮", "moon", "月", "달"] },
+  { id: "heart", accessory: "heart", words: ["愛心", "爱心", "heart", "ハート", "하트"] },
+  { id: "leaf", accessory: "leaf", words: ["葉子", "叶子", "leaf", "葉", "잎"] },
+];
+const PATTERN_KEYWORDS: KeywordDef[] = [
+  { id: "dots", pattern: "dots",
+    words: ["圓點", "圆点", "點點", "点点", "polka", "dots", "ドット", "물방울"] },
+  { id: "stripes", pattern: "stripes",
+    words: ["條紋", "条纹", "stripes", "stripe", "ストライプ", "줄무늬"] },
+  { id: "waves", pattern: "waves",
+    words: ["海浪", "波浪", "青海波", "waves", "wave", "波", "파도"] },
+  { id: "stars", pattern: "stars", words: ["星空", "滿天星", "starry"] },
+  { id: "petals", pattern: "petals",
+    words: ["花瓣", "petals", "petal", "花びら", "꽃잎", "櫻花", "樱花"] },
+  { id: "hearts", pattern: "hearts", words: ["愛心", "爱心", "hearts"] },
+  { id: "checks", pattern: "checks",
+    words: ["格子", "格紋", "格纹", "checks", "check", "チェック", "체크"] },
+];
+const ACCESSORY_NAMES: Record<AccessoryId, LText> = {
+  catears: { "zh-TW": "貓耳", "zh-CN": "猫耳", en: "Cat Ears", ja: "猫耳", ko: "고양이귀" },
+  crown: { "zh-TW": "皇冠", "zh-CN": "皇冠", en: "Crown", ja: "王冠", ko: "왕관" },
+  bow: { "zh-TW": "蝴蝶結", "zh-CN": "蝴蝶结", en: "Bow", ja: "リボン", ko: "리본" },
+  glasses: { "zh-TW": "眼鏡", "zh-CN": "眼镜", en: "Glasses", ja: "メガネ", ko: "안경" },
+  party: { "zh-TW": "派對帽", "zh-CN": "派对帽", en: "Party Hat", ja: "パーティーハット", ko: "파티 모자" },
+  flower: { "zh-TW": "花飾", "zh-CN": "花饰", en: "Flower", ja: "花飾り", ko: "꽃 장식" },
+  bell: { "zh-TW": "鈴鐺", "zh-CN": "铃铛", en: "Bell", ja: "鈴", ko: "방울" },
+  scarf: { "zh-TW": "圍巾", "zh-CN": "围巾", en: "Scarf", ja: "マフラー", ko: "목도리" },
+  star: { "zh-TW": "星星", "zh-CN": "星星", en: "Star", ja: "星", ko: "별" },
+  moon: { "zh-TW": "月亮", "zh-CN": "月亮", en: "Moon", ja: "月", ko: "달" },
+  heart: { "zh-TW": "愛心", "zh-CN": "爱心", en: "Heart", ja: "ハート", ko: "하트" },
+  leaf: { "zh-TW": "葉子", "zh-CN": "叶子", en: "Leaf", ja: "葉", ko: "잎" },
+};
+const PATTERN_NAMES: Record<PatternId, LText> = {
+  dots: { "zh-TW": "圓點", "zh-CN": "圆点", en: "Dots", ja: "ドット", ko: "물방울" },
+  stripes: { "zh-TW": "條紋", "zh-CN": "条纹", en: "Stripes", ja: "ストライプ", ko: "줄무늬" },
+  waves: { "zh-TW": "波浪", "zh-CN": "波浪", en: "Waves", ja: "波", ko: "파도" },
+  stars: { "zh-TW": "星星圖案", "zh-CN": "星星图案", en: "Stars", ja: "星柄", ko: "별 무늬" },
+  petals: { "zh-TW": "花瓣", "zh-CN": "花瓣", en: "Petals", ja: "花びら", ko: "꽃잎" },
+  hearts: { "zh-TW": "愛心圖案", "zh-CN": "爱心图案", en: "Hearts", ja: "ハート柄", ko: "하트 무늬" },
+  checks: { "zh-TW": "格紋", "zh-CN": "格纹", en: "Checks", ja: "チェック", ko: "체크" },
+};
+const GEN_SLOT_NAMES: Record<GenSlot, LText> = {
+  boss: { "zh-TW": "老闆", "zh-CN": "老板", en: "Boss", ja: "店主", ko: "사장님" },
+  sushi: { "zh-TW": "壽司", "zh-CN": "寿司", en: "Sushi", ja: "寿司", ko: "초밥" },
+  guest: { "zh-TW": "客人", "zh-CN": "客人", en: "Guest", ja: "客", ko: "손님" },
+  decor: { "zh-TW": "店面", "zh-CN": "店面", en: "Decor", ja: "店内", ko: "가게" },
+};
+const ACCESSORY_IDS = Object.keys(ACCESSORY_NAMES) as AccessoryId[];
+const PATTERN_IDS = Object.keys(PATTERN_NAMES) as PatternId[];
+
+/* 描述雜湊種子：FNV-1a，同一句永遠同一個種子 */
+function hashSeed(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+/* 種子亂數：mulberry32，保證同一種子同一串選擇 */
+function seededRng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const pickSeeded = <T,>(rng: () => number, arr: readonly T[]): T =>
+  arr[Math.floor(rng() * arr.length)] as T;
+
+/* 關鍵詞比對：命中越多字（關鍵詞越長）越優先，避免「花」搶走「貓耳」 */
+function matchKeywords(text: string, defs: KeywordDef[]): KeywordDef[] {
+  const hits: { def: KeywordDef; len: number; at: number }[] = [];
+  for (const def of defs) {
+    let best = 0;
+    let at = Number.MAX_SAFE_INTEGER;
+    for (const w of def.words) {
+      const idx = text.indexOf(w.toLowerCase());
+      if (idx >= 0 && w.length > best) {
+        best = w.length;
+        at = idx;
+      }
+    }
+    if (best > 0) hits.push({ def, len: best, at });
+  }
+  return hits
+    .sort((a, b) => b.len - a.len || a.at - b.at)
+    .map((h) => h.def);
+}
+
+/* 描述裡寫了部位就自動判斷（老闆／壽司／客人／店面） */
+function detectGenSlot(prompt: string): GenSlot | null {
+  const text = prompt.toLowerCase();
+  const table: [GenSlot, string[]][] = [
+    ["boss", ["老闆", "老板", "店主", "boss", "사장"]],
+    ["sushi", ["壽司", "寿司", "sushi", "초밥"]],
+    ["guest", ["客人", "guest", "customer", "客", "손님"]],
+    ["decor", ["店面", "裝潢", "装潢", "燈籠", "灯笼", "櫃檯", "柜台", "decor", "店内", "가게"]],
+  ];
+  let found: GenSlot | null = null;
+  let bestAt = Number.MAX_SAFE_INTEGER;
+  for (const [slot, words] of table) {
+    for (const w of words) {
+      const at = text.indexOf(w);
+      if (at >= 0 && at < bestAt) {
+        bestAt = at;
+        found = slot;
+      }
+    }
+  }
+  return found;
+}
+
+/* 程序化生成：關鍵詞決定主題／顏色／配件／圖案，缺的用種子補齊，
+   任何輸入都有結果；第二主題的點綴色會混進來。 */
+function parseLookPrompt(prompt: string, slot: GenSlot): GeneratedLook {
+  const clean = prompt.trim().slice(0, 60);
+  const text = clean.toLowerCase();
+  const seed = hashSeed(`${slot}|${text}`);
+  const rng = seededRng(seed);
+  const themes = matchKeywords(text, THEME_KEYWORDS);
+  const colors = matchKeywords(text, COLOR_KEYWORDS);
+  const accessories = matchKeywords(text, ACCESSORY_KEYWORDS);
+  const patterns = matchKeywords(text, PATTERN_KEYWORDS);
+  const theme = themes[0];
+  const paletteId =
+    colors[0]?.palette ?? theme?.palette ?? pickSeeded(rng, LOOK_PALETTES).id;
+  const base = paletteDef(paletteId).palette;
+  const second = themes[1]?.palette
+    ? paletteDef(themes[1].palette).palette
+    : null;
+  const palette: LookPalette = second
+    ? { ...base, accent: second.accent }
+    : { ...base };
+  const accessory =
+    accessories[0]?.accessory ?? theme?.accessory ?? pickSeeded(rng, ACCESSORY_IDS);
+  const pattern =
+    patterns[0]?.pattern ?? theme?.pattern ?? pickSeeded(rng, PATTERN_IDS);
+  return {
+    id: `gen-${slot}-${seed.toString(36)}`,
+    name: "",
+    prompt: clean,
+    slot,
+    seed,
+    theme: paletteId,
+    accessory,
+    pattern,
+    palette,
+    createdAt: 0,
+  };
+}
+const autoLookName = (look: GeneratedLook): string => {
+  const theme = lt(paletteDef(look.theme).names);
+  const acc = lt(ACCESSORY_NAMES[look.accessory]);
+  const slot = lt(GEN_SLOT_NAMES[look.slot]);
+  return LANG === "en" ? `${theme} ${acc} ${slot}` : `${theme}${acc}${slot}`;
+};
+/* 目前裝備的生成外觀（SVG 造型讀它，跟 PLATE_SKIN 同模式） */
+let GEN_LOOKS: Partial<Record<GenSlot, GeneratedLook>> = {};
+
 /* ============================== 員工 ==============================
    三位店員站在老闆旁邊自動幫忙：出餐員補貨、合成師免費拼盤、
    招呼員回復客人耐心。雇用後可升級到 Lv.5，轉生開新店時跟著走。 */
@@ -769,6 +1080,56 @@ const STR_ZH_TW = {
   goldGone: "金盤轉走了…",
   goldAria: (name: string, sec: number) => `稀有金盤${name}，剩 ${sec} 秒，點了拿獎勵`,
   helpNew: "員工、今日特餐與稀有金盤：雇出餐員、合成師、招呼員站在老闆旁邊自動幫忙（選單「員工」）；每天選 3 種今日特餐，客人更常點、售價 +40%；輸送帶上偶爾會出現金光閃閃的稀有金盤，限時點到拿一大筆獎勵，沒點到可能被客人吃掉。",
+  reviewsBtn: "客人點評牆",
+  reviewsTitle: "客人點評牆",
+  reviewsIntro: "客人吃完、或等太久離開後，會依這次的等待、新鮮度、今日特餐與服務留下點評。平均星等會小幅影響全店收益與客人耐心，口碑也是經營的一部分。",
+  reviewsAvg: (avg: string, n: number) => `平均 ★${avg}・共 ${n} 則點評`,
+  reviewsEmpty: "還沒有點評。好好招待下一位客人，第一則點評很快就來。",
+  reviewsEffect: (pct: string) => `口碑效果：全店收益 ${pct}%`,
+  reviewsPatience: (pct: string) => `客人耐心 ${pct}%`,
+  reviewAte: (name: string) => `吃了${name}`,
+  reviewLeft: (name: string) => `等${name}等到離開`,
+  reviewNew: (n: number) => `${n} 則新點評`,
+  chatBtn: "聊天",
+  chatTitle: (name: string) => `和${name}聊天`,
+  chatAffinity: (n: number) => `好感度 ${n}/100`,
+  chatLastAte: (name: string) => `上次吃了${name}`,
+  chatRecommended: (name: string) => `你推薦過${name}`,
+  chatTip: (n: string) => `小費 +${n}`,
+  chatAffinityUp: (n: number) => `好感度 +${n}`,
+  chatOrder: (name: string) => `專屬訂單：已入座點了${name}`,
+  chatOrderFull: "座位滿了，專屬訂單改成加倍小費",
+  chatAgain: "再聊一次",
+  chatBack: "回客人故事",
+  chatLocked: "先招待他一次，混熟了再聊天",
+  genBtn: "外觀工坊",
+  genTitle: "外觀工坊",
+  genIntro: "輸入一句描述，用關鍵詞解析與固定種子程序化生成外觀：同一句永遠同一款，換一句就換一款。預覽免費，保存到「我的生成」才收費。",
+  genPromptLabel: "描述你想要的外觀",
+  genPromptPlaceholder: "例如：櫻花祭貓耳老闆",
+  genExamples: "試試這些",
+  genExampleList: ["櫻花祭貓耳老闆", "深夜金色皇冠", "海洋波浪壽司", "星空派對客人", "抹茶蝴蝶結店面"],
+  genPreview: "預覽",
+  genDetected: "解析結果",
+  genNameLabel: "幫它取名字",
+  genNamePlaceholder: "外觀名稱（最多 16 字）",
+  genSaveTokens: (n: number) => `用 ${n} 代幣保存並裝備`,
+  genSaveCoins: (n: string) => `用 ${n} 金幣保存並裝備`,
+  genAlreadyOwned: "已在收藏裡，直接裝備",
+  genSaved: (name: string) => `「${name}」已保存並裝備`,
+  genEquippedToast: (name: string) => `已裝備「${name}」`,
+  genCollection: "我的生成",
+  genCollectionEmpty: "還沒有生成的外觀，輸入一句描述試試。",
+  genDelete: "刪除",
+  genDeleteConfirm: "確定刪除？",
+  genEquip: "裝備",
+  genEquipped: "使用中",
+  genPromptEmpty: "先輸入一句描述",
+  genSlotHint: "先選部位；描述裡寫老闆／壽司／客人／店面，也會自動判斷。",
+  genCount: (n: number) => `我的生成 ${n} 件`,
+  genFull: "收藏滿了，先刪除一件再生成",
+  helpSocial: "客人點評與熟客聊天：客人吃完或離開後會依等待、新鮮度、特餐與服務留下點評，平均星等影響收益與耐心（選單「客人點評牆」）。在「客人故事」點熟客聊天，推薦特餐或他的最愛能提升好感度，拿到小費與專屬訂單，他還會記得你上次推薦什麼。",
+  helpAtelier: "外觀工坊：輸入一句描述（例如「櫻花祭貓耳老闆」），用關鍵詞與種子演算法生成老闆、壽司、客人或店面外觀，同一句永遠同一款。預覽免費，保存到「我的生成」用代幣或金幣收費，裝備後畫面真的會變。",
   simNote: "目前是遊戲內模擬版：禮包、月卡與廣告都用遊戲貨幣運作，不收真錢。",
 };
 type Strings = typeof STR_ZH_TW;
@@ -1096,6 +1457,56 @@ const STR_ZH_CN: Strings = {
   goldGone: "金盘转走了…",
   goldAria: (name: string, sec: number) => `稀有金盘${name}，剩 ${sec} 秒，点了拿奖励`,
   helpNew: "员工、今日特餐与稀有金盘：雇出餐员、合成师、招呼员站在老板旁边自动帮忙（菜单「员工」）；每天选 3 种今日特餐，客人更常点、售价 +40%；输送带上偶尔会出现金光闪闪的稀有金盘，限时点到拿一大笔奖励，没点到可能被客人吃掉。",
+  reviewsBtn: "客人点评墙",
+  reviewsTitle: "客人点评墙",
+  reviewsIntro: "客人吃完、或等太久离开后，会依这次的等待、新鲜度、今日特餐与服务留下点评。平均星等会小幅影响全店收益与客人耐心，口碑也是经营的一部分。",
+  reviewsAvg: (avg: string, n: number) => `平均 ★${avg}・共 ${n} 则点评`,
+  reviewsEmpty: "还没有点评。好好招待下一位客人，第一则点评很快就来。",
+  reviewsEffect: (pct: string) => `口碑效果：全店收益 ${pct}%`,
+  reviewsPatience: (pct: string) => `客人耐心 ${pct}%`,
+  reviewAte: (name: string) => `吃了${name}`,
+  reviewLeft: (name: string) => `等${name}等到离开`,
+  reviewNew: (n: number) => `${n} 则新点评`,
+  chatBtn: "聊天",
+  chatTitle: (name: string) => `和${name}聊天`,
+  chatAffinity: (n: number) => `好感度 ${n}/100`,
+  chatLastAte: (name: string) => `上次吃了${name}`,
+  chatRecommended: (name: string) => `你推荐过${name}`,
+  chatTip: (n: string) => `小费 +${n}`,
+  chatAffinityUp: (n: number) => `好感度 +${n}`,
+  chatOrder: (name: string) => `专属订单：已入座点了${name}`,
+  chatOrderFull: "座位满了，专属订单改成加倍小费",
+  chatAgain: "再聊一次",
+  chatBack: "回客人故事",
+  chatLocked: "先招待他一次，混熟了再聊天",
+  genBtn: "外观工坊",
+  genTitle: "外观工坊",
+  genIntro: "输入一句描述，用关键词解析与固定种子程序化生成外观：同一句永远同一款，换一句就换一款。预览免费，保存到「我的生成」才收费。",
+  genPromptLabel: "描述你想要的外观",
+  genPromptPlaceholder: "例如：樱花祭猫耳老板",
+  genExamples: "试试这些",
+  genExampleList: ["樱花祭猫耳老板", "深夜金色皇冠", "海洋波浪寿司", "星空派对客人", "抹茶蝴蝶结店面"],
+  genPreview: "预览",
+  genDetected: "解析结果",
+  genNameLabel: "帮它取名字",
+  genNamePlaceholder: "外观名称（最多 16 字）",
+  genSaveTokens: (n: number) => `用 ${n} 代币保存并装备`,
+  genSaveCoins: (n: string) => `用 ${n} 金币保存并装备`,
+  genAlreadyOwned: "已在收藏里，直接装备",
+  genSaved: (name: string) => `「${name}」已保存并装备`,
+  genEquippedToast: (name: string) => `已装备「${name}」`,
+  genCollection: "我的生成",
+  genCollectionEmpty: "还没有生成的外观，输入一句描述试试。",
+  genDelete: "删除",
+  genDeleteConfirm: "确定删除？",
+  genEquip: "装备",
+  genEquipped: "使用中",
+  genPromptEmpty: "先输入一句描述",
+  genSlotHint: "先选部位；描述里写老板／寿司／客人／店面，也会自动判断。",
+  genCount: (n: number) => `我的生成 ${n} 件`,
+  genFull: "收藏满了，先删除一件再生成",
+  helpSocial: "客人点评与熟客聊天：客人吃完或离开后会依等待、新鲜度、特餐与服务留下点评，平均星等影响收益与耐心（菜单「客人点评墙」）。在「客人故事」点熟客聊天，推荐特餐或他的最爱能提升好感度，拿到小费与专属订单，他还会记得你上次推荐什么。",
+  helpAtelier: "外观工坊：输入一句描述（例如「樱花祭猫耳老板」），用关键词与种子算法生成老板、寿司、客人或店面外观，同一句永远同一款。预览免费，保存到「我的生成」用代币或金币收费，装备后画面真的会变。",
   simNote: "目前是游戏内模拟版：礼包、月卡与广告都用游戏货币运作，不收真钱。",
 };
 
@@ -1439,6 +1850,56 @@ const STR_EN: Strings = {
   goldGone: "The golden plate rolled away…",
   goldAria: (name: string, sec: number) => `Rare golden plate ${name}, ${sec}s left, tap for the reward`,
   helpNew: "Staff, specials and golden plates: hire a server, merger and host to help beside the boss (Menu → Staff). Pick 3 daily specials that guests order more often at +40% price. A glittering golden plate sometimes rides the belt — tap it in time for a big reward, or a guest may eat it first.",
+  reviewsBtn: "Review Wall",
+  reviewsTitle: "Guest Review Wall",
+  reviewsIntro: "After eating — or giving up and leaving — guests review you based on the wait, freshness, today's specials and service. Your average stars slightly affect earnings and guest patience.",
+  reviewsAvg: (avg: string, n: number) => `Average ★${avg} · ${n} reviews`,
+  reviewsEmpty: "No reviews yet. Serve the next guest well and the first one will arrive soon.",
+  reviewsEffect: (pct: string) => `Reputation: earnings ${pct}%`,
+  reviewsPatience: (pct: string) => `Guest patience ${pct}%`,
+  reviewAte: (name: string) => `Ate ${name}`,
+  reviewLeft: (name: string) => `Left waiting for ${name}`,
+  reviewNew: (n: number) => `${n} new reviews`,
+  chatBtn: "Chat",
+  chatTitle: (name: string) => `Chat with ${name}`,
+  chatAffinity: (n: number) => `Affinity ${n}/100`,
+  chatLastAte: (name: string) => `Last ate ${name}`,
+  chatRecommended: (name: string) => `You recommended ${name}`,
+  chatTip: (n: string) => `Tip +${n}`,
+  chatAffinityUp: (n: number) => `Affinity +${n}`,
+  chatOrder: (name: string) => `Exclusive order: seated and ordered ${name}`,
+  chatOrderFull: "Seats are full — the exclusive order became a double tip",
+  chatAgain: "Chat again",
+  chatBack: "Back to guest stories",
+  chatLocked: "Serve them once first, then chat",
+  genBtn: "Look Atelier",
+  genTitle: "Look Atelier",
+  genIntro: "Type one description and a keyword parser plus fixed seed procedurally generates a look: the same sentence always makes the same look. Preview is free; saving to My Looks costs coins or tokens.",
+  genPromptLabel: "Describe the look you want",
+  genPromptPlaceholder: "e.g. sakura festival cat-ear boss",
+  genExamples: "Try these",
+  genExampleList: ["sakura festival cat-ear boss", "midnight golden crown", "ocean waves sushi", "starry party guest", "matcha bow decor"],
+  genPreview: "Preview",
+  genDetected: "Parsed as",
+  genNameLabel: "Name it",
+  genNamePlaceholder: "Look name (up to 16 characters)",
+  genSaveTokens: (n: number) => `Save & equip for ${n} tokens`,
+  genSaveCoins: (n: string) => `Save & equip for ${n} coins`,
+  genAlreadyOwned: "Already in your collection — equip it",
+  genSaved: (name: string) => `"${name}" saved and equipped`,
+  genEquippedToast: (name: string) => `Equipped "${name}"`,
+  genCollection: "My Looks",
+  genCollectionEmpty: "No generated looks yet. Type a description to try.",
+  genDelete: "Delete",
+  genDeleteConfirm: "Delete it?",
+  genEquip: "Equip",
+  genEquipped: "Equipped",
+  genPromptEmpty: "Type a description first",
+  genSlotHint: "Pick a slot, or mention boss / sushi / guest / decor in the description.",
+  genCount: (n: number) => `${n} generated looks`,
+  genFull: "Collection is full — delete one first",
+  helpSocial: "Reviews & regulars: guests leave reviews based on wait, freshness, specials and service, and your average stars affect earnings and patience (Menu → Review Wall). In Guest Stories, chat with regulars: recommending a special or their favorite raises affinity for tips and exclusive orders — and they remember what you recommended last time.",
+  helpAtelier: "Look Atelier: type a description like \"sakura festival cat-ear boss\" and keywords plus a seed generate a boss, sushi, guest or decor look — the same sentence always makes the same look. Preview is free; saving costs tokens or coins, and equipping really changes the scene.",
   simNote: "In-game simulation for now: packs, the monthly card and ads run on game currency, no real money.",
 };
 
@@ -1782,6 +2243,56 @@ const STR_JA: Strings = {
   goldGone: "金皿は流れていきました…",
   goldAria: (name: string, sec: number) => `レア金皿${name}、残り${sec}秒、タップで報酬`,
   helpNew: "スタッフ・今日のおすすめ・金皿：配膳・合体職人・接客を雇うと店主の隣で自動で手伝います（メニュー「スタッフ」）。毎日3種のおすすめを選ぶと注文されやすく売値 +40%。ベルトに金色のレア皿が現れたら、時間内にタップして大きな報酬を。客に食べられることもあります。",
+  reviewsBtn: "口コミ掲示板",
+  reviewsTitle: "客の口コミ掲示板",
+  reviewsIntro: "客は食べ終わった後、または待ちきれず帰った後に、待ち時間・鮮度・今日のおすすめ・接客をもとに口コミを残します。平均星は売上と客の忍耐に少し影響します。",
+  reviewsAvg: (avg: string, n: number) => `平均 ★${avg}・口コミ ${n} 件`,
+  reviewsEmpty: "まだ口コミがありません。次の客をもてなせば、すぐに届きます。",
+  reviewsEffect: (pct: string) => `評判効果：売上 ${pct}%`,
+  reviewsPatience: (pct: string) => `客の忍耐 ${pct}%`,
+  reviewAte: (name: string) => `${name}を食べた`,
+  reviewLeft: (name: string) => `${name}を待てずに帰った`,
+  reviewNew: (n: number) => `新しい口コミ ${n} 件`,
+  chatBtn: "おしゃべり",
+  chatTitle: (name: string) => `${name}とおしゃべり`,
+  chatAffinity: (n: number) => `好感度 ${n}/100`,
+  chatLastAte: (name: string) => `前回は${name}`,
+  chatRecommended: (name: string) => `あなたのおすすめは${name}`,
+  chatTip: (n: string) => `チップ +${n}`,
+  chatAffinityUp: (n: number) => `好感度 +${n}`,
+  chatOrder: (name: string) => `特別注文：着席して${name}を注文`,
+  chatOrderFull: "席が満員のため、特別注文はチップ2倍になりました",
+  chatAgain: "もう一度話す",
+  chatBack: "客の物語へ戻る",
+  chatLocked: "まず1回接客してから話しましょう",
+  genBtn: "見た目工房",
+  genTitle: "見た目工房",
+  genIntro: "一文を入力すると、キーワード解析と固定シードで見た目を生成します。同じ文はいつも同じ見た目。プレビューは無料、保存でコインかトークンがかかります。",
+  genPromptLabel: "欲しい見た目を一文で",
+  genPromptPlaceholder: "例：桜祭りの猫耳店主",
+  genExamples: "試してみる",
+  genExampleList: ["桜祭りの猫耳店主", "深夜の金色王冠", "海の波の寿司", "星空パーティーの客", "抹茶リボンの店内"],
+  genPreview: "プレビュー",
+  genDetected: "解析結果",
+  genNameLabel: "名前をつける",
+  genNamePlaceholder: "名前（16文字まで）",
+  genSaveTokens: (n: number) => `${n} トークンで保存して装備`,
+  genSaveCoins: (n: string) => `${n} コインで保存して装備`,
+  genAlreadyOwned: "すでにコレクションにあります。装備する",
+  genSaved: (name: string) => `「${name}」を保存して装備しました`,
+  genEquippedToast: (name: string) => `「${name}」を装備しました`,
+  genCollection: "マイ生成",
+  genCollectionEmpty: "まだ生成した見た目がありません。一文入力してみましょう。",
+  genDelete: "削除",
+  genDeleteConfirm: "削除しますか？",
+  genEquip: "装備",
+  genEquipped: "使用中",
+  genPromptEmpty: "まず一文入力してください",
+  genSlotHint: "部位を選ぶか、文に店主／寿司／客／店内と書くと自動判定します。",
+  genCount: (n: number) => `マイ生成 ${n} 件`,
+  genFull: "コレクションが満杯です。先に1件削除してください",
+  helpSocial: "口コミと常連トーク：客は待ち時間・鮮度・おすすめ・接客をもとに口コミを残し、平均星が売上と忍耐に影響します（メニュー「口コミ掲示板」）。「客の物語」で常連と話し、おすすめや好物を勧めると好感度が上がり、チップや特別注文がもらえます。前回のおすすめも覚えています。",
+  helpAtelier: "見た目工房：「桜祭りの猫耳店主」のような一文で、キーワードとシードから店主・寿司・客・店内の見た目を生成します。同じ文はいつも同じ見た目。プレビュー無料、保存はトークンかコイン、装備すると画面が本当に変わります。",
   simNote: "現在はゲーム内シミュレーション版。パック・月額・広告はゲーム内通貨で動き、実費はかかりません。",
 };
 
@@ -2125,6 +2636,56 @@ const STR_KO: Strings = {
   goldGone: "황금 접시가 지나갔습니다…",
   goldAria: (name: string, sec: number) => `희귀 황금 접시 ${name}, ${sec}초 남음, 눌러서 보상`,
   helpNew: "직원·오늘의 특선·황금 접시: 서빙·합체·접객 직원을 고용하면 사장님 옆에서 자동으로 돕습니다(메뉴「직원」). 매일 특선 3종을 고르면 주문이 늘고 가격 +40%. 벨트에 반짝이는 황금 접시가 나타나면 시간 안에 눌러 큰 보상을 받으세요. 손님이 먼저 먹을 수도 있습니다.",
+  reviewsBtn: "손님 리뷰 벽",
+  reviewsTitle: "손님 리뷰 벽",
+  reviewsIntro: "손님은 먹고 난 뒤, 또는 오래 기다리다 떠난 뒤 대기 시간·신선도·오늘의 특선·서비스를 바탕으로 리뷰를 남깁니다. 평균 별점은 수익과 손님 인내심에 조금 영향을 줍니다.",
+  reviewsAvg: (avg: string, n: number) => `평균 ★${avg} · 리뷰 ${n}개`,
+  reviewsEmpty: "아직 리뷰가 없습니다. 다음 손님을 잘 대접하면 첫 리뷰가 곧 옵니다.",
+  reviewsEffect: (pct: string) => `입소문 효과: 수익 ${pct}%`,
+  reviewsPatience: (pct: string) => `손님 인내심 ${pct}%`,
+  reviewAte: (name: string) => `${name} 먹음`,
+  reviewLeft: (name: string) => `${name} 기다리다 떠남`,
+  reviewNew: (n: number) => `새 리뷰 ${n}개`,
+  chatBtn: "대화",
+  chatTitle: (name: string) => `${name}와 대화`,
+  chatAffinity: (n: number) => `호감도 ${n}/100`,
+  chatLastAte: (name: string) => `지난번엔 ${name}`,
+  chatRecommended: (name: string) => `추천했던 메뉴 ${name}`,
+  chatTip: (n: string) => `팁 +${n}`,
+  chatAffinityUp: (n: number) => `호감도 +${n}`,
+  chatOrder: (name: string) => `전용 주문: 자리에 앉아 ${name} 주문`,
+  chatOrderFull: "자리가 가득 차서 전용 주문이 두 배 팁으로 바뀌었습니다",
+  chatAgain: "다시 대화",
+  chatBack: "손님 이야기로 돌아가기",
+  chatLocked: "먼저 한 번 대접한 뒤 대화하세요",
+  genBtn: "외관 공방",
+  genTitle: "외관 공방",
+  genIntro: "한 문장을 입력하면 키워드 분석과 고정 시드로 외관을 생성합니다. 같은 문장은 언제나 같은 외관. 미리보기는 무료, 저장할 때 코인이나 토큰이 듭니다.",
+  genPromptLabel: "원하는 외관을 한 문장으로",
+  genPromptPlaceholder: "예: 벚꽃 축제 고양이귀 사장님",
+  genExamples: "이렇게 해보기",
+  genExampleList: ["벚꽃 축제 고양이귀 사장님", "한밤중 황금 왕관", "바다 파도 초밥", "별빛 파티 손님", "말차 리본 가게"],
+  genPreview: "미리보기",
+  genDetected: "분석 결과",
+  genNameLabel: "이름 짓기",
+  genNamePlaceholder: "외관 이름 (최대 16자)",
+  genSaveTokens: (n: number) => `토큰 ${n}개로 저장하고 장착`,
+  genSaveCoins: (n: string) => `코인 ${n}개로 저장하고 장착`,
+  genAlreadyOwned: "이미 컬렉션에 있어요. 바로 장착",
+  genSaved: (name: string) => `"${name}" 저장하고 장착했습니다`,
+  genEquippedToast: (name: string) => `"${name}" 장착했습니다`,
+  genCollection: "내 생성",
+  genCollectionEmpty: "아직 생성한 외관이 없습니다. 한 문장 입력해 보세요.",
+  genDelete: "삭제",
+  genDeleteConfirm: "삭제할까요?",
+  genEquip: "장착",
+  genEquipped: "사용 중",
+  genPromptEmpty: "먼저 한 문장을 입력하세요",
+  genSlotHint: "부위를 고르거나, 문장에 사장님/초밥/손님/가게를 쓰면 자동 판단합니다.",
+  genCount: (n: number) => `내 생성 ${n}개`,
+  genFull: "컬렉션이 가득 찼습니다. 먼저 하나 삭제하세요",
+  helpSocial: "리뷰와 단골 대화: 손님은 대기·신선도·특선·서비스를 바탕으로 리뷰를 남기고, 평균 별점이 수익과 인내심에 영향을 줍니다(메뉴 '손님 리뷰 벽'). '손님 이야기'에서 단골과 대화해 특선이나 좋아하는 메뉴를 추천하면 호감도가 오르고 팁과 전용 주문을 받습니다. 지난 추천도 기억합니다.",
+  helpAtelier: "외관 공방: '벚꽃 축제 고양이귀 사장님' 같은 한 문장으로 키워드와 시드를 이용해 사장님·초밥·손님·가게 외관을 생성합니다. 같은 문장은 언제나 같은 외관. 미리보기 무료, 저장은 토큰이나 코인, 장착하면 화면이 실제로 바뀝니다.",
   simNote: "현재는 게임 내 시뮬레이션 버전입니다. 패키지·월정액·광고 모두 게임 화폐로 동작하며 실제 돈은 들지 않습니다.",
 };
 
@@ -2136,6 +2697,440 @@ const STR: Record<Lang, Strings> = {
   ko: STR_KO,
 };
 const S = () => STR[LANG];
+
+/* ============================== 客人點評與熟客聊天（本地演算法版） ==============================
+   不接真 AI：點評由經營數據算星等，再從 JSON 模板庫依星等與客人類型組合文字；
+   熟客對話是 JSON 對話樹 + 好感度／記憶。架構預留：之後換真 AI 時，
+   只要讓後端回傳同樣的 Review／對話文字即可，存檔與 UI 不用改。 */
+
+interface Review {
+  id: number;
+  at: number; // epoch ms
+  kind: CustomerKind;
+  guestId?: string;
+  nameIdx: number; // 名字池索引（依語言顯示）
+  stars: number; // 1..5
+  tier: number; // 吃到（或等不到）的壽司
+  outcome: "ate" | "left";
+  patienceFrac: number; // 吃到時耐心剩餘比例（離開 = 0）
+  fresh: number; // 吃到時新鮮度
+  combo: number;
+  special: boolean;
+  golden: boolean;
+  tea: boolean; // 店裡有茶水站
+  hostLv: number; // 招呼員等級
+  staffLv: number; // 員工總等級
+  branch: number;
+  prestige: number;
+  shopName: string;
+  specials: number[]; // 當天特餐
+  seed: number; // 模板選擇種子（同則點評文字固定）
+}
+
+interface RegularMemory {
+  affinity: number; // 0..100
+  chats: number;
+  lastTier: number; // 上次吃到的壽司（0 = 還沒）
+  recommendedTier: number; // 玩家上次推薦的（0 = 還沒）
+  lastChatAt: number; // epoch ms（冷卻用）
+  tips: number; // 累計聊天小費
+}
+const freshRegular = (): RegularMemory => ({
+  affinity: 0, chats: 0, lastTier: 0, recommendedTier: 0, lastChatAt: 0, tips: 0,
+});
+
+type ReviewBand = "high" | "mid" | "low" | "left";
+interface ReviewTemplates {
+  openers: Record<ReviewBand, string[]>;
+  food: { great: string[]; ok: string[]; stale: string[]; special: string[]; left: string[] };
+  service: { fast: string[]; slow: string[]; tea: string[]; host: string[]; combo: string[]; staff: string[] };
+  kind: { cat: string[]; vip: string[]; critic: string[]; regular: string[] };
+  kindLow: { cat: string[]; vip: string[]; critic: string[]; regular: string[] };
+  closers: Record<ReviewBand, string[]>;
+  names: { normal: string[]; cat: string[]; vip: string[] };
+}
+
+/* 點評模板庫：開頭／餐點感受／服務感受／客人類型語氣／結尾，
+   佔位符 {shop} 店名 {sushi} 壽司 {branch} 分店 {special} 特餐 {combo} 連擊 */
+const REVIEW_TEMPLATES: Record<Lang, ReviewTemplates> = {
+  "zh-TW": {
+    openers: {
+      high: ["{shop}這次真的有驚喜。", "路過{shop}本來只想吃一貫，結果坐下來就不想走了。", "{branch}的{shop}，今天狀態很好。"],
+      mid: ["{shop}中規中矩，是一間可以放心坐下的店。", "在{shop}吃了一頓安穩的壽司。"],
+      low: ["{shop}今天有點不在狀態。", "老實說，{shop}這次讓我有點失望。"],
+      left: ["在{shop}等了很久，最後還是先走了。", "{shop}的{sushi}一直沒轉到我面前。"],
+    },
+    food: {
+      great: ["{sushi}新鮮得發亮，入口那一下就知道師傅有在顧品質。", "{sushi}的鮮度與溫度都剛好，是會讓人閉眼點頭的那種。"],
+      ok: ["{sushi}味道不錯，份量也對得起價格。", "{sushi}表現穩定，沒有驚喜也沒有失誤。"],
+      stale: ["{sushi}在帶上轉太久了，鮮度明顯掉下來。", "{sushi}吃起來有點放久了，保鮮要再加強。"],
+      special: ["今日特餐的{sushi}果然是主打，難怪客人都在點。", "特餐{sushi}賣相與味道都比平常更用心。"],
+      left: ["本來很期待{sushi}，可惜沒等到。", "想吃的{sushi}一直沒出現，肚子先投降了。"],
+    },
+    service: {
+      fast: ["上餐很快，幾乎不用等，節奏很舒服。", "壽司很快就轉到面前，等待感很低。"],
+      slow: ["等得有點久，耐心快磨完才吃到。", "出餐節奏偏慢，尖峰時段要再加強。"],
+      tea: ["茶水站一直奉茶，等的時候也不會乾等。", "有茶水站顧耐心，這點很加分。"],
+      host: ["招呼員很會照顧等候的客人，感覺被放在心上。", "店員招呼得很勤，等待也不無聊。"],
+      combo: ["店裡連擊 x{combo}，整間店的節奏熱得發燙。", "看得出店裡正忙得順，連擊 x{combo} 不是運氣。"],
+      staff: ["員工配合得很好，老闆不用事事自己來。"],
+    },
+    kind: {
+      cat: ["喵。翻譯：還會再來。", "尾巴搖成這樣，應該是滿意的意思。"],
+      vip: ["以我的標準來看，這間店值得專程來。", "服務與品質都配得上我的行程表。"],
+      critic: ["以專欄的標準衡量，這一貫站得住腳。", "我很少給高分，這次是例外。"],
+      regular: ["老地方了，味道還是我記得的那樣。", "熟客的座位永遠留著，這點最暖。"],
+    },
+    kindLow: {
+      cat: ["喵嗚……（不太滿意）", "耳朵垂下來了，你懂的。"],
+      vip: ["這個水準，配不上我特地排開的行程。", "我期待的是更好的招待。"],
+      critic: ["專欄裡我會如實寫：還有很大的進步空間。", "這一貫，過不了我的稿子。"],
+      regular: ["老朋友了才直說：今天真的不行。", "希望下次能回到我熟悉的水準。"],
+    },
+    closers: {
+      high: ["會推薦給朋友，下次帶人來。", "已經想好下次要點什麼了。"],
+      mid: ["路過會再進來坐坐。", "整體不錯，期待下次更穩。"],
+      low: ["希望下次來能看到改善。", "暫時不會特地回訪。"],
+      left: ["下次希望能真的吃到。", "先去別家填肚子了。"],
+    },
+    names: {
+      normal: ["巷口的上班族", "夜班護理師", "大學生小宇", "計程車司機", "附近的住戶", "觀光客阿哲", "下班的工程師", "市場攤販"],
+      cat: ["橘貓客人", "三花貓", "黑貓客人", "虎斑貓"],
+      vip: ["VIP・林董", "VIP・收藏家", "VIP・美食家"],
+    },
+  },
+  "zh-CN": {
+    openers: {
+      high: ["{shop}这次真的有惊喜。", "路过{shop}本来只想吃一贯，结果坐下来就不想走了。", "{branch}的{shop}，今天状态很好。"],
+      mid: ["{shop}中规中矩，是一间可以放心坐下的店。", "在{shop}吃了一顿安稳的寿司。"],
+      low: ["{shop}今天有点不在状态。", "老实说，{shop}这次让我有点失望。"],
+      left: ["在{shop}等了很久，最后还是先走了。", "{shop}的{sushi}一直没转到我面前。"],
+    },
+    food: {
+      great: ["{sushi}新鲜得发亮，入口那一下就知道师傅有在顾品质。", "{sushi}的鲜度与温度都刚好，是会让人闭眼点头的那种。"],
+      ok: ["{sushi}味道不错，分量也对得起价格。", "{sushi}表现稳定，没有惊喜也没有失误。"],
+      stale: ["{sushi}在带上转太久了，鲜度明显掉下来。", "{sushi}吃起来有点放久了，保鲜要再加强。"],
+      special: ["今日特餐的{sushi}果然是主打，难怪客人都在点。", "特餐{sushi}卖相与味道都比平常更用心。"],
+      left: ["本来很期待{sushi}，可惜没等到。", "想吃的{sushi}一直没出现，肚子先投降了。"],
+    },
+    service: {
+      fast: ["上餐很快，几乎不用等，节奏很舒服。", "寿司很快就转到面前，等待感很低。"],
+      slow: ["等得有点久，耐心快磨完才吃到。", "出餐节奏偏慢，尖峰时段要再加强。"],
+      tea: ["茶水站一直奉茶，等的时候也不会干等。", "有茶水站顾耐心，这点很加分。"],
+      host: ["招呼员很会照顾等候的客人，感觉被放在心上。", "店员招呼得很勤，等待也不无聊。"],
+      combo: ["店里连击 x{combo}，整间店的节奏热得发烫。", "看得出店里正忙得顺，连击 x{combo} 不是运气。"],
+      staff: ["员工配合得很好，老板不用事事自己来。"],
+    },
+    kind: {
+      cat: ["喵。翻译：还会再来。", "尾巴摇成这样，应该是满意的意思。"],
+      vip: ["以我的标准来看，这间店值得专程来。", "服务与品质都配得上我的行程表。"],
+      critic: ["以专栏的标准衡量，这一贯站得住脚。", "我很少给高分，这次是例外。"],
+      regular: ["老地方了，味道还是我记得的那样。", "熟客的座位永远留着，这点最暖。"],
+    },
+    kindLow: {
+      cat: ["喵呜……（不太满意）", "耳朵垂下来了，你懂的。"],
+      vip: ["这个水准，配不上我特地排开的行程。", "我期待的是更好的招待。"],
+      critic: ["专栏里我会如实写：还有很大的进步空间。", "这一贯，过不了我的稿子。"],
+      regular: ["老朋友了才直说：今天真的不行。", "希望下次能回到我熟悉的水准。"],
+    },
+    closers: {
+      high: ["会推荐给朋友，下次带人来。", "已经想好下次要点什么了。"],
+      mid: ["路过会再进来坐坐。", "整体不错，期待下次更稳。"],
+      low: ["希望下次来能看到改善。", "暂时不会特地回访。"],
+      left: ["下次希望能真的吃到。", "先去别家填肚子了。"],
+    },
+    names: {
+      normal: ["巷口的上班族", "夜班护士", "大学生小宇", "出租车司机", "附近的住户", "游客阿哲", "下班的工程师", "市场摊贩"],
+      cat: ["橘猫客人", "三花猫", "黑猫客人", "虎斑猫"],
+      vip: ["VIP・林董", "VIP・收藏家", "VIP・美食家"],
+    },
+  },
+  en: {
+    openers: {
+      high: ["{shop} genuinely surprised me this time.", "I stopped at {shop} for one plate and ended up staying.", "The {branch} branch of {shop} is in great form today."],
+      mid: ["{shop} is solid — an easy place to sit down at.", "A calm, steady sushi meal at {shop}."],
+      low: ["{shop} felt off its game today.", "Honestly, {shop} let me down a bit this time."],
+      left: ["Waited a long time at {shop} and finally gave up.", "The {sushi} at {shop} never made it around to me."],
+    },
+    food: {
+      great: ["The {sushi} was shining fresh — you can tell the chef guards quality.", "Freshness and temperature on the {sushi} were spot on."],
+      ok: ["The {sushi} tasted good and the portion matched the price.", "The {sushi} was steady: no surprises, no mistakes."],
+      stale: ["The {sushi} had been circling too long; freshness had clearly dropped.", "The {sushi} tasted like it sat around. Freshness needs work."],
+      special: ["Today's special {sushi} really is the headline — no wonder everyone orders it.", "The special {sushi} looked and tasted extra cared for."],
+      left: ["I was looking forward to the {sushi}. Never got it.", "The {sushi} I wanted never appeared. My stomach surrendered first."],
+    },
+    service: {
+      fast: ["Plates came around fast; barely any waiting.", "My sushi arrived quickly — almost no wait at all."],
+      slow: ["The wait was long; my patience nearly ran out.", "Service pace is slow, especially at peak hours."],
+      tea: ["The tea station kept pouring, so waiting never felt empty.", "Having a tea station look after patience is a real plus."],
+      host: ["The host looks after waiting guests so well.", "Staff checked in often; waiting never felt boring."],
+      combo: ["A x{combo} combo — the whole shop was humming.", "You can tell the shop is in rhythm; x{combo} is not luck."],
+      staff: ["The staff work together so well the boss need not do everything."],
+    },
+    kind: {
+      cat: ["Meow. Translation: will come again.", "That tail wag means satisfied, surely."],
+      vip: ["By my standards, this shop is worth a special trip.", "Service and quality worthy of my schedule."],
+      critic: ["By column standards, this plate holds up.", "I rarely score high. This is an exception."],
+      regular: ["My usual place, and it tastes just as I remember.", "They always keep a seat for regulars. That warmth matters."],
+    },
+    kindLow: {
+      cat: ["Mrrrow... (not pleased)", "Ears are down. You know what that means."],
+      vip: ["This level does not match the schedule I cleared.", "I expected better hospitality."],
+      critic: ["My column will say it plainly: much room to improve.", "This plate would not survive my draft."],
+      regular: ["Only an old friend would say it straight: today was not it.", "I hope next time it is back to the standard I know."],
+    },
+    closers: {
+      high: ["Recommending it to friends; bringing people next time.", "Already know what I am ordering next visit."],
+      mid: ["Will stop by again when passing.", "Decent overall; hoping for steadier next time."],
+      low: ["Hoping to see improvement next visit.", "Won't make a special trip back for now."],
+      left: ["Hope I actually get to eat next time.", "Off to fill my stomach elsewhere."],
+    },
+    names: {
+      normal: ["Office worker nearby", "Night-shift nurse", "Student Yu", "Taxi driver", "Neighborhood resident", "Tourist Zhe", "Engineer after work", "Market vendor"],
+      cat: ["Orange cat guest", "Calico cat", "Black cat guest", "Tabby cat"],
+      vip: ["VIP Director Lin", "VIP Collector", "VIP Gourmet"],
+    },
+  },
+  ja: {
+    openers: {
+      high: ["{shop}、今回は本当に驚きました。", "{shop}で一貫だけのつもりが、座ったら帰れなくなりました。", "{branch}の{shop}、今日は調子がいいです。"],
+      mid: ["{shop}は安定していて、安心して座れる店です。", "{shop}で穏やかな寿司の時間を過ごしました。"],
+      low: ["{shop}、今日は少し調子が悪そうでした。", "正直、{shop}には少しがっかりしました。"],
+      left: ["{shop}で長く待ちましたが、結局帰りました。", "{shop}の{sushi}がなかなか回ってきませんでした。"],
+    },
+    food: {
+      great: ["{sushi}が輝くほど新鮮で、職人のこだわりが伝わります。", "{sushi}の鮮度も温度もちょうどよく、思わずうなずきました。"],
+      ok: ["{sushi}は味も量も価格に見合っていました。", "{sushi}は安定。驚きも失敗もありません。"],
+      stale: ["{sushi}は回りすぎて鮮度が落ちていました。", "{sushi}は少し置きすぎた味。鮮度管理を頑張ってほしい。"],
+      special: ["今日のおすすめ{sushi}はさすが看板。みんな頼むわけです。", "おすすめの{sushi}は見た目も味もいつもより丁寧でした。"],
+      left: ["{sushi}を楽しみにしていたのに、食べられませんでした。", "食べたい{sushi}が出てこず、お腹が先に降参しました。"],
+    },
+    service: {
+      fast: ["提供が速く、ほとんど待ちませんでした。", "寿司がすぐ回ってきて、待ち時間が短かったです。"],
+      slow: ["待ち時間が長く、忍耐が尽きかけました。", "提供ペースが遅め。ピーク時は改善を。"],
+      tea: ["お茶処がずっとお茶を出してくれて、待ち時間も苦になりません。", "忍耐を気遣うお茶処があるのは高評価です。"],
+      host: ["接客担当が待っている客をよく見てくれます。", "店員さんの声かけが多く、待つのも退屈しません。"],
+      combo: ["コンボ x{combo}、店全体のリズムが熱いです。", "店が順調なのが分かります。x{combo}は運ではありません。"],
+      staff: ["スタッフの連携がよく、店主が全部やらなくて済んでいます。"],
+    },
+    kind: {
+      cat: ["にゃー。訳：また来ます。", "しっぽの振り方からして満足のようです。"],
+      vip: ["私の基準でも、わざわざ来る価値のある店です。", "接客も品質も私の予定表にふさわしい。"],
+      critic: ["コラムの基準でも、この一貫は通用します。", "高得点は滅多につけません。今回は例外です。"],
+      regular: ["いつもの店。味は覚えている通りでした。", "常連の席をいつも空けてくれる温かさが好きです。"],
+    },
+    kindLow: {
+      cat: ["にゃう……（不満そう）", "耳が垂れています。分かりますよね。"],
+      vip: ["空けた予定に見合う水準ではありませんでした。", "もっと良いおもてなしを期待していました。"],
+      critic: ["コラムには正直に書きます。改善の余地が大きい。", "この一貫では原稿を通せません。"],
+      regular: ["旧友だから言います。今日は本当にダメでした。", "次は知っている水準に戻ってほしい。"],
+    },
+    closers: {
+      high: ["友達に勧めます。次は人を連れてきます。", "次に頼むものはもう決めました。"],
+      mid: ["通りかかったらまた寄ります。", "全体的に悪くない。次はもっと安定を。"],
+      low: ["次に来たとき改善が見えるといいな。", "しばらくはわざわざ来ません。"],
+      left: ["次こそ食べられますように。", "他でお腹を満たしてきます。"],
+    },
+    names: {
+      normal: ["近くの会社員", "夜勤の看護師", "大学生のユウ", "タクシー運転手", "近所の住人", "観光客の哲さん", "仕事帰りのエンジニア", "市場の店主"],
+      cat: ["茶トラの客", "三毛猫", "黒猫の客", "キジトラ猫"],
+      vip: ["VIP・林会長", "VIP・コレクター", "VIP・美食家"],
+    },
+  },
+  ko: {
+    openers: {
+      high: ["{shop}, 이번엔 정말 놀랐어요.", "{shop}에서 한 접시만 먹으려다 앉아서 못 일어났어요.", "{branch}의 {shop}, 오늘 컨디션이 좋아요."],
+      mid: ["{shop}은 무난해서 편하게 앉을 수 있는 가게예요.", "{shop}에서 차분한 초밥 한 끼를 먹었어요."],
+      low: ["{shop}, 오늘은 좀 컨디션이 안 좋아 보였어요.", "솔직히 {shop}에 조금 실망했어요."],
+      left: ["{shop}에서 오래 기다리다 결국 그냥 갔어요.", "{shop}의 {sushi}가 제 앞까지 오질 않았어요."],
+    },
+    food: {
+      great: ["{sushi}가 반짝일 만큼 신선해서 장인의 고집이 느껴져요.", "{sushi}의 신선도와 온도 모두 딱 좋아서 절로 고개가 끄덕여졌어요."],
+      ok: ["{sushi} 맛도 양도 가격에 맞았어요.", "{sushi}는 안정적이에요. 놀라움도 실수도 없어요."],
+      stale: ["{sushi}가 너무 오래 돌아 신선도가 떨어졌어요.", "{sushi}가 좀 오래 둔 맛이에요. 신선도 관리를 더 해주세요."],
+      special: ["오늘의 특선 {sushi}는 역시 간판 메뉴예요. 다들 시키는 이유가 있어요.", "특선 {sushi}는 모양도 맛도 평소보다 정성스러웠어요."],
+      left: ["{sushi}를 기대했는데 결국 못 먹었어요.", "먹고 싶은 {sushi}가 안 나와서 배가 먼저 항복했어요."],
+    },
+    service: {
+      fast: ["제공이 빨라서 거의 기다리지 않았어요.", "초밥이 금방 돌아와 대기감이 적었어요."],
+      slow: ["대기가 길어서 인내심이 바닥날 뻔했어요.", "제공 속도가 느린 편이에요. 피크 시간엔 개선이 필요해요."],
+      tea: ["찻집이 계속 차를 내줘서 기다리는 시간이 지루하지 않아요.", "인내심을 챙기는 찻집이 있는 건 큰 장점이에요."],
+      host: ["접객 담당이 기다리는 손님을 잘 챙겨줘요.", "직원들이 자주 말을 걸어줘서 기다려도 지루하지 않아요."],
+      combo: ["콤보 x{combo}, 가게 전체 리듬이 뜨거워요.", "가게가 순조로운 게 보여요. x{combo}는 운이 아니에요."],
+      staff: ["직원들 호흡이 좋아서 사장님이 다 하지 않아도 돼요."],
+    },
+    kind: {
+      cat: ["냐옹. 번역: 또 올게요.", "꼬리 흔드는 걸 보니 만족한 것 같아요."],
+      vip: ["제 기준에서도 일부러 올 가치가 있는 가게예요.", "서비스와 품질 모두 제 일정표에 어울려요."],
+      critic: ["칼럼 기준으로도 이 한 접시는 통합니다.", "높은 점수는 잘 안 주는데 이번은 예외예요."],
+      regular: ["늘 오는 가게, 맛은 기억하던 그대로예요.", "단골 자리를 늘 비워두는 따뜻함이 좋아요."],
+    },
+    kindLow: {
+      cat: ["냐우……(불만족)", "귀가 처졌어요. 무슨 뜻인지 아시죠."],
+      vip: ["비워둔 일정에 맞는 수준은 아니었어요.", "더 좋은 대접을 기대했어요."],
+      critic: ["칼럼에 솔직히 쓰겠습니다. 개선할 점이 많아요.", "이 한 접시로는 원고를 통과시킬 수 없어요."],
+      regular: ["오랜 단골이라 솔직히 말해요. 오늘은 정말 아니었어요.", "다음엔 제가 아는 수준으로 돌아오길 바라요."],
+    },
+    closers: {
+      high: ["친구에게 추천할게요. 다음엔 사람 데려올게요.", "다음에 시킬 메뉴는 이미 정했어요."],
+      mid: ["지나가다 또 들를게요.", "전체적으로 괜찮아요. 다음엔 더 안정적이길."],
+      low: ["다음에 왔을 때 개선이 보이면 좋겠어요.", "당분간 일부러 오진 않을 것 같아요."],
+      left: ["다음엔 꼭 먹을 수 있길 바라요.", "다른 데서 배 채우고 올게요."],
+    },
+    names: {
+      normal: ["동네 직장인", "야간 근무 간호사", "대학생 샤오위", "택시 기사", "근처 주민", "관광객 아저", "퇴근한 엔지니어", "시장 상인"],
+      cat: ["치즈 고양이 손님", "삼색 고양이", "검은 고양이 손님", "고등어 고양이"],
+      vip: ["VIP 린 회장", "VIP 수집가", "VIP 미식가"],
+    },
+  },
+};
+
+/* 熟客對話庫 JSON：問候依好感度／記憶分流，選項與回應依推薦內容分流。
+   佔位符 {name} 熟客名 {sushi} 推薦壽司 {fav} 最愛 {last} 上次吃的
+   {visits} 來訪次數 {shop} 店名 {avg} 平均星等 */
+interface ChatTemplates {
+  greetFirst: string[];
+  greetReturn: string[];
+  greetMemory: string[];
+  greetClose: string[];
+  greetCooldown: string[];
+  choiceSpecial: string;
+  choiceFavorite: string;
+  choiceSmall: string;
+  choiceReview: string;
+  replySpecialFav: string[];
+  replySpecial: string[];
+  replyFavorite: string[];
+  replySmall: string[];
+  replyReviewGood: string[];
+  replyReviewBad: string[];
+}
+const CHAT_TEMPLATES: Record<Lang, ChatTemplates> = {
+  "zh-TW": {
+    greetFirst: ["第一次被老闆親自招呼，有點受寵若驚。今天有什麼推薦？", "喔，老闆親自來聊天？那我得認真點餐了。"],
+    greetReturn: ["又見面了，這是我第 {visits} 次來{shop}了。", "老闆，今天店裡看起來很熱鬧啊。"],
+    greetMemory: ["上次吃的{last}我還記得，今天有什麼新花樣？", "上次你推薦的，味道我到現在還記得。"],
+    greetClose: ["老闆，我現在來{shop}就跟回家一樣。", "不用看菜單了，你推薦什麼我吃什麼。"],
+    greetCooldown: ["剛聊過啦，先讓我慢慢吃這一貫。", "哈哈，老闆太熱情了，讓我先吃完。"],
+    choiceSpecial: "推薦今日特餐{sushi}",
+    choiceFavorite: "推薦他的最愛{sushi}",
+    choiceSmall: "閒聊近況",
+    choiceReview: "問他對店的看法",
+    replySpecialFav: ["特餐剛好是我的最愛{sushi}！老闆你太懂我了。", "就是這個！{sushi}還是特餐，今天賺到了。"],
+    replySpecial: ["今日特餐{sushi}啊，好，就信老闆一次。", "特餐{sushi}聽起來不錯，來一貫。"],
+    replyFavorite: ["{sushi}！你記得我的最愛，這比什麼都重要。", "果然還是{sushi}最對味，謝謝老闆。"],
+    replySmall: ["最近工作忙，但來{shop}坐一下就充電了。", "日子照常過，能吃到好壽司就是好日子。", "跟你聊天比看手機有意思多了。"],
+    replyReviewGood: ["點評牆平均 ★{avg}，名不虛傳，我可是看著它漲上來的。", "口碑這麼好不是沒原因的，繼續保持。"],
+    replyReviewBad: ["平均 ★{avg}……老闆，等待和新鮮度再顧一下，會回來的。", "點評牆我看了，別灰心，熟客都還在。"],
+  },
+  "zh-CN": {
+    greetFirst: ["第一次被老板亲自招呼，有点受宠若惊。今天有什么推荐？", "喔，老板亲自来聊天？那我得认真点餐了。"],
+    greetReturn: ["又见面了，这是我第 {visits} 次来{shop}了。", "老板，今天店里看起来很热闹啊。"],
+    greetMemory: ["上次吃的{last}我还记得，今天有什么新花样？", "上次你推荐的，味道我到现在还记得。"],
+    greetClose: ["老板，我现在来{shop}就跟回家一样。", "不用看菜单了，你推荐什么我吃什么。"],
+    greetCooldown: ["刚聊过啦，先让我慢慢吃这一贯。", "哈哈，老板太热情了，让我先吃完。"],
+    choiceSpecial: "推荐今日特餐{sushi}",
+    choiceFavorite: "推荐他的最爱{sushi}",
+    choiceSmall: "闲聊近况",
+    choiceReview: "问他对店的看法",
+    replySpecialFav: ["特餐刚好是我的最爱{sushi}！老板你太懂我了。", "就是这个！{sushi}还是特餐，今天赚到了。"],
+    replySpecial: ["今日特餐{sushi}啊，好，就信老板一次。", "特餐{sushi}听起来不错，来一贯。"],
+    replyFavorite: ["{sushi}！你记得我的最爱，这比什么都重要。", "果然还是{sushi}最对味，谢谢老板。"],
+    replySmall: ["最近工作忙，但来{shop}坐一下就充电了。", "日子照常过，能吃到好寿司就是好日子。", "跟你聊天比看手机有意思多了。"],
+    replyReviewGood: ["点评墙平均 ★{avg}，名不虚传，我可是看着它涨上来的。", "口碑这么好不是没原因的，继续保持。"],
+    replyReviewBad: ["平均 ★{avg}……老板，等待和新鲜度再顾一下，会回来的。", "点评墙我看了，别灰心，熟客都还在。"],
+  },
+  en: {
+    greetFirst: ["The boss greeting me personally? I'm honored. What do you recommend today?", "Oh, the boss came to chat? Then I'd better order seriously."],
+    greetReturn: ["Good to see you again — this is visit {visits} to {shop}.", "Boss, the shop looks lively today."],
+    greetMemory: ["I still remember the {last} from last time. Anything new today?", "Your last recommendation — I still remember that taste."],
+    greetClose: ["Boss, coming to {shop} feels like coming home now.", "No menu needed. Whatever you recommend, I'll eat."],
+    greetCooldown: ["We just chatted — let me savor this plate first.", "Ha, so enthusiastic. Let me finish eating first."],
+    choiceSpecial: "Recommend today's special {sushi}",
+    choiceFavorite: "Recommend their favorite {sushi}",
+    choiceSmall: "Small talk",
+    choiceReview: "Ask what they think of the shop",
+    replySpecialFav: ["The special is my favorite {sushi}! You know me too well, boss.", "That's the one! {sushi} as today's special — lucky day."],
+    replySpecial: ["Today's special {sushi}, huh? Alright, trusting the boss.", "The special {sushi} sounds good. One plate, please."],
+    replyFavorite: ["{sushi}! You remembered my favorite. That matters most.", "{sushi} is still the taste for me. Thank you, boss."],
+    replySmall: ["Work's been busy, but sitting at {shop} recharges me.", "Life goes on; good sushi makes it a good day.", "Chatting with you beats staring at my phone."],
+    replyReviewGood: ["Average ★{avg} on the review wall — well earned. I watched it climb.", "That reputation is no accident. Keep it up."],
+    replyReviewBad: ["Average ★{avg}... boss, watch the wait and freshness and it will recover.", "I saw the review wall. Don't lose heart — your regulars are still here."],
+  },
+  ja: {
+    greetFirst: ["店主に直接声をかけてもらえるなんて光栄です。今日のおすすめは？", "おや、店主自らおしゃべり？では真剣に注文します。"],
+    greetReturn: ["また会えましたね。{shop}はこれで{visits}回目です。", "店主、今日は店が賑わってますね。"],
+    greetMemory: ["前回の{last}、まだ覚えています。今日は何か新しいものは？", "前回のおすすめの味、今でも覚えています。"],
+    greetClose: ["店主、今では{shop}に来ると家に帰った気分です。", "メニューは要りません。おすすめをそのまま食べます。"],
+    greetCooldown: ["さっき話したばかり。まずこの一貫を味わわせて。", "はは、店主は熱心ですね。食べ終わってからにしましょう。"],
+    choiceSpecial: "今日のおすすめ{sushi}を勧める",
+    choiceFavorite: "好物の{sushi}を勧める",
+    choiceSmall: "近況を聞く",
+    choiceReview: "店の評判を聞く",
+    replySpecialFav: ["おすすめが好物の{sushi}！店主、分かってますね。", "これです！{sushi}がおすすめなんて、今日は得しました。"],
+    replySpecial: ["今日のおすすめ{sushi}ですね。店主を信じます。", "おすすめの{sushi}、良さそう。一貫ください。"],
+    replyFavorite: ["{sushi}！好物を覚えてくれているのが一番嬉しい。", "やっぱり{sushi}が一番合います。ありがとう、店主。"],
+    replySmall: ["最近仕事が忙しいけど、{shop}に座ると充電できます。", "日々は続きます。良い寿司があれば良い日です。", "店主と話す方がスマホよりずっと楽しい。"],
+    replyReviewGood: ["口コミ平均 ★{avg}、評判通り。上がっていくのを見てきました。", "この評判には理由があります。この調子で。"],
+    replyReviewBad: ["平均 ★{avg}……店主、待ち時間と鮮度を見直せば戻りますよ。", "口コミ見ました。落ち込まないで、常連はまだいます。"],
+  },
+  ko: {
+    greetFirst: ["사장님이 직접 인사해 주시다니 영광이에요. 오늘 추천 메뉴는요?", "어, 사장님이 직접 대화하러 오셨어요? 그럼 진지하게 주문해야겠네요."],
+    greetReturn: ["또 뵙네요. {shop}에 {visits}번째 방문이에요.", "사장님, 오늘 가게가 활기차 보이네요."],
+    greetMemory: ["지난번 {last} 아직 기억해요. 오늘은 새로운 게 있나요?", "지난번 추천해 주신 맛, 아직도 기억해요."],
+    greetClose: ["사장님, 이제 {shop}에 오면 집에 온 것 같아요.", "메뉴판 필요 없어요. 추천해 주시는 대로 먹을게요."],
+    greetCooldown: ["방금 얘기했잖아요. 이 한 접시 천천히 먹게 해주세요.", "하하, 사장님이 너무 열정적이세요. 다 먹고 얘기해요."],
+    choiceSpecial: "오늘의 특선 {sushi} 추천",
+    choiceFavorite: "좋아하는 {sushi} 추천",
+    choiceSmall: "근황 이야기",
+    choiceReview: "가게에 대한 생각 묻기",
+    replySpecialFav: ["특선이 제 최애 {sushi}예요! 사장님, 저를 너무 잘 아세요.", "바로 이거예요! {sushi}가 특선이라니 오늘 운이 좋네요."],
+    replySpecial: ["오늘의 특선 {sushi}요? 좋아요, 사장님을 믿을게요.", "특선 {sushi} 괜찮아 보여요. 한 접시 주세요."],
+    replyFavorite: ["{sushi}! 제 최애를 기억해 주시는 게 제일 중요해요.", "역시 {sushi}가 제일 입에 맞아요. 감사해요, 사장님."],
+    replySmall: ["요즘 일이 바쁘지만 {shop}에 앉으면 충전돼요.", "날들은 계속되죠. 좋은 초밥이 있으면 좋은 날이에요.", "사장님과 얘기하는 게 휴대폰 보는 것보다 훨씬 재밌어요."],
+    replyReviewGood: ["리뷰 벽 평균 ★{avg}, 명성 그대로예요. 올라가는 걸 지켜봤어요.", "입소문이 좋은 데는 이유가 있어요. 계속 유지하세요."],
+    replyReviewBad: ["평균 ★{avg}……사장님, 대기와 신선도를 챙기면 회복될 거예요.", "리뷰 벽 봤어요. 실망하지 마세요, 단골들은 아직 있어요."],
+  },
+};
+
+/* 每位熟客的專屬開場白（個性台詞，問候時接在通用問候後面） */
+const CHAT_FLAVOR: Record<string, LText> = {
+  critic: {
+    "zh-TW": "先說好，我的專欄不會因為聊天就手下留情。",
+    "zh-CN": "先说好，我的专栏不会因为聊天就手下留情。",
+    en: "Fair warning: my column won't go easy on you for chatting.",
+    ja: "言っておきますが、おしゃべりでコラムが甘くなることはありません。",
+    ko: "미리 말해둘게요. 대화했다고 칼럼이 봐주진 않아요.",
+  },
+  grandma: {
+    "zh-TW": "散步經過就想坐一下，這裡的鮭魚顏色最像我年輕時的圍巾。",
+    "zh-CN": "散步经过就想坐一下，这里的三文鱼颜色最像我年轻时的围巾。",
+    en: "I always stop on my walk. Your salmon has the color of my old scarf.",
+    ja: "散歩の途中でつい座ってしまうの。ここのサーモンは若い頃のスカーフの色なのよ。",
+    ko: "산책하다가 꼭 앉게 돼요. 여기 연어 색이 젊을 때 스카프 같거든요.",
+  },
+  student: {
+    "zh-TW": "考試前夜我都坐這個位置，吃完就覺得能過。",
+    "zh-CN": "考试前夜我都坐这个位置，吃完就觉得能过。",
+    en: "This is my pre-exam seat. After eating here, I feel I'll pass.",
+    ja: "試験前夜はいつもこの席。食べると受かる気がするんです。",
+    ko: "시험 전날엔 늘 이 자리예요. 먹고 나면 붙을 것 같거든요.",
+  },
+  fisherman: {
+    "zh-TW": "我在海上討了大半輩子，魚新不新鮮，一眼就看得出來。",
+    "zh-CN": "我在海上讨了大半辈子，鱼新不新鲜，一眼就看得出来。",
+    en: "Half my life at sea — I can tell fresh fish at a glance.",
+    ja: "人生の半分は海の上。魚の鮮度は一目で分かります。",
+    ko: "인생 절반을 바다에서 보냈어요. 생선 신선도는 한눈에 알아봐요.",
+  },
+  catboss: {
+    "zh-TW": "喵。（翻譯：這個座位今天歸我，招財的。）",
+    "zh-CN": "喵。（翻译：这个座位今天归我，招财的。）",
+    en: "Meow. (Translation: this seat is mine today. Lucky seat.)",
+    ja: "にゃー。（訳：この席は今日私のもの。福を呼ぶ席です。）",
+    ko: "냐옹. (번역: 이 자리는 오늘 제 거예요. 복을 부르는 자리죠.)",
+  },
+};
 
 /* ============================== 幾何：輸送帶形狀 ============================== */
 
@@ -2451,6 +3446,8 @@ interface Customer {
   stateTimer: number;
   hue: number;
   guestId?: string; // 稀有客人/熟客的故事 id
+  spawnedAt?: number; // 入座的遊戲時間（點評算等待用）
+  pendingReview?: Review; // 吃完後才貼上點評牆
 }
 interface Popup {
   id: number;
@@ -2514,6 +3511,14 @@ interface Game {
   specialsSold: number; // 累計賣出特餐貫數（成就用）
   goldTimer: number; // 下一盤金盤倒數（不存檔）
   goldCaught: number; // 累計點到金盤次數（成就用）
+  reviews: Review[]; // 客人點評牆（最新在前，最多留 30 則）
+  reviewStats: { count: number; stars: number }; // 累計點評數與星等總和（平均用）
+  reviewsSeen: number; // 玩家已看過的累計點評數（新點評徽章用）
+  regulars: Record<string, RegularMemory>; // 熟客好感度與記憶
+  chatsTotal: number; // 累計聊天次數（成就用）
+  genLooks: GeneratedLook[]; // 外觀工坊「我的生成」收藏
+  genEquipped: Partial<Record<GenSlot, string>>; // 各部位裝備的生成外觀 id
+  genCount: number; // 累計生成次數（成就用）
   wipedNotice: boolean; // 載入時舊存檔已被全部清掉（不存檔，通知用）
 }
 
@@ -2568,6 +3573,14 @@ function freshGame(): Game {
     specialsSold: 0,
     goldTimer: 45,
     goldCaught: 0,
+    reviews: [],
+    reviewStats: { count: 0, stars: 0 },
+    reviewsSeen: 0,
+    regulars: {},
+    chatsTotal: 0,
+    genLooks: [],
+    genEquipped: {},
+    genCount: 0,
     wipedNotice: false,
   };
   for (let i = 0; i < 4; i++) {
@@ -2709,6 +3722,39 @@ const ACHIEVEMENTS: Achievement[] = [
     descs: { "zh-TW": "累計點到 10 盤稀有金盤", "zh-CN": "累计点到 10 盘稀有金盘", en: "Tap 10 rare golden plates total", ja: "レア金皿を累計10回タップ", ko: "희귀 황금 접시 누적 10회 누르기" },
     progress: (g) => [Math.min(g.goldCaught, 10), 10],
   },
+  {
+    id: "review-10", reward: 6000,
+    names: { "zh-TW": "口碑累積", "zh-CN": "口碑累积", en: "Word of Mouth", ja: "口コミ蓄積", ko: "입소문 축적" },
+    descs: { "zh-TW": "累計收到 10 則客人點評", "zh-CN": "累计收到 10 则客人点评", en: "Receive 10 guest reviews total", ja: "口コミを累計10件もらう", ko: "리뷰 누적 10개 받기" },
+    progress: (g) => [Math.min(g.reviewStats.count, 10), 10],
+  },
+  {
+    id: "review-avg45", reward: 20000,
+    names: { "zh-TW": "五星名店", "zh-CN": "五星名店", en: "Five-Star Shop", ja: "五つ星の名店", ko: "별 다섯 명가" },
+    descs: { "zh-TW": "點評平均達 ★4.5（至少 10 則）", "zh-CN": "点评平均达 ★4.5（至少 10 则）", en: "Reach a ★4.5 review average (10+ reviews)", ja: "口コミ平均★4.5（10件以上）", ko: "리뷰 평균 ★4.5 달성 (10개 이상)" },
+    progress: (g) => [
+      g.reviewStats.count >= 10 && g.reviewStats.stars / g.reviewStats.count >= 4.5 ? 1 : 0,
+      1,
+    ],
+  },
+  {
+    id: "chat-5", reward: 6000,
+    names: { "zh-TW": "熟客知心", "zh-CN": "熟客知心", en: "Regulars' Friend", ja: "常連の友", ko: "단골의 친구" },
+    descs: { "zh-TW": "和熟客聊天 5 次", "zh-CN": "和熟客聊天 5 次", en: "Chat with regulars 5 times", ja: "常連と5回おしゃべり", ko: "단골과 5회 대화" },
+    progress: (g) => [Math.min(g.chatsTotal, 5), 5],
+  },
+  {
+    id: "gen-1", reward: 5000,
+    names: { "zh-TW": "外觀設計師", "zh-CN": "外观设计师", en: "Look Designer", ja: "見た目デザイナー", ko: "외관 디자이너" },
+    descs: { "zh-TW": "在外觀工坊生成 1 件外觀", "zh-CN": "在外观工坊生成 1 件外观", en: "Generate 1 look in the atelier", ja: "工房で見た目を1件生成", ko: "공방에서 외관 1개 생성" },
+    progress: (g) => [Math.min(g.genCount, 1), 1],
+  },
+  {
+    id: "gen-5", reward: 25000,
+    names: { "zh-TW": "造型收藏家", "zh-CN": "造型收藏家", en: "Look Collector", ja: "見た目コレクター", ko: "외관 수집가" },
+    descs: { "zh-TW": "累計生成 5 件外觀", "zh-CN": "累计生成 5 件外观", en: "Generate 5 looks total", ja: "見た目を累計5件生成", ko: "외관 누적 5개 생성" },
+    progress: (g) => [Math.min(g.genCount, 5), 5],
+  },
 ];
 
 /* 存檔世代：2 = 全部清掉重來之後。舊世代存檔載入時整份清除（只保留語言），
@@ -2751,6 +3797,14 @@ interface SaveData {
   specials?: { date: string; tiers: number[] };
   specialsSold?: number;
   goldCaught?: number;
+  reviews?: Review[];
+  reviewStats?: { count: number; stars: number };
+  reviewsSeen?: number;
+  regulars?: Record<string, RegularMemory>;
+  chatsTotal?: number;
+  genLooks?: GeneratedLook[];
+  genEquipped?: Partial<Record<GenSlot, string>>;
+  genCount?: number;
   saveVersion?: number;
 }
 
@@ -2793,9 +3847,95 @@ function serialize(g: Game): string {
     specials: g.specials,
     specialsSold: g.specialsSold,
     goldCaught: g.goldCaught,
+    reviews: g.reviews,
+    reviewStats: g.reviewStats,
+    reviewsSeen: g.reviewsSeen,
+    regulars: g.regulars,
+    chatsTotal: g.chatsTotal,
+    genLooks: g.genLooks,
+    genEquipped: g.genEquipped,
+    genCount: g.genCount,
     saveVersion: SAVE_VERSION,
   };
   return JSON.stringify(data);
+}
+
+/* 把裝備中的生成外觀同步到 SVG 造型讀的全域變數 */
+function syncGenLooks(g: Game) {
+  GEN_LOOKS = {};
+  for (const slot of GEN_SLOTS) {
+    const id = g.genEquipped[slot];
+    const look = id ? g.genLooks.find((x) => x.id === id && x.slot === slot) : undefined;
+    if (look) GEN_LOOKS[slot] = look;
+  }
+}
+
+const isHexColor = (v: unknown): v is string =>
+  typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
+
+/* 存檔裡的生成外觀逐項驗證，壞掉的直接丟棄，不讓存檔毀掉遊戲 */
+function sanitizeGenLook(raw: unknown): GeneratedLook | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Partial<GeneratedLook>;
+  if (typeof r.id !== "string" || !r.id.startsWith("gen-")) return null;
+  if (!GEN_SLOTS.includes(r.slot as GenSlot)) return null;
+  if (!ACCESSORY_IDS.includes(r.accessory as AccessoryId)) return null;
+  if (!PATTERN_IDS.includes(r.pattern as PatternId)) return null;
+  const pal = r.palette as Partial<LookPalette> | undefined;
+  if (
+    !pal || !isHexColor(pal.primary) || !isHexColor(pal.secondary) ||
+    !isHexColor(pal.accent) || !isHexColor(pal.dark) || !isHexColor(pal.light)
+  ) return null;
+  return {
+    id: r.id.slice(0, 40),
+    name: typeof r.name === "string" ? r.name.slice(0, 16) : "",
+    prompt: typeof r.prompt === "string" ? r.prompt.slice(0, 60) : "",
+    slot: r.slot as GenSlot,
+    seed: typeof r.seed === "number" ? r.seed >>> 0 : 0,
+    theme: typeof r.theme === "string" ? r.theme.slice(0, 24) : "sakura",
+    accessory: r.accessory as AccessoryId,
+    pattern: r.pattern as PatternId,
+    palette: {
+      primary: pal.primary, secondary: pal.secondary, accent: pal.accent,
+      dark: pal.dark, light: pal.light,
+    },
+    createdAt: typeof r.createdAt === "number" ? r.createdAt : 0,
+  };
+}
+
+function sanitizeReview(raw: unknown): Review | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Partial<Review>;
+  const kinds: CustomerKind[] = ["normal", "cat", "vip", "critic", "regular"];
+  if (!kinds.includes(r.kind as CustomerKind)) return null;
+  if (r.outcome !== "ate" && r.outcome !== "left") return null;
+  const num = (v: unknown, fallback: number) =>
+    typeof v === "number" && Number.isFinite(v) ? v : fallback;
+  return {
+    id: num(r.id, 0),
+    at: num(r.at, Date.now()),
+    kind: r.kind as CustomerKind,
+    guestId: typeof r.guestId === "string" && guestDef(r.guestId) ? r.guestId : undefined,
+    nameIdx: Math.max(0, Math.floor(num(r.nameIdx, 0))),
+    stars: Math.min(5, Math.max(1, Math.round(num(r.stars, 3)))),
+    tier: Math.min(MAX_TIER, Math.max(1, Math.round(num(r.tier, 1)))),
+    outcome: r.outcome,
+    patienceFrac: Math.min(1, Math.max(0, num(r.patienceFrac, 0))),
+    fresh: Math.min(100, Math.max(0, num(r.fresh, 50))),
+    combo: Math.max(0, Math.floor(num(r.combo, 0))),
+    special: r.special === true,
+    golden: r.golden === true,
+    tea: r.tea === true,
+    hostLv: Math.max(0, Math.floor(num(r.hostLv, 0))),
+    staffLv: Math.max(0, Math.floor(num(r.staffLv, 0))),
+    branch: Math.min(BRANCHES.length - 1, Math.max(0, Math.floor(num(r.branch, 0)))),
+    prestige: Math.max(0, Math.floor(num(r.prestige, 0))),
+    shopName: typeof r.shopName === "string" ? r.shopName.slice(0, 24) : "",
+    specials: Array.isArray(r.specials)
+      ? r.specials.filter((t) => Number.isInteger(t) && t >= 1 && t <= MAX_TIER).slice(0, 3)
+      : [],
+    seed: num(r.seed, 0) >>> 0,
+  };
 }
 
 function deserialize(raw: string): Game | null {
@@ -2811,6 +3951,7 @@ function deserialize(raw: string): Game | null {
       CAT_SKIN = "";
       SUSHI_SKIN = "";
       GUEST_SKIN = "";
+      GEN_LOOKS = {};
       return fresh;
     }
     const g = freshGame();
@@ -2914,6 +4055,56 @@ function deserialize(raw: string): Game | null {
     }
     g.specialsSold = Math.max(0, Math.floor(d.specialsSold ?? 0));
     g.goldCaught = Math.max(0, Math.floor(d.goldCaught ?? 0));
+    // 點評牆與熟客記憶（舊存檔沒有就從空開始）
+    g.reviews = Array.isArray(d.reviews)
+      ? d.reviews.map(sanitizeReview).filter((r): r is Review => r !== null).slice(0, 30)
+      : [];
+    g.reviewStats = {
+      count: Math.max(g.reviews.length, Math.floor(d.reviewStats?.count ?? 0)),
+      stars: Math.max(0, Math.floor(d.reviewStats?.stars ?? 0)),
+    };
+    if (g.reviewStats.stars === 0 && g.reviews.length > 0) {
+      g.reviewStats.stars = g.reviews.reduce((sum, r) => sum + r.stars, 0);
+      g.reviewStats.count = Math.max(g.reviewStats.count, g.reviews.length);
+    }
+    g.reviewsSeen = Math.min(
+      g.reviewStats.count,
+      Math.max(0, Math.floor(d.reviewsSeen ?? 0)),
+    );
+    g.regulars = {};
+    if (d.regulars) {
+      for (const [k, v] of Object.entries(d.regulars)) {
+        if (!guestDef(k) || !v || typeof v !== "object") continue;
+        const m = v as Partial<RegularMemory>;
+        g.regulars[k] = {
+          affinity: Math.min(100, Math.max(0, Math.floor(m.affinity ?? 0))),
+          chats: Math.max(0, Math.floor(m.chats ?? 0)),
+          lastTier: Math.min(MAX_TIER, Math.max(0, Math.floor(m.lastTier ?? 0))),
+          recommendedTier: Math.min(MAX_TIER, Math.max(0, Math.floor(m.recommendedTier ?? 0))),
+          lastChatAt: Math.max(0, m.lastChatAt ?? 0),
+          tips: Math.max(0, Math.floor(m.tips ?? 0)),
+        };
+      }
+    }
+    g.chatsTotal = Math.max(0, Math.floor(d.chatsTotal ?? 0));
+    // 外觀工坊收藏與裝備
+    g.genLooks = Array.isArray(d.genLooks)
+      ? d.genLooks
+          .map(sanitizeGenLook)
+          .filter((x): x is GeneratedLook => x !== null)
+          .slice(0, GEN_MAX_LOOKS)
+      : [];
+    g.genEquipped = {};
+    if (d.genEquipped) {
+      for (const slot of GEN_SLOTS) {
+        const id = d.genEquipped[slot];
+        if (id && g.genLooks.some((x) => x.id === id && x.slot === slot)) {
+          g.genEquipped[slot] = id;
+        }
+      }
+    }
+    g.genCount = Math.max(g.genLooks.length, Math.floor(d.genCount ?? 0));
+    syncGenLooks(g);
     PLATE_SKIN = g.cosmeticsEquipped.plate ?? "";
     CAT_SKIN = g.cosmeticsEquipped.cat ?? "";
     SUSHI_SKIN = g.cosmeticsEquipped.sushi ?? "";
@@ -3113,7 +4304,7 @@ function globalMult(g: Game): number {
   if (TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length >= 9) bonus += 0.5;
   const boost = Date.now() < g.boostUntilTs ? 2 : 1;
   const cheer = g.time < g.cheerUntil ? 1.5 : 1;
-  return Math.pow(1.6, g.prestige) * (1 + bonus) * boost * cheer;
+  return Math.pow(1.6, g.prestige) * (1 + bonus) * boost * cheer * reviewMult(g);
 }
 /* 新鮮度：前期是提醒、後期才是壓力。
    本店繞一圈只掉 6 點、售價最低還保有 72%，先讓玩家感受到冷藏站的價值；
@@ -3382,22 +4573,205 @@ function SushiFace({ tier }: { tier: number }) {
   );
 }
 
+/* 生成外觀配件：本地座標以 (0,0) 為中心、寬約 6 單位，
+   老闆／壽司／客人共用同一套配件，靠外層 transform 放位置與大小 */
+function AccessoryShape({
+  id, palette,
+}: {
+  id: AccessoryId; palette: LookPalette;
+}) {
+  const main = palette.accent;
+  const sub = palette.secondary;
+  const dark = palette.dark;
+  switch (id) {
+    case "catears":
+      return (
+        <g>
+          <path d="M-2.9,1.2 L-3.4,-1.9 L-0.9,-0.4 Z" fill={palette.primary} stroke={dark} strokeWidth="0.3" strokeLinejoin="round" />
+          <path d="M2.9,1.2 L3.4,-1.9 L0.9,-0.4 Z" fill={palette.primary} stroke={dark} strokeWidth="0.3" strokeLinejoin="round" />
+          <path d="M-2.75,0.35 L-3,-1.15 L-1.75,-0.45 Z" fill={palette.light} />
+          <path d="M2.75,0.35 L3,-1.15 L1.75,-0.45 Z" fill={palette.light} />
+        </g>
+      );
+    case "crown":
+      return (
+        <g>
+          <path d="M-2.4,1.3 L-2.4,-1.1 L-1.2,0.15 L0,-1.55 L1.2,0.15 L2.4,-1.1 L2.4,1.3 Z"
+            fill="#f6c453" stroke="#c98a1b" strokeWidth="0.32" strokeLinejoin="round" />
+          <rect x="-2.4" y="0.75" width="4.8" height="0.55" fill="#e8a91c" />
+          <circle cx="-1.2" cy="0.15" r="0.38" fill={main} />
+          <circle cx="0" cy="-0.2" r="0.44" fill={sub} />
+          <circle cx="1.2" cy="0.15" r="0.38" fill={main} />
+        </g>
+      );
+    case "bow":
+      return (
+        <g>
+          <ellipse cx="-1.45" cy="0" rx="1.55" ry="0.9" fill={palette.primary} stroke={dark} strokeWidth="0.3" transform="rotate(-22 -1.45 0)" />
+          <ellipse cx="1.45" cy="0" rx="1.55" ry="0.9" fill={palette.primary} stroke={dark} strokeWidth="0.3" transform="rotate(22 1.45 0)" />
+          <path d="M-0.55,0.75 L-1.15,2.1 L-0.15,1.95 L0.15,2.2 L0.55,0.75 Z" fill={sub} stroke={dark} strokeWidth="0.24" strokeLinejoin="round" />
+          <circle cx="0" cy="0" r="0.62" fill={main} stroke={dark} strokeWidth="0.26" />
+          <circle cx="-0.2" cy="-0.2" r="0.2" fill={palette.light} />
+        </g>
+      );
+    case "glasses":
+      return (
+        <g fill="rgba(170,215,255,0.22)" stroke={dark} strokeWidth="0.36">
+          <circle cx="-1.45" cy="0" r="1.3" />
+          <circle cx="1.45" cy="0" r="1.3" />
+          <path d="M-0.15,-0.25 Q0,-0.5 0.15,-0.25 M-2.75,-0.25 L-3.7,-0.7 M2.75,-0.25 L3.7,-0.7" fill="none" strokeLinecap="round" />
+        </g>
+      );
+    case "party":
+      return (
+        <g>
+          <path d="M-1.8,1.6 L0,-2.5 L1.8,1.6 Q0,2.35 -1.8,1.6 Z" fill={palette.primary} stroke={dark} strokeWidth="0.3" strokeLinejoin="round" />
+          <path d="M-1.15,0.1 Q0,0.65 1.15,0.1 M-0.6,-1.2 Q0,-0.8 0.6,-1.2" stroke={main} strokeWidth="0.45" fill="none" strokeLinecap="round" />
+          <circle cx="0" cy="-2.7" r="0.62" fill={main} stroke={dark} strokeWidth="0.24" />
+        </g>
+      );
+    case "flower":
+      return (
+        <g>
+          {[0, 72, 144, 216, 288].map((deg) => (
+            <circle
+              key={deg}
+              cx={Math.cos((deg * Math.PI) / 180) * 1.05}
+              cy={Math.sin((deg * Math.PI) / 180) * 1.05}
+              r="0.92"
+              fill={sub}
+              stroke={dark}
+              strokeWidth="0.22"
+            />
+          ))}
+          <circle cx="0" cy="0" r="0.72" fill="#f6c453" stroke="#c98a1b" strokeWidth="0.24" />
+        </g>
+      );
+    case "bell":
+      return (
+        <g>
+          <path d="M-2.3,-0.9 Q0,0.35 2.3,-0.9 L2.3,-0.15 Q0,1.05 -2.3,-0.15 Z" fill={main} stroke={dark} strokeWidth="0.26" strokeLinejoin="round" />
+          <circle cx="0" cy="1.15" r="1.05" fill="#f6c453" stroke="#c98a1b" strokeWidth="0.3" />
+          <path d="M-0.8,1.45 Q0,1.8 0.8,1.45" stroke="#c98a1b" strokeWidth="0.3" fill="none" />
+          <circle cx="-0.35" cy="0.8" r="0.28" fill="#fff3d0" />
+        </g>
+      );
+    case "scarf":
+      return (
+        <g>
+          <path d="M-2.6,-0.7 Q0,0.9 2.6,-0.7 L2.35,0.75 Q0,2.2 -2.35,0.75 Z" fill={palette.primary} stroke={dark} strokeWidth="0.3" strokeLinejoin="round" />
+          <path d="M1.35,0.9 L2.25,0.55 L2.6,3 L1.7,3.15 Z" fill={sub} stroke={dark} strokeWidth="0.24" strokeLinejoin="round" />
+          <path d="M-2.6,-0.05 Q0,1.45 2.6,-0.05" stroke={palette.light} strokeWidth="0.36" fill="none" />
+        </g>
+      );
+    case "star":
+      return (
+        <path
+          d="M0,-2.3 L0.68,-0.72 L2.35,-0.6 L1.08,0.5 L1.45,2.15 L0,1.25 L-1.45,2.15 L-1.08,0.5 L-2.35,-0.6 L-0.68,-0.72 Z"
+          fill="#f6c453" stroke="#c98a1b" strokeWidth="0.3" strokeLinejoin="round"
+        />
+      );
+    case "moon":
+      return (
+        <g>
+          <path d="M1.7,-2.1 A2.45,2.45 0 1 0 1.7,2.1 A1.95,1.95 0 1 1 1.7,-2.1 Z"
+            fill="#f6c453" stroke="#c98a1b" strokeWidth="0.3" strokeLinejoin="round" />
+          <path d="M2.15,-1.5 l0.28,0.62 0.62,0.28 -0.62,0.28 -0.28,0.62 -0.28,-0.62 -0.62,-0.28 0.62,-0.28 Z" fill={main} />
+        </g>
+      );
+    case "heart":
+      return (
+        <path
+          d="M0,2.1 C-2.6,0.4 -3.1,-0.9 -2.15,-1.85 C-1.35,-2.65 -0.3,-2.2 0,-1.35 C0.3,-2.2 1.35,-2.65 2.15,-1.85 C3.1,-0.9 2.6,0.4 0,2.1 Z"
+          fill={main} stroke={dark} strokeWidth="0.3" strokeLinejoin="round"
+        />
+      );
+    case "leaf":
+      return (
+        <g>
+          <path d="M-1.9,1.7 Q-2.1,-1.6 2,-2.1 Q2.15,1.5 -1.9,1.7 Z"
+            fill={palette.primary} stroke={dark} strokeWidth="0.3" strokeLinejoin="round" />
+          <path d="M-1.7,1.55 Q0,-0.2 1.85,-1.95" stroke={palette.light} strokeWidth="0.34" fill="none" strokeLinecap="round" />
+          <path d="M-1.9,1.7 Q-2.5,2.5 -3.1,2.9" stroke={dark} strokeWidth="0.34" fill="none" strokeLinecap="round" />
+        </g>
+      );
+  }
+}
+
+/* 生成外觀圖案：一排小圖騰（圓點／條紋／波浪／星星／花瓣／愛心／格紋） */
+function PatternMotifs({
+  pattern, color, count = 5, spacing = 2.1, size = 0.62,
+}: {
+  pattern: PatternId; color: string; count?: number; spacing?: number; size?: number;
+}) {
+  const xs = Array.from({ length: count }, (_, i) => (i - (count - 1) / 2) * spacing);
+  return (
+    <g fill={color}>
+      {xs.map((x, i) => {
+        if (pattern === "dots") return <circle key={i} cx={x} cy="0" r={size * 0.72} />;
+        if (pattern === "stripes")
+          return <rect key={i} x={x - size * 0.32} y={-size * 1.15} width={size * 0.64} height={size * 2.3} rx={size * 0.3} />;
+        if (pattern === "checks")
+          return (
+            <g key={i}>
+              <rect x={x - size * 0.8} y={-size * 0.8} width={size * 1.6} height={size * 1.6} rx={size * 0.25} opacity="0.55" />
+              <rect x={x - size * 0.8} y={-size * 0.22} width={size * 1.6} height={size * 0.44} />
+            </g>
+          );
+        if (pattern === "waves")
+          return (
+            <path
+              key={i}
+              d={`M${x - size},${size * 0.5} A${size},${size} 0 0 1 ${x + size},${size * 0.5}`}
+              fill="none" stroke={color} strokeWidth={size * 0.42} strokeLinecap="round"
+            />
+          );
+        if (pattern === "stars")
+          return (
+            <path
+              key={i}
+              d={`M${x},${-size} L${x + size * 0.3},${-size * 0.3} L${x + size},${-size * 0.22} L${x + size * 0.45},${size * 0.28} L${x + size * 0.62},${size} L${x},${size * 0.55} L${x - size * 0.62},${size} L${x - size * 0.45},${size * 0.28} L${x - size},${-size * 0.22} L${x - size * 0.3},${-size * 0.3} Z`}
+            />
+          );
+        if (pattern === "hearts")
+          return (
+            <path
+              key={i}
+              d={`M${x},${size * 0.95} C${x - size * 1.2},${size * 0.1} ${x - size * 1.35},${-size * 0.55} ${x - size * 0.8},${-size * 0.9} C${x - size * 0.4},${-size * 1.15} ${x - size * 0.1},${-size * 0.85} ${x},${-size * 0.5} C${x + size * 0.1},${-size * 0.85} ${x + size * 0.4},${-size * 1.15} ${x + size * 0.8},${-size * 0.9} C${x + size * 1.35},${-size * 0.55} ${x + size * 1.2},${size * 0.1} ${x},${size * 0.95} Z`}
+            />
+          );
+        // petals
+        return (
+          <ellipse
+            key={i} cx={x} cy="0" rx={size * 0.62} ry={size * 1.05}
+            transform={`rotate(${i % 2 === 0 ? -24 : 24} ${x} 0)`}
+          />
+        );
+      })}
+    </g>
+  );
+}
+
 function SushiShape({
-  tier, scale = 1, dull = 0, skin, plateSkin, golden = false,
+  tier, scale = 1, dull = 0, skin, plateSkin, golden = false, gen,
 }: {
   tier: number; scale?: number; dull?: number; skin?: string; plateSkin?: string;
   golden?: boolean;
+  gen?: GeneratedLook | null; // undefined = 用裝備中的生成外觀，null = 不用
 }) {
   const def = tierDef(tier);
   const sushiSkin = skin ?? SUSHI_SKIN;
   const plateId = plateSkin ?? PLATE_SKIN;
+  const genLook = gen === undefined ? (GEN_LOOKS.sushi ?? null) : gen;
   const plate = golden
     ? "#f6c453"
+    : genLook ? genLook.palette.primary
     : plateId === "plate-sakura" ? "#f2c4ce"
     : plateId === "plate-gold" ? "#e8c85a"
     : PLATE_COLORS[Math.min(MAX_TIER, Math.max(1, tier)) - 1] ?? "#e8e2d4";
   const plateDark = golden
     ? "#b97f14"
+    : genLook ? genLook.palette.dark
     : plateId === "plate-sakura" ? "#d99aab"
     : plateId === "plate-gold" ? "#b8912a"
     : PLATE_DARK[Math.min(MAX_TIER, Math.max(1, tier)) - 1] ?? "#c9bfa6";
@@ -3415,6 +4789,11 @@ function SushiShape({
       <circle cx="0" cy="0" r="5" fill={plateDark} />
       <circle cx="0" cy="-0.18" r="4.92" fill={plate} />
       <circle cx="0" cy="-0.18" r="4.35" fill="none" stroke="rgba(255,255,255,0.65)" strokeWidth="0.5" strokeDasharray="0.1 1.15" strokeLinecap="round" />
+      {genLook && !golden && (
+        <g transform="translate(0 4.15)">
+          <PatternMotifs pattern={genLook.pattern} color={genLook.palette.light} count={5} spacing={1.55} size={0.42} />
+        </g>
+      )}
       <circle cx="0" cy="-0.18" r="3.6" fill="#f9f3e3" />
       <circle cx="0" cy="-0.18" r="3.6" fill="none" stroke="rgba(0,0,0,0.08)" strokeWidth="0.35" />
       <ellipse cx="-2.2" cy="-3.1" rx="1.7" ry="0.55" fill="rgba(255,255,255,0.5)" transform="rotate(-28 -2.2 -3.1)" />
@@ -3546,6 +4925,19 @@ function SushiShape({
             <circle cx="0.88" cy="0.05" r="0.3" fill="#d96a8a" />
           </g>
         )}
+        {genLook && (
+          <g
+            transform={
+              genLook.accessory === "glasses"
+                ? "translate(0 -0.45) scale(0.72)"
+                : genLook.accessory === "bell" || genLook.accessory === "scarf"
+                  ? "translate(0 2.15) scale(0.8)"
+                  : "translate(0 -3.05) scale(0.82)"
+            }
+          >
+            <AccessoryShape id={genLook.accessory} palette={genLook.palette} />
+          </g>
+        )}
       </g>
       {/* 山葵與薑片小點綴 */}
       <circle cx="3.45" cy="3.05" r="0.78" fill="#7fae4c" />
@@ -3567,12 +4959,14 @@ const HAIR = ["#4a2f23", "#7a4a21", "#22223b", "#b5654d", "#5b7a5e", "#8e6cc8"];
 const CLOTHES = ["#e4572e", "#2fae9c", "#5aa9e6", "#e08a3c", "#8e6cc8", "#d96a8a"];
 
 function CustomerShape({
-  c, guestSkin, catSkin,
+  c, guestSkin, catSkin, gen,
 }: {
   c: Customer; guestSkin?: string; catSkin?: string;
+  gen?: GeneratedLook | null;
 }) {
   const guestSkinId = guestSkin ?? GUEST_SKIN;
   const catSkinId = catSkin ?? CAT_SKIN;
+  const genLook = gen === undefined ? (GEN_LOOKS.guest ?? null) : gen;
   const skin = SKIN[c.hue % SKIN.length] as string;
   const hair = HAIR[c.hue % HAIR.length] as string;
   const clothes = CLOTHES[c.hue % CLOTHES.length] as string;
@@ -3592,11 +4986,17 @@ function CustomerShape({
       {/* 身體：衣著 + 領口 + 陰影 */}
       <path d="M-3.7,5.5 Q-3.7,1.5 0,1.5 Q3.7,1.5 3.7,5.5 Z"
         fill={
-          c.kind === "vip" || c.kind === "critic" ? "#5b3a8e"
+          genLook && c.kind !== "cat" ? genLook.palette.primary
+          : c.kind === "vip" || c.kind === "critic" ? "#5b3a8e"
           : c.kind === "cat" ? "#f4a259"
           : c.kind === "regular" && c.guestId ? (guestDef(c.guestId)?.color ?? clothes)
           : clothes
         } />
+      {genLook && c.kind !== "cat" && (
+        <g transform="translate(0 4.35)">
+          <PatternMotifs pattern={genLook.pattern} color={genLook.palette.light} count={3} spacing={2} size={0.5} />
+        </g>
+      )}
       <path d="M-3.7,5.5 Q-3.7,1.5 0,1.5 L0,5.5 Z" fill="rgba(255,255,255,0.14)" />
       <path d="M-1.25,1.65 Q0,2.6 1.25,1.65 L0.85,1.35 Q0,2 -0.85,1.35 Z" fill="#fff6e8" opacity="0.9" />
       {/* 頭 */}
@@ -3683,6 +5083,19 @@ function CustomerShape({
           <path d="M-0.12,-1.3 Q0,-1.5 0.12,-1.3 M-2.28,-1.3 L-3.4,-1.7 M2.28,-1.3 L3.4,-1.7" fill="none" strokeLinecap="round" />
         </g>
       )}
+      {genLook && c.kind !== "cat" && c.guestId !== "catboss" && (
+        <g
+          transform={
+            genLook.accessory === "glasses"
+              ? "translate(0 -1.1) scale(0.82)"
+              : genLook.accessory === "bell" || genLook.accessory === "scarf"
+                ? "translate(0 2.05) scale(0.85)"
+                : "translate(0 -5.15) scale(0.9)"
+          }
+        >
+          <AccessoryShape id={genLook.accessory} palette={genLook.palette} />
+        </g>
+      )}
       {c.kind === "critic" && (
         <g>
           <ellipse cx="0" cy="-4.35" rx="3.1" ry="1.05" fill="#3a2a5e" />
@@ -3726,25 +5139,30 @@ function CustomerShape({
 /* 中央老闆：站在輸送帶中間招呼客人（揮手 + 托盤），造型在商城換。
    本地座標約 x -8.5..8、y -9..8.5，棋盤上 translate 到中央再縮放。 */
 function BossShape({
-  style = "", time = 0, emblem = "藍",
+  style = "", time = 0, emblem = "藍", gen,
 }: {
   style?: string; time?: number; emblem?: string;
+  gen?: GeneratedLook | null;
 }) {
   const bob = Math.sin(time * 2.2) * 0.35;
   const wave = Math.sin(time * 3.2) * 15;
   const blink = time % 3.4 < 0.12;
-  const happi =
-    style === "boss-cat" ? "#e08a3c"
+  const genLook = gen === undefined ? (GEN_LOOKS.boss ?? null) : gen;
+  const happi = genLook
+    ? genLook.palette.primary
+    : style === "boss-cat" ? "#e08a3c"
     : style === "boss-sakura" ? "#e58bb0"
     : style === "boss-gold" ? "#c9a227"
     : "#33508c";
-  const happiDark =
-    style === "boss-cat" ? "#b96a24"
+  const happiDark = genLook
+    ? genLook.palette.dark
+    : style === "boss-cat" ? "#b96a24"
     : style === "boss-sakura" ? "#c96a92"
     : style === "boss-gold" ? "#9a7a16"
     : "#24365e";
-  const band =
-    style === "boss-cat" ? "#f4a259"
+  const band = genLook
+    ? genLook.palette.light
+    : style === "boss-cat" ? "#f4a259"
     : style === "boss-sakura" ? "#f7c3d4"
     : "#f2ead9";
   return (
@@ -3769,10 +5187,15 @@ function BossShape({
         <path d="M-4.75,5.15 L4.75,5.15 L4.7,6.35 L-4.7,6.35 Z" fill={happiDark} opacity="0.75" />
         <rect x="-2.7" y="6.35" width="5.4" height="1.85" fill="#24365e" />
         <path d="M-2.7,7.05 L2.7,7.05" stroke="rgba(160,190,240,0.55)" strokeWidth="0.3" strokeDasharray="0.1 0.85" strokeLinecap="round" />
-        {style === "boss-gold" && (
+        {style === "boss-gold" && !genLook && (
           <g>
             <path d="M0,1.55 L-1.7,0.7 L-1.7,2.4 Z M0,1.55 L1.7,0.7 L1.7,2.4 Z" fill="#e4572e" />
             <circle cx="0" cy="1.55" r="0.42" fill="#c7431f" />
+          </g>
+        )}
+        {genLook && (
+          <g transform="translate(0 4.15)">
+            <PatternMotifs pattern={genLook.pattern} color={genLook.palette.light} count={5} spacing={1.7} size={0.55} />
           </g>
         )}
         {/* 頭 */}
@@ -3780,13 +5203,13 @@ function BossShape({
         <circle cx="4.05" cy="-3.1" r="0.85" fill="#ffe0bd" />
         <circle cx="0" cy="-3.3" r="4.15" fill="#ffe0bd" stroke="#e8b088" strokeWidth="0.3" />
         <ellipse cx="-1.5" cy="-4.9" rx="1.5" ry="0.85" fill="rgba(255,255,255,0.4)" transform="rotate(-24 -1.5 -4.9)" />
-        {style === "boss-sakura" && (
+        {style === "boss-sakura" && !genLook && (
           <g>
             <circle cx="0" cy="-7.9" r="1.55" fill="#4a2f23" />
             <path d="M-4.15,-4.3 Q-4.3,-7.6 0,-7.7 Q4.3,-7.6 4.15,-4.3 Q2.2,-6.1 0,-6 Q-2.2,-6.1 -4.15,-4.3 Z" fill="#4a2f23" />
           </g>
         )}
-        {style === "boss-cat" && (
+        {style === "boss-cat" && !genLook && (
           <g>
             <path d="M-3.6,-5.9 L-4.25,-9 L-1.15,-7.15 Z" fill="#f4a259" stroke="#d97f36" strokeWidth="0.32" strokeLinejoin="round" />
             <path d="M3.6,-5.9 L4.25,-9 L1.15,-7.15 Z" fill="#f4a259" stroke="#d97f36" strokeWidth="0.32" strokeLinejoin="round" />
@@ -3795,7 +5218,7 @@ function BossShape({
           </g>
         )}
         {/* 頭巾 / 皇冠 */}
-        {style === "boss-gold" ? (
+        {style === "boss-gold" && !genLook ? (
           <g transform="translate(0,-7.35) rotate(-5)">
             <path d="M-2.5,1.05 L-2.5,-1.05 L-1.25,0.18 L0,-1.5 L1.25,0.18 L2.5,-1.05 L2.5,1.05 Z"
               fill="#f6c453" stroke="#c98a1b" strokeWidth="0.34" strokeLinejoin="round" />
@@ -3812,7 +5235,7 @@ function BossShape({
             <text x="0" y="-4.68" textAnchor="middle" fontSize="1.25" fontWeight="900" fill="#fff">{emblem}</text>
           </g>
         )}
-        {style === "boss-sakura" && (
+        {style === "boss-sakura" && !genLook && (
           <g transform="translate(3.35,-6.3)">
             {[0, 72, 144, 216, 288].map((deg) => (
               <circle
@@ -3849,11 +5272,24 @@ function BossShape({
           <path d="M0,-1.55 Q-1.15,-2.05 -1.95,-1.35 Q-1,-0.95 0,-1.25 Q1,-0.95 1.95,-1.35 Q1.15,-2.05 0,-1.55 Z" fill="#4a2f23" />
         )}
         <path d="M-0.85,-0.85 Q0,0.05 0.85,-0.85 Q0,-0.35 -0.85,-0.85 Z" fill="#a34a3a" />
-        {style === "boss-cat" && (
+        {style === "boss-cat" && !genLook && (
           <g>
             <path d="M-2.1,0.15 Q0,1.25 2.1,0.15 L2.1,0.85 Q0,1.9 -2.1,0.85 Z" fill="#a33327" />
             <circle cx="0" cy="1.6" r="0.78" fill="#f6c453" stroke="#c98a1b" strokeWidth="0.3" />
             <path d="M-0.6,1.82 Q0,2.08 0.6,1.82" stroke="#c98a1b" strokeWidth="0.3" fill="none" />
+          </g>
+        )}
+        {genLook && (
+          <g
+            transform={
+              genLook.accessory === "glasses"
+                ? "translate(0 -3) scale(0.95)"
+                : genLook.accessory === "bell" || genLook.accessory === "scarf"
+                  ? "translate(0 1.15) scale(1)"
+                  : "translate(0 -7.55) scale(1.05)"
+            }
+          >
+            <AccessoryShape id={genLook.accessory} palette={genLook.palette} />
           </g>
         )}
       </g>
@@ -3956,7 +5392,7 @@ function CosmeticPreview({ c }: { c: CosmeticDef }) {
   if (c.slot === "boss") {
     return (
       <svg viewBox="-9 -10.2 18 19.4" className="h-14 w-14" aria-hidden="true">
-        <BossShape style={c.id} />
+        <BossShape style={c.id} gen={null} />
       </svg>
     );
   }
@@ -3967,6 +5403,7 @@ function CosmeticPreview({ c }: { c: CosmeticDef }) {
           tier={3}
           skin={c.slot === "sushi" ? c.id : undefined}
           plateSkin={c.slot === "plate" ? c.id : undefined}
+          gen={null}
         />
       </svg>
     );
@@ -3982,6 +5419,7 @@ function CosmeticPreview({ c }: { c: CosmeticDef }) {
           c={dummy}
           guestSkin={c.slot === "guest" ? c.id : undefined}
           catSkin={c.slot === "cat" ? c.id : undefined}
+          gen={null}
         />
       </svg>
     );
@@ -4016,6 +5454,241 @@ function unlockTier(g: Game, tier: number, x: number, y: number) {
     playSfx("unlock");
     addPopup(g, x, y - 6, S().unlock(tierName(tier)), "#ff7a59", true);
   }
+}
+
+/* ---------- 客人點評：依經營數據算星等，模板庫組合文字 ---------- */
+
+function reviewAvg(g: Game): number {
+  return g.reviewStats.count > 0 ? g.reviewStats.stars / g.reviewStats.count : 0;
+}
+/* 口碑連動：平均星等影響全店收益（±6%）與客人耐心（±4.5%），
+   沒有點評時中性，不獎勵也不懲罰新店 */
+function reviewMult(g: Game): number {
+  if (g.reviewStats.count === 0) return 1;
+  return Math.min(1.06, Math.max(0.94, 1 + (reviewAvg(g) - 3.5) * 0.04));
+}
+function reviewPatienceMult(g: Game): number {
+  if (g.reviewStats.count === 0) return 1;
+  return Math.min(1.045, Math.max(0.955, 1 + (reviewAvg(g) - 3.5) * 0.03));
+}
+
+function buildReview(
+  g: Game,
+  c: Customer,
+  outcome: "ate" | "left",
+  facts: { fresh: number; special: boolean; golden: boolean },
+): Review {
+  const patienceFrac =
+    outcome === "ate" ? Math.min(1, Math.max(0, c.patience / c.maxPatience)) : 0;
+  const tea = g.gates.some((gt) => gt.type === "tea");
+  const hostLv = g.staff.host;
+  const staffLv = STAFF_ROLES.reduce((sum, r) => sum + g.staff[r], 0);
+  const seed = hashSeed(
+    `review|${c.id}|${c.kind}|${c.order}|${g.served}|${Math.round(g.time)}`,
+  );
+  const jitter = (seededRng(seed)() - 0.5) * 0.7;
+  let score: number;
+  if (outcome === "ate") {
+    score = 3.15;
+    score += patienceFrac * 1.15; // 等得越短越滿意
+    if (patienceFrac < 0.15) score -= 0.7; // 差點等到走
+    score += Math.min(0.55, Math.max(-0.75, ((facts.fresh - 70) / 100) * 1.6));
+    if (c.order >= 7) score += 0.35;
+    if (c.order >= 10) score += 0.3;
+    if (c.order <= 2) score -= 0.12;
+    if (facts.special) score += 0.35;
+    if (facts.golden) score += 0.5;
+    if (g.combo >= 8) score += 0.3;
+    if (g.combo >= 15) score += 0.2;
+    if (tea) score += 0.15;
+    if (hostLv > 0) score += 0.1 + 0.03 * hostLv;
+    if (staffLv >= 6) score += 0.15;
+    if (g.branch >= 2) score += 0.1;
+    score += Math.min(3, g.prestige) * 0.08;
+  } else {
+    score = 1.65;
+    if (tea) score += 0.25; // 至少有茶喝
+    if (hostLv > 0) score += 0.2;
+    if (facts.special) score -= 0.2; // 特餐沒吃到更失望
+    if (c.order >= 7) score -= 0.15;
+    score += Math.min(3, g.prestige) * 0.06;
+  }
+  // 客人類型語氣：評論家嚴格、VIP 挑剔、貓與熟客寬容
+  if (c.kind === "critic") score -= outcome === "ate" && c.order < 6 ? 0.75 : 0.45;
+  if (c.kind === "vip") score -= 0.25;
+  if (c.kind === "cat") score += 0.25;
+  if (c.kind === "regular") {
+    score += 0.3;
+    if (c.guestId) score += (g.regulars[c.guestId]?.affinity ?? 0) / 250;
+  }
+  score += jitter;
+  const stars =
+    outcome === "left"
+      ? Math.min(3, Math.max(1, Math.round(score)))
+      : Math.min(5, Math.max(1, Math.round(score)));
+  return {
+    id: g.nextId++,
+    at: Date.now(),
+    kind: c.kind,
+    guestId: c.guestId,
+    nameIdx: seed % 97,
+    stars,
+    tier: c.order,
+    outcome,
+    patienceFrac,
+    fresh: facts.fresh,
+    combo: g.combo,
+    special: facts.special,
+    golden: facts.golden,
+    tea,
+    hostLv,
+    staffLv,
+    branch: g.branch,
+    prestige: g.prestige,
+    shopName: g.shopName.trim() || S().shop,
+    specials: isSpecial(g, c.order) || g.specials.date === todayKey()
+      ? [...g.specials.tiers]
+      : [],
+    seed,
+  };
+}
+
+/* 是否留下點評：評論家與熟客一定寫，一般客人看機率；
+   第一則點評保證在服務滿 2 位後很快出現，讓玩家發現點評牆 */
+function shouldReview(g: Game, c: Customer, outcome: "ate" | "left"): boolean {
+  if (c.kind === "critic" || c.kind === "regular") return true;
+  const last = g.reviews[0];
+  if (last && Date.now() - last.at < 4000) return false; // 避免洗版
+  if (outcome === "ate" && g.reviewStats.count === 0 && g.served >= 2) return true;
+  const chance =
+    outcome === "ate"
+      ? c.kind === "vip" ? 0.85 : 0.55
+      : c.kind === "vip" ? 0.7 : c.kind === "cat" ? 0.4 : 0.45;
+  return Math.random() < chance;
+}
+
+function pushReview(g: Game, review: Review, x: number, y: number) {
+  g.reviews = [review, ...g.reviews].slice(0, 30);
+  g.reviewStats = {
+    count: g.reviewStats.count + 1,
+    stars: g.reviewStats.stars + review.stars,
+  };
+  const starText = "★".repeat(review.stars) + "☆".repeat(5 - review.stars);
+  addPopup(g, x, y, starText, review.stars >= 4 ? "#c98a1b" : review.stars <= 2 ? "#a3b3d6" : "#f0b84a", review.kind === "critic");
+  if (review.kind === "critic") playSfx("claim");
+}
+
+function reviewName(r: Review): string {
+  if (r.guestId) {
+    const def = guestDef(r.guestId);
+    if (def) return lt(def.names);
+  }
+  const pool =
+    r.kind === "cat" ? REVIEW_TEMPLATES[LANG].names.cat
+    : r.kind === "vip" ? REVIEW_TEMPLATES[LANG].names.vip
+    : REVIEW_TEMPLATES[LANG].names.normal;
+  return pool[r.nameIdx % pool.length] as string;
+}
+
+function fillReviewTemplate(tpl: string, r: Review): string {
+  return tpl
+    .replaceAll("{shop}", r.shopName || S().shop)
+    .replaceAll("{sushi}", tierName(r.tier))
+    .replaceAll("{branch}", branchName(r.branch))
+    .replaceAll(
+      "{special}",
+      r.specials.length > 0 ? r.specials.map((t) => tierName(t)).join("・") : tierName(r.tier),
+    )
+    .replaceAll("{combo}", String(r.combo));
+}
+
+/* 依星等與客人類型從模板庫組合：開頭 + 餐點 + 服務 + 語氣 + 結尾。
+   服務句只會提到真的存在的茶水站／招呼員／連擊，餐點句依新鮮度與特餐選。 */
+function reviewText(r: Review): string {
+  const tpl = REVIEW_TEMPLATES[LANG];
+  const rng = seededRng(r.seed);
+  const band: ReviewBand =
+    r.outcome === "left" ? "left" : r.stars >= 4 ? "high" : r.stars === 3 ? "mid" : "low";
+  const parts: string[] = [pickSeeded(rng, tpl.openers[band])];
+  const foodKey =
+    r.outcome === "left" ? "left"
+    : r.special ? "special"
+    : r.fresh >= 85 ? "great"
+    : r.fresh < 45 ? "stale"
+    : "ok";
+  parts.push(pickSeeded(rng, tpl.food[foodKey]));
+  const serviceKeys: (keyof ReviewTemplates["service"])[] = [];
+  if (r.outcome === "left" || r.patienceFrac < 0.2) serviceKeys.push("slow");
+  if (r.outcome === "ate" && r.patienceFrac >= 0.6) serviceKeys.push("fast");
+  if (r.tea) serviceKeys.push("tea");
+  if (r.hostLv > 0) serviceKeys.push("host");
+  if (r.combo >= 8) serviceKeys.push("combo");
+  if (r.staffLv >= 6) serviceKeys.push("staff");
+  if (serviceKeys.length > 0) {
+    parts.push(pickSeeded(rng, tpl.service[pickSeeded(rng, serviceKeys)]));
+  }
+  if (r.kind !== "normal") {
+    const kindPool = r.stars >= 3 ? tpl.kind[r.kind] : tpl.kindLow[r.kind];
+    parts.push(pickSeeded(rng, kindPool));
+  }
+  parts.push(pickSeeded(rng, tpl.closers[band]));
+  const joiner = LANG === "en" || LANG === "ko" ? " " : "";
+  return parts.map((p) => fillReviewTemplate(p, r)).join(joiner);
+}
+
+/* ---------- 熟客記憶與對話 ---------- */
+
+function regularMemory(g: Game, guestId: string): RegularMemory {
+  return g.regulars[guestId] ?? freshRegular();
+}
+function ensureRegular(g: Game, guestId: string): RegularMemory {
+  if (!g.regulars[guestId]) g.regulars[guestId] = freshRegular();
+  return g.regulars[guestId] as RegularMemory;
+}
+
+function fillChatTemplate(
+  tpl: string,
+  vars: { name: string; sushi: string; fav: string; last: string; visits: number; shop: string; avg: string },
+): string {
+  return tpl
+    .replaceAll("{name}", vars.name)
+    .replaceAll("{sushi}", vars.sushi)
+    .replaceAll("{fav}", vars.fav)
+    .replaceAll("{last}", vars.last)
+    .replaceAll("{visits}", String(vars.visits))
+    .replaceAll("{shop}", vars.shop)
+    .replaceAll("{avg}", vars.avg);
+}
+
+const CHAT_COOLDOWN_MS = 90_000;
+
+/* 問候依好感度與記憶分流：初次／回訪／記得上次吃的／好感度高／冷卻中，
+   再接上每位熟客的專屬個性台詞 */
+function chatGreeting(g: Game, guest: GuestDef): string {
+  const mem = regularMemory(g, guest.id);
+  const tpl = CHAT_TEMPLATES[LANG];
+  const rng = seededRng(hashSeed(`chat|${guest.id}|${mem.chats}|${todayKey()}`));
+  const cooling = Date.now() - mem.lastChatAt < CHAT_COOLDOWN_MS && mem.chats > 0;
+  const pool = cooling
+    ? tpl.greetCooldown
+    : mem.chats === 0 && (g.guests[guest.id] ?? 0) <= 1
+      ? tpl.greetFirst
+      : mem.affinity >= 60
+        ? tpl.greetClose
+        : mem.lastTier > 0 || mem.recommendedTier > 0
+          ? tpl.greetMemory
+          : tpl.greetReturn;
+  const vars = {
+    name: lt(guest.names),
+    sushi: tierName(guest.favorite),
+    fav: tierName(guest.favorite),
+    last: tierName(mem.lastTier > 0 ? mem.lastTier : guest.favorite),
+    visits: g.guests[guest.id] ?? 0,
+    shop: g.shopName.trim() || S().shop,
+    avg: reviewAvg(g) > 0 ? reviewAvg(g).toFixed(1) : "—",
+  };
+  const joiner = LANG === "en" || LANG === "ko" ? " " : "";
+  return fillChatTemplate(pickSeeded(rng, pool), vars) + joiner + lt(CHAT_FLAVOR[guest.id] as LText);
 }
 
 function spawnCustomer(g: Game) {
@@ -4086,13 +5759,16 @@ function spawnCustomer(g: Game) {
     kind === "vip" ? 2.6 : kind === "critic" ? 2.9 : kind === "regular" ? 3.7 : kind === "cat" ? 3.0 : 3.4;
   const onBelt = g.sushi.some((s) => s.tier === order);
   const summerBonus = currentEvent().id === "summer" ? 1.3 : 1;
-  const patience = Math.round(lapSeconds * (baseLaps + (onBelt ? 0 : 1.2)) * summerBonus);
+  const patience = Math.round(
+    lapSeconds * (baseLaps + (onBelt ? 0 : 1.2)) * summerBonus * reviewPatienceMult(g),
+  );
   g.customers.push({
     id: g.nextId++, seat, kind, order,
     patience, maxPatience: patience,
     state: "waiting", stateTimer: 0,
     hue: Math.floor(Math.random() * 24),
     guestId,
+    spawnedAt: g.time,
   });
 }
 
@@ -4266,9 +5942,28 @@ function tickGame(g: Game, dt: number) {
         const p = seatPos[c.seat] as Pt;
         playSfx("leave");
         addPopup(g, p.x, p.y - 5, comboHurt ? S().waitedCombo : S().waited, "#a3b3d6");
+        // 等太久離開的客人也會留下點評（依店裡服務狀況算星等）
+        if (shouldReview(g, c, "left")) {
+          pushReview(
+            g,
+            buildReview(g, c, "left", {
+              fresh: 0,
+              special: isSpecial(g, c.order),
+              golden: false,
+            }),
+            p.x,
+            p.y - 9,
+          );
+        }
       }
     } else {
       c.stateTimer -= dt;
+      // 吃完離席時把點評貼上點評牆
+      if (c.state === "eating" && c.stateTimer <= 0 && c.pendingReview) {
+        const p = seatPos[c.seat] as Pt;
+        pushReview(g, c.pendingReview, p.x, p.y - 9);
+        c.pendingReview = undefined;
+      }
     }
   }
   g.customers = g.customers.filter((c) => c.state === "waiting" || c.stateTimer > 0);
@@ -4427,6 +6122,21 @@ function tickGame(g: Game, dt: number) {
         if (first && def) {
           addPopup(g, 50, 36, S().guestFirst(lt(def.names)), "#c98a1b", true);
         }
+        // 熟客記憶：記住這次吃什麼，好感度慢慢累積
+        const mem = ensureRegular(g, c.guestId);
+        mem.lastTier = s.tier;
+        mem.affinity = Math.min(
+          100,
+          mem.affinity + (def && s.tier === def.favorite ? 4 : 2),
+        );
+      }
+      // 點評先算好（等待／新鮮度／特餐／連擊都是這一刻的數據），吃完再貼牆
+      if (shouldReview(g, c, "ate")) {
+        c.pendingReview = buildReview(g, c, "ate", {
+          fresh: s.fresh,
+          special: specialMult > 1,
+          golden: !!s.golden,
+        });
       }
       if (g.rush && s.tier === g.rush.tier && g.time <= g.rush.until) {
         earn(g, g.rush.reward);
@@ -4459,7 +6169,7 @@ function tickGame(g: Game, dt: number) {
 
 /* ============================== 主畫面 ============================== */
 
-type Panel = "none" | "menu" | "collection" | "branch" | "gateType" | "gateDetail" | "help" | "language" | "achievements" | "path" | "daily" | "guests" | "event" | "shop" | "staff" | "special";
+type Panel = "none" | "menu" | "collection" | "branch" | "gateType" | "gateDetail" | "help" | "language" | "achievements" | "path" | "daily" | "guests" | "event" | "shop" | "staff" | "special" | "reviews" | "chat" | "atelier";
 
 function RecBadge() {
   return (
@@ -4526,6 +6236,16 @@ export function App() {
   const [pendingSlot, setPendingSlot] = useState<number | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
   const [pathOrder, setPathOrder] = useState<{ tier: number; customerId: number } | null>(null);
+  const [chatGuestId, setChatGuestId] = useState<string | null>(null);
+  const [chatLog, setChatLog] = useState<{ from: "guest" | "player"; text: string }[]>([]);
+  const [chatDone, setChatDone] = useState(false);
+  const [chatReward, setChatReward] = useState<string[]>([]);
+  const [genSlot, setGenSlot] = useState<GenSlot>("boss");
+  const [genSlotManual, setGenSlotManual] = useState(false);
+  const [genPrompt, setGenPrompt] = useState("");
+  const [genName, setGenName] = useState("");
+  const [genNameTouched, setGenNameTouched] = useState(false);
+  const [genDeleteArmed, setGenDeleteArmed] = useState<string | null>(null);
   const [toast, setToast] = useState("");
   const [offlineGain, setOfflineGain] = useState(0);
   const [wipeNotice, setWipeNotice] = useState(false);
@@ -4908,20 +6628,28 @@ export function App() {
   const claimableDaily = todaysTasks.filter(
     (task) => dailyProgress(g, task) >= task.target && !g.daily.claimed.includes(task.id),
   ).length;
-  const menuBadge = claimableAch + claimableDaily;
+  const newReviews = Math.max(0, g.reviewStats.count - g.reviewsSeen);
+  const menuBadge = claimableAch + claimableDaily + newReviews;
   const boostLeftMin = Math.max(0, Math.ceil((g.boostUntilTs - Date.now()) / 60000));
-  const lanternColor =
-    g.cosmeticsEquipped.lantern === "lantern-sakura" ? "#f2a7bb"
+  const decorLook = g.genLooks.find(
+    (x) => x.id === g.genEquipped.decor && x.slot === "decor",
+  );
+  const lanternColor = decorLook
+    ? decorLook.palette.primary
+    : g.cosmeticsEquipped.lantern === "lantern-sakura" ? "#f2a7bb"
     : g.cosmeticsEquipped.lantern === "lantern-star" ? "#b79ae0"
     : "#f6c453";
-  const beltWood =
-    g.cosmeticsEquipped.belt === "belt-walnut" ? "#4a2f1d"
+  const beltWood = decorLook
+    ? decorLook.palette.primary
+    : g.cosmeticsEquipped.belt === "belt-walnut" ? "#4a2f1d"
     : g.cosmeticsEquipped.belt === "belt-mint" ? "#1e7d6f"
     : "#8a5a3b";
-  const beltWoodDark =
-    g.cosmeticsEquipped.belt === "belt-walnut" ? "#33200f"
+  const beltWoodDark = decorLook
+    ? decorLook.palette.dark
+    : g.cosmeticsEquipped.belt === "belt-walnut" ? "#33200f"
     : g.cosmeticsEquipped.belt === "belt-mint" ? "#14564c"
     : "#5d3c20";
+
   const shopDisplayName = g.shopName.trim() || t.shop;
   const signName = shopDisplayName.length > 7 ? `${shopDisplayName.slice(0, 7)}…` : shopDisplayName;
   const signW = Math.min(26, 5 + signName.length * 3.6);
@@ -5078,6 +6806,16 @@ export function App() {
       g.cosmeticsEquipped = { ...g.cosmeticsEquipped, [c.slot]: c.id };
     }
     playSfx("place");
+    // 裝備經典外觀時，該部位的生成外觀先卸下（貓客人／盤面與生成不衝突，不動）
+    const genSlotOf: Partial<Record<CosmeticSlot, GenSlot>> = {
+      boss: "boss", sushi: "sushi", guest: "guest", lantern: "decor", belt: "decor",
+    };
+    const clearSlot = genSlotOf[c.slot];
+    if (clearSlot && g.genEquipped[clearSlot]) {
+      g.genEquipped = { ...g.genEquipped };
+      delete g.genEquipped[clearSlot];
+      syncGenLooks(g);
+    }
     PLATE_SKIN = g.cosmeticsEquipped.plate ?? "";
     CAT_SKIN = g.cosmeticsEquipped.cat ?? "";
     SUSHI_SKIN = g.cosmeticsEquipped.sushi ?? "";
@@ -5093,6 +6831,271 @@ export function App() {
     saveNow();
     bump();
   }
+
+  /* ---------- 點評牆 / 熟客聊天 / 外觀工坊 ---------- */
+
+  function openReviews() {
+    playSfx("click");
+    g.reviewsSeen = g.reviewStats.count;
+    setPanel("reviews");
+    saveNow();
+    bump();
+  }
+
+  function openChat(guest: GuestDef) {
+    playSfx("click");
+    setChatGuestId(guest.id);
+    setChatLog([{ from: "guest", text: chatGreeting(g, guest) }]);
+    setChatDone(false);
+    setChatReward([]);
+    setPanel("chat");
+  }
+
+  type ChatChoice = "special" | "favorite" | "small" | "review";
+  function doChatChoice(choice: ChatChoice) {
+    const guest = chatGuestId ? guestDef(chatGuestId) : undefined;
+    if (!guest || chatDone) return;
+    const mem = ensureRegular(g, guest.id);
+    const tpl = CHAT_TEMPLATES[LANG];
+    const cooling = Date.now() - mem.lastChatAt < CHAT_COOLDOWN_MS && mem.chats > 0;
+    const specialTier =
+      g.specials.date === todayKey() && g.specials.tiers.length > 0
+        ? (g.specials.tiers[0] as number)
+        : 0;
+    const recommendTier =
+      choice === "special" ? specialTier : choice === "favorite" ? guest.favorite : 0;
+    const vars = {
+      name: lt(guest.names),
+      sushi: tierName(recommendTier > 0 ? recommendTier : guest.favorite),
+      fav: tierName(guest.favorite),
+      last: tierName(mem.lastTier > 0 ? mem.lastTier : guest.favorite),
+      visits: g.guests[guest.id] ?? 0,
+      shop: shopDisplayName,
+      avg: reviewAvg(g) > 0 ? reviewAvg(g).toFixed(1) : "—",
+    };
+    const playerText = fillChatTemplate(
+      choice === "special" ? tpl.choiceSpecial
+      : choice === "favorite" ? tpl.choiceFavorite
+      : choice === "small" ? tpl.choiceSmall
+      : tpl.choiceReview,
+      vars,
+    );
+    const rng = seededRng(hashSeed(`chat-reply|${guest.id}|${mem.chats}|${choice}`));
+    const favMatch = recommendTier === guest.favorite;
+    let gain = 0;
+    let replyPool: string[];
+    if (cooling) {
+      gain = 1;
+      replyPool = tpl.greetCooldown;
+    } else if (choice === "special") {
+      gain = favMatch ? 9 : 5;
+      replyPool = favMatch ? tpl.replySpecialFav : tpl.replySpecial;
+    } else if (choice === "favorite") {
+      gain = 6;
+      replyPool = tpl.replyFavorite;
+    } else if (choice === "small") {
+      gain = 3;
+      replyPool = tpl.replySmall;
+    } else {
+      gain = reviewAvg(g) >= 4 ? 4 : 2;
+      replyPool = reviewAvg(g) >= 3.8 ? tpl.replyReviewGood : tpl.replyReviewBad;
+    }
+    const reply = fillChatTemplate(pickSeeded(rng, replyPool), vars);
+    // 小費：好感度越高、聲望越高給越多；冷卻中只聊天不給小費
+    let tip = cooling
+      ? 0
+      : Math.round(
+          (90 + mem.affinity * 2.2) *
+            Math.pow(1.6, g.prestige) *
+            (choice === "small" ? 0.6 : choice === "review" && reviewAvg(g) < 3.8 ? 0.5 : 1),
+        );
+    const rewards: string[] = [S().chatAffinityUp(gain)];
+    // 專屬訂單：推薦對了、好感度夠，他就入座點那一貫
+    const wantsOrder =
+      !cooling &&
+      recommendTier > 0 &&
+      ((choice === "special" && (favMatch || mem.affinity >= 40)) ||
+        (choice === "favorite" && mem.affinity >= 30));
+    if (wantsOrder) {
+      const seated = g.customers.find((c) => c.guestId === guest.id && c.state === "waiting");
+      if (seated) {
+        seated.order = recommendTier;
+        seated.patience = Math.max(seated.patience, seated.maxPatience * 0.8);
+        rewards.push(S().chatOrder(tierName(recommendTier)));
+      } else {
+        const taken = new Set(g.customers.map((c) => c.seat));
+        const freeSeat = [0, 1, 2, 3, 4, 5].find((seat) => !taken.has(seat));
+        if (freeSeat !== undefined) {
+          const lapSeconds = belt.length / BELT_SPEED;
+          const patience = Math.round(lapSeconds * 4.2 * reviewPatienceMult(g));
+          g.customers.push({
+            id: g.nextId++,
+            seat: freeSeat,
+            kind: guest.kind,
+            order: recommendTier,
+            patience,
+            maxPatience: patience,
+            state: "waiting",
+            stateTimer: 0,
+            hue: Math.floor(Math.random() * 24),
+            guestId: guest.id,
+            spawnedAt: g.time,
+          });
+          rewards.push(S().chatOrder(tierName(recommendTier)));
+        } else {
+          tip *= 2;
+          rewards.push(S().chatOrderFull);
+        }
+      }
+    }
+    if (tip > 0) {
+      earn(g, tip);
+      mem.tips += tip;
+      rewards.push(S().chatTip(fmt(tip)));
+    }
+    mem.affinity = Math.min(100, mem.affinity + gain);
+    mem.chats += 1;
+    mem.lastChatAt = Date.now();
+    if (recommendTier > 0) mem.recommendedTier = recommendTier;
+    g.chatsTotal += 1;
+    playSfx(tip > 0 ? "claim" : "click");
+    setChatLog((log) => [
+      ...log,
+      { from: "player" as const, text: playerText },
+      { from: "guest" as const, text: reply },
+    ]);
+    setChatReward(rewards);
+    setChatDone(true);
+    saveNow();
+    bump();
+  }
+
+  const effGenSlot: GenSlot = genSlotManual
+    ? genSlot
+    : (detectGenSlot(genPrompt) ?? genSlot);
+  const genPreview: GeneratedLook | null = genPrompt.trim()
+    ? parseLookPrompt(genPrompt, effGenSlot)
+    : null;
+  const genPreviewOwned = genPreview
+    ? g.genLooks.find((x) => x.id === genPreview.id)
+    : undefined;
+
+  function doEquipGen(look: GeneratedLook) {
+    g.genEquipped = { ...g.genEquipped, [look.slot]: look.id };
+    syncGenLooks(g);
+    playSfx("place");
+    showToast(S().genEquippedToast(look.name || autoLookName(look)));
+    saveNow();
+    bump();
+  }
+
+  function doGenerateLook(pay: "tokens" | "coins") {
+    if (!genPreview) return errToast(S().genPromptEmpty);
+    if (genPreviewOwned) {
+      doEquipGen(genPreviewOwned);
+      return;
+    }
+    if (g.genLooks.length >= GEN_MAX_LOOKS) return errToast(S().genFull);
+    if (pay === "tokens") {
+      if (g.tokens < GEN_COST_TOKENS) {
+        return errToast(S().notEnough(`${GEN_COST_TOKENS} ${S().eventTokenUnit}`));
+      }
+      g.tokens -= GEN_COST_TOKENS;
+    } else {
+      const cost = genCostCoins(g.prestige);
+      if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
+      g.coins -= cost;
+    }
+    const look: GeneratedLook = {
+      ...genPreview,
+      name:
+        genNameTouched && genName.trim()
+          ? genName.trim().slice(0, 16)
+          : autoLookName(genPreview),
+      createdAt: Date.now(),
+    };
+    g.genLooks = [look, ...g.genLooks];
+    g.genCount += 1;
+    g.genEquipped = { ...g.genEquipped, [look.slot]: look.id };
+    syncGenLooks(g);
+    playSfx("fanfare");
+    showToast(S().genSaved(look.name));
+    saveNow();
+    bump();
+  }
+
+  function doDeleteGen(look: GeneratedLook) {
+    if (genDeleteArmed !== look.id) {
+      setGenDeleteArmed(look.id);
+      return;
+    }
+    setGenDeleteArmed(null);
+    g.genLooks = g.genLooks.filter((x) => x.id !== look.id);
+    if (g.genEquipped[look.slot] === look.id) {
+      g.genEquipped = { ...g.genEquipped };
+      delete g.genEquipped[look.slot];
+      syncGenLooks(g);
+    }
+    playSfx("click");
+    saveNow();
+    bump();
+  }
+
+  /* 生成外觀預覽：直接畫真的造型（老闆／壽司／客人／店面小場景） */
+  const renderGenPreview = (look: GeneratedLook, className = "h-24 w-24") => {
+    if (look.slot === "boss") {
+      return (
+        <svg viewBox="-9 -10.6 18 19.8" className={className} aria-hidden="true">
+          <BossShape gen={look} emblem={shopDisplayName.slice(0, 1)} />
+        </svg>
+      );
+    }
+    if (look.slot === "sushi") {
+      return (
+        <svg viewBox="-6.4 -7.2 12.8 13.6" className={className} aria-hidden="true">
+          <SushiShape tier={3} gen={look} />
+        </svg>
+      );
+    }
+    if (look.slot === "guest") {
+      const dummy: Customer = {
+        id: 0, seat: 0, kind: "normal", order: 1, patience: 1, maxPatience: 1,
+        state: "waiting", stateTimer: 0, hue: 2,
+      };
+      return (
+        <svg viewBox="-6.4 -9.8 12.8 16.4" className={className} aria-hidden="true">
+          <CustomerShape c={dummy} gen={look} />
+        </svg>
+      );
+    }
+    // 店面裝潢：燈籠 + 暖簾 + 櫃檯小場景
+    const pal = look.palette;
+    return (
+      <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <rect x="2" y="2" width="36" height="36" rx="4" fill={pal.dark} />
+        {[0, 1, 2, 3].map((i) => (
+          <path
+            key={i}
+            d={`M${4 + i * 9},4 h7.5 v9 q-3.75,2.4 -7.5,0 Z`}
+            fill={pal.primary} stroke={pal.dark} strokeWidth="0.7"
+          />
+        ))}
+        <g transform="translate(20 11)">
+          <PatternMotifs pattern={look.pattern} color={pal.light} count={5} spacing={4.6} size={1.15} />
+        </g>
+        <line x1="20" y1="13" x2="20" y2="16.5" stroke={pal.accent} strokeWidth="1" />
+        <ellipse cx="20" cy="22.5" rx="6.4" ry="7.4" fill={pal.primary} stroke={pal.dark} strokeWidth="0.8" />
+        <path d="M14.4,19 Q20,21 25.6,19 M13.8,22.5 Q20,24.5 26.2,22.5 M14.4,26 Q20,28 25.6,26"
+          stroke={pal.dark} strokeWidth="0.8" fill="none" opacity="0.65" />
+        <rect x="17.6" y="14.6" width="4.8" height="1.8" rx="0.6" fill={pal.accent} />
+        <rect x="17.6" y="29.2" width="4.8" height="1.8" rx="0.6" fill={pal.accent} />
+        <g transform="translate(20 22.5) scale(0.9)">
+          <AccessoryShape id={look.accessory} palette={pal} />
+        </g>
+        <rect x="4" y="33.5" width="32" height="3.4" rx="1.4" fill={pal.primary} stroke={pal.dark} strokeWidth="0.7" />
+      </svg>
+    );
+  };
 
   function doCheer() {
     if (g.time < g.cheerUntil || g.time < g.cheerReadyAt) return;
@@ -5341,6 +7344,7 @@ export function App() {
     CAT_SKIN = "";
     SUSHI_SKIN = "";
     GUEST_SKIN = "";
+    GEN_LOOKS = {};
     gameRef.current = freshGame();
     setPanel("none");
     // 本機鏡像也要清掉並寫入新局，避免下次載入把舊進度撿回來
@@ -5596,6 +7600,22 @@ export function App() {
                   <span>{t.specialNone}</span>
                 )}
               </button>
+              {g.reviewStats.count > 0 && (
+                <button
+                  type="button"
+                  aria-label={`${t.reviewsBtn} ${t.reviewsAvg(reviewAvg(g).toFixed(1), g.reviewStats.count)}`}
+                  onClick={openReviews}
+                  className="chunky relative flex items-center gap-1 rounded-full bg-[#24365e] px-2.5 py-1 text-[11px] font-black text-[#f0b84a] ring-1 ring-[#33477a]"
+                >
+                  <span aria-hidden="true">★</span>
+                  {reviewAvg(g).toFixed(1)}
+                  {newReviews > 0 && (
+                    <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e4572e] px-0.5 text-[9px] font-black text-white">
+                      {newReviews}
+                    </span>
+                  )}
+                </button>
+              )}
               {g.rush && (
                 <button
                   type="button"
@@ -5704,14 +7724,19 @@ export function App() {
                   <circle cx="50" cy="50" r="15" fill="url(#lantern-glow)" />
                   <line x1="50" y1="38.5" x2="50" y2="42.4" stroke="#8a5a3b" strokeWidth="0.7" />
                   <ellipse cx="50" cy="50" rx="5.4" ry="6.6" fill={lanternColor} />
-                  <ellipse cx="50" cy="50" rx="5.4" ry="6.6" fill="none" stroke="#d99a26" strokeWidth="0.4" />
+                  <ellipse cx="50" cy="50" rx="5.4" ry="6.6" fill="none" stroke={decorLook ? decorLook.palette.dark : "#d99a26"} strokeWidth="0.4" />
                   <path d="M45.2,46.4 Q50,48.3 54.8,46.4 M44.7,50 Q50,51.9 55.3,50 M45.2,53.6 Q50,55.5 54.8,53.6"
-                    stroke="#c98a1b" strokeWidth="0.55" fill="none" />
+                    stroke={decorLook ? decorLook.palette.dark : "#c98a1b"} strokeWidth="0.55" fill="none" opacity={decorLook ? 0.6 : 1} />
+                  {decorLook && (
+                    <g transform="translate(50 54.6)">
+                      <PatternMotifs pattern={decorLook.pattern} color={decorLook.palette.light} count={3} spacing={2.6} size={0.55} />
+                    </g>
+                  )}
                   <ellipse cx="48.1" cy="47" rx="1.5" ry="2.6" fill="rgba(255,255,255,0.45)" transform="rotate(-14 48.1 47)" />
                   <rect x="48.1" y="42.5" width="3.8" height="1.5" rx="0.5" fill="#8a5a3b" />
                   <rect x="48.1" y="56" width="3.8" height="1.5" rx="0.5" fill="#8a5a3b" />
                   <path d="M50,57.5 v2.6 M48.9,60.1 h2.2" stroke="#e4572e" strokeWidth="0.8" strokeLinecap="round" />
-                  <text x="50" y="52.1" textAnchor="middle" fontSize="4.8" fontWeight="900" fill="#7a3b12">{shopDisplayName.slice(0, 1)}</text>
+                  <text x="50" y="52.1" textAnchor="middle" fontSize="4.8" fontWeight="900" fill={decorLook ? decorLook.palette.light : "#7a3b12"}>{shopDisplayName.slice(0, 1)}</text>
                 </g>
                 </g>
               )}
@@ -5760,7 +7785,7 @@ export function App() {
                   d={`M${-signW / 2 + 1.6},-3.6 L${-signW / 2 + 1.6},-2 M${signW / 2 - 1.6},-3.6 L${signW / 2 - 1.6},-2`}
                   stroke="#8a5a3b" strokeWidth="0.45" strokeLinecap="round"
                 />
-                <rect x={-signW / 2} y="-2" width={signW} height="4.1" rx="1" fill="#5d3c20" stroke="#8a5a3b" strokeWidth="0.45" />
+                <rect x={-signW / 2} y="-2" width={signW} height="4.1" rx="1" fill={decorLook ? decorLook.palette.dark : "#5d3c20"} stroke={decorLook ? decorLook.palette.accent : "#8a5a3b"} strokeWidth="0.45" />
                 <rect x={-signW / 2 + 0.7} y="-1.35" width={signW - 1.4} height="2.8" rx="0.7" fill="none" stroke="rgba(240,184,74,0.55)" strokeWidth="0.3" />
                 <text x="0" y="1.12" textAnchor="middle" fontSize="3.05" fontWeight="900" fill="#f7efdc">
                   {signName}
@@ -5784,9 +7809,9 @@ export function App() {
                   <ellipse cx={p.x} cy={p.y + 0.7} rx="6" ry="5.4" fill="rgba(0,0,0,0.35)" />
                   <circle cx={p.x} cy={p.y} r="5.9" fill="#5d3c20" />
                   <circle cx={p.x} cy={p.y} r="5.15" fill="#8a5a3b" />
-                  <circle cx={p.x} cy={p.y} r="4.55" fill="#a33327" />
+                  <circle cx={p.x} cy={p.y} r="4.55" fill={decorLook ? decorLook.palette.accent : "#a33327"} />
                   <circle cx={p.x} cy={p.y} r="4.55" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.4" strokeDasharray="0.1 1.05" strokeLinecap="round" />
-                  <circle cx={p.x} cy={p.y} r="3.4" fill="#b8402f" />
+                  <circle cx={p.x} cy={p.y} r="3.4" fill={decorLook ? decorLook.palette.secondary : "#b8402f"} />
                 </g>
               ))}
               {/* 客人 */}
@@ -6162,7 +8187,7 @@ export function App() {
           </div>
         </div>
 
-        {/* 櫃檯操作列：一列四顆小按鈕，高度讓給輸送帶 */}
+        {/* 櫃檯操作列：直式一列四顆；橫式收進右欄排 2x2，靠下方便拇指按 */}
         <nav className="mx-auto grid w-full max-w-[42rem] grid-cols-4 gap-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] landscape:col-start-2 landscape:row-start-2 landscape:mx-0 landscape:max-w-none landscape:grid-cols-2 landscape:self-end landscape:pb-[max(0.5rem,env(safe-area-inset-bottom))]" aria-label={t.navLabel}>
           <button
             type="button"
@@ -6333,6 +8358,10 @@ export function App() {
               : panel === "shop" ? t.shopTitle
               : panel === "staff" ? t.staffTitle
               : panel === "special" ? t.specialTitle
+              : panel === "reviews" ? t.reviewsTitle
+              : panel === "atelier" ? t.genTitle
+              : panel === "chat" && chatGuestId && guestDef(chatGuestId)
+                ? t.chatTitle(lt((guestDef(chatGuestId) as GuestDef).names))
               : panel === "path" && pathOrder ? t.pathTitle(tierName(pathOrder.tier))
               : t.helpTitle
             }
@@ -6353,6 +8382,10 @@ export function App() {
                 {panel === "shop" && t.shopTitle}
                 {panel === "staff" && t.staffTitle}
                 {panel === "special" && t.specialTitle}
+                {panel === "reviews" && t.reviewsTitle}
+                {panel === "atelier" && t.genTitle}
+                {panel === "chat" && chatGuestId && guestDef(chatGuestId) &&
+                  t.chatTitle(lt((guestDef(chatGuestId) as GuestDef).names))}
                 {panel === "path" && pathOrder && t.pathTitle(tierName(pathOrder.tier))}
               </h2>
               <button
@@ -6416,6 +8449,15 @@ export function App() {
                       false,
                     ],
                     [
+                      "reviews",
+                      t.reviewsTitle,
+                      g.reviewStats.count > 0
+                        ? t.reviewsAvg(reviewAvg(g).toFixed(1), g.reviewStats.count)
+                        : t.reviewsEmpty,
+                      newReviews,
+                      newReviews > 0,
+                    ],
+                    [
                       "event",
                       t.eventTitle,
                       `${eventName()} · ${t.eventTokens(g.tokens)}`,
@@ -6428,6 +8470,13 @@ export function App() {
                       `${t.cosmeticTitle} ${g.cosmeticsOwned.length}/${COSMETICS.length}`,
                       0,
                       g.giftDate !== todayKey(),
+                    ],
+                    [
+                      "atelier",
+                      t.genTitle,
+                      t.genCount(g.genLooks.length),
+                      0,
+                      false,
                     ],
                     ["help", t.helpTitle, t.served(g.served), 0, false],
                     [
@@ -6978,10 +9027,44 @@ export function App() {
                             <p className="mt-1 text-[11px] font-black text-[#3ec6a7]">
                               {t.guestFavorite(tierName(guest.favorite))}・{t.guestVisits(visits)}
                             </p>
+                            {(() => {
+                              const mem = regularMemory(g, guest.id);
+                              return (
+                                <>
+                                  <div className="mt-1.5 flex items-center gap-2">
+                                    <span className="shrink-0 text-[11px] font-black text-[#f28bb4]">
+                                      {t.chatAffinity(mem.affinity)}
+                                    </span>
+                                    <span className="h-1.5 min-w-10 flex-1 overflow-hidden rounded-full bg-[#16213a]">
+                                      <span
+                                        className="block h-full rounded-full bg-gradient-to-r from-[#f28bb4] to-[#e4572e]"
+                                        style={{ width: `${mem.affinity}%` }}
+                                      />
+                                    </span>
+                                  </div>
+                                  {(mem.lastTier > 0 || mem.recommendedTier > 0) && (
+                                    <p className="mt-1 text-[11px] font-bold text-[#a3b3d6]">
+                                      {mem.lastTier > 0 && t.chatLastAte(tierName(mem.lastTier))}
+                                      {mem.lastTier > 0 && mem.recommendedTier > 0 && "・"}
+                                      {mem.recommendedTier > 0 &&
+                                        t.chatRecommended(tierName(mem.recommendedTier))}
+                                    </p>
+                                  )}
+                                  <button
+                                    type="button"
+                                    aria-label={t.chatTitle(lt(guest.names))}
+                                    onClick={() => openChat(guest)}
+                                    className="chunky mt-2 rounded-full bg-gradient-to-b from-[#ff7a4d] to-[#e4572e] px-4 py-1.5 text-[13px] font-black text-white"
+                                  >
+                                    {t.chatBtn}
+                                  </button>
+                                </>
+                              );
+                            })()}
                           </>
                         ) : (
                           <p className="mt-0.5 text-xs font-bold text-[#a3b3d6]">
-                            {t.guestFavorite(tierName(guest.favorite))}
+                            {t.guestFavorite(tierName(guest.favorite))}・{t.chatLocked}
                           </p>
                         )}
                       </div>
@@ -7344,6 +9427,8 @@ export function App() {
                   <p key={`x${i}`}>{para}</p>
                 ))}
                 <p>{t.helpNew}</p>
+                <p>{t.helpSocial}</p>
+                <p>{t.helpAtelier}</p>
                 <div className="grid grid-cols-3 gap-2 pt-1 text-center">
                   <div className="rounded-2xl bg-[#24365e] p-2">
                     <p className="text-lg font-black">{g.served}</p>
@@ -7559,6 +9644,447 @@ export function App() {
                             : t.mergeNone}
                       </span>
                     </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {panel === "reviews" && (
+              <div className="space-y-2">
+                <p className="text-sm font-bold leading-relaxed text-[#a3b3d6]">
+                  {t.reviewsIntro}
+                </p>
+                <div className="rounded-2xl bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] p-3 text-[#4a3419] ring-1 ring-[#f0b84a]">
+                  <p className="text-lg font-black leading-tight">
+                    {g.reviewStats.count > 0
+                      ? t.reviewsAvg(reviewAvg(g).toFixed(1), g.reviewStats.count)
+                      : t.reviewsEmpty}
+                  </p>
+                  {g.reviewStats.count > 0 && (
+                    <p className="mt-0.5 text-xs font-black text-[#8a6d3b]">
+                      {t.reviewsEffect(
+                        `${reviewMult(g) >= 1 ? "+" : ""}${((reviewMult(g) - 1) * 100).toFixed(1)}`,
+                      )}
+                      {"・"}
+                      {t.reviewsPatience(
+                        `${reviewPatienceMult(g) >= 1 ? "+" : ""}${((reviewPatienceMult(g) - 1) * 100).toFixed(1)}`,
+                      )}
+                    </p>
+                  )}
+                </div>
+                {g.reviews.map((r) => {
+                  const guest = r.guestId ? guestDef(r.guestId) : undefined;
+                  return (
+                    <div
+                      key={r.id}
+                      className="rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#33477a]/60"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black text-white"
+                          style={{
+                            background: guest
+                              ? guest.color
+                              : r.kind === "cat" ? "#e08a3c"
+                              : r.kind === "vip" ? "#c9a227"
+                              : "#33508c",
+                          }}
+                          aria-hidden="true"
+                        >
+                          {reviewName(r).slice(0, 1)}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-black leading-tight">
+                            {reviewName(r)}
+                            <span className="ml-2 text-[11px] font-bold text-[#f0b84a]">
+                              {r.kind === "vip" ? t.whoVip
+                                : r.kind === "critic" ? t.whoCritic
+                                : r.kind === "regular" ? t.whoRegular
+                                : r.kind === "cat" ? t.whoCat
+                                : t.whoGuest}
+                            </span>
+                          </p>
+                          <p className="text-[11px] font-bold text-[#a3b3d6]">
+                            {r.outcome === "ate" ? t.reviewAte(tierName(r.tier)) : t.reviewLeft(tierName(r.tier))}
+                            {"・"}
+                            {new Date(r.at).toLocaleDateString(lang)}
+                          </p>
+                        </div>
+                        <span
+                          className="shrink-0 text-sm font-black tracking-tight text-[#f0b84a]"
+                          aria-label={`★${r.stars}`}
+                        >
+                          {"★".repeat(r.stars)}
+                          <span className="text-[#33477a]">{"★".repeat(5 - r.stars)}</span>
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-sm font-bold leading-relaxed text-[#dbe6ff]">
+                        {reviewText(r)}
+                      </p>
+                      {guest && (
+                        <button
+                          type="button"
+                          aria-label={t.chatTitle(lt(guest.names))}
+                          onClick={() => openChat(guest)}
+                          className="chunky mt-2 rounded-full bg-[#2a3c66] px-3.5 py-1 text-xs font-black ring-1 ring-[#f0b84a]/60"
+                        >
+                          {t.chatBtn}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {panel === "chat" && chatGuestId && guestDef(chatGuestId) && (() => {
+              const guest = guestDef(chatGuestId) as GuestDef;
+              const mem = regularMemory(g, guest.id);
+              const specialTier =
+                g.specials.date === todayKey() && g.specials.tiers.length > 0
+                  ? (g.specials.tiers[0] as number)
+                  : 0;
+              const tpl = CHAT_TEMPLATES[LANG];
+              const choices: { id: ChatChoice; label: string }[] = [
+                ...(specialTier > 0
+                  ? [{
+                      id: "special" as ChatChoice,
+                      label: tpl.choiceSpecial.replaceAll("{sushi}", tierName(specialTier)),
+                    }]
+                  : []),
+                {
+                  id: "favorite" as ChatChoice,
+                  label: tpl.choiceFavorite.replaceAll("{sushi}", tierName(guest.favorite)),
+                },
+                { id: "small" as ChatChoice, label: tpl.choiceSmall },
+                { id: "review" as ChatChoice, label: tpl.choiceReview },
+              ];
+              return (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3 rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#33477a]/60">
+                    <span
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-xl font-black text-white"
+                      style={{ background: guest.color }}
+                      aria-hidden="true"
+                    >
+                      {lt(guest.names).slice(0, 1)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-black leading-tight">{lt(guest.names)}</p>
+                      <p className="text-[11px] font-bold text-[#a3b3d6]">
+                        {t.guestFavorite(tierName(guest.favorite))}・
+                        {t.guestVisits(g.guests[guest.id] ?? 0)}
+                        {mem.lastTier > 0 && <>・{t.chatLastAte(tierName(mem.lastTier))}</>}
+                        {mem.recommendedTier > 0 && (
+                          <>・{t.chatRecommended(tierName(mem.recommendedTier))}</>
+                        )}
+                      </p>
+                      <div className="mt-1.5 flex items-center gap-2">
+                        <span className="shrink-0 text-[11px] font-black text-[#f28bb4]">
+                          {t.chatAffinity(mem.affinity)}
+                        </span>
+                        <span className="h-1.5 min-w-10 flex-1 overflow-hidden rounded-full bg-[#16213a]">
+                          <span
+                            className="block h-full rounded-full bg-gradient-to-r from-[#f28bb4] to-[#e4572e] transition-[width] duration-300"
+                            style={{ width: `${mem.affinity}%` }}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2" aria-live="polite">
+                    {chatLog.map((msg, i) => (
+                      <div
+                        key={i}
+                        className={`flex ${msg.from === "player" ? "justify-end" : "justify-start"}`}
+                      >
+                        <p
+                          className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm font-bold leading-relaxed ${
+                            msg.from === "player"
+                              ? "rounded-br-md bg-gradient-to-b from-[#ff7a4d] to-[#e4572e] text-white"
+                              : "rounded-bl-md bg-[#2a3c66] text-[#f2ead9] ring-1 ring-[#33477a]/70"
+                          }`}
+                        >
+                          {msg.text}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  {chatReward.length > 0 && (
+                    <p className="rounded-xl bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] px-3 py-2 text-center text-sm font-black text-[#4a3419] ring-1 ring-[#f0b84a]">
+                      {chatReward.join("・")}
+                    </p>
+                  )}
+                  {!chatDone ? (
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {choices.map((choice) => (
+                        <button
+                          key={choice.id}
+                          type="button"
+                          aria-label={choice.label}
+                          onClick={() => doChatChoice(choice.id)}
+                          className="chunky rounded-2xl bg-gradient-to-b from-[#2c4472] to-[#24365e] px-3.5 py-2.5 text-left text-sm font-black ring-1 ring-[#3d5a94]/80"
+                        >
+                          {choice.label}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        aria-label={t.chatAgain}
+                        onClick={() => openChat(guest)}
+                        className="chunky rounded-full bg-gradient-to-b from-[#2fae9c] to-[#1e7d6f] py-2.5 text-sm font-black text-white"
+                      >
+                        {t.chatAgain}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t.chatBack}
+                        onClick={() => setPanel("guests")}
+                        className="chunky rounded-full bg-[#33477a] py-2.5 text-sm font-black"
+                      >
+                        {t.chatBack}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
+            {panel === "atelier" && (
+              <div className="space-y-3">
+                <p className="text-sm font-bold leading-relaxed text-[#a3b3d6]">
+                  {t.genIntro}
+                </p>
+                <div>
+                  <p className="mb-1.5 text-[13px] font-black text-[#f0b84a]">{t.genSlotHint}</p>
+                  <div className="grid grid-cols-4 gap-1.5" role="group" aria-label={t.genTitle}>
+                    {GEN_SLOTS.map((slot) => (
+                      <button
+                        key={slot}
+                        type="button"
+                        aria-label={lt(GEN_SLOT_NAMES[slot])}
+                        aria-pressed={effGenSlot === slot}
+                        onClick={() => {
+                          setGenSlot(slot);
+                          setGenSlotManual(true);
+                          playSfx("click");
+                        }}
+                        className={`chunky rounded-xl py-2 text-sm font-black ring-1 ${
+                          effGenSlot === slot
+                            ? "bg-gradient-to-b from-[#fdf6e3] to-[#f3e3bc] text-[#4a3419] ring-[#f0b84a]"
+                            : "bg-[#24365e] ring-[#33477a]/60"
+                        }`}
+                      >
+                        {lt(GEN_SLOT_NAMES[slot])}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="gen-prompt" className="mb-1.5 block text-[13px] font-black text-[#f0b84a]">
+                    {t.genPromptLabel}
+                  </label>
+                  <input
+                    id="gen-prompt"
+                    value={genPrompt}
+                    maxLength={60}
+                    onChange={(e) => {
+                      setGenPrompt(e.target.value);
+                      setGenSlotManual(false);
+                      setGenNameTouched(false);
+                    }}
+                    placeholder={t.genPromptPlaceholder}
+                    aria-label={t.genPromptLabel}
+                    className="w-full select-text rounded-full bg-[#16213a] px-4 py-2.5 text-sm font-bold text-[#f2ead9] ring-1 ring-[#33477a] placeholder:text-[#7d90ba] focus:outline-none focus:ring-[#f0b84a]"
+                  />
+                  <p className="mb-1.5 mt-2.5 text-[11px] font-black text-[#a3b3d6]">{t.genExamples}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {t.genExampleList.map((example) => (
+                      <button
+                        key={example}
+                        type="button"
+                        aria-label={example}
+                        onClick={() => {
+                          setGenPrompt(example);
+                          setGenSlotManual(false);
+                          setGenNameTouched(false);
+                          playSfx("click");
+                        }}
+                        className="chunky rounded-full bg-[#2a3c66] px-3 py-1.5 text-xs font-black ring-1 ring-[#33477a]/70"
+                      >
+                        {example}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {genPreview && (
+                  <div className="rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#33477a]/60">
+                    <div className="flex items-center gap-3">
+                      <div className="flex shrink-0 items-center justify-center rounded-2xl bg-[#16213a] p-1.5 ring-1 ring-[#33477a]/60">
+                        {renderGenPreview(genPreview, "h-24 w-24")}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[11px] font-black text-[#a3b3d6]">{t.genPreview}</p>
+                        <p className="truncate font-black leading-tight">
+                          {genNameTouched && genName.trim()
+                            ? genName.trim()
+                            : autoLookName(genPreview)}
+                        </p>
+                        <p className="mt-1 text-[11px] font-black text-[#a3b3d6]">{t.genDetected}</p>
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {[
+                            lt(GEN_SLOT_NAMES[genPreview.slot]),
+                            lt(paletteDef(genPreview.theme).names),
+                            lt(ACCESSORY_NAMES[genPreview.accessory]),
+                            lt(PATTERN_NAMES[genPreview.pattern]),
+                          ].map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-full bg-[#16213a] px-2 py-0.5 text-[11px] font-black text-[#f0b84a] ring-1 ring-[#33477a]"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                        <div className="mt-2 flex gap-1" aria-hidden="true">
+                          {[
+                            genPreview.palette.primary,
+                            genPreview.palette.secondary,
+                            genPreview.palette.accent,
+                            genPreview.palette.dark,
+                            genPreview.palette.light,
+                          ].map((color) => (
+                            <span
+                              key={color}
+                              className="h-5 w-5 rounded-full ring-1 ring-white/30"
+                              style={{ background: color }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                    <label htmlFor="gen-name" className="mb-1.5 mt-3 block text-[13px] font-black text-[#f0b84a]">
+                      {t.genNameLabel}
+                    </label>
+                    <input
+                      id="gen-name"
+                      value={genNameTouched ? genName : autoLookName(genPreview)}
+                      maxLength={16}
+                      onChange={(e) => {
+                        setGenName(e.target.value);
+                        setGenNameTouched(true);
+                      }}
+                      placeholder={t.genNamePlaceholder}
+                      aria-label={t.genNameLabel}
+                      className="w-full select-text rounded-full bg-[#16213a] px-4 py-2 text-sm font-bold text-[#f2ead9] ring-1 ring-[#33477a] placeholder:text-[#7d90ba] focus:outline-none focus:ring-[#f0b84a]"
+                    />
+                    {genPreviewOwned ? (
+                      <button
+                        type="button"
+                        aria-label={t.genAlreadyOwned}
+                        onClick={() => doGenerateLook("tokens")}
+                        className="chunky mt-3 w-full rounded-full bg-gradient-to-b from-[#2fae9c] to-[#1e7d6f] py-2.5 font-black text-white"
+                      >
+                        {t.genAlreadyOwned}
+                      </button>
+                    ) : (
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          aria-label={t.genSaveTokens(GEN_COST_TOKENS)}
+                          onClick={() => doGenerateLook("tokens")}
+                          className={`chunky rounded-full py-2.5 text-sm font-black ${
+                            g.tokens >= GEN_COST_TOKENS
+                              ? "bg-gradient-to-b from-[#ffd97a] to-[#f0b84a] text-[#4a3419]"
+                              : "bg-[#33477a] text-[#a3b3d6]"
+                          }`}
+                        >
+                          {t.genSaveTokens(GEN_COST_TOKENS)}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={t.genSaveCoins(fmt(genCostCoins(g.prestige)))}
+                          onClick={() => doGenerateLook("coins")}
+                          className={`chunky rounded-full py-2.5 text-sm font-black ${
+                            g.coins >= genCostCoins(g.prestige)
+                              ? "bg-gradient-to-b from-[#ff7a4d] to-[#e4572e] text-white"
+                              : "bg-[#33477a] text-[#a3b3d6]"
+                          }`}
+                        >
+                          {t.genSaveCoins(fmt(genCostCoins(g.prestige)))}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+                <p className="text-sm font-black">
+                  {t.genCollection} · {t.genCount(g.genLooks.length)}
+                </p>
+                {g.genLooks.length === 0 ? (
+                  <p className="rounded-2xl bg-[#24365e] p-3 text-sm font-bold text-[#a3b3d6] ring-1 ring-[#33477a]/60">
+                    {t.genCollectionEmpty}
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    {g.genLooks.map((look) => {
+                      const equipped = g.genEquipped[look.slot] === look.id;
+                      return (
+                        <div
+                          key={look.id}
+                          className={`rounded-2xl p-3 ring-1 ${
+                            equipped
+                              ? "bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] text-[#4a3419] ring-[#f0b84a]"
+                              : "bg-[#24365e] ring-[#33477a]/60"
+                          }`}
+                        >
+                          <div className="flex items-center justify-center">
+                            {renderGenPreview(look, "h-20 w-20")}
+                          </div>
+                          <p className="mt-1 truncate text-sm font-black leading-tight">
+                            {look.name || autoLookName(look)}
+                          </p>
+                          <p
+                            className={`truncate text-[11px] font-bold ${
+                              equipped ? "text-[#8a6d3b]" : "text-[#a3b3d6]"
+                            }`}
+                          >
+                            {lt(GEN_SLOT_NAMES[look.slot])}・{look.prompt}
+                          </p>
+                          <div className="mt-2 flex gap-1.5">
+                            <button
+                              type="button"
+                              aria-label={`${look.name || autoLookName(look)} ${equipped ? t.genEquipped : t.genEquip}`}
+                              disabled={equipped}
+                              onClick={() => doEquipGen(look)}
+                              className={`chunky min-w-0 flex-1 rounded-full py-1.5 text-[13px] font-black ${
+                                equipped
+                                  ? "bg-[#2bb3a3] text-white"
+                                  : "bg-[#2fae9c] text-white"
+                              }`}
+                            >
+                              {equipped ? t.genEquipped : t.genEquip}
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`${look.name || autoLookName(look)} ${genDeleteArmed === look.id ? t.genDeleteConfirm : t.genDelete}`}
+                              onClick={() => doDeleteGen(look)}
+                              className={`chunky shrink-0 rounded-full px-3 py-1.5 text-[13px] font-black ${
+                                genDeleteArmed === look.id
+                                  ? "bg-[#e4572e] text-white"
+                                  : equipped
+                                    ? "bg-[#d9c48f] text-[#8a6d3b]"
+                                    : "bg-[#33477a] text-[#a3b3d6]"
+                              }`}
+                            >
+                              {genDeleteArmed === look.id ? t.genDeleteConfirm : t.genDelete}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>

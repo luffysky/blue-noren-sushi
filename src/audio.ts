@@ -13,6 +13,8 @@
    瀏覽器規定要使用者先互動才能出聲，AudioContext 在第一次
    點擊/按鍵時才建立；切背景暫停、回前景或任意觸控自動恢復。 */
 
+import { platform } from "./platform";
+
 export type SfxName =
   | "click"
   | "pop"
@@ -56,7 +58,7 @@ const DEFAULT_PREFS: AudioPrefs = {
 
 let prefs: AudioPrefs = { ...DEFAULT_PREFS };
 try {
-  const raw = localStorage.getItem(PREFS_KEY);
+  const raw = platform.storage.get(PREFS_KEY);
   if (raw) {
     const parsed = JSON.parse(raw) as Partial<AudioPrefs> & { v?: number };
     const isCurrent = parsed.v === 3;
@@ -76,11 +78,7 @@ try {
           : DEFAULT_PREFS.track,
     };
     if (!isCurrent) {
-      try {
-        localStorage.setItem(PREFS_KEY, JSON.stringify({ ...prefs, v: 3 }));
-      } catch {
-        /* 記不住就算了 */
-      }
+      platform.storage.set(PREFS_KEY, JSON.stringify({ ...prefs, v: 3 }));
     }
   }
 } catch {
@@ -120,11 +118,7 @@ function duckMusic(depth = 0.45, holdSec = 0.7) {
 export function setAudioPrefs(next: Partial<AudioPrefs>): AudioPrefs {
   const trackChanged = next.track !== undefined && next.track !== prefs.track;
   prefs = { ...prefs, ...next };
-  try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify({ ...prefs, v: 3 }));
-  } catch {
-    /* 記不住就算了，本次仍生效 */
-  }
+  platform.storage.set(PREFS_KEY, JSON.stringify({ ...prefs, v: 3 }));
   applyGains();
   if (trackChanged && ctx) {
     // 換曲從樂句頭開始，避免舊曲排程音符串進來

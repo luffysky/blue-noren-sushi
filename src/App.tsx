@@ -1,9 +1,11 @@
 import {
+  Component,
   useCallback,
   useEffect,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
+  type ReactNode,
 } from "react";
 import {
   gateCoinImg,
@@ -21,6 +23,21 @@ import {
   type AudioPrefs,
   type MusicTrack,
 } from "./audio";
+import {
+  clearAnalytics,
+  clearSaveSlot,
+  decodeSaveCode,
+  encodeSaveCode,
+  exportAnalytics,
+  platform,
+  readAnalytics,
+  readSaveSlot,
+  recordEvent,
+  recordFirstEvent,
+  recordStageReached,
+  writeSaveSlot,
+  type AnalyticsEvent,
+} from "./platform";
 
 /* ============================== 資料定義 ============================== */
 
@@ -41,7 +58,7 @@ const isLang = (v: unknown): v is Lang =>
 /* 目前語言（引擎的浮字/建議也讀它）；React state 同步更新並存檔 */
 let LANG: Lang = "zh-CN";
 try {
-  const stored = localStorage.getItem("ao-noren-lang");
+  const stored = platform.storage.get("ao-noren-lang");
   if (isLang(stored)) LANG = stored;
 } catch {
   /* 存取不到就用預設 */
@@ -686,6 +703,7 @@ const serverInterval = (lv: number) => Math.max(5, 16 - 2 * lv);
 const serverTarget = (lv: number) => 6 + 2 * lv;
 const mergerInterval = (lv: number) => Math.max(7, 24 - 3 * lv);
 const hostRegen = (lv: number) => 0.07 * lv;
+/* 招呼員/茶水增益倍率在 tick 內疊 buffCount(g, "tea")，見茶水站與耐心段落 */
 interface StaffDef {
   role: StaffRole;
   names: LText;
@@ -742,6 +760,30 @@ const SPECIAL_ORDER_CHANCE = 0.5;
 const GOLD_LIFETIME = 30;
 const GOLD_REWARD_MULT = 25;
 const GOLD_TOKENS = 5;
+
+/* 主要可調參數集中處（調平衡先看本地數據，再改這裡，不要散落各處）：
+   批量大小與大額確認門檻、浮字上限、幀率、存檔間隔、增益幅度。 */
+const CONFIG = {
+  batchSize: 10, // 批量操作一次最多幾次
+  batchConfirmCoins: 100_000, // 批量總價超過此值（或超過持有金幣一半）要二次確認
+  popupCap: 24, // 浮字同時上限（低效能模式更少）
+  popupCapLowPerf: 8,
+  popupLifeSec: 1.3, // 浮字存活秒數，過期就從 DOM 移除
+  fpsNormal: 30,
+  fpsPanel: 12, // 面板開啟時降幀（遊戲照跑、少重繪）
+  fpsLowPerf: 15,
+  fpsIdle: 15, // 長時間無操作降幀
+  idleAfterMs: 60_000,
+  saveIntervalMs: 8_000, // 自動存檔間隔（內容沒變就跳過寫入）
+  buffEveryStages: 5, // 每過幾關三選一增益
+  buffEarn: 0.08, // 增益：收益 +8%/層
+  buffPatience: 0.06, // 增益：耐心 +6%/層
+  buffFresh: 0.08, // 增益：新鮮度衰減 -8%/層
+  buffCrit: 0.03, // 增益：合成暴擊率 +3%/層
+  buffTea: 0.25, // 增益：茶水/招呼效果 +25%/層
+} as const;
+/* 低效能模式（裝置設定，不進存檔）：引擎浮字上限讀它 */
+let LOW_PERF = platform.storage.get("ao-noren-lowperf") === "1";
 
 const MAX_SUSHI = 18;
 const BELT_SPEED = 23; // units / sec in the 100x100 arena
@@ -1260,6 +1302,84 @@ const STR_ZH_TW = {
   genFreeSave: (n: number) => `用免費生成保存（剩 ${n} 次）`,
   genFreeHint: "口碑點數可以在點評牆換外觀工坊免費生成次數。",
   recReviewQuest: "評語任務完成了，去點評牆領獎勵",
+  guideTitle: "經營任務",
+  guideClaim: (reward: string) => `領 ${reward}`,
+  guideGo: "前往",
+  guideReward: (reward: string) => `獎勵 ${reward} 金幣`,
+  guideDoneAll: "經營任務全完成，繼續衝關卡與口碑！",
+  guideServe: (n: number) => `服務 ${n} 位客人`,
+  guideMerge: "拼盤升級做出新食材",
+  guideGates: (n: number) => `同時擁有 ${n} 個站點`,
+  guideSpecial: "賣出 1 貫今日特餐",
+  guideStaff: "雇用 1 位員工",
+  guideDex: (n: number) => `圖鑑解鎖 ${n} 種壽司`,
+  guideStage: (n: number) => `完成第 ${n} 關`,
+  guideExpand: "完成 1 次店面擴建",
+  guideAuto: "買下 1 個自動站點",
+  claimAll: (n: number) => `一鍵領取 ${n} 項`,
+  claimAllTitle: "一鍵領取結果",
+  claimAllEmpty: "目前沒有可領的獎勵",
+  claimTotal: (coins: string, tokens: number, tickets: number) =>
+    `合計 +${coins} 金幣${tokens > 0 ? `・+${tokens} 代幣` : ""}${tickets > 0 ? `・+${tickets} 加速券` : ""}`,
+  buffTitle: (stage: number) => `第 ${stage} 關獎勵：三選一增益`,
+  buffDesc: "選一個本店永久增益（開新店重新挑戰時重置，之後每 5 關再選）。不用付費、不用抽。",
+  buffEarn: "收益 +8%",
+  buffPatience: "客人耐心 +6%",
+  buffFresh: "新鮮度衰減 -8%",
+  buffCrit: "合成暴擊率 +3%",
+  buffTea: "茶水/招呼效果 +25%",
+  buffOwned: (list: string) => `本店增益：${list}`,
+  buffNone: "本店增益：尚無，完成第 5 關後三選一",
+  buffNext: (n: number) => `再過 ${n} 關可再選增益`,
+  buffPicked: (name: string) => `增益生效：${name}`,
+  buffPending: (n: number) => `有 ${n} 次增益待選`,
+  batchTitle: "批量操作",
+  batchAdd: (n: number) => `出餐 x${n}`,
+  batchMerge: (n: number) => `拼盤升級 x${n}`,
+  batchUpgrade: (n: number) => `強化站點 x${n}`,
+  batchTotal: (cost: string) => `總價 ${cost} 金幣`,
+  batchShort: (cost: string) => `金幣不足，還差 ${cost}`,
+  batchConfirm: "確認執行",
+  batchConfirmLarge: "金額較大，再按一次確認",
+  batchResult: (n: number, cost: string) => `完成 ${n} 次・花 ${cost} 金幣`,
+  batchNone: "目前沒有可批量執行的項目",
+  batchPreviewAdd: (n: number, cap: number) => `帶上 ${n} → ${n + cap} 貫（食材隨機，高級食材另收食材費）`,
+  batchPreviewMerge: (n: number) => `連續拼盤 ${n} 次（暴擊照常）`,
+  batchPreviewUpgrade: (name: string, from: number, to: number) => `${name} Lv.${from} → Lv.${to}`,
+  autoChipAd: "自動・今日廣告中",
+  autoChipOn: "自動・運作中",
+  autoChipOff: "自動・已關閉",
+  autoChipBuy: "自動・可買站點",
+  autoChipLocked: (n: number) => `自動・再服務 ${n} 位解鎖`,
+  saveRecovered: "主存檔損壞，已用備份存檔恢復進度",
+  saveSettingsNote: "語言、聲音、視角、低效能與本地數據存在這台裝置，不跟著備份碼走；備份碼只帶遊戲進度。主存檔損壞時會自動用備份槽恢復。",
+  lowPerf: "低效能模式",
+  lowPerfDesc: "減少粒子、浮字與動畫，降低幀率省電。畫面資訊不變。",
+  jankHint: "有點卡？開啟低效能模式",
+  analyticsTitle: "本地數據",
+  analyticsDesc: "只記在這台裝置（不上傳）：首次出餐/合成/站點、關卡、廣告、擴建與回流次數，方便調平衡。",
+  analyticsExport: "匯出 JSON",
+  analyticsClear: "清除數據",
+  analyticsClearArm: "再按一次清除",
+  analyticsCleared: "本地數據已清除",
+  analyticsStageMax: (n: number) => `最高關卡 ${n}`,
+  analyticsOffline: (n: number) => `離線回來 ${n} 次`,
+  analyticsEventNames: {
+    first_add: "首次出餐", first_merge: "首次合成", first_gate: "首次增設站點",
+    first_serve: "首次服務客人", stage_reached: "關卡到達", ad_click: "廣告入口點擊",
+    ad_complete: "廣告看完（模擬）", expand_buy: "擴建購買", auto_buy: "自動站點購買",
+    offline_return: "離線回來", claim_all: "一鍵領取", batch: "批量操作",
+    buff_pick: "增益選擇", guide_claim: "經營任務領取",
+  },
+  errorTitle: "畫面出錯了",
+  errorDesc: "進度已存在這台裝置上，重新載入通常就好，不會清掉存檔。",
+  errorReload: "重新載入",
+  stageNextGoal: (label: string) => `下一關目標：${label}`,
+  nextUnlock: (label: string) => `下一個解鎖：${label}`,
+  shareBtn: "分享店鋪",
+  shareText: (shop: string, stage: number, served: number) =>
+    `我的「${shop}」打到第 ${stage} 關、服務 ${served} 位客人了，來玩藍簾壽司！`,
+  shareDone: "已分享/複製",
   simNote: "目前是遊戲內模擬版：禮包、月卡與廣告都用遊戲貨幣運作，不收真錢。",
 };
 type Strings = typeof STR_ZH_TW;
@@ -1750,6 +1870,85 @@ const STR_ZH_CN: Strings = {
   genFreeSave: (n) => `用免费生成保存（剩 ${n} 次）`,
   genFreeHint: "口碑点数可以在点评墙换外观工坊免费生成次数。",
   recReviewQuest: "评语任务完成了，去点评墙领奖励",
+  langTitle: "语言 / Language",
+  guideTitle: "经营任务",
+  guideClaim: (reward) => `领 ${reward}`,
+  guideGo: "前往",
+  guideReward: (reward) => `奖励 ${reward} 金币`,
+  guideDoneAll: "经营任务全完成，继续冲关卡与口碑！",
+  guideServe: (n) => `服务 ${n} 位客人`,
+  guideMerge: "拼盘升级做出新食材",
+  guideGates: (n) => `同时拥有 ${n} 个站点`,
+  guideSpecial: "卖出 1 贯今日特餐",
+  guideStaff: "雇用 1 位员工",
+  guideDex: (n) => `图鉴解锁 ${n} 种寿司`,
+  guideStage: (n) => `完成第 ${n} 关`,
+  guideExpand: "完成 1 次店面扩建",
+  guideAuto: "买下 1 个自动站点",
+  claimAll: (n) => `一键领取 ${n} 项`,
+  claimAllTitle: "一键领取结果",
+  claimAllEmpty: "目前没有可领的奖励",
+  claimTotal: (coins, tokens, tickets) =>
+    `合计 +${coins} 金币${tokens > 0 ? `・+${tokens} 代币` : ""}${tickets > 0 ? `・+${tickets} 加速券` : ""}`,
+  buffTitle: (stage) => `第 ${stage} 关奖励：三选一增益`,
+  buffDesc: "选一个本店永久增益（开新店重新挑战时重置，之后每 5 关再选）。不用付费、不用抽。",
+  buffEarn: "收益 +8%",
+  buffPatience: "客人耐心 +6%",
+  buffFresh: "新鲜度衰减 -8%",
+  buffCrit: "合成暴击率 +3%",
+  buffTea: "茶水/招呼效果 +25%",
+  buffOwned: (list) => `本店增益：${list}`,
+  buffNone: "本店增益：尚无，完成第 5 关后三选一",
+  buffNext: (n) => `再过 ${n} 关可再选增益`,
+  buffPicked: (name) => `增益生效：${name}`,
+  buffPending: (n) => `有 ${n} 次增益待选`,
+  batchTitle: "批量操作",
+  batchAdd: (n) => `出餐 x${n}`,
+  batchMerge: (n) => `拼盘升级 x${n}`,
+  batchUpgrade: (n) => `强化站点 x${n}`,
+  batchTotal: (cost) => `总价 ${cost} 金币`,
+  batchShort: (cost) => `金币不足，还差 ${cost}`,
+  batchConfirm: "确认执行",
+  batchConfirmLarge: "金额较大，再按一次确认",
+  batchResult: (n, cost) => `完成 ${n} 次・花 ${cost} 金币`,
+  batchNone: "目前没有可批量执行的项目",
+  batchPreviewAdd: (n, cap) => `带上 ${n} → ${n + cap} 贯（食材随机，高级食材另收食材费）`,
+  batchPreviewMerge: (n) => `连续拼盘 ${n} 次（暴击照常）`,
+  batchPreviewUpgrade: (name, from, to) => `${name} Lv.${from} → Lv.${to}`,
+  autoChipAd: "自动・今日广告中",
+  autoChipOn: "自动・运作中",
+  autoChipOff: "自动・已关闭",
+  autoChipBuy: "自动・可买站点",
+  autoChipLocked: (n) => `自动・再服务 ${n} 位解锁`,
+  saveRecovered: "主存档损坏，已用备份存档恢复进度",
+  saveSettingsNote: "语言、声音、视角、低效能与本地数据存在这台装置，不跟着备份码走；备份码只带游戏进度。主存档损坏时会自动用备份槽恢复。",
+  lowPerf: "低效能模式",
+  lowPerfDesc: "减少粒子、浮字与动画，降低帧率省电。画面信息不变。",
+  jankHint: "有点卡？开启低效能模式",
+  analyticsTitle: "本地数据",
+  analyticsDesc: "只记在这台装置（不上传）：首次出餐/合成/站点、关卡、广告、扩建与回流次数，方便调平衡。",
+  analyticsExport: "导出 JSON",
+  analyticsClear: "清除数据",
+  analyticsClearArm: "再按一次清除",
+  analyticsCleared: "本地数据已清除",
+  analyticsStageMax: (n) => `最高关卡 ${n}`,
+  analyticsOffline: (n) => `离线回来 ${n} 次`,
+  analyticsEventNames: {
+    first_add: "首次出餐", first_merge: "首次合成", first_gate: "首次增设站点",
+    first_serve: "首次服务客人", stage_reached: "关卡到达", ad_click: "广告入口点击",
+    ad_complete: "广告看完（模拟）", expand_buy: "扩建购买", auto_buy: "自动站点购买",
+    offline_return: "离线回来", claim_all: "一键领取", batch: "批量操作",
+    buff_pick: "增益选择", guide_claim: "经营任务领取",
+  },
+  errorTitle: "画面出错了",
+  errorDesc: "进度已存在这台装置上，重新载入通常就好，不会清掉存档。",
+  errorReload: "重新载入",
+  stageNextGoal: (label) => `下一关目标：${label}`,
+  nextUnlock: (label) => `下一个解锁：${label}`,
+  shareBtn: "分享店铺",
+  shareText: (shop, stage, served) =>
+    `我的「${shop}」打到第 ${stage} 关、服务 ${served} 位客人了，来玩蓝帘寿司！`,
+  shareDone: "已分享/复制",
   simNote: "目前是游戏内模拟版：礼包、月卡与广告都用游戏货币运作，不收真钱。",
 };
 
@@ -2255,6 +2454,84 @@ const STR_EN: Strings = {
   genFreeSave: (n) => `Save with free look (${n} left)`,
   genFreeHint: "Reputation points on the Review Wall can buy free atelier looks.",
   recReviewQuest: "A review quest is done — claim it on the Review Wall",
+  guideTitle: "Shop Goals",
+  guideClaim: (reward) => `Claim ${reward}`,
+  guideGo: "Go",
+  guideReward: (reward) => `Reward ${reward} coins`,
+  guideDoneAll: "All shop goals done — keep pushing stages and reviews!",
+  guideServe: (n) => `Serve ${n} guests`,
+  guideMerge: "Merge up to a new ingredient",
+  guideGates: (n) => `Own ${n} stations at once`,
+  guideSpecial: "Sell 1 daily special",
+  guideStaff: "Hire 1 staff member",
+  guideDex: (n) => `Unlock ${n} dex entries`,
+  guideStage: (n) => `Clear stage ${n}`,
+  guideExpand: "Expand the shop once",
+  guideAuto: "Buy 1 auto station",
+  claimAll: (n) => `Claim all (${n})`,
+  claimAllTitle: "Claim-all results",
+  claimAllEmpty: "Nothing to claim right now",
+  claimTotal: (coins, tokens, tickets) =>
+    `Total +${coins} coins${tokens > 0 ? ` · +${tokens} tokens` : ""}${tickets > 0 ? ` · +${tickets} boost tickets` : ""}`,
+  buffTitle: (stage) => `Stage ${stage} reward: pick 1 of 3 boosts`,
+  buffDesc: "Pick a permanent boost for this shop (resets when you open a new shop; pick again every 5 stages). No payment, no gacha.",
+  buffEarn: "Earnings +8%",
+  buffPatience: "Guest patience +6%",
+  buffFresh: "Freshness decay -8%",
+  buffCrit: "Merge crit rate +3%",
+  buffTea: "Tea/host effect +25%",
+  buffOwned: (list) => `Shop boosts: ${list}`,
+  buffNone: "Shop boosts: none yet — clear stage 5 to pick one",
+  buffNext: (n) => `Next boost pick in ${n} stages`,
+  buffPicked: (name) => `Boost active: ${name}`,
+  buffPending: (n) => `${n} boost pick(s) waiting`,
+  batchTitle: "Batch actions",
+  batchAdd: (n) => `Serve x${n}`,
+  batchMerge: (n) => `Merge x${n}`,
+  batchUpgrade: (n) => `Upgrade station x${n}`,
+  batchTotal: (cost) => `Total ${cost} coins`,
+  batchShort: (cost) => `Not enough coins — short ${cost}`,
+  batchConfirm: "Confirm",
+  batchConfirmLarge: "Large amount — tap again to confirm",
+  batchResult: (n, cost) => `Done x${n} · spent ${cost} coins`,
+  batchNone: "Nothing can be batched right now",
+  batchPreviewAdd: (n, cap) => `Belt ${n} → ${n + cap} plates (random tiers; premium tiers add a fee)`,
+  batchPreviewMerge: (n) => `Merge ${n} times in a row (crits still apply)`,
+  batchPreviewUpgrade: (name, from, to) => `${name} Lv.${from} → Lv.${to}`,
+  autoChipAd: "Auto · ad day active",
+  autoChipOn: "Auto · running",
+  autoChipOff: "Auto · off",
+  autoChipBuy: "Auto · station available",
+  autoChipLocked: (n) => `Auto · serve ${n} more to unlock`,
+  saveRecovered: "Main save was damaged — progress restored from the backup slot",
+  saveSettingsNote: "Language, sound, view, low-performance mode and local data stay on this device and do not travel with the backup code; the code carries game progress only. A damaged main save auto-restores from the backup slot.",
+  lowPerf: "Low-performance mode",
+  lowPerfDesc: "Fewer particles, popups and animations, lower frame rate to save battery. Same information on screen.",
+  jankHint: "Feeling laggy? Turn on low-performance mode",
+  analyticsTitle: "Local data",
+  analyticsDesc: "Stored only on this device (never uploaded): first serve/merge/station, stages, ads, expansions and return visits, for balance tuning.",
+  analyticsExport: "Export JSON",
+  analyticsClear: "Clear data",
+  analyticsClearArm: "Tap again to clear",
+  analyticsCleared: "Local data cleared",
+  analyticsStageMax: (n) => `Highest stage ${n}`,
+  analyticsOffline: (n) => `Offline returns ${n}`,
+  analyticsEventNames: {
+    first_add: "First serve", first_merge: "First merge", first_gate: "First station",
+    first_serve: "First guest served", stage_reached: "Stage reached", ad_click: "Ad entry tapped",
+    ad_complete: "Ad finished (simulated)", expand_buy: "Expansion bought", auto_buy: "Auto station bought",
+    offline_return: "Offline return", claim_all: "Claim all", batch: "Batch action",
+    buff_pick: "Boost picked", guide_claim: "Shop goal claimed",
+  },
+  errorTitle: "Something broke on screen",
+  errorDesc: "Your progress is saved on this device. Reloading usually fixes it and will not wipe your save.",
+  errorReload: "Reload",
+  stageNextGoal: (label) => `Next stage goal: ${label}`,
+  nextUnlock: (label) => `Next unlock: ${label}`,
+  shareBtn: "Share shop",
+  shareText: (shop, stage, served) =>
+    `My shop "${shop}" reached stage ${stage} and served ${served} guests. Come play Ao Noren Sushi!`,
+  shareDone: "Shared / copied",
   simNote: "In-game simulation for now: packs, the monthly card and ads run on game currency, no real money.",
 };
 
@@ -2760,6 +3037,84 @@ const STR_JA: Strings = {
   genFreeSave: (n) => `無料生成で保存（残り ${n} 回）`,
   genFreeHint: "評判ポイントは口コミ掲示板で工房の無料生成と交換できます。",
   recReviewQuest: "口コミ任務完了。掲示板で報酬を受け取りましょう",
+  guideTitle: "経営任務",
+  guideClaim: (reward) => `${reward} 受け取る`,
+  guideGo: "行く",
+  guideReward: (reward) => `報酬 ${reward} コイン`,
+  guideDoneAll: "経営任務を全て完了！ステージと口コミを進めよう",
+  guideServe: (n) => `客を${n}人接客`,
+  guideMerge: "合体で新しい食材を作る",
+  guideGates: (n) => `駅を同時に${n}個保有`,
+  guideSpecial: "今日のおすすめを1貫売る",
+  guideStaff: "スタッフを1人雇う",
+  guideDex: (n) => `図鑑を${n}種解放`,
+  guideStage: (n) => `第${n}ステージ完了`,
+  guideExpand: "店を1回拡張する",
+  guideAuto: "自動駅を1つ買う",
+  claimAll: (n) => `一括受取（${n}件）`,
+  claimAllTitle: "一括受取の結果",
+  claimAllEmpty: "今受け取れる報酬はありません",
+  claimTotal: (coins, tokens, tickets) =>
+    `合計 +${coins} コイン${tokens > 0 ? `・+${tokens} トークン` : ""}${tickets > 0 ? `・+${tickets} 加速券` : ""}`,
+  buffTitle: (stage) => `第${stage}ステージ報酬：3択ブースト`,
+  buffDesc: "この店の永続ブーストを1つ選ぼう（新店舗でリセット、5ステージごとに再選択）。課金・ガチャなし。",
+  buffEarn: "収益 +8%",
+  buffPatience: "客の忍耐 +6%",
+  buffFresh: "鮮度低下 -8%",
+  buffCrit: "合体クリティカル率 +3%",
+  buffTea: "お茶/接客効果 +25%",
+  buffOwned: (list) => `店のブースト：${list}`,
+  buffNone: "店のブースト：まだなし。第5ステージ完了で選択",
+  buffNext: (n) => `あと${n}ステージで次のブースト選択`,
+  buffPicked: (name) => `ブースト発動：${name}`,
+  buffPending: (n) => `ブースト選択が${n}回分待っています`,
+  batchTitle: "一括操作",
+  batchAdd: (n) => `出餐 x${n}`,
+  batchMerge: (n) => `合体 x${n}`,
+  batchUpgrade: (n) => `駅強化 x${n}`,
+  batchTotal: (cost) => `合計 ${cost} コイン`,
+  batchShort: (cost) => `コイン不足、あと ${cost}`,
+  batchConfirm: "実行する",
+  batchConfirmLarge: "金額が大きいです。もう一度押して確定",
+  batchResult: (n, cost) => `${n}回完了・${cost} コイン使用`,
+  batchNone: "今一括実行できるものはありません",
+  batchPreviewAdd: (n, cap) => `ベルト ${n} → ${n + cap} 貫（食材はランダム、高級食材は追加料金）`,
+  batchPreviewMerge: (n) => `${n}回連続で合体（クリティカルあり）`,
+  batchPreviewUpgrade: (name, from, to) => `${name} Lv.${from} → Lv.${to}`,
+  autoChipAd: "自動・今日の広告中",
+  autoChipOn: "自動・稼働中",
+  autoChipOff: "自動・オフ",
+  autoChipBuy: "自動・駅を買えます",
+  autoChipLocked: (n) => `自動・あと${n}人接客で解放`,
+  saveRecovered: "メインセーブが壊れていたため、バックアップから復旧しました",
+  saveSettingsNote: "言語・サウンド・視点・低パフォーマンス・ローカルデータはこの端末に残り、バックアップコードには含まれません。コードはゲーム進行のみ。メインセーブ破損時はバックアップから自動復旧します。",
+  lowPerf: "低パフォーマンスモード",
+  lowPerfDesc: "粒子・ポップアップ・アニメーションを減らし、フレームレートを下げて省電力。表示情報は同じです。",
+  jankHint: "重いですか？低パフォーマンスモードをオンに",
+  analyticsTitle: "ローカルデータ",
+  analyticsDesc: "この端末だけに記録（アップロードなし）：初回の出餐/合体/駅、ステージ、広告、拡張、復帰回数。バランス調整用。",
+  analyticsExport: "JSONを書き出す",
+  analyticsClear: "データを消す",
+  analyticsClearArm: "もう一度押して消去",
+  analyticsCleared: "ローカルデータを消しました",
+  analyticsStageMax: (n) => `最高ステージ ${n}`,
+  analyticsOffline: (n) => `オフライン復帰 ${n}回`,
+  analyticsEventNames: {
+    first_add: "初回出餐", first_merge: "初回合体", first_gate: "初回駅設置",
+    first_serve: "初回接客", stage_reached: "ステージ到達", ad_click: "広告入口タップ",
+    ad_complete: "広告完了（シミュレーション）", expand_buy: "拡張購入", auto_buy: "自動駅購入",
+    offline_return: "オフライン復帰", claim_all: "一括受取", batch: "一括操作",
+    buff_pick: "ブースト選択", guide_claim: "経営任務受取",
+  },
+  errorTitle: "画面でエラーが起きました",
+  errorDesc: "進行はこの端末に保存されています。再読み込みで直ることが多く、セーブは消えません。",
+  errorReload: "再読み込み",
+  stageNextGoal: (label) => `次ステージの目標：${label}`,
+  nextUnlock: (label) => `次の解放：${label}`,
+  shareBtn: "店をシェア",
+  shareText: (shop, stage, served) =>
+    `私の「${shop}」は第${stage}ステージ到達、客${served}人接客！藍簾寿司で遊ぼう`,
+  shareDone: "シェア/コピーしました",
   simNote: "現在はゲーム内シミュレーション版。パック・月額・広告はゲーム内通貨で動き、実費はかかりません。",
 };
 
@@ -3265,6 +3620,84 @@ const STR_KO: Strings = {
   genFreeSave: (n) => `무료 생성으로 저장 (${n}회 남음)`,
   genFreeHint: "입소문 포인트는 리뷰 벽에서 공방 무료 생성으로 바꿀 수 있어요.",
   recReviewQuest: "리뷰 임무 완료! 리뷰 벽에서 보상을 받으세요",
+  guideTitle: "경영 임무",
+  guideClaim: (reward) => `${reward} 받기`,
+  guideGo: "이동",
+  guideReward: (reward) => `보상 ${reward}코인`,
+  guideDoneAll: "경영 임무 전부 완료! 스테이지와 리뷰를 계속 올려보세요",
+  guideServe: (n) => `손님 ${n}명 서빙`,
+  guideMerge: "합쳐서 새 재료 만들기",
+  guideGates: (n) => `스테이션 ${n}개 동시 보유`,
+  guideSpecial: "오늘의 특선 1개 판매",
+  guideStaff: "직원 1명 고용",
+  guideDex: (n) => `도감 ${n}종 해금`,
+  guideStage: (n) => `${n}스테이지 완료`,
+  guideExpand: "가게 1회 확장",
+  guideAuto: "자동 스테이션 1개 구매",
+  claimAll: (n) => `한 번에 받기 (${n}개)`,
+  claimAllTitle: "한 번에 받기 결과",
+  claimAllEmpty: "지금 받을 보상이 없어요",
+  claimTotal: (coins, tokens, tickets) =>
+    `합계 +${coins}코인${tokens > 0 ? ` · +${tokens} 토큰` : ""}${tickets > 0 ? ` · +${tickets} 가속권` : ""}`,
+  buffTitle: (stage) => `${stage}스테이지 보상: 3개 중 1개 부스트`,
+  buffDesc: "이 가게의 영구 부스트를 고르세요(새 가게를 열면 초기화, 5스테이지마다 다시 선택). 결제·뽑기 없음.",
+  buffEarn: "수익 +8%",
+  buffPatience: "손님 인내심 +6%",
+  buffFresh: "신선도 감소 -8%",
+  buffCrit: "합치기 치명타율 +3%",
+  buffTea: "차/안내 효과 +25%",
+  buffOwned: (list) => `가게 부스트: ${list}`,
+  buffNone: "가게 부스트: 아직 없음. 5스테이지 완료 시 선택",
+  buffNext: (n) => `${n}스테이지 뒤 다음 부스트 선택`,
+  buffPicked: (name) => `부스트 적용: ${name}`,
+  buffPending: (n) => `부스트 선택 ${n}회 대기 중`,
+  batchTitle: "일괄 작업",
+  batchAdd: (n) => `서빙 x${n}`,
+  batchMerge: (n) => `합치기 x${n}`,
+  batchUpgrade: (n) => `스테이션 강화 x${n}`,
+  batchTotal: (cost) => `총 ${cost}코인`,
+  batchShort: (cost) => `코인 부족, ${cost} 더 필요`,
+  batchConfirm: "실행하기",
+  batchConfirmLarge: "금액이 커요. 한 번 더 눌러 확정",
+  batchResult: (n, cost) => `${n}회 완료 · ${cost}코인 사용`,
+  batchNone: "지금 일괄 실행할 항목이 없어요",
+  batchPreviewAdd: (n, cap) => `벨트 ${n} → ${n + cap}개 (재료 랜덤, 고급 재료는 추가 비용)`,
+  batchPreviewMerge: (n) => `${n}회 연속 합치기 (치명타 적용)`,
+  batchPreviewUpgrade: (name, from, to) => `${name} Lv.${from} → Lv.${to}`,
+  autoChipAd: "자동 · 오늘 광고 중",
+  autoChipOn: "자동 · 작동 중",
+  autoChipOff: "자동 · 꺼짐",
+  autoChipBuy: "자동 · 스테이션 구매 가능",
+  autoChipLocked: (n) => `자동 · ${n}명 더 서빙하면 해금`,
+  saveRecovered: "메인 저장이 손상돼 백업 슬롯에서 진행을 복구했어요",
+  saveSettingsNote: "언어·소리·시점·저성능 모드·로컬 데이터는 이 기기에 남고 백업 코드에는 포함되지 않아요. 코드는 게임 진행만 담아요. 메인 저장 손상 시 백업 슬롯에서 자동 복구해요.",
+  lowPerf: "저성능 모드",
+  lowPerfDesc: "입자·팝업·애니메이션을 줄이고 프레임률을 낮춰 배터리를 아껴요. 화면 정보는 같아요.",
+  jankHint: "버벅이나요? 저성능 모드를 켜보세요",
+  analyticsTitle: "로컬 데이터",
+  analyticsDesc: "이 기기에만 기록해요(업로드 없음): 첫 서빙/합치기/스테이션, 스테이지, 광고, 확장, 복귀 횟수. 밸런스 조정용.",
+  analyticsExport: "JSON 내보내기",
+  analyticsClear: "데이터 지우기",
+  analyticsClearArm: "한 번 더 눌러 지우기",
+  analyticsCleared: "로컬 데이터를 지웠어요",
+  analyticsStageMax: (n) => `최고 스테이지 ${n}`,
+  analyticsOffline: (n) => `오프라인 복귀 ${n}회`,
+  analyticsEventNames: {
+    first_add: "첫 서빙", first_merge: "첫 합치기", first_gate: "첫 스테이션",
+    first_serve: "첫 손님 서빙", stage_reached: "스테이지 도달", ad_click: "광고 입구 클릭",
+    ad_complete: "광고 완료(시뮬레이션)", expand_buy: "확장 구매", auto_buy: "자동 스테이션 구매",
+    offline_return: "오프라인 복귀", claim_all: "한 번에 받기", batch: "일괄 작업",
+    buff_pick: "부스트 선택", guide_claim: "경영 임무 받기",
+  },
+  errorTitle: "화면에 오류가 생겼어요",
+  errorDesc: "진행은 이 기기에 저장돼 있어요. 새로고침하면 보통 고쳐지고 저장은 지워지지 않아요.",
+  errorReload: "새로고침",
+  stageNextGoal: (label) => `다음 스테이지 목표: ${label}`,
+  nextUnlock: (label) => `다음 해금: ${label}`,
+  shareBtn: "가게 공유",
+  shareText: (shop, stage, served) =>
+    `제 가게 "${shop}"는 ${stage}스테이지 도달, 손님 ${served}명 서빙! 남렴 초밥 놀러 오세요`,
+  shareDone: "공유/복사했어요",
   simNote: "현재는 게임 내 시뮬레이션 버전입니다. 패키지·월정액·광고 모두 게임 화폐로 동작하며 실제 돈은 들지 않습니다.",
 };
 
@@ -4217,6 +4650,7 @@ interface Customer {
 }
 interface Popup {
   id: number;
+  bornAt: number; // 遊戲時間，過期移除避免 DOM 累積
   x: number;
   y: number;
   text: string;
@@ -4290,6 +4724,8 @@ interface Game {
   genLooks: GeneratedLook[]; // 外觀工坊「我的生成」收藏
   genEquipped: Partial<Record<GenSlot, string>>; // 各部位裝備的生成外觀 id
   genCount: number; // 累計生成次數（成就用）
+  guide: { claimed: string[] }; // 經營任務鏈已領取 id（老存檔遷移時已完成段自動跳過）
+  buffs: { pending: number[]; picks: Record<string, BuffId> }; // 每5關三選一：待選關卡 + 已選（key=關卡），開新店重置
   wipedNotice: boolean; // 載入時舊存檔已被全部清掉（不存檔，通知用）
 }
 
@@ -4357,6 +4793,8 @@ function freshGame(): Game {
     genLooks: [],
     genEquipped: {},
     genCount: 0,
+    guide: { claimed: [] },
+    buffs: { pending: [], picks: {} },
     wipedNotice: false,
   };
   for (let i = 0; i < 4; i++) {
@@ -4747,6 +5185,8 @@ interface SaveData {
   auto?: Game["auto"];
   expand?: Game["expand"];
   stage?: Game["stage"];
+  guide?: Game["guide"];
+  buffs?: Game["buffs"];
   saveVersion?: number;
 }
 
@@ -4801,6 +5241,8 @@ function serialize(g: Game): string {
     auto: g.auto,
     expand: g.expand,
     stage: g.stage,
+    guide: g.guide,
+    buffs: g.buffs,
     saveVersion: SAVE_VERSION,
   };
   return JSON.stringify(data);
@@ -5215,6 +5657,39 @@ function deserialize(raw: string): Game | null {
       }
     }
     g.genCount = Math.max(g.genLooks.length, Math.floor(d.genCount ?? 0));
+    if (d.guide && Array.isArray(d.guide.claimed)) {
+      g.guide = {
+        claimed: d.guide.claimed.filter((id) =>
+          GUIDE_TASKS.some((task) => task.id === id),
+        ),
+      };
+    } else {
+      /* 老存檔沒有任務鏈：已完成的段落直接跳過（不發獎、不逼重刷），
+         從符合目前進度的那一格開始。 */
+      g.guide = {
+        claimed: GUIDE_TASKS.filter((task) => guideProgress(g, task)[0] >= guideProgress(g, task)[1]).map(
+          (task) => task.id,
+        ),
+      };
+    }
+    if (d.buffs && typeof d.buffs === "object") {
+      const picks: Record<string, BuffId> = {};
+      if (d.buffs.picks && typeof d.buffs.picks === "object") {
+        for (const [k, v] of Object.entries(d.buffs.picks)) {
+          if (BUFF_IDS.includes(v as BuffId) && Number.isInteger(Number(k))) {
+            picks[k] = v as BuffId;
+          }
+        }
+      }
+      g.buffs = {
+        pending: Array.isArray(d.buffs.pending)
+          ? [...new Set(d.buffs.pending)]
+              .filter((n) => Number.isInteger(n) && n > 0 && !picks[String(n)])
+              .slice(0, 10)
+          : [],
+        picks,
+      };
+    }
     syncGenLooks(g);
     PLATE_SKIN = g.cosmeticsEquipped.plate ?? "";
     CAT_SKIN = g.cosmeticsEquipped.cat ?? "";
@@ -5235,57 +5710,21 @@ const LOCAL_SAVE_KEY = "ao-noren-save-v1";
 interface LocalSave {
   data: string;
   updatedAt: string;
+  recovered?: boolean;
 }
 
+/* 雙槽備份 + 校驗碼（platform 層）：主槽損壞自動用備份槽恢復，
+   不直接清檔。舊版單槽存檔（無校驗碼）照常讀，寫入時升級格式。 */
 function readLocalSave(): LocalSave | null {
-  try {
-    const raw = localStorage.getItem(LOCAL_SAVE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<LocalSave>;
-    if (typeof parsed.data !== "string" || typeof parsed.updatedAt !== "string") return null;
-    return { data: parsed.data, updatedAt: parsed.updatedAt };
-  } catch {
-    return null;
-  }
+  return readSaveSlot(platform.storage, LOCAL_SAVE_KEY);
 }
 
 function writeLocalSave(data: string, updatedAt = new Date().toISOString()): boolean {
-  try {
-    localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify({ data, updatedAt }));
-    return true;
-  } catch {
-    return false;
-  }
+  return writeSaveSlot(platform.storage, LOCAL_SAVE_KEY, data, updatedAt);
 }
 
 function clearLocalSave() {
-  try {
-    localStorage.removeItem(LOCAL_SAVE_KEY);
-  } catch {
-    /* 忽略 */
-  }
-}
-
-/* 備份碼：存檔 JSON 以 base64 包裝，方便複製貼上搬移進度 */
-function encodeSaveCode(json: string): string {
-  const bytes = new TextEncoder().encode(json);
-  let bin = "";
-  bytes.forEach((b) => {
-    bin += String.fromCharCode(b);
-  });
-  return `AONOREN1.${btoa(bin)}`;
-}
-
-function decodeSaveCode(code: string): string | null {
-  try {
-    const trimmed = code.trim();
-    const payload = trimmed.startsWith("AONOREN1.") ? trimmed.slice("AONOREN1.".length) : trimmed;
-    const bin = atob(payload.replace(/\s+/g, ""));
-    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-    return new TextDecoder().decode(bytes);
-  } catch {
-    return null;
-  }
+  clearSaveSlot(platform.storage, LOCAL_SAVE_KEY);
 }
 
 /* ============================== 經濟公式 ============================== */
@@ -5488,7 +5927,8 @@ function globalMult(g: Game): number {
   const boost = Date.now() < g.boostUntilTs ? 2 : 1;
   const cheer = g.time < g.cheerUntil ? 1.5 : 1;
   const viral = viralActive(g) ? 2 : 1; // 評語爆紅：限時收益加倍
-  return Math.pow(1.6, g.prestige) * (1 + bonus) * boost * cheer * reviewMult(g) * viral * (g.expand.level >= 6 ? 1.15 : 1);
+  const buffEarn = 1 + CONFIG.buffEarn * buffCount(g, "earn");
+  return Math.pow(1.6, g.prestige) * (1 + bonus) * boost * cheer * reviewMult(g) * viral * (g.expand.level >= 6 ? 1.15 : 1) * buffEarn;
 }
 /* 新鮮度：前期是提醒、後期才是壓力。
    本店繞一圈只掉 6 點、售價最低還保有 72%，先讓玩家感受到冷藏站的價值；
@@ -5534,6 +5974,8 @@ function prestigeReset(g: Game, targetBranch: number, cost: number): number {
   g.staffTimers = { server: 6, merger: 10, host: 0 };
   g.goldTimer = 70;
   g.branch = targetBranch;
+  /* 本店增益重置（每5關再選）；經營任務是生涯目標，保留已領進度 */
+  g.buffs = { pending: [], picks: {} };
   g.maxBranch = Math.max(g.maxBranch, targetBranch);
   g.prestige += 1;
   return fund;
@@ -5705,6 +6147,284 @@ function recommend(g: Game): Rec {
     return { action: "add", text: S().recAdd };
   }
   return { action: null, text: S().recWait };
+}
+
+/* ============================== 優化包核心邏輯 ==============================
+   經營任務鏈、每5關三選一增益、一鍵領取、批量預覽。
+   全部是純邏輯（不碰 DOM/JSX），之後搬微信小遊戲可直接共用。 */
+
+type BuffId = "earn" | "patience" | "fresh" | "crit" | "tea";
+const BUFF_IDS: BuffId[] = ["earn", "patience", "fresh", "crit", "tea"];
+function buffCount(g: Game, id: BuffId): number {
+  return Object.values(g.buffs.picks).filter((x) => x === id).length;
+}
+const buffName = (id: BuffId): string =>
+  id === "earn" ? S().buffEarn
+  : id === "patience" ? S().buffPatience
+  : id === "fresh" ? S().buffFresh
+  : id === "crit" ? S().buffCrit
+  : S().buffTea;
+/* 三選一組合依關卡輪換，每次看到的搭配不同，但同一關固定 */
+function buffOptions(stage: number): BuffId[] {
+  const start = Math.floor(stage / CONFIG.buffEveryStages) % BUFF_IDS.length;
+  return [0, 1, 2].map((i) => BUFF_IDS[(start + i * 2) % BUFF_IDS.length] as BuffId);
+}
+/* 合成暴擊率：基礎 12%（廚房擴建 18%）+ 增益層數，上限 45% */
+function critChance(g: Game): number {
+  return Math.min(
+    0.45,
+    (g.expand.level >= 5 ? 0.18 : 0.12) + CONFIG.buffCrit * buffCount(g, "crit"),
+  );
+}
+
+/* 經營任務鏈：一次只給一個目標。老存檔遷移時已完成段自動跳過
+   （見 deserialize），新玩家照順序領獎，不會漏。 */
+type GuidePanel =
+  | "none" | "collection" | "gateType" | "staff" | "special" | "expand" | "auto";
+interface GuideTask {
+  id: string;
+  target: number;
+  reward: number; // 基礎金幣，隨聲望星放大
+  panel: GuidePanel;
+  metric: (g: Game) => number;
+  label: () => string;
+}
+const GUIDE_TASKS: GuideTask[] = [
+  { id: "g-serve-1", target: 1, reward: 100, panel: "none",
+    metric: (g) => g.served, label: () => S().guideServe(1) },
+  { id: "g-merge-2", target: 1, reward: 150, panel: "none",
+    metric: (g) => ((g.collection[2] ?? 0) > 0 ? 1 : 0), label: () => S().guideMerge },
+  { id: "g-serve-10", target: 10, reward: 300, panel: "none",
+    metric: (g) => g.served, label: () => S().guideServe(10) },
+  { id: "g-gates-3", target: 3, reward: 600, panel: "gateType",
+    metric: (g) => g.gates.length, label: () => S().guideGates(3) },
+  { id: "g-special-1", target: 1, reward: 800, panel: "special",
+    metric: (g) => g.specialsSold, label: () => S().guideSpecial },
+  { id: "g-staff-1", target: 1, reward: 1200, panel: "staff",
+    metric: (g) => staffHiredCount(g), label: () => S().guideStaff },
+  { id: "g-serve-50", target: 50, reward: 2000, panel: "none",
+    metric: (g) => g.served, label: () => S().guideServe(50) },
+  { id: "g-dex-5", target: 5, reward: 3000, panel: "collection",
+    metric: (g) => unlockedTierCount(g), label: () => S().guideDex(5) },
+  { id: "g-stage-5", target: 6, reward: 5000, panel: "expand",
+    metric: (g) => g.stage.level, label: () => S().guideStage(5) },
+  { id: "g-expand-1", target: 1, reward: 20000, panel: "expand",
+    metric: (g) => g.expand.level, label: () => S().guideExpand },
+  { id: "g-auto-1", target: 1, reward: 50000, panel: "auto",
+    metric: (g) => (g.auto.spawnOwned || g.auto.mergeOwned ? 1 : 0),
+    label: () => S().guideAuto },
+  { id: "g-serve-300", target: 300, reward: 80000, panel: "none",
+    metric: (g) => g.served, label: () => S().guideServe(300) },
+];
+function guideProgress(g: Game, task: GuideTask): [number, number] {
+  return [Math.min(task.metric(g), task.target), task.target];
+}
+const guideRewardCoins = (g: Game, task: GuideTask) =>
+  Math.round(task.reward * Math.pow(1.6, g.prestige));
+/* 目前任務 = 第一個未領取的；已完成就可領，未完成顯示進度 */
+function currentGuideTask(g: Game): GuideTask | null {
+  return GUIDE_TASKS.find((task) => !g.guide.claimed.includes(task.id)) ?? null;
+}
+function guideClaimable(g: Game): GuideTask | null {
+  const task = currentGuideTask(g);
+  if (!task) return null;
+  const [cur, target] = guideProgress(g, task);
+  return cur >= target ? task : null;
+}
+
+/* ---------- 一鍵領取：能安全合併的獎勵一次領完，逐項列清不吞獎 ---------- */
+function claimableCount(g: Game): number {
+  let n = 0;
+  n += ACHIEVEMENTS.filter((a) => {
+    const [cur, target] = a.progress(g);
+    return cur >= target && !g.claimed.includes(a.id);
+  }).length;
+  n += dailyTasks(g.daily.date).filter(
+    (task) => dailyProgress(g, task) >= task.target && !g.daily.claimed.includes(task.id),
+  ).length;
+  n += claimableReviewQuests(g);
+  if (g.giftDate !== todayKey()) n += 1;
+  if (!g.starterClaimed) n += 1;
+  if (Date.now() < g.monthCardUntilTs && g.monthClaimedDate !== todayKey()) n += 1;
+  if (guideClaimable(g)) n += 1;
+  return n;
+}
+
+interface ClaimAllResult {
+  lines: string[];
+  coins: number;
+  tokens: number;
+  tickets: number;
+  count: number;
+}
+function claimAllRewards(g: Game): ClaimAllResult {
+  const lines: string[] = [];
+  let coins = 0;
+  let tokens = 0;
+  let tickets = 0;
+  const grant = (label: string, coinAmt: number, tokenAmt = 0, ticketAmt = 0) => {
+    if (coinAmt > 0) earn(g, coinAmt);
+    if (tokenAmt > 0) {
+      g.tokens += tokenAmt;
+      g.tokensEarned += tokenAmt;
+    }
+    if (ticketAmt > 0) g.boostTickets += ticketAmt;
+    coins += coinAmt;
+    tokens += tokenAmt;
+    tickets += ticketAmt;
+    lines.push(
+      `${label} +${fmt(coinAmt)}${tokenAmt > 0 ? `・★${tokenAmt}` : ""}${ticketAmt > 0 ? `・${S().tickets(ticketAmt)}` : ""}`,
+    );
+  };
+  /* 領取可能連鎖解鎖下一項（例如累計賺取成就），跑幾輪到沒有新的為止 */
+  for (let pass = 0; pass < 4; pass++) {
+    let progressed = false;
+    for (const a of ACHIEVEMENTS) {
+      const [cur, target] = a.progress(g);
+      if (cur >= target && !g.claimed.includes(a.id)) {
+        g.claimed = [...g.claimed, a.id];
+        grant(lt(a.names), a.reward, a.tokens ?? 0);
+        progressed = true;
+      }
+    }
+    const todays = dailyTasks(g.daily.date);
+    for (const task of todays) {
+      if (dailyProgress(g, task) >= task.target && !g.daily.claimed.includes(task.id)) {
+        g.daily.claimed = [...g.daily.claimed, task.id];
+        g.tasksClaimedTotal += 1;
+        grant(lt(task.names).replace("{n}", fmt(task.target)), dailyReward(g, task));
+        progressed = true;
+        if (todays.every((x) => g.daily.claimed.includes(x.id))) {
+          grant(S().dailyTitle, 0, 0, 1);
+        }
+      }
+    }
+    ensureRepDay(g);
+    for (const q of reviewDailyQuests(g.rep.daily.date)) {
+      const [cur, target] = q.progress(g);
+      if (cur >= target && !g.rep.daily.claimed.includes(q.id)) {
+        g.rep.daily.claimed = [...g.rep.daily.claimed, q.id];
+        grant(lt(q.names), reviewQuestReward(g, q), q.tokens);
+        progressed = true;
+      }
+    }
+    for (const q of REVIEW_STANDING_QUESTS) {
+      const [cur, target] = q.progress(g);
+      if (cur >= target && !g.rep.questClaimed.includes(q.id)) {
+        g.rep.questClaimed = [...g.rep.questClaimed, q.id];
+        grant(lt(q.names), reviewQuestReward(g, q), q.tokens);
+        progressed = true;
+      }
+    }
+    if (g.giftDate !== todayKey()) {
+      g.giftDate = todayKey();
+      grant(S().giftTitle, giftAmount(g));
+      progressed = true;
+    }
+    if (!g.starterClaimed) {
+      g.starterClaimed = true;
+      grant(S().starterPack, giftAmount(g) * 4, 0, 2);
+      progressed = true;
+    }
+    if (Date.now() < g.monthCardUntilTs && g.monthClaimedDate !== todayKey()) {
+      g.monthClaimedDate = todayKey();
+      grant(S().monthCard, giftAmount(g));
+      progressed = true;
+    }
+    const guide = guideClaimable(g);
+    if (guide) {
+      g.guide.claimed = [...g.guide.claimed, guide.id];
+      grant(`${S().guideTitle}・${guide.label()}`, guideRewardCoins(g, guide));
+      progressed = true;
+    }
+    if (!progressed) break;
+  }
+  return { lines, coins, tokens, tickets, count: lines.length };
+}
+
+/* ---------- 批量操作預覽：按下前先算總價/可做次數/差額 ---------- */
+type BatchKind = "add" | "merge" | "upgrade";
+interface BatchPlan {
+  kind: BatchKind;
+  count: number; // 實際可執行次數（受空間/材料/金幣限制）
+  wanted: number; // 想做的次數
+  totalCost: number; // 可執行部分的總價
+  fullCost: number; // 做滿 wanted 的總價（材料不足時 = totalCost）
+  shortBy: number; // 金幣差額（0 = 夠）
+  preview: string;
+  large: boolean; // 是否需要二次確認
+}
+function batchPlan(g: Game, kind: BatchKind): BatchPlan {
+  const wanted = CONFIG.batchSize;
+  let count = 0;
+  let totalCost = 0;
+  let fullCost = 0;
+  let preview = "";
+  if (kind === "add") {
+    const space = Math.max(0, beltCap(g) - g.sushi.length);
+    const tryN = Math.min(wanted, space);
+    let spent = 0;
+    for (let i = 0; i < tryN; i++) {
+      const cost = Math.round(30 * Math.pow(1.38, Math.max(0, g.sushi.length + i - 4)));
+      fullCost += cost;
+      if (spent + cost <= g.coins) {
+        spent += cost;
+        count = i + 1;
+        totalCost = spent;
+      }
+    }
+    preview = S().batchPreviewAdd(g.sushi.length, count);
+  } else if (kind === "merge") {
+    /* 模擬連續拼最低級一對（與拼盤按鈕一致），不含暴擊跳級 */
+    const counts: Record<number, number> = {};
+    for (const s of g.sushi) if (!s.golden) counts[s.tier] = (counts[s.tier] ?? 0) + 1;
+    let spent = 0;
+    for (let i = 0; i < wanted; i++) {
+      let tier = 0;
+      for (let t = 1; t < MAX_TIER; t++) {
+        if ((counts[t] ?? 0) >= 2) { tier = t; break; }
+      }
+      if (!tier) break;
+      const cost = mergeCost(tier);
+      fullCost += cost;
+      counts[tier] = (counts[tier] ?? 0) - 2;
+      counts[tier + 1] = (counts[tier + 1] ?? 0) + 1;
+      if (spent + cost <= g.coins) {
+        spent += cost;
+        count = i + 1;
+        totalCost = spent;
+      }
+    }
+    preview = S().batchPreviewMerge(count);
+  } else {
+    const gate = g.gates.length
+      ? [...g.gates].sort((a, b) => upgradeCost(a) - upgradeCost(b))[0]
+      : undefined;
+    if (gate) {
+      let spent = 0;
+      for (let i = 0; i < wanted; i++) {
+        const cost = Math.round(80 * Math.pow(1.8, gate.level + i - 1));
+        fullCost += cost;
+        if (spent + cost <= g.coins) {
+          spent += cost;
+          count = i + 1;
+          totalCost = spent;
+        }
+      }
+      preview = S().batchPreviewUpgrade(gateName(gate.type), gate.level, gate.level + count);
+    }
+  }
+  const shortBy = Math.max(0, Math.ceil(fullCost - g.coins));
+  return {
+    kind,
+    count,
+    wanted,
+    totalCost,
+    fullCost,
+    shortBy: count < wanted && fullCost > totalCost ? shortBy : 0,
+    preview,
+    large: totalCost > CONFIG.batchConfirmCoins || totalCost > g.coins * 0.5,
+  };
 }
 
 /* ============================== 壽司與客人造型 (SVG) ============================== */
@@ -6627,8 +7347,9 @@ function CosmeticPreview({ c }: { c: CosmeticDef }) {
 /* ============================== 引擎 ============================== */
 
 function addPopup(g: Game, x: number, y: number, text: string, color: string, big = false) {
-  g.popups.push({ id: g.nextId++, x, y, text, color, big });
-  if (g.popups.length > 24) g.popups.splice(0, g.popups.length - 24);
+  g.popups.push({ id: g.nextId++, bornAt: g.time, x, y, text, color, big });
+  const cap = LOW_PERF ? CONFIG.popupCapLowPerf : CONFIG.popupCap;
+  if (g.popups.length > cap) g.popups.splice(0, g.popups.length - cap);
 }
 
 function earn(g: Game, amount: number) {
@@ -6677,7 +7398,7 @@ function reviewMult(g: Game): number {
 function reviewPatienceMult(g: Game): number {
   if (g.reviewStats.count === 0) return 1;
   const base = Math.min(1.045, Math.max(0.955, 1 + (reviewAvg(g) - 3.5) * 0.03));
-  return base * (1 + repDef(g).patience);
+  return base * (1 + repDef(g).patience) * (1 + CONFIG.buffPatience * buffCount(g, "patience"));
 }
 /* 口碑點數：五星 +3、四星 +2、三星 +1，評論家好評雙倍 */
 function pointsForReview(stars: number, kind: CustomerKind): number {
@@ -7123,6 +7844,10 @@ function seatReturnCustomer(
 
 function tickGame(g: Game, dt: number) {
   g.time += dt;
+  /* 浮字過期就移除，不留在 DOM 裡累積 */
+  if (g.popups.length > 0) {
+    g.popups = g.popups.filter((pop) => g.time - pop.bornAt < CONFIG.popupLifeSec);
+  }
   if (g.daily.date !== todayKey()) {
     g.daily = { date: todayKey(), served: 0, earned: 0, merges: 0, cats: 0, high: 0, combo: 0, claimed: [] };
   }
@@ -7252,7 +7977,7 @@ function tickGame(g: Game, dt: number) {
       const pair = mergePair(g);
       if (pair) {
         g.sushi = g.sushi.filter((x) => x.id !== pair.b.id);
-        pair.a.tier = Math.min(MAX_TIER, pair.a.tier + (Math.random() < (g.expand.level >= 5 ? 0.18 : 0.12) ? 2 : 1));
+        pair.a.tier = Math.min(MAX_TIER, pair.a.tier + (Math.random() < critChance(g) ? 2 : 1));
         pair.a.fresh = 100;
         pair.a.warned = false;
         g.daily.merges += 1;
@@ -7326,7 +8051,7 @@ function tickGame(g: Game, dt: number) {
             g.daily.merges += 1;
             g.sushi = g.sushi.filter((x) => x.id !== (best as { b: Sushi }).b.id);
             const keep = (best as { a: Sushi }).a;
-            const crit = Math.random() < (g.expand.level >= 5 ? 0.18 : 0.12) && keep.tier + 2 <= MAX_TIER;
+            const crit = Math.random() < critChance(g) && keep.tier + 2 <= MAX_TIER;
             keep.tier = Math.min(MAX_TIER, keep.tier + (crit ? 2 : 1));
             keep.fresh = 100;
             keep.warned = false;
@@ -7350,6 +8075,15 @@ function tickGame(g: Game, dt: number) {
       const reward = stageRewardCoins(g);
       earn(g, reward);
       if (g.stage.level % 5 === 0) { g.tokens += 5; g.tokensEarned += 5; }
+      /* 每5關三選一增益：排進待選佇列，玩家在主畫面選，不打斷經營 */
+      if (
+        g.stage.level % CONFIG.buffEveryStages === 0 &&
+        !g.buffs.picks[String(g.stage.level)] &&
+        !g.buffs.pending.includes(g.stage.level)
+      ) {
+        g.buffs.pending = [...g.buffs.pending, g.stage.level];
+      }
+      recordStageReached(g.stage.level + 1);
       playSfx("fanfare");
       addPopup(g, 50, 30, S().stageDone(g.stage.level, fmt(reward)), "#f0b84a", true);
       g.stage.level += 1;
@@ -7398,14 +8132,14 @@ function tickGame(g: Game, dt: number) {
   const hostLv = g.staff.host;
   if (g.expand.waiters > 0) {
     for (const c of g.customers) {
-      if (c.state === "waiting") c.patience = Math.min(c.maxPatience, c.patience + dt * 0.12 * g.expand.waiters * g.expand.waiterLv);
+      if (c.state === "waiting") c.patience = Math.min(c.maxPatience, c.patience + dt * 0.12 * g.expand.waiters * g.expand.waiterLv * (1 + CONFIG.buffTea * buffCount(g, "tea")));
     }
   }
   for (const c of g.customers) {
     if (c.state === "waiting") {
       c.patience -= dt;
       if (hostLv > 0) {
-        c.patience = Math.min(c.maxPatience, c.patience + hostRegen(hostLv) * dt);
+        c.patience = Math.min(c.maxPatience, c.patience + hostRegen(hostLv) * (1 + CONFIG.buffTea * buffCount(g, "tea")) * dt);
       }
       if (c.patience <= 0) {
         c.state = "leaving";
@@ -7454,7 +8188,8 @@ function tickGame(g: Game, dt: number) {
     // 新鮮度：掉多快看分店進度，前期慢、後期快（見 FRESH_DECAY_PER_LAP）
     const decay =
       (FRESH_DECAY_PER_LAP[Math.min(g.branch, FRESH_DECAY_PER_LAP.length - 1)] ?? 15) *
-      (currentEvent().id === "sakura" ? 0.7 : 1);
+      (currentEvent().id === "sakura" ? 0.7 : 1) *
+      Math.max(0.5, 1 - CONFIG.buffFresh * buffCount(g, "fresh"));
     if (!s.golden) s.fresh -= (dist / belt.length) * decay;
     const pos = posAt(belt, s.t);
     // 先提醒、再懲罰：快不新鮮時浮字提醒一次，給玩家反應時間
@@ -7527,7 +8262,7 @@ function tickGame(g: Game, dt: number) {
           let helped = false;
           for (const c of g.customers) {
             if (c.state === "waiting" && c.patience < c.maxPatience) {
-              c.patience = Math.min(c.maxPatience, c.patience + 2 + gate.level);
+              c.patience = Math.min(c.maxPatience, c.patience + (2 + gate.level) * (1 + CONFIG.buffTea * buffCount(g, "tea")));
               helped = true;
             }
           }
@@ -7556,6 +8291,7 @@ function tickGame(g: Game, dt: number) {
       g.comboTimer = currentEvent().id === "onsen" ? 22 : 14;
       g.bestCombo = Math.max(g.bestCombo, g.combo);
       g.served += 1;
+      recordFirstEvent("first_serve");
       g.daily.served += 1;
       g.daily.combo = Math.max(g.daily.combo, g.combo);
       if (c.kind === "cat") g.daily.cats += 1;
@@ -7662,7 +8398,7 @@ function tickGame(g: Game, dt: number) {
 
 /* ============================== 主畫面 ============================== */
 
-type Panel = "none" | "menu" | "collection" | "branch" | "gateType" | "gateDetail" | "help" | "language" | "achievements" | "path" | "daily" | "guests" | "event" | "shop" | "staff" | "special" | "reviews" | "chat" | "atelier" | "credits" | "auto" | "expand";
+type Panel = "none" | "batch" | "menu" | "collection" | "branch" | "gateType" | "gateDetail" | "help" | "language" | "achievements" | "path" | "daily" | "guests" | "event" | "shop" | "staff" | "special" | "reviews" | "chat" | "atelier" | "credits" | "auto" | "expand";
 
 function RecBadge() {
   return (
@@ -7706,7 +8442,7 @@ function defaultStageView(w: number, h: number): StageView {
 
 function loadStoredView(): StageView | null {
   try {
-    const raw = localStorage.getItem("ao-noren-view");
+    const raw = platform.storage.get("ao-noren-view");
     if (!raw) return null;
     const v = JSON.parse(raw) as Partial<StageView>;
     if (
@@ -7719,7 +8455,7 @@ function loadStoredView(): StageView | null {
   }
 }
 
-export function App() {
+function GameApp() {
   const gameRef = useRef<Game>(freshGame());
   const initRef = useRef(false);
   const [, setFrame] = useState(0);
@@ -7749,6 +8485,17 @@ export function App() {
   const [prestigeArmed, setPrestigeArmed] = useState<number | null>(null); // 待確認轉生的分店 idx（-1 = 聲望傳承）
   const [adWaitSec, setAdWaitSec] = useState(0); // 模擬獎勵廣告倒數
   const [lang, setLangState] = useState<Lang>(LANG);
+  const [lowPerf, setLowPerfState] = useState(LOW_PERF);
+  const [jankHint, setJankHint] = useState(false);
+  const [batchKind, setBatchKind] = useState<BatchKind>("add");
+  const [batchArmed, setBatchArmed] = useState(false);
+  const [claimSummary, setClaimSummary] = useState<string[] | null>(null);
+  const [analyticsCode, setAnalyticsCode] = useState("");
+  const [analyticsClearArmed, setAnalyticsClearArmed] = useState(false);
+  const lastSavedRef = useRef("");
+  const lastInteractRef = useRef(Date.now());
+  const panelRef = useRef<Panel>("none");
+  panelRef.current = panel;
   const [audioPrefs, setAudioPrefsState] = useState<AudioPrefs>(() => getAudioPrefs());
   const updateAudio = (next: Partial<AudioPrefs>) =>
     setAudioPrefsState(setAudioPrefs(next));
@@ -7776,11 +8523,7 @@ export function App() {
     viewRef.current = next;
     setViewState(next);
     if (persist) {
-      try {
-        localStorage.setItem("ao-noren-view", JSON.stringify(next));
-      } catch {
-        /* 記不住就算了，下次用預設倍率 */
-      }
+      platform.storage.set("ao-noren-view", JSON.stringify(next));
     }
     return next;
   }, []);
@@ -7866,10 +8609,13 @@ export function App() {
     [showToast],
   );
 
-  const saveNow = useCallback(() => {
+  const saveNow = useCallback((force = false) => {
     if (!initRef.current) return;
     const data = serialize(gameRef.current);
-    // 網站版存檔只放瀏覽器本機（localStorage）
+    /* 節流：內容沒變就不寫（雙槽輪替與伺服器同步都省下來） */
+    if (!force && data === lastSavedRef.current) return;
+    lastSavedRef.current = data;
+    // 網站版存檔只放瀏覽器本機（雙槽備份 + 校驗碼）
     setSaveNote(writeLocalSave(data) ? S().saved : S().saveFailed);
   }, []);
 
@@ -7882,24 +8628,38 @@ export function App() {
     if (loaded && local) {
       gameRef.current = loaded;
       if (loaded.wipedNotice) {
-        // 舊存檔已全部清掉：跳通知並立刻存檔（寫入新世代，只清這一次）
         loaded.wipedNotice = false;
         setWipeNotice(true);
-        saveNow();
+        saveNow(true);
       } else if (loaded.rateEma > 0.05) {
         const elapsed = (Date.now() - new Date(local.updatedAt).getTime()) / 1000;
         const capped = Math.min(elapsed, 8 * 3600);
-        const gain = Math.floor(loaded.rateEma * capped * 0.5);
+        const autoBonus = autoUnlocked(loaded) ? 1.25 + 0.05 * (loaded.auto.spawnLv + loaded.auto.mergeLv) : 1;
+        const gain = Math.floor(loaded.rateEma * capped * 0.5 * autoBonus);
         if (elapsed > 120 && gain >= 50) setOfflineGain(gain);
       }
     }
+    if (local?.recovered) {
+      showToast(S().saveRecovered);
+    }
+    if (loaded && local && Date.now() - new Date(local.updatedAt).getTime() > 120_000) {
+      recordEvent("offline_return");
+    }
+    if (loaded && autoUnlocked(loaded) && !loaded.auto.seen) {
+      loaded.auto.seen = true;
+      showToast(S().autoUnlockedToast);
+    }
     setLangState(LANG);
     setReady(true);
-  }, [saveNow]);
+  }, [showToast, saveNow]);
 
   // 音效/音樂：瀏覽器規定先有使用者互動才能出聲
   useEffect(() => {
-    const unlock = () => unlockAudio();
+    platform.audio.register({ unlock: unlockAudio, resume: unlockAudio });
+    const unlock = () => {
+      lastInteractRef.current = Date.now();
+      platform.audio.unlock();
+    };
     window.addEventListener("pointerdown", unlock);
     window.addEventListener("keydown", unlock);
     return () => {
@@ -7914,12 +8674,32 @@ export function App() {
     let raf = 0;
     let last = performance.now();
     let acc = 0;
+    let slowFrames = 0;
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.1, (now - last) / 1000);
+      const rawDt = (now - last) / 1000;
+      const dt = Math.min(0.1, rawDt);
       last = now;
+      if (document.visibilityState === "hidden") return;
+      /* 卡頓偵測：持續掉幀就提示開低效能，不擅自改畫質 */
+      if (!LOW_PERF && rawDt > 0.034 && rawDt < 0.5) {
+        slowFrames += 1;
+        if (slowFrames > 240) {
+          slowFrames = 0;
+          setJankHint(true);
+        }
+      } else if (rawDt <= 0.034) {
+        slowFrames = Math.max(0, slowFrames - 2);
+      }
       acc += dt;
-      if (acc >= 1 / 30) {
+      const fps = LOW_PERF
+        ? CONFIG.fpsLowPerf
+        : panelRef.current !== "none"
+          ? CONFIG.fpsPanel
+          : Date.now() - lastInteractRef.current > CONFIG.idleAfterMs
+            ? CONFIG.fpsIdle
+            : CONFIG.fpsNormal;
+      if (acc >= 1 / fps) {
         tickGame(gameRef.current, acc);
         acc = 0;
         setFrame((f) => f + 1);
@@ -7932,16 +8712,18 @@ export function App() {
   // 自動存檔
   useEffect(() => {
     if (!ready) return;
-    const iv = setInterval(saveNow, 8000);
+    const iv = setInterval(() => saveNow(), CONFIG.saveIntervalMs);
     const onVis = () => {
-      if (document.visibilityState === "hidden") saveNow();
+      if (document.visibilityState === "hidden") saveNow(true);
+      else platform.audio.resume();
     };
     document.addEventListener("visibilitychange", onVis);
-    window.addEventListener("beforeunload", saveNow);
+    const onUnload = () => saveNow(true);
+    window.addEventListener("beforeunload", onUnload);
     return () => {
       clearInterval(iv);
       document.removeEventListener("visibilitychange", onVis);
-      window.removeEventListener("beforeunload", saveNow);
+      window.removeEventListener("beforeunload", onUnload);
     };
   }, [ready, saveNow]);
 
@@ -8123,7 +8905,21 @@ export function App() {
   ).length;
   const newReviews = Math.max(0, g.reviewStats.count - g.reviewsSeen);
   const claimableRevQuests = claimableReviewQuests(g);
-  const menuBadge = claimableAch + claimableDaily + newReviews + claimableRevQuests;
+  /* 紅點彙總：成就/每日/評語/禮包/任務鏈可領 + 新評語 + 增益待選
+     + 特餐未選 + 今日廣告自動還沒看，全部收進選單紅點，不用逐面板找 */
+  const claimableTotal = claimableCount(g);
+  const guideTask = currentGuideTask(g);
+  const guideReady = guideClaimable(g);
+  const buffPendingStage = g.buffs.pending[0] ?? null;
+  const specialMissing = g.served >= 8 && g.specials.tiers.length === 0;
+  const autoAdAvailable =
+    autoUnlocked(g) && !autoAdActive(g) && g.auto.adCount < AUTO_AD_DAILY_MAX;
+  const menuBadge =
+    claimableTotal +
+    newReviews +
+    g.buffs.pending.length +
+    (specialMissing ? 1 : 0) +
+    (autoAdAvailable ? 1 : 0);
   const boostLeftMin = Math.max(0, Math.ceil((g.boostUntilTs - Date.now()) / 60000));
   const decorLook = g.genLooks.find(
     (x) => x.id === g.genEquipped.decor && x.slot === "decor",
@@ -8155,11 +8951,7 @@ export function App() {
   function doSetLanguage(next: Lang) {
     LANG = next;
     setLangState(next);
-    try {
-      localStorage.setItem("ao-noren-lang", next);
-    } catch {
-      /* 存檔仍會記住 */
-    }
+    platform.storage.set("ao-noren-lang", next);
     playSfx("click");
     setPanel("none");
     saveNow();
@@ -8256,7 +9048,9 @@ export function App() {
 
   function doWatchAd() {
     if (adWaitSec > 0 || Date.now() < g.adCooldownUntilTs) return;
+    recordEvent("ad_click");
     const finish = () => {
+      recordEvent("ad_complete");
       earn(g, adReward(g));
       playSfx("claim");
       g.adCooldownUntilTs = Date.now() + 30 * 60 * 1000;
@@ -8268,24 +9062,21 @@ export function App() {
       finish();
       return;
     }
-    setAdWaitSec(5);
-    const iv = setInterval(() => {
-      setAdWaitSec((sec) => {
-        if (sec <= 1) {
-          clearInterval(iv);
-          finish();
-          return 0;
-        }
-        return sec - 1;
+    void platform.rewardedAd
+      .show({ seconds: 5, onTick: setAdWaitSec })
+      .then((result) => {
+        setAdWaitSec(0);
+        if (result.completed) finish();
       });
-    }, 1000);
   }
 
   function doWatchAutoAd() {
     const today = todayKey();
     if (g.auto.adDate !== today) { g.auto.adDate = today; g.auto.adCount = 0; }
     if (adWaitSec > 0 || g.auto.adCount >= AUTO_AD_DAILY_MAX) return;
+    recordEvent("ad_click");
     const finish = () => {
+      recordEvent("ad_complete");
       g.auto.adCount = 1;
       g.auto.adUntilTs = new Date(new Date().setHours(23, 59, 59, 999)).getTime();
       playSfx("claim");
@@ -8294,13 +9085,12 @@ export function App() {
       bump();
     };
     if (g.adFree) { finish(); return; }
-    setAdWaitSec(5);
-    const iv = setInterval(() => {
-      setAdWaitSec((sec) => {
-        if (sec <= 1) { clearInterval(iv); finish(); return 0; }
-        return sec - 1;
+    void platform.rewardedAd
+      .show({ seconds: 5, onTick: setAdWaitSec })
+      .then((result) => {
+        setAdWaitSec(0);
+        if (result.completed) finish();
       });
-    }, 1000);
   }
 
   function doBuyAutoStation(kind: "spawn" | "merge") {
@@ -8310,6 +9100,7 @@ export function App() {
     const cost = autoStationCost(g, kind);
     if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
     g.coins -= cost;
+    recordEvent("auto_buy");
     if (kind === "spawn") { g.auto.spawnOwned = true; g.auto.spawnOn = true; }
     else { g.auto.mergeOwned = true; g.auto.mergeOn = true; }
     playSfx("fanfare");
@@ -8345,6 +9136,7 @@ export function App() {
     if (cost === null) return;
     if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
     g.coins -= cost;
+    recordEvent("expand_buy");
     g.expand.level += 1;
     playSfx("fanfare");
     addPopup(g, 50, 36, S().expandDone(S().expandNames[g.expand.level - 1] as string), "#f0b84a", true);
@@ -8942,11 +9734,12 @@ export function App() {
     bump();
   }
 
-  function doAddSushi() {
-    if (g.sushi.length >= beltCap(g)) return errToast(S().beltFull);
-    if (g.coins < aCost) return errToast(S().notEnough(fmt(aCost)));
-    g.coins -= aCost;
-    // 放在最大空隙中間，避免疊在一起
+  /* 出餐一貫（單次與批量共用）：回傳實際花費，失敗回 null */
+  function addOneSushi(): number | null {
+    const cost = addCost(g);
+    if (g.sushi.length >= beltCap(g) || g.coins < cost) return null;
+    g.coins -= cost;
+    recordFirstEvent("first_add");
     const ts = g.sushi.map((s) => s.t).sort((x, y) => x - y);
     let bestT = 0.1;
     let bestGap = -1;
@@ -8976,17 +9769,28 @@ export function App() {
       playSfx("pop");
       if (tier > 1) addPopup(g, pos.x, pos.y - 6, tierName(tier), "#3ec6a7");
     }
+    return cost + fee;
+  }
+
+  function doAddSushi() {
+    if (g.sushi.length >= beltCap(g)) return errToast(S().beltFull);
+    if (g.coins < aCost) return errToast(S().notEnough(fmt(aCost)));
+    addOneSushi();
     bump();
   }
 
-  function doMerge() {
-    if (!pair) return errToast(S().noPair);
-    if (g.coins < mCost) return errToast(S().notEnough(fmt(mCost)));
-    g.coins -= mCost;
+  /* 拼盤一次（單次與批量共用）：回傳實際花費，失敗回 null */
+  function mergeOne(): number | null {
+    const current = mergePair(g);
+    if (!current) return null;
+    const cost = mergeCost(current.tier);
+    if (g.coins < cost) return null;
+    g.coins -= cost;
+    recordFirstEvent("first_merge");
     g.daily.merges += 1;
-    const keep = pair.a;
-    g.sushi = g.sushi.filter((s) => s.id !== pair.b.id);
-    const crit = Math.random() < (g.expand.level >= 5 ? 0.18 : 0.12) && keep.tier + 2 <= MAX_TIER;
+    const keep = current.a;
+    g.sushi = g.sushi.filter((s) => s.id !== current.b.id);
+    const crit = Math.random() < critChance(g) && keep.tier + 2 <= MAX_TIER;
     keep.tier = Math.min(MAX_TIER, keep.tier + (crit ? 2 : 1));
     keep.fresh = 100;
     keep.warned = false;
@@ -8995,6 +9799,13 @@ export function App() {
     unlockTier(g, keep.tier, pos.x, pos.y);
     addPopup(g, pos.x, pos.y - 5, crit ? S().mergeCrit(tierName(keep.tier)) : S().tierBang(tierName(keep.tier)), crit ? "#f0b84a" : "#ff7a59", true);
     if (crit) playSfx("golden");
+    return cost;
+  }
+
+  function doMerge() {
+    if (!pair) return errToast(S().noPair);
+    if (g.coins < mCost) return errToast(S().notEnough(fmt(mCost)));
+    mergeOne();
     bump();
   }
 
@@ -9025,6 +9836,7 @@ export function App() {
     if (g.gates.some((gt) => gt.slot === slotIdx)) return;
     if (g.coins < gtCost) return errToast(S().notEnough(fmt(gtCost)));
     g.coins -= gtCost;
+    recordFirstEvent("first_gate");
     g.gates.push({ slot: slotIdx, type, level: 1, cooldownUntil: 0 });
     setPlacingType(null);
     setPendingSlot(null);
@@ -9185,6 +9997,142 @@ export function App() {
     bump();
   }
 
+  /* ---------- 優化包操作：任務鏈 / 一鍵領取 / 增益 / 批量 / 設定 ---------- */
+
+  function doClaimGuide() {
+    const task = guideClaimable(g);
+    if (!task) return;
+    g.guide.claimed = [...g.guide.claimed, task.id];
+    earn(g, guideRewardCoins(g, task));
+    recordEvent("guide_claim");
+    playSfx("claim");
+    showToast(`${S().guideTitle}・${task.label()} +${fmt(guideRewardCoins(g, task))}`);
+    saveNow();
+    bump();
+  }
+
+  function doClaimAll() {
+    if (claimableCount(g) === 0) {
+      showToast(S().claimAllEmpty);
+      return;
+    }
+    const result = claimAllRewards(g);
+    recordEvent("claim_all");
+    playSfx("fanfare");
+    setClaimSummary([
+      ...result.lines,
+      S().claimTotal(fmt(result.coins), result.tokens, result.tickets),
+    ]);
+    saveNow();
+    bump();
+  }
+
+  function doPickBuff(stage: number, id: BuffId) {
+    if (!g.buffs.pending.includes(stage)) return;
+    g.buffs.pending = g.buffs.pending.filter((n) => n !== stage);
+    g.buffs.picks = { ...g.buffs.picks, [String(stage)]: id };
+    recordEvent("buff_pick");
+    playSfx("fanfare");
+    showToast(S().buffPicked(buffName(id)));
+    saveNow();
+    bump();
+  }
+
+  function openBatch(kind: BatchKind) {
+    playSfx("click");
+    setBatchKind(kind);
+    setBatchArmed(false);
+    setPanel("batch");
+  }
+
+  function doBatch() {
+    const plan = batchPlan(g, batchKind);
+    if (plan.count === 0) return errToast(S().batchNone);
+    if (plan.large && !batchArmed) {
+      setBatchArmed(true);
+      return;
+    }
+    setBatchArmed(false);
+    let done = 0;
+    let spent = 0;
+    if (batchKind === "add") {
+      for (let i = 0; i < plan.count; i++) {
+        const cost = addOneSushi();
+        if (cost === null) break;
+        spent += cost;
+        done += 1;
+      }
+    } else if (batchKind === "merge") {
+      for (let i = 0; i < plan.count; i++) {
+        /* 暴擊跳級可能讓後續拼盤變貴：不超過預覽總價就停，不多扣 */
+        const next = mergePair(g);
+        if (!next || spent + mergeCost(next.tier) > plan.totalCost) break;
+        const cost = mergeOne();
+        if (cost === null) break;
+        spent += cost;
+        done += 1;
+      }
+    } else {
+      const gate = g.gates.length
+        ? [...g.gates].sort((a, b) => upgradeCost(a) - upgradeCost(b))[0]
+        : undefined;
+      if (gate) {
+        for (let i = 0; i < plan.count; i++) {
+          const cost = upgradeCost(gate);
+          if (g.coins < cost) break;
+          g.coins -= cost;
+          gate.level += 1;
+          spent += cost;
+          done += 1;
+        }
+        if (done > 0) {
+          playSfx("upgrade");
+          const pos = gateDisplayPos(branch.shape, gate.slot);
+          addPopup(g, pos.x, pos.y - 6, `${gateName(gate.type)} Lv.${gate.level}`, GATE_DEFS[gate.type].dark, true);
+        }
+      }
+    }
+    recordEvent("batch");
+    setPanel("none");
+    showToast(S().batchResult(done, fmt(spent)));
+    saveNow();
+    bump();
+  }
+
+  function doSetLowPerf(on: boolean) {
+    LOW_PERF = on;
+    setLowPerfState(on);
+    setJankHint(false);
+    platform.storage.set("ao-noren-lowperf", on ? "1" : "0");
+    playSfx("click");
+    bump();
+  }
+
+  function doExportAnalytics() {
+    setAnalyticsCode(exportAnalytics());
+    playSfx("click");
+  }
+
+  function doClearAnalytics() {
+    if (!analyticsClearArmed) {
+      setAnalyticsClearArmed(true);
+      return;
+    }
+    setAnalyticsClearArmed(false);
+    clearAnalytics();
+    setAnalyticsCode("");
+    showToast(S().analyticsCleared);
+    bump();
+  }
+
+  async function doShareShop() {
+    const ok = await platform.share({
+      title: shopDisplayName,
+      text: S().shareText(shopDisplayName, g.stage.level, g.served),
+    });
+    if (ok) showToast(S().shareDone);
+  }
+
   const selectedGate =
     selectedSlot !== null ? g.gates.find((gt) => gt.slot === selectedSlot) : undefined;
   const pathCustomer = pathOrder
@@ -9251,7 +10199,7 @@ export function App() {
   }
 
   return (
-    <div className="floor-checker">
+    <div className={`floor-checker ${lowPerf ? "low-perf" : ""}`}>
       <div className="mx-auto flex h-dvh w-full max-w-[72rem] flex-col px-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pt-[env(safe-area-inset-top)]">
         {/* 版面：直式上下排（HUD／舞台／操作列）；橫式改左右排，
             舞台佔滿整個高度，HUD 與操作列收進右側欄，棋盤不再被擠小 */}
@@ -9415,10 +10363,57 @@ export function App() {
                 type="button"
                 aria-label={`${t.stageTitle} ${t.stageLevel(g.stage.level)}`}
                 onClick={() => { playSfx("click"); setPanel("expand"); }}
-                className="chunky flex items-center gap-1 rounded-full bg-[#24365e] px-2.5 py-1 text-[11px] font-black text-[#3ec6a7] ring-1 ring-[#33477a]"
+                className="chunky relative flex items-center gap-1 rounded-full bg-[#24365e] px-2.5 py-1 text-[11px] font-black text-[#3ec6a7] ring-1 ring-[#33477a]"
               >
                 {t.stageLevel(g.stage.level)} {fmt(Math.min(stageGoal(g).have, stageGoal(g).need))}/{fmt(stageGoal(g).need)}
+                {g.buffs.pending.length > 0 && (
+                  <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e4572e] px-0.5 text-[9px] font-black text-white">
+                    {g.buffs.pending.length}
+                  </span>
+                )}
               </button>
+              {claimableTotal > 0 && (
+                <button
+                  type="button"
+                  aria-label={t.claimAll(claimableTotal)}
+                  onClick={doClaimAll}
+                  className="chunky rec-glow flex items-center gap-1 rounded-full bg-gradient-to-b from-[#ffd97a] to-[#f0b84a] px-2.5 py-1 text-[11px] font-black text-[#4a3419]"
+                >
+                  {t.claimAll(claimableTotal)}
+                </button>
+              )}
+              {g.served >= 30 && (
+                <button
+                  type="button"
+                  aria-label={t.autoTitle}
+                  onClick={() => { playSfx("click"); setPanel("auto"); }}
+                  className={`chunky flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black ring-1 ${
+                    autoAdActive(g) || ((g.auto.spawnOwned && g.auto.spawnOn) || (g.auto.mergeOwned && g.auto.mergeOn))
+                      ? "bg-[#1e7d6f] text-white ring-[#3ec6a7]/60"
+                      : "bg-[#24365e] text-[#a3b3d6] ring-[#33477a]"
+                  }`}
+                >
+                  {autoAdActive(g)
+                    ? t.autoChipAd
+                    : (g.auto.spawnOwned && g.auto.spawnOn) || (g.auto.mergeOwned && g.auto.mergeOn)
+                      ? t.autoChipOn
+                      : g.auto.spawnOwned || g.auto.mergeOwned
+                        ? t.autoChipOff
+                        : autoUnlocked(g)
+                          ? t.autoChipBuy
+                          : t.autoChipLocked(Math.max(0, AUTO_SPAWN_UNLOCK_SERVED - g.served))}
+                </button>
+              )}
+              {jankHint && !lowPerf && (
+                <button
+                  type="button"
+                  aria-label={t.jankHint}
+                  onClick={() => doSetLowPerf(true)}
+                  className="chunky flex items-center gap-1 rounded-full bg-[#24365e] px-2.5 py-1 text-[11px] font-black text-[#f0b84a] ring-1 ring-[#f0b84a]/60"
+                >
+                  {t.jankHint}
+                </button>
+              )}
               {g.rush && (
                 <button
                   type="button"
@@ -9460,7 +10455,7 @@ export function App() {
               )}
           </div>
           {!placingType && (
-            <p
+            <div
               role="status"
               className="mt-1 rounded-lg bg-gradient-to-b from-[#fdf6e3] to-[#f7efdc] px-2.5 py-1 text-center text-[11px] font-bold leading-snug text-[#4a3419] shadow-[0_2px_0_rgba(5,9,20,0.4)] ring-1 ring-[#d9c48f]"
             >
@@ -9476,7 +10471,52 @@ export function App() {
                   {t.earlyHint}
                 </span>
               )}
-            </p>
+              {/* 經營任務鏈：當前一個目標 + 進度 + 獎勵 + 一鍵前往/領取 */}
+              {guideTask ? (
+                <span className="mt-1 flex items-center gap-1.5 border-t border-[#d9c48f]/70 pt-1 text-left">
+                  <span className="shrink-0 rounded-sm bg-[#2fae9c] px-1.5 py-px text-[10px] font-black text-white">
+                    {t.guideTitle}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[11px] font-black leading-tight">
+                      {guideTask.label()}
+                      <span className="ml-1 font-bold text-[#8a6d3b]">
+                        {guideProgress(g, guideTask)[0]}/{guideProgress(g, guideTask)[1]}・{t.guideReward(fmt(guideRewardCoins(g, guideTask)))}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block h-1 overflow-hidden rounded-full bg-[#e8dcc0]">
+                      <span
+                        className="block h-full rounded-full bg-[#2fae9c] transition-[width] duration-300"
+                        style={{ width: `${Math.min(100, (guideProgress(g, guideTask)[0] / guideProgress(g, guideTask)[1]) * 100)}%` }}
+                      />
+                    </span>
+                  </span>
+                  {guideReady ? (
+                    <button
+                      type="button"
+                      aria-label={`${t.guideTitle} ${guideTask.label()} ${t.guideClaim(fmt(guideRewardCoins(g, guideTask)))}`}
+                      onClick={doClaimGuide}
+                      className="chunky shrink-0 rounded-full bg-gradient-to-b from-[#ffd97a] to-[#f0b84a] px-2.5 py-1 text-[11px] font-black text-[#4a3419]"
+                    >
+                      {t.guideClaim(fmt(guideRewardCoins(g, guideTask)))}
+                    </button>
+                  ) : guideTask.panel !== "none" ? (
+                    <button
+                      type="button"
+                      aria-label={`${t.guideTitle} ${guideTask.label()} ${t.guideGo}`}
+                      onClick={() => { playSfx("click"); setPanel(guideTask.panel as Panel); }}
+                      className="chunky shrink-0 rounded-full bg-[#24365e] px-2.5 py-1 text-[11px] font-black text-[#f2ead9]"
+                    >
+                      {t.guideGo}
+                    </button>
+                  ) : null}
+                </span>
+              ) : (
+                <span className="mt-1 block border-t border-[#d9c48f]/70 pt-1 text-[10px] font-bold text-[#8a6d3b]">
+                  {t.guideDoneAll}
+                </span>
+              )}
+            </div>
           )}
           {placingType && (
             <div className="mt-1 flex items-center justify-center gap-2 rounded-xl bg-[#e4572e] px-3 py-1 text-[13px] font-bold text-white">
@@ -10028,7 +11068,7 @@ export function App() {
                   textShadow: "0 1px 0 #0d1526, 0 -1px 0 #0d1526, 1px 0 0 #0d1526, -1px 0 0 #0d1526",
                 }}
               >
-                {p.big && (
+                {p.big && !lowPerf && (
                   <img
                     src={p.id % 3 === 0 ? fxFlareImg : p.id % 3 === 1 ? fxStarImg : fxSparkImg}
                     alt=""
@@ -10101,11 +11141,12 @@ export function App() {
           className="mx-auto grid w-full max-w-[42rem] grid-cols-4 gap-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] landscape:col-start-2 landscape:row-start-2 landscape:mx-0 landscape:max-w-none landscape:grid-cols-2 landscape:self-end landscape:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
           aria-label={t.navLabel}
         >
+          <div className="relative flex">
           <button
             type="button"
             aria-label={t.addAria(rec.action === "add" ? t.recPrefix : "", fmt(aCost), g.sushi.length)}
             onClick={doAddSushi}
-            className={`${navBtnClass} ${g.coins < aCost ? "opacity-60" : ""} ${rec.action === "add" ? "rec-glow" : ""}`}
+            className={`${navBtnClass} w-full ${g.coins < aCost ? "opacity-60" : ""} ${rec.action === "add" ? "rec-glow" : ""}`}
           >
             {rec.action === "add" && <RecBadge />}
             <span className="flex w-full items-center justify-between px-0.5">
@@ -10115,6 +11156,16 @@ export function App() {
             <span className={navTitleClass}>{t.addTitle}</span>
             <span className={navSubClass}>{t.addSub(`${tierName(1)}~${tierName(spawnTierCap(g))}`, g.sushi.length, MAX_SUSHI)}</span>
           </button>
+            <button
+              type="button"
+              aria-label={`${t.batchTitle} ${t.batchAdd(CONFIG.batchSize)}`}
+              onClick={() => openBatch("add")}
+              className="chunky absolute -top-2 left-1 z-20 rounded-full bg-[#0d1526] px-1.5 py-px text-[10px] font-black text-[#f0b84a] ring-1 ring-[#f0b84a]/70"
+            >
+              ×{CONFIG.batchSize}
+            </button>
+          </div>
+          <div className="relative flex">
           <button
             type="button"
             aria-label={
@@ -10123,7 +11174,7 @@ export function App() {
                 : t.mergeNoneAria
             }
             onClick={doMerge}
-            className={`${navBtnClass} ${!pair || g.coins < mCost ? "opacity-60" : ""} ${rec.action === "merge" ? "rec-glow" : ""}`}
+            className={`${navBtnClass} w-full ${!pair || g.coins < mCost ? "opacity-60" : ""} ${rec.action === "merge" ? "rec-glow" : ""}`}
           >
             {rec.action === "merge" && <RecBadge />}
             <span className="flex w-full items-center justify-between px-0.5">
@@ -10135,6 +11186,15 @@ export function App() {
               {pair ? t.mergeSub(tierName(pair.tier), tierName(pair.tier + 1)) : t.mergeNone}
             </span>
           </button>
+            <button
+              type="button"
+              aria-label={`${t.batchTitle} ${t.batchMerge(CONFIG.batchSize)}`}
+              onClick={() => openBatch("merge")}
+              className="chunky absolute -top-2 left-1 z-20 rounded-full bg-[#0d1526] px-1.5 py-px text-[10px] font-black text-[#f0b84a] ring-1 ring-[#f0b84a]/70"
+            >
+              ×{CONFIG.batchSize}
+            </button>
+          </div>
           <button
             type="button"
             aria-label={t.addGateAria(rec.action === "gate" ? t.recPrefix : "", fmt(gtCost))}
@@ -10157,6 +11217,7 @@ export function App() {
                 : t.gateSub(g.gates.length)}
             </span>
           </button>
+          <div className="relative flex">
           <button
             type="button"
             aria-label={
@@ -10168,7 +11229,7 @@ export function App() {
               if (!cheapestGate) return showToast(t.noGateUpgrade);
               doUpgradeGate(cheapestGate);
             }}
-            className={`${navBtnClass} ${
+            className={`${navBtnClass} w-full ${
               !cheapestGate || g.coins < upgradeCost(cheapestGate) ? "opacity-60" : ""
             } ${rec.action === "upgrade" ? "rec-glow" : ""}`}
           >
@@ -10182,9 +11243,79 @@ export function App() {
               {cheapestGate ? t.upgradeSub(gateName(cheapestGate.type), cheapestGate.level) : t.upgradeNone}
             </span>
           </button>
+            <button
+              type="button"
+              aria-label={`${t.batchTitle} ${t.batchUpgrade(CONFIG.batchSize)}`}
+              onClick={() => openBatch("upgrade")}
+              className="chunky absolute -top-2 left-1 z-20 rounded-full bg-[#0d1526] px-1.5 py-px text-[10px] font-black text-[#f0b84a] ring-1 ring-[#f0b84a]/70"
+            >
+              ×{CONFIG.batchSize}
+            </button>
+          </div>
         </nav>
         </div>
       </div>
+
+      {/* 每5關三選一增益（本店永久，開新店重置） */}
+      {buffPendingStage !== null && panel === "none" && !wipeNotice && offlineGain === 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] landscape:inset-0 landscape:items-center">
+          <div
+            role="dialog"
+            aria-label={t.buffTitle(buffPendingStage)}
+            className="sheet-up w-full max-w-md rounded-3xl bg-gradient-to-b from-[#24365e] to-[#1e2c4d] p-4 shadow-xl ring-1 ring-[#f0b84a]/60"
+          >
+            <p className="text-base font-black text-[#f0b84a]">{t.buffTitle(buffPendingStage)}</p>
+            <p className="mt-1 text-xs font-bold leading-relaxed text-[#a3b3d6]">{t.buffDesc}</p>
+            {g.buffs.pending.length > 1 && (
+              <p className="mt-1 text-xs font-black text-[#ff8a5c]">{t.buffPending(g.buffs.pending.length)}</p>
+            )}
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {buffOptions(buffPendingStage).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-label={`${t.buffTitle(buffPendingStage)} ${buffName(id)}`}
+                  onClick={() => doPickBuff(buffPendingStage, id)}
+                  className="chunky rounded-2xl bg-gradient-to-b from-[#fdf6e3] to-[#f3e3bc] px-2 py-3 text-[13px] font-black leading-tight text-[#4a3419] ring-1 ring-[#d9c48f]"
+                >
+                  {buffName(id)}
+                  {buffCount(g, id) > 0 && (
+                    <span className="block text-[10px] font-bold text-[#8a6d3b]">x{buffCount(g, id)}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 一鍵領取明細 */}
+      {claimSummary && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-6">
+          <div
+            role="dialog"
+            aria-label={t.claimAllTitle}
+            className="sheet-up max-h-[80dvh] w-full max-w-xs overflow-y-auto rounded-3xl bg-[#1e2c4d] p-5 shadow-xl"
+          >
+            <p className="text-lg font-black">{t.claimAllTitle}</p>
+            <div className="mt-2 space-y-1 text-sm font-bold text-[#c9d6f2]">
+              {claimSummary.map((line, i) => (
+                <p key={i} className={i === claimSummary.length - 1 ? "border-t border-[#33477a] pt-1.5 font-black text-[#f0b84a]" : ""}>
+                  {line}
+                </p>
+              ))}
+            </div>
+            <button
+              type="button"
+              aria-label={t.closePanel}
+              onClick={() => setClaimSummary(null)}
+              className="chunky mt-4 w-full rounded-full bg-[#e4572e] py-2.5 font-black text-white"
+            >
+              {t.closePanel}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 舊存檔全部清掉通知 */}
       {wipeNotice && (
@@ -10257,7 +11388,8 @@ export function App() {
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-label={
-              panel === "menu" ? shopDisplayName
+              panel === "batch" ? t.batchTitle
+              : panel === "menu" ? shopDisplayName
               : panel === "collection" ? t.collectionTitle(collectedCount)
               : panel === "branch" ? t.branchTitle
               : panel === "gateType" ? t.gateTypeTitle
@@ -10283,6 +11415,7 @@ export function App() {
           >
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-lg font-black">
+                {panel === "batch" && t.batchTitle}
                 {panel === "menu" && shopDisplayName}
                 {panel === "collection" && t.collectionTitle(collectedCount)}
                 {panel === "branch" && t.branchTitle}
@@ -10319,6 +11452,16 @@ export function App() {
             {panel === "menu" && (
               <div className="space-y-2">
                 <div className="noren-cloth mb-2 h-3 rounded-b-md ring-1 ring-[#3d5a94]/70" aria-hidden="true" />
+                {claimableTotal > 0 && (
+                  <button
+                    type="button"
+                    aria-label={t.claimAll(claimableTotal)}
+                    onClick={doClaimAll}
+                    className="chunky rec-glow w-full rounded-2xl bg-gradient-to-b from-[#ffd97a] to-[#f0b84a] px-3.5 py-3 text-left font-black text-[#4a3419]"
+                  >
+                    {t.claimAll(claimableTotal)}
+                  </button>
+                )}
                 {(
                   [
                     ["collection", t.collectionTitle(collectedCount), t.fullCollection, 0, false],
@@ -10342,8 +11485,8 @@ export function App() {
                       g.specials.tiers.length > 0
                         ? g.specials.tiers.map((tier) => tierName(tier)).join(" · ")
                         : t.specialNone,
-                      0,
-                      rec.action === "special",
+                      specialMissing ? 1 : 0,
+                      rec.action === "special" || specialMissing,
                     ],
                     [
                       "achievements",
@@ -10386,8 +11529,10 @@ export function App() {
                       "shop",
                       t.shopTitle,
                       `${t.cosmeticTitle} ${g.cosmeticsOwned.length}/${COSMETICS.length}`,
-                      0,
-                      g.giftDate !== todayKey(),
+                      (g.giftDate !== todayKey() ? 1 : 0) +
+                        (!g.starterClaimed ? 1 : 0) +
+                        (Date.now() < g.monthCardUntilTs && g.monthClaimedDate !== todayKey() ? 1 : 0),
+                      g.giftDate !== todayKey() || !g.starterClaimed,
                     ],
                     [
                       "atelier",
@@ -10397,8 +11542,8 @@ export function App() {
                       false,
                     ],
                     ["help", t.helpTitle, t.served(g.served), 0, false],
-                    ["auto", t.autoTitle, autoUnlocked(g) ? `${t.autoSpawn} ${g.auto.spawnOn ? t.autoOn : t.autoOff}・${t.autoMerge} ${g.auto.mergeOn ? t.autoOn : t.autoOff}` : t.autoLocked(Math.max(0, 100 - g.served)), 0, autoUnlocked(g) && !g.auto.seen],
-                    ["expand", t.expandTitle, `${t.expandStage(g.expand.level)}・${t.waiterTitle} ${g.expand.waiters}/3`, 0, expandCost(g) !== null && g.coins >= (expandCost(g) as number)],
+                    ["auto", t.autoTitle, autoAdActive(g) ? t.autoChipAd : autoUnlocked(g) ? `${t.autoSpawn} ${g.auto.spawnOn ? t.autoOn : t.autoOff}・${t.autoMerge} ${g.auto.mergeOn ? t.autoOn : t.autoOff}` : t.autoLocked(Math.max(0, AUTO_SPAWN_UNLOCK_SERVED - g.served)), autoAdAvailable ? 1 : 0, (autoUnlocked(g) && !g.auto.seen) || autoAdAvailable],
+                    ["expand", t.expandTitle, `${t.expandStage(g.expand.level)}・${t.waiterTitle} ${g.expand.waiters}/3`, g.buffs.pending.length, g.buffs.pending.length > 0 || (expandCost(g) !== null && g.coins >= (expandCost(g) as number))],
                     ["credits", t.creditsTitle, t.creditsSub, 0, false],
                     [
                       "language",
@@ -10525,10 +11670,94 @@ export function App() {
                     </div>
                   </div>
                 </div>
+                {/* 設定：低效能 / 本地數據 / 分享（裝置設定，不進存檔） */}
+                <div className="rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
+                  <div className="flex items-center gap-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-black leading-tight">{t.lowPerf}</span>
+                      <span className="block text-xs font-bold text-[#a3b3d6]">{t.lowPerfDesc}</span>
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={lowPerf}
+                      aria-label={t.lowPerf}
+                      onClick={() => doSetLowPerf(!lowPerf)}
+                      className={`chunky relative h-7 w-14 shrink-0 rounded-full ring-1 transition-colors ${
+                        lowPerf
+                          ? "bg-gradient-to-b from-[#2fae9c] to-[#1e7d6f] ring-[#3ec6a7]/60"
+                          : "bg-[#16213a] ring-[#33477a]"
+                      }`}
+                    >
+                      <span
+                        className={`absolute top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#fdf6e3] text-[9px] font-black text-[#4a3419] shadow transition-all ${
+                          lowPerf ? "left-[26px]" : "left-0.5"
+                        }`}
+                      >
+                        {lowPerf ? t.soundOn : t.soundOff}
+                      </span>
+                    </button>
+                  </div>
+                  <p className="mt-3 font-black leading-tight">{t.analyticsTitle}</p>
+                  <p className="mt-0.5 text-xs font-bold text-[#a3b3d6]">{t.analyticsDesc}</p>
+                  <p className="mt-1.5 text-xs font-bold leading-relaxed text-[#c9d6f2]">
+                    {t.analyticsStageMax(Math.max(readAnalytics().stageMax, g.stage.level))}
+                    {"・"}
+                    {t.analyticsOffline(readAnalytics().offlineReturns)}
+                    {Object.entries(readAnalytics().events).map(([name, entry]) =>
+                      entry ? (
+                        <span key={name} className="block">
+                          {t.analyticsEventNames[name as AnalyticsEvent] ?? name} x{entry.count}
+                        </span>
+                      ) : null,
+                    )}
+                  </p>
+                  {analyticsCode && (
+                    <textarea
+                      value={analyticsCode}
+                      readOnly
+                      aria-label={t.analyticsTitle}
+                      rows={4}
+                      spellCheck={false}
+                      className="mt-2 w-full resize-none break-all rounded-xl bg-[#16213a] px-3 py-2 text-[11px] font-bold leading-snug text-[#dbe6ff] ring-1 ring-[#33477a] focus:outline-none"
+                    />
+                  )}
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      aria-label={t.analyticsExport}
+                      onClick={doExportAnalytics}
+                      className="chunky rounded-xl bg-gradient-to-b from-[#2c4472] to-[#24365e] px-3 py-2 text-xs font-black ring-1 ring-[#3d5a94]/80"
+                    >
+                      {t.analyticsExport}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={analyticsClearArmed ? t.analyticsClearArm : t.analyticsClear}
+                      onClick={doClearAnalytics}
+                      className={`chunky rounded-xl px-3 py-2 text-xs font-black ring-1 ${
+                        analyticsClearArmed
+                          ? "bg-gradient-to-b from-[#e4572e] to-[#c7431f] text-white ring-[#ff8a5c]/70"
+                          : "bg-gradient-to-b from-[#2c4472] to-[#24365e] ring-[#3d5a94]/80"
+                      }`}
+                    >
+                      {analyticsClearArmed ? t.analyticsClearArm : t.analyticsClear}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t.shareBtn}
+                      onClick={() => void doShareShop()}
+                      className="chunky rounded-xl bg-gradient-to-b from-[#2fae9c] to-[#1e7d6f] px-3 py-2 text-xs font-black text-white ring-1 ring-[#3ec6a7]/60"
+                    >
+                      {t.shareBtn}
+                    </button>
+                  </div>
+                </div>
                 {/* 存檔備份：本機存檔 + 備份碼搬移（網站版/換裝置） */}
                 <div className="rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
                   <p className="font-black leading-tight">{t.saveTitle}</p>
                   <p className="mt-0.5 text-xs font-bold text-[#a3b3d6]">{t.saveDesc}</p>
+                  <p className="mt-1 text-[11px] font-bold leading-relaxed text-[#7e93c4]">{t.saveSettingsNote}</p>
                   <textarea
                     value={saveCode}
                     onChange={(e) => {
@@ -10576,6 +11805,42 @@ export function App() {
                 </div>
               </div>
             )}
+
+            {panel === "batch" && (() => {
+              const plan = batchPlan(g, batchKind);
+              const title =
+                batchKind === "add" ? t.batchAdd(plan.count)
+                : batchKind === "merge" ? t.batchMerge(plan.count)
+                : t.batchUpgrade(plan.count);
+              return (
+                <div>
+                  <p className="text-sm font-bold leading-relaxed text-[#a3b3d6]">
+                    {plan.count > 0 ? plan.preview : t.batchNone}
+                  </p>
+                  <p className="mt-2 text-lg font-black text-[#f0b84a]">
+                    {title}・{t.batchTotal(fmt(plan.totalCost))}
+                  </p>
+                  {plan.shortBy > 0 && (
+                    <p className="mt-1 text-sm font-bold text-[#ff8a5c]">
+                      {t.batchShort(fmt(plan.shortBy))}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    aria-label={`${t.batchTitle} ${title} ${t.batchTotal(fmt(plan.totalCost))}`}
+                    disabled={plan.count === 0}
+                    onClick={doBatch}
+                    className={`chunky mt-3 w-full rounded-2xl px-3.5 py-3 font-black text-white disabled:opacity-50 ${
+                      batchArmed
+                        ? "bg-gradient-to-b from-[#e4572e] to-[#c7431f]"
+                        : "bg-gradient-to-b from-[#2fae9c] to-[#1e7d6f]"
+                    }`}
+                  >
+                    {plan.large && batchArmed ? t.batchConfirmLarge : t.batchConfirm}
+                  </button>
+                </div>
+              );
+            })()}
 
             {panel === "staff" && (
               <div>
@@ -10781,6 +12046,45 @@ export function App() {
                       : stageGoal(g).kind === 4 ? t.stageGoalFive(stageGoal(g).need)
                       : t.stageGoalMerge(stageGoal(g).need)}
                     {` ${Math.min(stageGoal(g).have, stageGoal(g).need)}/${stageGoal(g).need} · ${t.stageReward(fmt(stageRewardCoins(g)))}`}
+                  </p>
+                  <p className="mt-1 text-xs font-bold leading-relaxed text-[#a3b3d6]">
+                    {t.stageNextGoal(
+                      (g.stage.level + 1) % 5 === 1 ? t.stageGoalServe(10 + (g.stage.level + 1) * 2)
+                      : (g.stage.level + 1) % 5 === 2 ? t.stageGoalEarn(fmt(Math.round(3000 * Math.pow(1.18, g.stage.level + 1))))
+                      : (g.stage.level + 1) % 5 === 3 ? t.stageGoalAddon(5 + g.stage.level + 1)
+                      : (g.stage.level + 1) % 5 === 4 ? t.stageGoalFive(3 + Math.floor((g.stage.level + 1) / 2))
+                      : t.stageGoalMerge(15 + (g.stage.level + 1) * 3),
+                    )}
+                  </p>
+                  <p className="mt-1 text-xs font-bold leading-relaxed text-[#c9d6f2]">
+                    {Object.keys(g.buffs.picks).length > 0
+                      ? t.buffOwned(
+                          BUFF_IDS.filter((id) => buffCount(g, id) > 0)
+                            .map((id) => `${buffName(id)} x${buffCount(g, id)}`)
+                            .join("・"),
+                        )
+                      : t.buffNone}
+                    {"・"}
+                    {g.buffs.pending.length > 0
+                      ? t.buffPending(g.buffs.pending.length)
+                      : t.buffNext(CONFIG.buffEveryStages - (g.stage.level % CONFIG.buffEveryStages))}
+                  </p>
+                  <p className="mt-1 text-xs font-bold leading-relaxed text-[#a3b3d6]">
+                    {t.nextUnlock(
+                      !autoSpawnUnlocked(g)
+                        ? `${t.autoSpawn}（${t.autoChipLocked(AUTO_SPAWN_UNLOCK_SERVED - g.served)}）`
+                        : !g.auto.spawnOwned
+                          ? `${t.autoSpawn}（${fmt(autoStationCost(g, "spawn"))}）`
+                          : !autoMergeUnlocked(g)
+                            ? `${t.autoMerge}（${t.autoChipLocked(AUTO_MERGE_UNLOCK_SERVED - g.served)}）`
+                            : !g.auto.mergeOwned
+                              ? `${t.autoMerge}（${fmt(autoStationCost(g, "merge"))}）`
+                              : expandCost(g) !== null
+                                ? `${t.expandNames[g.expand.level] as string}（${fmt(expandCost(g) as number)}）`
+                                : nextBranch
+                                  ? `${branchName(g.maxBranch + 1)}（${fmt(nextBranch.cost)}）`
+                                  : t.guideDoneAll,
+                    )}
                   </p>
                 </div>
                 <div className="space-y-1.5">
@@ -12670,5 +13974,46 @@ export function App() {
       )}
 
     </div>
+  );
+}
+
+/* 錯誤邊界：渲染出錯不白屏，存檔保留在裝置上，重新載入即可 */
+class GameErrorBoundary extends Component<
+  { children: ReactNode },
+  { failed: boolean }
+> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override render() {
+    if (!this.state.failed) return this.props.children;
+    const t = S();
+    return (
+      <div className="floor-checker flex min-h-dvh items-center justify-center px-6">
+        <div className="w-full max-w-xs rounded-3xl bg-[#1e2c4d] p-5 text-center shadow-xl">
+          <p className="text-lg font-black">{t.errorTitle}</p>
+          <p className="mt-2 text-sm font-bold leading-relaxed text-[#a3b3d6]">
+            {t.errorDesc}
+          </p>
+          <button
+            type="button"
+            aria-label={t.errorReload}
+            onClick={() => window.location.reload()}
+            className="chunky mt-4 w-full rounded-full bg-[#e4572e] py-2.5 font-black text-white"
+          >
+            {t.errorReload}
+          </button>
+        </div>
+      </div>
+    );
+  }
+}
+
+export function App() {
+  return (
+    <GameErrorBoundary>
+      <GameApp />
+    </GameErrorBoundary>
   );
 }

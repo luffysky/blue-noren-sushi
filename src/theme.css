@@ -172,3 +172,21 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .fx-burst { animation: none; opacity: 0; }
 }
+
+/* 低效能模式：停掉裝飾動畫（浮字仍靠 JS 過期移除，不會卡在畫面） */
+.low-perf .noren-cloth,
+.low-perf .lantern-sway,
+.low-perf .wiggle,
+.low-perf .slot-pulse,
+.low-perf .gold-ring,
+.low-perf .gold-bob,
+.low-perf .fx-burst {
+  animation: none;
+}
+.low-perf .rec-glow {
+  animation: none;
+  box-shadow: 0 0 0 2px #f0b84a, 0 3px 0 rgba(5, 9, 20, 0.55);
+}
+.low-perf .chunky {
+  box-shadow: none;
+}

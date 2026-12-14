@@ -1026,7 +1026,7 @@ const STR_ZH_TW = {
   helpIntro: "歡迎來到藍簾壽司！你經營一間深夜迴轉壽司店：把壽司放上輸送帶，滿足客人點的餐，賺金幣把店越做越大。這份說明照順序看完，就知道每個按鈕和系統在做什麼；也可以只看你想查的那一段。",
   helpClose: "關閉說明",
   helpSections: [
-    ["先懂目標：怎麼賺錢", "客人坐在輸送帶旁，頭上泡泡是他想吃的壽司，下面是耐心條。壽司轉到他面前，他就會吃掉並付一大筆錢；連續滿足客人會累積連擊，收益越來越高。壽司在帶上每經過一個站點，也會入帳或得到效果。耐心條歸零客人就離開、連擊減半，所以優先做客人正在等的餐。壽司繞圈會慢慢不新鮮、售價下降，快不新鮮時畫面會先提醒你。"],
+    ["先懂目標：怎麼賺錢", "客人坐在輸送帶旁，頭上泡泡是他想吃的壽司，下面是耐心條。壽司轉到他面前，他就會吃掉並付一大筆錢；連續滿足客人會累積連擊，收益越來越高。壽司在帶上每經過一個站點，也會入帳或得到效果。耐心條歸零客人就離開、連擊減半，所以優先做客人正在等的餐。壽司繞圈會慢慢不新鮮、售價下降，快不新鮮時畫面會先提醒你。客人點的等級會隨你服務的人數慢慢提高：開局只點 1 到 3 級，服務越多人、關卡越高，才會點到更高等級，不會一開始就點你做不出來的。"],
     ["四個操作按鈕", "出餐：花金幣放一貫壽司上帶，食材隨機，玩越後期越容易出高級食材。拼盤升級：把兩貫同級拼成一貫更高級，有 12% 機會暴擊直接跳兩級；在圖鑑裡也能直接進貨指定等級，貴一點但不用等合成。增設站點：在輸送帶內圈的空位放新站點。強化站點：把現有站點升級，效果更強。後期可以批次 ×10 一次做十次；金額很大時會先跳確認，不會誤花。"],
     ["點客人泡泡看合成路徑", "不知道客人點的壽司怎麼做，點他頭上的餐點泡泡：會顯示從玉子燒一路拼到目標的路徑、帶上還差多少材料、預估花費，還能直接出餐或拼盤。貓客人會給小費，VIP 點高級壽司付更多但耐心最短；美食評論家和熟客招待好，有額外好處。"],
     ["七種站點", "站點放在輸送帶內圈，壽司經過就觸發。收銀站：經過就入帳，約售價六成多，升級更高。急行站：讓壽司加速衝向客人。冷藏站：回復新鮮度，本來就新鮮還能拿小費。主廚站：有機會自動把兩貫同級拼成更高級。茶水站：奉茶回復所有等候客人的耐心，沒人等候時改收茶資。自動出餐站（服務滿 150 位客人後可買，50 萬金幣起）自動補貨；自動合成站（服務滿 250 位，120 萬金幣起）自動拼盤，兩個分開買、可以升級加速、開新店保留。8 字型分店的中央交會點放站點，每圈觸發兩次。"],
@@ -1643,7 +1643,7 @@ const STR_ZH_CN: Strings = {
   helpIntro: "欢迎来到蓝帘寿司！你经营一家深夜回转寿司店：把寿司放到输送带上，满足客人点的餐，赚金币把店越做越大。这份说明按顺序看完，就知道每个按钮和系统是干什么的；也可以只看你想查的那一段。",
   helpClose: "关闭说明",
   helpSections: [
-    ["先懂目标：怎么赚钱", "客人坐在输送带旁，头上的气泡是他想吃的寿司，下面是耐心条。寿司转到他面前，他就会吃掉并付一大笔钱；连续满足客人会积累连击，收益越来越高。寿司在带上每经过一个站点，也会入账或得到效果。耐心条归零客人就离开、连击减半，所以优先做客人正在等的餐。寿司绕圈会慢慢不新鲜、售价下降，快不新鲜时画面会先提醒你。"],
+    ["先懂目标：怎么赚钱", "客人坐在输送带旁，头上的气泡是他想吃的寿司，下面是耐心条。寿司转到他面前，他就会吃掉并付一大笔钱；连续满足客人会积累连击，收益越来越高。寿司在带上每经过一个站点，也会入账或得到效果。耐心条归零客人就离开、连击减半，所以优先做客人正在等的餐。寿司绕圈会慢慢不新鲜、售价下降，快不新鲜时画面会先提醒你。客人点的等级会随你服务的人数慢慢提高：开局只点 1 到 3 级，服务越多人、关卡越高，才会点到更高等级，不会一开始就点你做不出来的。"],
     ["四个操作按钮", "出餐：花金币放一贯寿司上带，食材随机，玩越后期越容易出高级食材。拼盘升级：把两贯同级拼成一贯更高级，有 12% 机会暴击直接跳两级；在图鉴里也能直接进货指定等级，贵一点但不用等合成。增设站点：在输送带内圈的空位放新站点。强化站点：把现有站点升级，效果更强。后期可以批量 ×10 一次做十次；金额很大时会先跳确认，不会误花。"],
     ["点客人气泡看合成路径", "不知道客人点的寿司怎么做，点他头上的餐点气泡：会显示从玉子烧一路拼到目标的路径、带上还差多少材料、预估花费，还能直接出餐或拼盘。猫客人会给小费，VIP 点高级寿司付更多但耐心最短；美食评论家和熟客招待好，有额外好处。"],
     ["七种站点", "站点放在输送带内圈，寿司经过就触发。收银站：经过就入账，约售价六成多，升级更高。急行站：让寿司加速冲向客人。冷藏站：回复新鲜度，本来就新鲜还能拿小费。主厨站：有机会自动把两贯同级拼成更高级。茶水站：奉茶回复所有等候客人的耐心，没人等候时改收茶资。自动出餐站（服务满 150 位客人后可买，50 万金币起）自动补货；自动合成站（服务满 250 位，120 万金币起）自动拼盘，两个分开买、可以升级加速、开新店保留。8 字型分店的中央交会点放站点，每圈触发两次。"],
@@ -2284,7 +2284,7 @@ const STR_EN: Strings = {
   helpIntro: "Welcome to Blue Noren Sushi! You run a late-night conveyor-belt sushi shop: put sushi on the belt, serve what guests order, and earn coins to grow the shop. Read this guide in order to learn every button and system, or jump to the part you need.",
   helpClose: "Close guide",
   helpSections: [
-    ["The goal: how you earn", "Guests sit by the belt with the sushi they want in a bubble overhead and a patience bar below it. When that plate reaches them, they eat it and pay a lot; serving guests in a row builds a combo that raises earnings. Plates also earn coins or effects each time they pass a station. If patience runs out, the guest leaves and your combo is halved, so make what guests are waiting for first. Plates slowly go stale as they loop and their price drops; the game warns you before that happens."],
+    ["The goal: how you earn", "Guests sit by the belt with the sushi they want in a bubble overhead and a patience bar below it. When that plate reaches them, they eat it and pay a lot; serving guests in a row builds a combo that raises earnings. Plates also earn coins or effects each time they pass a station. If patience runs out, the guest leaves and your combo is halved, so make what guests are waiting for first. Plates slowly go stale as they loop and their price drops; the game warns you before that happens. The tiers guests order rise gradually with how many guests you have served: at the start they only order tiers 1-3, and higher tiers unlock as you serve more guests and clear more stages, so nobody orders something you cannot make yet."],
     ["The four action buttons", "Serve: spend coins to put a plate on the belt. The ingredient is random, with better odds of premium ingredients later on. Merge: combine two same-tier plates into one higher tier, with a 12% crit chance to jump two tiers. You can also buy a specific tier directly in the collection — pricier, but no merging. Add Station: place a new station on an empty slot inside the belt. Upgrade Station: level up a station to strengthen its effect. Later you can batch ×10 to do ten at once; large amounts ask for confirmation first, so you won't overspend by accident."],
     ["Tap a guest bubble for the merge path", "Not sure how to make what a guest ordered? Tap the dish bubble over their head to see the full merge path from Tamago to the target, how much material is still missing, and the estimated cost — you can serve or merge right from there. Cat guests leave tips, VIPs order premium sushi and pay more but have the shortest patience, and food critics and regulars reward good service."],
     ["The seven stations", "Stations sit inside the belt and trigger when a plate passes. Cashier: pays out about two-thirds of the plate's price, more when upgraded. Express: speeds plates toward guests. Chiller: restores freshness, and already-fresh plates earn a tip. Chef: may automatically merge two same-tier plates into a higher tier. Tea House: serves tea to restore every waiting guest's patience, or earns a tea tip when nobody is waiting. The Auto-Serve station (buy after serving 150 guests, from 500,000 coins) restocks automatically; the Auto-Merge station (250 guests, from 1,200,000 coins) merges automatically. They are bought separately, can be upgraded for speed, and stay when you open a new shop. On the figure-8 shop, a station on the center crossing triggers twice per loop."],
@@ -2909,7 +2909,7 @@ const STR_JA: Strings = {
   helpIntro: "藍簾寿司へようこそ！深夜の回転寿司店を経営し、寿司をベルトに乗せて客の注文に応え、コインを稼いで店を大きくしていくゲームです。順番に読めば全てのボタンとシステムが分かります。知りたい部分だけ読んでも大丈夫です。",
   helpClose: "説明を閉じる",
   helpSections: [
-    ["目標：どう稼ぐか", "客はベルトの横に座り、頭上の吹き出しに食べたい寿司、下に忍耐バーが表示されます。その皿が客の前に来ると食べて大金を払います。連続で客を満足させるとコンボが伸びて収益が上がります。皿はステーションを通るたびにも入金や効果があります。忍耐が尽きると客は帰り、コンボは半分になるので、待っている客の注文を優先しましょう。皿は周回で少しずつ鮮度が落ちて売値も下がりますが、事前に警告が出ます。"],
+    ["目標：どう稼ぐか", "客はベルトの横に座り、頭上の吹き出しに食べたい寿司、下に忍耐バーが表示されます。その皿が客の前に来ると食べて大金を払います。連続で客を満足させるとコンボが伸びて収益が上がります。皿はステーションを通るたびにも入金や効果があります。忍耐が尽きると客は帰り、コンボは半分になるので、待っている客の注文を優先しましょう。皿は周回で少しずつ鮮度が落ちて売値も下がりますが、事前に警告が出ます。客が注文するランクは接客した人数に応じて少しずつ上がります。序盤は1〜3ランクだけで、接客数とステージが進むほど高いランクを注文するようになるので、作れないものをいきなり注文されることはありません。"],
     ["4つの操作ボタン", "配膳：コインを使って皿をベルトに乗せます。食材はランダムで、進むほど高級食材が出やすくなります。合体：同じ級の皿2枚を1級上に合体し、12%の確率でクリティカルして2級跳びます。図鑑で指定ランクを直接仕入れることもでき、少し高い代わりに合体待ちがありません。ステーション追加：ベルト内側の空きに新しいステーションを置きます。ステーション強化：既存のステーションを上げて効果を強くします。後半は×10の一括操作もでき、大きな金額では確認が出るので誤って使いすぎる心配はありません。"],
     ["客の吹き出しで合体ルートを見る", "客の注文の作り方が分からないときは、頭上の料理吹き出しをタップしてください。玉子から目標までの合体ルート、不足している材料、予想費用が表示され、その場で配膳や合体もできます。猫の客はチップをくれ、VIPは高級寿司を注文して多く払いますが忍耐は最短です。美食評論家と常連を大切にすると特典があります。"],
     ["7種類のステーション", "ステーションはベルトの内側に置き、皿が通るたびに発動します。レジ：売値の約3分の2を入金し、強化で増えます。急行：皿を加速して客へ急がせます。冷蔵：鮮度を回復し、もともと新鮮ならチップももらえます。職人：同じ級の皿2枚を自動で合体することがあります。お茶処：お茶を出して待っている客全員の忍耐を回復し、誰も待っていなければ茶代チップになります。自動配膳ステーション（客150人接客後に購入可、50万コインから）は自動で補充し、自動合成ステーション（250人、120万コインから）は自動で合体します。別々に購入でき、速度アップの強化も可能で、新店舗でも保持されます。8字型店舗の中央交差点に置くと1周で2回発動します。"],
@@ -3534,7 +3534,7 @@ const STR_KO: Strings = {
   helpIntro: "블루 노렌 스시에 오신 것을 환영합니다! 심야 회전초밥집을 운영하며 초밥을 벨트에 올리고 손님 주문을 만족시켜 코인을 벌고 가게를 키워 나가는 게임입니다. 순서대로 읽으면 모든 버튼과 시스템을 알 수 있고, 필요한 부분만 봐도 됩니다.",
   helpClose: "설명 닫기",
   helpSections: [
-    ["목표: 어떻게 버나요", "손님은 벨트 옆에 앉아 있고, 머리 위 말풍선에는 먹고 싶은 초밥, 아래에는 인내심 바가 표시됩니다. 그 접시가 손님 앞에 오면 먹고 큰돈을 냅니다. 손님을 연속으로 만족시키면 콤보가 쌓여 수익이 오릅니다. 접시는 스테이션을 지날 때마다 입금이나 효과를 받습니다. 인내심이 다하면 손님이 떠나고 콤보가 절반이 되니, 기다리는 손님의 주문을 먼저 만드세요. 접시는 돌수록 조금씩 신선도가 떨어지고 가격도 내려가지만, 미리 경고가 나옵니다."],
+    ["목표: 어떻게 버나요", "손님은 벨트 옆에 앉아 있고, 머리 위 말풍선에는 먹고 싶은 초밥, 아래에는 인내심 바가 표시됩니다. 그 접시가 손님 앞에 오면 먹고 큰돈을 냅니다. 손님을 연속으로 만족시키면 콤보가 쌓여 수익이 오릅니다. 접시는 스테이션을 지날 때마다 입금이나 효과를 받습니다. 인내심이 다하면 손님이 떠나고 콤보가 절반이 되니, 기다리는 손님의 주문을 먼저 만드세요. 접시는 돌수록 조금씩 신선도가 떨어지고 가격도 내려가지만, 미리 경고가 나옵니다. 손님이 주문하는 등급은 서빙한 손님 수에 따라 조금씩 오릅니다. 초반에는 1~3등급만 주문하고, 서빙 수와 스테이지가 진행될수록 높은 등급을 주문하므로 만들 수 없는 것을 갑자기 주문하지 않습니다."],
     ["네 가지 조작 버튼", "서빙: 코인을 써서 접시를 벨트에 올립니다. 재료는 무작위이며 진행할수록 고급 재료가 잘 나옵니다. 합체: 같은 등급 접시 두 개를 한 등급 위로 합치고, 12% 확률로 치명타가 터져 두 등급을 뜁니다. 도감에서 원하는 등급을 바로 살 수도 있는데, 조금 비싼 대신 합체를 기다리지 않아도 됩니다. 스테이션 추가: 벨트 안쪽 빈자리에 새 스테이션을 놓습니다. 스테이션 강화: 기존 스테이션을 올려 효과를 강하게 합니다. 후반에는 ×10 일괄 작업도 가능하고, 큰 금액은 먼저 확인 창이 떠서 실수로 많이 쓰는 일이 없습니다."],
     ["손님 말풍선으로 합체 경로 보기", "손님이 주문한 초밥을 어떻게 만드는지 모르겠다면 머리 위 음식 말풍선을 누르세요. 계란말이부터 목표까지의 합체 경로, 부족한 재료, 예상 비용이 표시되고 그 자리에서 서빙이나 합체도 할 수 있습니다. 고양이 손님은 팁을 주고, VIP는 고급 초밥을 주문하며 더 많이 내지만 인내심이 가장 짧습니다. 음식 평론가와 단골을 잘 대접하면 추가 혜택이 있습니다."],
     ["일곱 가지 스테이션", "스테이션은 벨트 안쪽에 놓고 접시가 지날 때마다 발동합니다. 계산대: 판매가의 약 3분의 2를 입금하고 강화하면 늘어납니다. 급행: 접시를 가속해 손님에게 서두르게 합니다. 냉장: 신선도를 회복하고, 원래 신선하면 팁도 받습니다. 셰프: 같은 등급 접시 두 개를 자동으로 합칠 수 있습니다. 찻집: 차를 대접해 기다리는 손님 전원의 인내심을 회복하고, 기다리는 손님이 없으면 찻값 팁을 받습니다. 자동 서빙 스테이션(손님 150명 서빙 후 구매 가능, 50만 코인부터)은 자동으로 보충하고, 자동 합성 스테이션(250명, 120만 코인부터)은 자동으로 합칩니다. 따로따로 사고, 속도 업그레이드도 가능하며, 새 가게를 열어도 유지됩니다. 8자형 가게의 중앙 교차점에 놓으면 한 바퀴에 두 번 발동합니다."],
@@ -7945,6 +7945,29 @@ function chatGreeting(g: Game, guest: GuestDef): string {
   return fillChatTemplate(pickSeeded(rng, pool), vars) + joiner + lt(CHAT_FLAVOR[guest.id] as LText);
 }
 
+
+/* 訂單難度曲線：客人點的等級隨服務人數/關卡逐步開放，開局只點 1-3 級，
+   8 級要服務滿 130 位（VIP/熟客 +1、美食家 +2，但服務未滿 35 位前不加級）才會出現；
+   帶上剛好有上限+1 級時，服務滿 35 位後有小機率被點走，讓高級壽司賣得掉。 */
+const ORDER_TIER_STEPS: [number, number][] = [
+  [0, 3], [15, 4], [35, 5], [60, 6], [90, 7], [130, 8], [180, 9], [240, 10],
+  [320, 11], [420, 12], [550, 13], [720, 14], [950, 15], [1250, 16],
+  [1650, 17], [2200, 18], [3000, 19], [4000, 20],
+];
+function orderTierCap(g: Game, kind?: CustomerKind): number {
+  let cap = 3;
+  for (const [served, tier] of ORDER_TIER_STEPS) if (g.served >= served) cap = tier;
+  cap += Math.min(2, Math.floor(Math.max(0, g.stage.level - 1) / 10));
+  cap += Math.min(4, g.prestige * 2);
+  if (g.served >= 35) {
+    if (kind === "vip" || kind === "regular") cap += 1;
+    else if (kind === "critic") cap += 2;
+  }
+  if (g.prestige === 0 && g.served < 15) cap = Math.min(cap, 3);
+  else if (g.prestige === 0 && g.served < 35) cap = Math.min(cap, 5);
+  return Math.min(MAX_TIER, cap);
+}
+
 function spawnCustomer(g: Game) {
   const taken = new Set(g.customers.map((c) => c.seat));
   const free = [0, 1, 2, 3, 4, 5].filter((s) => !taken.has(s));
@@ -7980,13 +8003,13 @@ function spawnCustomer(g: Game) {
   const specialCandidates =
     kind === "normal" || kind === "cat" || kind === "vip"
       ? g.specials.tiers.filter(
-          (tier) => isSpecial(g, tier) && tier <= maxTierOnBelt + 1,
+          (tier) => isSpecial(g, tier) && tier <= Math.min(maxTierOnBelt + 1, orderTierCap(g, kind)),
         )
       : [];
   // 招牌菜：被好評認證的壽司客人更常點（特餐優先抽，沒抽中再抽招牌）
   const signatureCandidates =
     kind === "normal" || kind === "cat" || kind === "vip"
-      ? g.rep.signature.filter((tier) => tier <= maxTierOnBelt + 1)
+      ? g.rep.signature.filter((tier) => tier <= Math.min(maxTierOnBelt + 1, orderTierCap(g, kind)))
       : [];
   if (specialCandidates.length > 0 && Math.random() < SPECIAL_ORDER_CHANCE) {
     order = specialCandidates[
@@ -8013,10 +8036,25 @@ function spawnCustomer(g: Game) {
   ) {
     order = maxTierOnBelt + 1;
   } else if (g.sushi.length > 0) {
-    const pick = g.sushi[Math.floor(Math.random() * g.sushi.length)] as Sushi;
+    const cap = orderTierCap(g, kind);
+    const beltPicks = g.sushi.filter((x) => x.tier <= cap);
+    const pick = (beltPicks.length > 0
+      ? beltPicks[Math.floor(Math.random() * beltPicks.length)]
+      : g.sushi[Math.floor(Math.random() * g.sushi.length)]) as Sushi;
     order = pick.tier;
   } else {
     order = 1;
+  }
+  // 階段上限夾限：帶上剛好有上限+1 級、且已服務滿 35 位時，小機率例外被點走
+  {
+    const cap = orderTierCap(g, kind);
+    const beltBonusTier = orderTierCap(g) + 1;
+    const beltBonus = g.sushi.find((x) => x.tier === beltBonusTier);
+    if (beltBonus && g.served >= 35 && Math.random() < 0.12) {
+      order = beltBonusTier;
+    } else {
+      order = Math.max(1, Math.min(cap, order));
+    }
   }
   // 耐心跟著輸送帶一圈的時間走：帶上有他要的，至少等得到繞過來；
   // 點到帶上沒有的（要你現做），客人願意多等一圈多，不會壽司還沒做好就走
@@ -8117,7 +8155,7 @@ function tickGame(g: Game, dt: number) {
     g.rushTimer -= dt;
     if (g.rushTimer <= 0) {
       const maxTierOnBelt = Math.max(1, ...g.sushi.map((x) => x.tier));
-      const tier = Math.min(MAX_TIER, Math.max(2, maxTierOnBelt + (Math.random() < 0.5 ? 1 : 0)));
+      const tier = Math.min(orderTierCap(g) + (g.served >= 35 ? 1 : 0), Math.max(2, Math.min(maxTierOnBelt + (Math.random() < 0.5 ? 1 : 0), orderTierCap(g) + (g.served >= 35 ? 1 : 0))));
       g.rush = {
         tier,
         until: g.time + 75,
@@ -9698,11 +9736,12 @@ function GameApp() {
       ((choice === "special" && (favMatch || mem.affinity >= 40)) ||
         (choice === "favorite" && mem.affinity >= 30));
     if (wantsOrder) {
+      const orderTierChat = Math.min(recommendTier, orderTierCap(g, "regular"));
       const seated = g.customers.find((c) => c.guestId === guest.id && c.state === "waiting");
       if (seated) {
-        seated.order = recommendTier;
+        seated.order = orderTierChat;
         seated.patience = Math.max(seated.patience, seated.maxPatience * 0.8);
-        rewards.push(S().chatOrder(tierName(recommendTier)));
+        rewards.push(S().chatOrder(tierName(orderTierChat)));
       } else {
         const taken = new Set(g.customers.map((c) => c.seat));
         const freeSeat = [0, 1, 2, 3, 4, 5].find((seat) => !taken.has(seat));
@@ -9713,7 +9752,7 @@ function GameApp() {
             id: g.nextId++,
             seat: freeSeat,
             kind: guest.kind,
-            order: recommendTier,
+            order: orderTierChat,
             patience,
             maxPatience: patience,
             state: "waiting",
@@ -9722,7 +9761,7 @@ function GameApp() {
             guestId: guest.id,
             spawnedAt: g.time,
           });
-          rewards.push(S().chatOrder(tierName(recommendTier)));
+          rewards.push(S().chatOrder(tierName(orderTierChat)));
         } else {
           tip *= 2;
           rewards.push(S().chatOrderFull);
@@ -12613,10 +12652,10 @@ function GameApp() {
                         <svg viewBox="-8 -8 16 16" className="mx-auto h-14 w-14" aria-hidden="true">
                           <SushiShape tier={tier} dull={unlocked ? 0 : 0.85} />
                         </svg>
-                        <p className="text-sm font-black">
+                        <p className="flex min-h-[2.5rem] items-center justify-center text-sm font-black leading-tight [overflow-wrap:anywhere]">
                           {unlocked ? tierName(tier) : t.unknownTier}
                         </p>
-                        <p className="text-[11px] font-bold leading-snug text-[#a3b3d6]">
+                        <p className="text-[11px] font-bold leading-snug text-[#a3b3d6] [overflow-wrap:anywhere]">
                           {t.tierPrice(tier, fmt(def.value * 7))}
                           {unlocked ? t.madeCount(count) : t.mergeUnlock}
                         </p>

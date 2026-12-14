@@ -1,15 +1,15 @@
-/* 音樂 + 音效（第三版，整套重做）：
-   拿掉 lofi 鼓點與介面點擊感素材，改回原創程序化演奏，
-   但音色與編曲全部重做：木吉他用 Karplus-Strong 撥弦物理模型、
-   鋼琴用多泛音衰減、電鋼琴柔和正弦、輕貝斯、極輕刷鼓，
-   三首 32 小節長循環（深夜爵士鋼琴／和風木吉他／輕快小調），
-   有完整和弦進行、貝斯線、旋律樂句與休止、段落強弱、
-   演奏人性化微偏移、混響與附點延遲空間。
-   音效全套溫暖圓潤：木質敲擊、陶盤輕碰、柔和鈴聲、輕水聲、
-   木吉他琶音；貓叫用共振峰合成、急行用低通風聲。
-   混音：音樂是背景床（匯流排壓低）、常觸發音效節流＋同時播放上限、
-   高頻擱架衰減、總線壓縮防爆音、大事件時音樂自動閃避。
-   全部原創合成、無第三方音檔，公開 repo 無授權問題。
+/* 音樂 + 音效（第四版：試聽選風格）：
+   音樂四種新方向——日式祭典（太鼓＋篠笛＋三味線）、
+   深夜爵士吧（鋼琴＋低音提琴行走貝斯＋刷鼓）、
+   療癒鋼琴（慢鋼琴＋弦樂墊、無鼓）、輕快小店（烏克麗麗刷弦＋口哨）；
+   舊三首（和風木吉他／深夜爵士鋼琴／輕快小調）保留可切回。
+   每首 32 小節長循環（A A' B A''），完整和弦進行、貝斯、
+   旋律樂句留白與段落強弱，演奏人性化微偏移；
+   各風格有響度校準（level），切換不忽大忽小，音樂是背景床。
+   音效三套新包——木質陶盤（打磨版）／鈴鐺玻璃／水滴泡泡，
+   舊版音效保留可切回；常觸發節流＋同時播放上限。
+   試聽（previewMusic/previewSfxPack）不寫入設定，套用才記住。
+   全部原創程序化合成、無第三方音檔，公開 repo 無授權問題。
    瀏覽器規定要使用者先互動才能出聲，AudioContext 在第一次
    點擊/按鍵時才建立；切背景暫停、回前景或任意觸控自動恢復。 */
 
@@ -36,7 +36,22 @@ export type SfxName =
   | "cheer"
   | "golden";
 
-export type MusicTrack = "jazz" | "wa" | "light";
+export type MusicTrack =
+  | "festival"
+  | "jazzbar"
+  | "healing"
+  | "ukulele"
+  | "wa"
+  | "jazz"
+  | "light";
+
+/* 音效包：木質陶盤（打磨版）／鈴鐺玻璃／水滴泡泡／舊版 */
+export type SfxPack = "wood" | "bell" | "bubble" | "classic";
+
+export const MUSIC_TRACKS: MusicTrack[] = [
+  "festival", "jazzbar", "healing", "ukulele", "wa", "jazz", "light",
+];
+export const SFX_PACKS: SfxPack[] = ["wood", "bell", "bubble", "classic"];
 
 export interface AudioPrefs {
   music: boolean;
@@ -44,41 +59,48 @@ export interface AudioPrefs {
   muted: boolean;
   volume: number; // 0..1
   track: MusicTrack;
+  sfxPack: SfxPack;
 }
 
 const PREFS_KEY = "ao-noren-audio";
-/* 預設選最耐聽不吵的和風木吉他；音量預設降低做背景床 */
+/* 第四版預設：新風格「輕快小店」+「木質陶盤」音效包；
+   舊三首與舊音效保留在選單試聽區，可隨時切回 */
 const DEFAULT_PREFS: AudioPrefs = {
   music: true,
   sfx: true,
   muted: false,
   volume: 0.7,
-  track: "wa",
+  track: "ukulele",
+  sfxPack: "wood",
 };
+
+const isMusicTrack = (v: unknown): v is MusicTrack =>
+  v === "festival" || v === "jazzbar" || v === "healing" || v === "ukulele" ||
+  v === "wa" || v === "jazz" || v === "light";
+const isSfxPack = (v: unknown): v is SfxPack =>
+  v === "wood" || v === "bell" || v === "bubble" || v === "classic";
 
 let prefs: AudioPrefs = { ...DEFAULT_PREFS };
 try {
   const raw = platform.storage.get(PREFS_KEY);
   if (raw) {
     const parsed = JSON.parse(raw) as Partial<AudioPrefs> & { v?: number };
-    const isCurrent = parsed.v === 3;
+    const ver = typeof parsed.v === "number" ? parsed.v : 0;
     prefs = {
       music: parsed.music !== false,
       sfx: parsed.sfx !== false,
       muted: parsed.muted === true,
       volume:
         typeof parsed.volume === "number"
-          ? Math.min(1, Math.max(0, isCurrent ? parsed.volume : Math.min(parsed.volume, 0.7)))
+          ? Math.min(1, Math.max(0, ver >= 3 ? parsed.volume : Math.min(parsed.volume, 0.7)))
           : DEFAULT_PREFS.volume,
-      /* 舊版（lofi）存的曲目不沿用：換新風格後先聽預設和風木吉他，
-         之後玩家自己選的曲目才保留 */
-      track:
-        isCurrent && (parsed.track === "wa" || parsed.track === "light" || parsed.track === "jazz")
-          ? parsed.track
-          : DEFAULT_PREFS.track,
+      /* 第四版起才沿用玩家選的曲目/音效包；舊版存的先換新風格預設，
+         舊三首與舊音效都還在試聽區，切回去就記住 */
+      track: ver >= 4 && isMusicTrack(parsed.track) ? parsed.track : DEFAULT_PREFS.track,
+      sfxPack: ver >= 4 && isSfxPack(parsed.sfxPack) ? parsed.sfxPack : DEFAULT_PREFS.sfxPack,
     };
-    if (!isCurrent) {
-      platform.storage.set(PREFS_KEY, JSON.stringify({ ...prefs, v: 3 }));
+    if (ver < 4) {
+      platform.storage.set(PREFS_KEY, JSON.stringify({ ...prefs, v: 4 }));
     }
   }
 } catch {
@@ -86,6 +108,9 @@ try {
 }
 
 export const getAudioPrefs = (): AudioPrefs => ({ ...prefs });
+
+/* 試聽中的曲目（不寫入設定）；null = 播玩家選的曲目 */
+let previewTrack: MusicTrack | null = null;
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -103,12 +128,12 @@ function applyGains() {
   master.gain.cancelScheduledValues(now);
   master.gain.setTargetAtTime(prefs.muted ? 0 : prefs.volume, now, 0.05);
   musicBus.gain.cancelScheduledValues(now);
-  musicBus.gain.setTargetAtTime(prefs.music ? MUSIC_LEVEL : 0, now, 0.3);
+  musicBus.gain.setTargetAtTime(prefs.music || previewTrack ? MUSIC_LEVEL : 0, now, 0.3);
 }
 
 /* 大事件音效時音樂短暫閃避（ducking），讓獎勵聲站出來又不打架 */
 function duckMusic(depth = 0.45, holdSec = 0.7) {
-  if (!ctx || !musicBus || !prefs.music) return;
+  if (!ctx || !musicBus || (!prefs.music && !previewTrack)) return;
   const now = ctx.currentTime;
   musicBus.gain.cancelScheduledValues(now);
   musicBus.gain.setTargetAtTime(MUSIC_LEVEL * depth, now, 0.04);
@@ -118,15 +143,33 @@ function duckMusic(depth = 0.45, holdSec = 0.7) {
 export function setAudioPrefs(next: Partial<AudioPrefs>): AudioPrefs {
   const trackChanged = next.track !== undefined && next.track !== prefs.track;
   prefs = { ...prefs, ...next };
-  platform.storage.set(PREFS_KEY, JSON.stringify({ ...prefs, v: 3 }));
+  if (next.track !== undefined || next.music === false) previewTrack = null;
+  platform.storage.set(PREFS_KEY, JSON.stringify({ ...prefs, v: 4 }));
   applyGains();
   if (trackChanged && ctx) {
     // 換曲從樂句頭開始，避免舊曲排程音符串進來
     nextStep = 0;
     nextStepTime = ctx.currentTime + 0.12;
   }
-  if (prefs.music && !prefs.muted) startMusic();
+  if ((prefs.music || previewTrack) && !prefs.muted) startMusic();
   return getAudioPrefs();
+}
+
+/* 試聽：暫時播指定風格，不寫入設定；套用（setAudioPrefs track）或
+   傳 null 就回到玩家選的曲目。音樂開關關著時試聽仍出聲（明確點試聽），
+   總靜音仍尊重。 */
+export function previewMusic(track: MusicTrack | null) {
+  previewTrack = track;
+  if (ctx) {
+    nextStep = 0;
+    nextStepTime = ctx.currentTime + 0.1;
+  }
+  applyGains();
+  if (track && !prefs.muted) startMusic();
+}
+
+export function getPreviewTrack(): MusicTrack | null {
+  return previewTrack;
 }
 
 /* ---------- 基礎合成 ---------- */
@@ -258,7 +301,14 @@ function pluckBuffer(midi: number): AudioBuffer | null {
   return buffer;
 }
 
-function guitar(midi: number, at: number, gain: number, dur = 2.2, bus: GainNode | null = musicBus) {
+function pluckNote(
+  midi: number,
+  at: number,
+  gain: number,
+  dur: number,
+  lowpassFreq: number,
+  bus: GainNode | null = musicBus,
+) {
   if (!ctx || !bus) return;
   const buffer = pluckBuffer(midi);
   if (!buffer) return;
@@ -269,10 +319,14 @@ function guitar(midi: number, at: number, gain: number, dur = 2.2, bus: GainNode
   g.gain.setTargetAtTime(0.0001, at + Math.max(0.25, dur - 0.35), 0.12);
   const f = ctx.createBiquadFilter();
   f.type = "lowpass";
-  f.frequency.value = 3400;
+  f.frequency.value = lowpassFreq;
   src.connect(g).connect(f).connect(bus);
   src.start(at);
   src.stop(at + dur + 0.1);
+}
+
+function guitar(midi: number, at: number, gain: number, dur = 2.2, bus: GainNode | null = musicBus) {
+  pluckNote(midi, at, gain, dur, 3400, bus);
 }
 
 /* 鋼琴：多泛音、泛音衰減比基音快、微非諧性、極輕槌擊噪聲 */
@@ -328,6 +382,107 @@ function brush(at: number, gain: number, dur = 0.18) {
   noise(dur, { gain, at, from: 1900, to: 1100, q: 0.55, bus: musicBus, attack: 0.04 });
 }
 
+/* 太鼓：大鼓定拍、小鼓切分，皮面拍擊噪聲 + 鼓身低頻 */
+function taiko(at: number, gain: number, big = false) {
+  const f0 = big ? 148 : 196;
+  tone(f0, big ? 0.5 : 0.32, { gain, at, slideTo: big ? 54 : 82, attack: 0.004, lowpass: 720, bus: musicBus });
+  tone(f0 * 1.5, 0.18, { gain: gain * 0.35, at, slideTo: f0 * 0.8, attack: 0.003, lowpass: 900, bus: musicBus });
+  noise(0.07, { gain: gain * 0.4, at, from: 900, to: 300, q: 0.7, bus: musicBus, attack: 0.002 });
+}
+
+/* 拍子木（hyoshigi）：祭典的木塊敲擊 */
+function hyoshigi(at: number, gain: number) {
+  tone(1180, 0.07, { gain, at, slideTo: 940, attack: 0.002, lowpass: 2600, bus: musicBus });
+  noise(0.03, { gain: gain * 0.5, at, from: 2400, q: 1.4, bus: musicBus, attack: 0.001 });
+}
+
+/* 笛類旋律共用：滑入音高、延遲顫音、氣聲、二倍泛音 */
+function fluteTone(
+  midi: number,
+  at: number,
+  gain: number,
+  dur: number,
+  opts: { vibratoRate: number; vibratoDepth: number; breath: number; lowpass: number },
+) {
+  if (!ctx || !musicBus) return;
+  const f = mf(midi);
+  const osc = ctx.createOscillator();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(f * 0.985, at);
+  osc.frequency.exponentialRampToValueAtTime(f, at + 0.09);
+  const vib = ctx.createOscillator();
+  vib.frequency.value = opts.vibratoRate;
+  const vibGain = ctx.createGain();
+  vibGain.gain.setValueAtTime(0, at);
+  vibGain.gain.linearRampToValueAtTime(f * opts.vibratoDepth, at + Math.min(0.5, dur * 0.6));
+  vib.connect(vibGain).connect(osc.frequency);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), at + 0.07);
+  g.gain.setValueAtTime(Math.max(0.0002, gain), at + Math.max(0.08, dur - 0.12));
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  const lp = ctx.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = opts.lowpass;
+  osc.connect(g).connect(lp).connect(musicBus);
+  tone(f * 2, dur * 0.8, { gain: gain * 0.12, at: at + 0.02, bus: musicBus, attack: 0.08, lowpass: opts.lowpass });
+  noise(dur, { gain: gain * opts.breath, at, from: f * 2, q: 2.2, bus: musicBus, attack: 0.09 });
+  osc.start(at);
+  osc.stop(at + dur + 0.05);
+  vib.start(at);
+  vib.stop(at + dur + 0.05);
+}
+
+/* 篠笛：氣聲多一點、顫音慢一點 */
+function shinobue(midi: number, at: number, gain: number, dur: number) {
+  fluteTone(midi, at, gain, dur, { vibratoRate: 5.2, vibratoDepth: 0.006, breath: 0.35, lowpass: 2500 });
+}
+
+/* 口哨：氣聲少、顫音稍快 */
+function whistle(midi: number, at: number, gain: number, dur: number) {
+  fluteTone(midi, at, gain, dur, { vibratoRate: 5.8, vibratoDepth: 0.008, breath: 0.22, lowpass: 2900 });
+}
+
+/* 三味線：撥弦模型亮一點、衰減快 + 撥子噪聲 */
+function shamisen(midi: number, at: number, gain: number) {
+  pluckNote(midi, at, gain, 0.85, 4300);
+  noise(0.025, { gain: gain * 0.35, at, from: 2800, q: 1.2, bus: musicBus, attack: 0.001 });
+}
+
+/* 低音提琴：撥弦感，指板輕響 */
+function uprightBass(midi: number, at: number, gain: number, dur: number) {
+  const f = mf(midi);
+  tone(f, dur, { gain, at, bus: musicBus, attack: 0.018, lowpass: 560 });
+  tone(f * 2, dur * 0.55, { type: "triangle", gain: gain * 0.3, at, bus: musicBus, attack: 0.01, lowpass: 760 });
+  noise(0.05, { gain: gain * 0.12, at, from: 700, to: 300, q: 0.8, bus: musicBus, attack: 0.004 });
+}
+
+/* 弦樂墊：三角波+正弦雙失諧，慢起音，像空氣一樣鋪底 */
+function stringsPad(midis: number[], at: number, gain: number, dur: number) {
+  for (const m of midis) {
+    const f = mf(m);
+    tone(f, dur, { type: "triangle", gain, at, bus: musicBus, attack: dur * 0.4, detune: -6, lowpass: 1500 });
+    tone(f, dur, { gain: gain * 0.85, at, bus: musicBus, attack: dur * 0.45, detune: 6, lowpass: 1500 });
+    tone(f * 2, dur, { gain: gain * 0.18, at, bus: musicBus, attack: dur * 0.5, lowpass: 1800 });
+  }
+}
+
+/* 烏克麗麗刷弦：四音快速錯開，下刷/上刷 */
+function ukuleleStrum(midis: number[], at: number, gain: number, up = false) {
+  const notes = up ? [...midis].reverse() : midis;
+  notes.forEach((m, i) => pluckNote(m, at + i * 0.016, gain, 1.1, 3900));
+}
+
+/* 沙鈴：極輕高頻沙沙，反拍稍重 */
+function shaker(at: number, gain: number) {
+  noise(0.09, { gain, at, from: 4200, q: 0.6, type: "highpass", bus: musicBus, attack: 0.012 });
+}
+
+/* 刷鼓畫圓：一小節的呼吸感噪聲 */
+function brushSwish(at: number, gain: number, dur: number) {
+  noise(dur, { gain, at, from: 1500, to: 900, q: 0.5, bus: musicBus, attack: dur * 0.45 });
+}
+
 /* ---------- 曲目資料 ----------
    每首 32 小節（A A' B A''），每小節一個和弦。
    chord: [低音根音 midi, 和弦音 midi...]
@@ -337,7 +492,8 @@ function brush(at: number, gain: number, dur = 0.18) {
 interface TrackDef {
   bpm: number;
   swing: number; // 奇數八分音符延後比例
-  style: "jazz" | "wa" | "light";
+  style: MusicTrack;
+  level: number; // 響度校準：各風格切換不忽大忽小
   chords: [number, ...number[]][];
   melody: [number, number, number, number][];
 }
@@ -465,10 +621,175 @@ const LIGHT_MEL_B: [number, number, number, number][] = [
   [56, 71, 8, 0.75],
 ];
 
+/* 日式祭典：D 小調都節音階（D Eb G A Bb），112 BPM，
+   太鼓定拍 + 三味線 ostinato + 篠笛旋律 */
+const FEST_A: TrackDef["chords"] = [
+  [38, 50, 53, 57, 62], [38, 50, 53, 57, 62], [34, 46, 50, 53, 58], [43, 55, 58, 62, 65],
+  [38, 50, 53, 57, 62], [34, 46, 50, 53, 58], [43, 55, 58, 62, 65], [45, 52, 55, 61, 64],
+];
+const FEST_B: TrackDef["chords"] = [
+  [41, 53, 57, 60, 65], [43, 55, 58, 62, 65], [38, 50, 53, 57, 62], [45, 52, 55, 61, 64],
+  [38, 50, 53, 57, 62], [34, 46, 50, 53, 58], [45, 52, 55, 61, 64], [38, 50, 53, 57, 62],
+];
+const FEST_MEL_A: [number, number, number, number][] = [
+  [0, 74, 3, 0.95], [4, 75, 2, 0.8], [6, 74, 2, 0.75],
+  [8, 69, 4, 0.85], [13, 70, 3, 0.8],
+  [16, 70, 3, 0.9], [20, 74, 2, 0.8], [22, 75, 2, 0.75],
+  [24, 79, 4, 0.9], [29, 75, 3, 0.75],
+  [32, 74, 3, 0.9], [36, 69, 2, 0.75], [38, 70, 2, 0.7],
+  [40, 74, 6, 0.85],
+  [48, 79, 2, 0.85], [51, 81, 2, 0.9], [54, 79, 2, 0.75],
+  [56, 76, 3, 0.8], [60, 73, 4, 0.75],
+];
+const FEST_MEL_A2: [number, number, number, number][] = [
+  [0, 81, 3, 0.95], [4, 79, 2, 0.8], [6, 75, 2, 0.75],
+  [8, 74, 6, 0.85],
+  [16, 75, 3, 0.85], [20, 79, 2, 0.8], [22, 81, 2, 0.85],
+  [24, 82, 4, 0.9], [29, 79, 3, 0.75],
+  [32, 81, 3, 0.9], [36, 79, 2, 0.75], [38, 75, 2, 0.7],
+  [40, 74, 6, 0.85],
+  [48, 70, 2, 0.8], [51, 74, 2, 0.85], [54, 75, 2, 0.8],
+  [56, 76, 3, 0.8], [60, 73, 4, 0.8],
+];
+const FEST_MEL_B: [number, number, number, number][] = [
+  [0, 77, 4, 0.9], [5, 74, 3, 0.75],
+  [8, 79, 3, 0.9], [12, 75, 2, 0.7], [14, 74, 2, 0.7],
+  [16, 81, 6, 0.9],
+  [24, 79, 2, 0.8], [27, 76, 2, 0.75], [30, 73, 2, 0.75],
+  [32, 74, 3, 0.9], [36, 75, 2, 0.8], [38, 74, 2, 0.75],
+  [40, 70, 4, 0.85], [45, 74, 3, 0.75],
+  [48, 76, 2, 0.85], [51, 79, 2, 0.85], [54, 81, 2, 0.9],
+  [56, 74, 8, 0.9],
+];
+
+/* 深夜爵士吧：降 B 大調 ii–V–I–vi，66 BPM 搖擺，
+   鋼琴旋律/伴奏 + 低音提琴行走貝斯 + 刷鼓 */
+const JAZZBAR_A: TrackDef["chords"] = [
+  [36, 51, 55, 58, 62], [41, 57, 60, 64, 67], [34, 50, 53, 57, 60], [43, 53, 57, 58, 62],
+  [36, 51, 55, 58, 62], [41, 57, 60, 64, 67], [34, 50, 53, 57, 60], [41, 57, 60, 64, 67],
+];
+const JAZZBAR_B: TrackDef["chords"] = [
+  [39, 51, 55, 58, 62], [38, 53, 57, 60, 64], [36, 51, 55, 58, 62], [41, 57, 60, 64, 67],
+  [34, 50, 53, 57, 60], [43, 53, 57, 58, 62], [36, 51, 55, 58, 62], [41, 57, 60, 64, 67],
+];
+const JAZZBAR_MEL_A: [number, number, number, number][] = [
+  [0, 70, 4, 0.9], [5, 74, 3, 0.8],
+  [8, 72, 3, 0.85], [12, 69, 2, 0.7], [14, 70, 2, 0.75],
+  [16, 74, 6, 0.9],
+  [24, 72, 3, 0.8], [28, 70, 2, 0.7], [30, 67, 2, 0.65],
+  [32, 65, 4, 0.85], [37, 69, 3, 0.75],
+  [40, 70, 3, 0.85], [44, 74, 2, 0.8], [46, 77, 2, 0.85],
+  [48, 74, 6, 0.9],
+  [56, 72, 3, 0.75], [60, 69, 4, 0.7],
+];
+const JAZZBAR_MEL_A2: [number, number, number, number][] = [
+  [0, 77, 4, 0.9], [5, 74, 3, 0.8],
+  [8, 72, 6, 0.85],
+  [16, 70, 3, 0.85], [20, 74, 2, 0.8], [22, 72, 2, 0.7],
+  [24, 69, 6, 0.85],
+  [32, 74, 3, 0.85], [36, 77, 2, 0.85], [38, 74, 2, 0.75],
+  [40, 72, 4, 0.8], [45, 69, 3, 0.7],
+  [48, 70, 8, 0.9],
+  [56, 67, 3, 0.7], [60, 65, 4, 0.65],
+];
+const JAZZBAR_MEL_B: [number, number, number, number][] = [
+  [0, 75, 4, 0.9], [5, 74, 3, 0.8],
+  [8, 72, 3, 0.85], [12, 69, 2, 0.7], [14, 72, 2, 0.75],
+  [16, 74, 6, 0.9],
+  [24, 76, 3, 0.85], [28, 72, 2, 0.7], [30, 69, 2, 0.7],
+  [32, 70, 4, 0.9], [37, 74, 3, 0.8],
+  [40, 72, 3, 0.8], [44, 70, 2, 0.7], [46, 67, 2, 0.65],
+  [48, 65, 6, 0.8],
+  [56, 69, 3, 0.75], [60, 72, 4, 0.7],
+];
+
+/* 療癒鋼琴：A 小調 Am9–Fmaj9–Cmaj9–G6/9，58 BPM，無鼓，
+   慢鋼琴分解 + 弦樂墊 + 稀疏長音旋律 */
+const HEAL_A: TrackDef["chords"] = [
+  [33, 48, 52, 55, 59], [41, 53, 57, 60, 64], [36, 52, 55, 59, 62], [43, 55, 59, 62, 64],
+  [33, 48, 52, 55, 59], [41, 53, 57, 60, 64], [36, 52, 55, 59, 62], [43, 55, 59, 62, 64],
+];
+const HEAL_B: TrackDef["chords"] = [
+  [38, 53, 57, 60, 64], [43, 53, 59, 64, 69], [36, 52, 55, 59, 62], [33, 48, 52, 55, 59],
+  [41, 53, 57, 60, 64], [40, 52, 55, 59, 62], [38, 53, 57, 60, 64], [43, 55, 59, 62, 64],
+];
+const HEAL_MEL_A: [number, number, number, number][] = [
+  [0, 76, 8, 0.85],
+  [12, 72, 4, 0.7],
+  [16, 74, 8, 0.85],
+  [28, 71, 4, 0.7],
+  [32, 72, 8, 0.85],
+  [44, 69, 4, 0.65],
+  [48, 71, 8, 0.8],
+  [60, 67, 4, 0.6],
+];
+const HEAL_MEL_A2: [number, number, number, number][] = [
+  [0, 79, 8, 0.85],
+  [12, 76, 4, 0.7],
+  [16, 79, 8, 0.85],
+  [28, 74, 4, 0.7],
+  [32, 76, 8, 0.85],
+  [44, 72, 4, 0.65],
+  [48, 74, 8, 0.8],
+  [60, 71, 4, 0.6],
+];
+const HEAL_MEL_B: [number, number, number, number][] = [
+  [0, 77, 8, 0.85],
+  [12, 76, 4, 0.7],
+  [16, 79, 8, 0.85],
+  [28, 76, 4, 0.7],
+  [32, 72, 8, 0.8],
+  [44, 71, 4, 0.65],
+  [48, 74, 8, 0.8],
+  [60, 71, 4, 0.6],
+];
+
+/* 輕快小店：G 大調 Gmaj9–Em9–Cmaj9–D9，104 BPM，
+   烏克麗麗刷弦 + 沙鈴 + 口哨旋律 */
+const UKE_A: TrackDef["chords"] = [
+  [43, 55, 59, 62, 66], [40, 52, 55, 59, 62], [36, 52, 55, 59, 62], [38, 54, 57, 60, 64],
+  [43, 55, 59, 62, 66], [40, 52, 55, 59, 62], [36, 52, 55, 59, 62], [38, 54, 57, 60, 64],
+];
+const UKE_B: TrackDef["chords"] = [
+  [33, 52, 55, 59, 64], [38, 54, 57, 60, 64], [43, 55, 59, 62, 66], [40, 52, 55, 59, 62],
+  [36, 52, 55, 59, 62], [38, 54, 57, 60, 64], [43, 55, 59, 62, 66], [38, 54, 57, 60, 64],
+];
+const UKE_MEL_A: [number, number, number, number][] = [
+  [0, 79, 2, 0.9], [3, 76, 2, 0.8], [6, 74, 2, 0.75],
+  [8, 71, 4, 0.85], [13, 74, 3, 0.75],
+  [16, 76, 2, 0.85], [19, 79, 2, 0.9], [22, 76, 2, 0.75],
+  [24, 74, 6, 0.85],
+  [32, 79, 2, 0.9], [35, 81, 2, 0.9], [38, 79, 2, 0.8],
+  [40, 76, 4, 0.85], [45, 74, 3, 0.7],
+  [48, 71, 2, 0.8], [51, 74, 2, 0.8], [54, 76, 2, 0.8],
+  [56, 74, 8, 0.85],
+];
+const UKE_MEL_A2: [number, number, number, number][] = [
+  [0, 83, 2, 0.9], [3, 79, 2, 0.85], [6, 76, 2, 0.75],
+  [8, 74, 4, 0.85], [13, 71, 3, 0.7],
+  [16, 72, 2, 0.8], [19, 76, 2, 0.85], [22, 79, 2, 0.85],
+  [24, 81, 6, 0.9],
+  [32, 79, 3, 0.9], [36, 76, 2, 0.75], [38, 74, 2, 0.7],
+  [40, 71, 6, 0.85],
+  [48, 76, 2, 0.85], [51, 74, 2, 0.75], [54, 71, 2, 0.7],
+  [56, 74, 8, 0.85],
+];
+const UKE_MEL_B: [number, number, number, number][] = [
+  [0, 76, 2, 0.85], [3, 72, 2, 0.75], [6, 69, 2, 0.7],
+  [8, 74, 4, 0.85], [13, 78, 3, 0.8],
+  [16, 79, 2, 0.9], [19, 83, 2, 0.9], [22, 79, 2, 0.8],
+  [24, 76, 6, 0.85],
+  [32, 79, 2, 0.9], [35, 76, 2, 0.8], [38, 72, 2, 0.7],
+  [40, 74, 4, 0.85], [45, 78, 3, 0.8],
+  [48, 79, 6, 0.9],
+  [56, 74, 3, 0.8], [60, 71, 4, 0.7],
+];
+
 function buildTrack(
   bpm: number,
   swing: number,
   style: TrackDef["style"],
+  level: number,
   a: TrackDef["chords"],
   b: TrackDef["chords"],
   melA: [number, number, number, number][],
@@ -481,15 +802,20 @@ function buildTrack(
     bpm,
     swing,
     style,
+    level,
     chords: [...a, ...a, ...b, ...a],
     melody: [...melA, ...shift(melA2, 64), ...shift(melB, 128), ...shift(melA, 192)],
   };
 }
 
 const TRACKS: Record<MusicTrack, TrackDef> = {
-  jazz: buildTrack(70, 0.13, "jazz", JAZZ_A, JAZZ_B, JAZZ_MEL_A, JAZZ_MEL_A2, JAZZ_MEL_B),
-  wa: buildTrack(74, 0, "wa", WA_A, WA_B, WA_MEL_A, WA_MEL_A2, WA_MEL_B),
-  light: buildTrack(96, 0.04, "light", LIGHT_A, LIGHT_B, LIGHT_MEL_A, LIGHT_MEL_A2, LIGHT_MEL_B),
+  festival: buildTrack(112, 0, "festival", 0.8, FEST_A, FEST_B, FEST_MEL_A, FEST_MEL_A2, FEST_MEL_B),
+  jazzbar: buildTrack(66, 0.16, "jazzbar", 0.95, JAZZBAR_A, JAZZBAR_B, JAZZBAR_MEL_A, JAZZBAR_MEL_A2, JAZZBAR_MEL_B),
+  healing: buildTrack(58, 0, "healing", 1.2, HEAL_A, HEAL_B, HEAL_MEL_A, HEAL_MEL_A2, HEAL_MEL_B),
+  ukulele: buildTrack(104, 0.02, "ukulele", 0.95, UKE_A, UKE_B, UKE_MEL_A, UKE_MEL_A2, UKE_MEL_B),
+  wa: buildTrack(74, 0, "wa", 1.0, WA_A, WA_B, WA_MEL_A, WA_MEL_A2, WA_MEL_B),
+  jazz: buildTrack(70, 0.13, "jazz", 1.0, JAZZ_A, JAZZ_B, JAZZ_MEL_A, JAZZ_MEL_A2, JAZZ_MEL_B),
+  light: buildTrack(96, 0.04, "light", 1.0, LIGHT_A, LIGHT_B, LIGHT_MEL_A, LIGHT_MEL_A2, LIGHT_MEL_B),
 };
 
 let musicTimer: ReturnType<typeof setInterval> | null = null;
@@ -517,7 +843,7 @@ function scheduleStep(track: TrackDef, step: number, at: number) {
   const t = at + (inBar % 2 === 1 ? track.swing * eighth : 0);
   const h = humanize(step, 1);
   const tg = t + h.dt;
-  const vg = sectionGain * h.vel;
+  const vg = sectionGain * track.level * h.vel;
 
   if (track.style === "jazz") {
     if (inBar === 0) bassNote(root + 12, tg, 0.13 * vg, eighth * 3.6);
@@ -545,6 +871,62 @@ function scheduleStep(track: TrackDef, step: number, at: number) {
       const m = tones[arpIdx % tones.length] as number;
       guitar(m + 12, tg, 0.055 * vg, 2.0);
     }
+  } else if (track.style === "festival") {
+    // 太鼓：大鼓定拍、小鼓切分；B 段加花，段尾小滾奏
+    if (inBar === 0) taiko(tg, 0.15 * vg, true);
+    if (inBar === 3) taiko(tg, 0.075 * vg);
+    if (inBar === 4) taiko(tg, 0.11 * vg, true);
+    if (inBar === 6) taiko(tg, 0.07 * vg);
+    if (section === 2 && inBar === 7 && bar % 2 === 1) taiko(tg, 0.06 * vg);
+    if (bar % 8 === 7 && (inBar === 5 || inBar === 7)) taiko(tg, 0.055 * vg);
+    if (section === 1 && (inBar === 2 || inBar === 6)) hyoshigi(tg, 0.02 * vg);
+    // 三味線 ostinato：和弦音短撥，B 段加密
+    const ostSteps = section === 2 ? [0, 2, 3, 4, 5, 6] : [0, 2, 3, 5, 6];
+    const ostIdx = ostSteps.indexOf(inBar);
+    if (ostIdx >= 0) {
+      const m = tones[ostIdx % tones.length] as number;
+      shamisen(m + 12, tg, (inBar === 0 ? 0.052 : 0.036) * vg);
+    }
+    if (inBar === 0) bassNote(root + 12, tg, 0.1 * vg, eighth * 3.4);
+    if (section === 2 && inBar === 4) bassNote(root + 19, tg, 0.07 * vg, eighth * 3);
+  } else if (track.style === "jazzbar") {
+    // 行走貝斯四分音符：根音-五度-八度-趨近下一小節
+    if (inBar % 2 === 0) {
+      const beat = inBar / 2;
+      const nextRoot = (track.chords[(bar + 1) % BARS_TOTAL] as [number, ...number[]])[0];
+      const walk = [root + 12, root + 19, root + 24, nextRoot + 11][beat] as number;
+      uprightBass(walk, tg, 0.115 * vg, eighth * 1.95);
+    }
+    // 鋼琴伴奏：1 拍與 3 拍後半，手指錯開落在旋律下方
+    if (inBar === 0) tones.slice(0, 3).forEach((m, i) => piano(m, tg + i * 0.016, 0.034 * vg, 1.9));
+    if (inBar === 5 && section !== 2) tones.slice(1, 4).forEach((m, i) => piano(m, tg + i * 0.016, 0.027 * vg, 1.5));
+    if (section === 2 && inBar === 0) stringsPad(tones, tg, 0.013 * vg, eighth * 8.5);
+    if (inBar === 2 || inBar === 6) brush(tg, 0.017 * vg, 0.22);
+    if (inBar === 0) brushSwish(tg, 0.0055 * vg, eighth * 7.5);
+  } else if (track.style === "healing") {
+    // 無鼓：弦樂墊鋪底、慢鋼琴分解、貝斯全音符
+    if (inBar === 0) {
+      bassNote(root + 12, tg, 0.085 * vg, eighth * 8.5);
+      stringsPad(tones, tg, 0.017 * vg, eighth * 8.8);
+    }
+    const arp: [number, number, number][] = [[0, 0, 0.042], [3, 2, 0.033], [6, 1, 0.037]];
+    for (const [s, idx, g0] of arp) {
+      if (inBar === s) piano((tones[idx % tones.length] as number) + 12, tg, g0 * vg, 3.4);
+    }
+    if (section === 2 && inBar === 4) {
+      piano((tones[3 % tones.length] as number) + 12, tg, 0.028 * vg, 3);
+    }
+  } else if (track.style === "ukulele") {
+    // 烏克麗麗刷弦：下-上-下-上，沙鈴墊底
+    const strumNotes = tones.map((m) => m + 12).slice(0, 4);
+    if (inBar === 0) ukuleleStrum(strumNotes, tg, 0.036 * vg);
+    if (inBar === 3) ukuleleStrum(strumNotes, tg, 0.024 * vg, true);
+    if (inBar === 4) ukuleleStrum(strumNotes, tg, 0.032 * vg);
+    if (inBar === 6) ukuleleStrum(strumNotes, tg, 0.024 * vg, true);
+    if (inBar === 0) bassNote(root + 12, tg, 0.1 * vg, eighth * 3.6);
+    if (inBar === 4) bassNote(root + 19, tg, 0.082 * vg, eighth * 3.4);
+    if (section === 2 && inBar === 7) bassNote(root + 24, tg, 0.05 * vg, eighth * 0.95);
+    shaker(tg, (inBar % 2 === 1 ? 0.0075 : 0.0045) * vg);
   } else {
     const bassLine = [12, 16, 19, 24];
     if (inBar % 2 === 0) {
@@ -564,9 +946,15 @@ function scheduleStep(track: TrackDef, step: number, at: number) {
     const hm = humanize(step, 7);
     const tm = t + hm.dt;
     const dur = Math.max(0.6, len * eighth * 1.7);
-    const gain = (0.085 * vel + 0.025) * sectionGain * hm.vel;
-    if (track.style === "jazz") {
+    const gain = (0.085 * vel + 0.025) * sectionGain * track.level * hm.vel;
+    if (track.style === "jazz" || track.style === "jazzbar") {
       piano(midi, tm, gain, dur + 0.9);
+    } else if (track.style === "festival") {
+      shinobue(midi, tm, gain * 0.95, Math.max(0.5, len * eighth * 1.25));
+    } else if (track.style === "healing") {
+      piano(midi, tm, gain * 0.82, dur + 1.6);
+    } else if (track.style === "ukulele") {
+      whistle(midi, tm, gain * 0.8, Math.max(0.45, len * eighth * 1.35));
     } else if (track.style === "wa") {
       guitar(midi, tm, gain * 1.25, dur + 0.8);
       // 旋律長音時輕輕疊一顆鋼琴同音，像兩人合奏
@@ -585,11 +973,11 @@ function startMusic() {
   musicTimer = setInterval(() => {
     if (!ctx) return;
     if (document.visibilityState !== "visible") return;
-    const track = TRACKS[prefs.track];
+    const track = TRACKS[previewTrack ?? prefs.track];
     const eighth = 60 / track.bpm / 2;
     if (nextStepTime < ctx.currentTime - 0.25) nextStepTime = ctx.currentTime + 0.08;
     while (nextStepTime < ctx.currentTime + 0.7) {
-      if (prefs.music && !prefs.muted) scheduleStep(track, nextStep, nextStepTime);
+      if ((prefs.music || previewTrack) && !prefs.muted) scheduleStep(track, nextStep, nextStepTime);
       nextStep = (nextStep + 1) % STEPS_TOTAL;
       nextStepTime += eighth;
     }
@@ -604,7 +992,7 @@ function resumeAudio() {
     void ctx.resume();
     if (nextStepTime < ctx.currentTime) nextStepTime = ctx.currentTime + 0.1;
   }
-  if (prefs.music && !prefs.muted) startMusic();
+  if ((prefs.music || previewTrack) && !prefs.muted) startMusic();
 }
 
 let resumeListenersOn = false;
@@ -779,6 +1167,29 @@ function marimba(freq: number, at: number, gain: number, dur = 0.5) {
   tone(freq * 4, dur * 0.18, { gain: gain * 0.08, at, attack: 0.003, lowpass: 3200 });
 }
 
+/* 玻璃鈴：非諧泛音快速衰減，音量壓低不刺耳 */
+function glass(freq: number, at: number, gain: number, dur = 0.9) {
+  tone(freq, dur, { gain, at, attack: 0.003, lowpass: 4200 });
+  if (freq < 2200) {
+    tone(freq * 2.76, dur * 0.4, { gain: gain * 0.32, at, attack: 0.003, lowpass: 4600 });
+  }
+  if (freq < 1400) {
+    tone(freq * 5.4, dur * 0.16, { gain: gain * 0.1, at, attack: 0.002, lowpass: 5200 });
+  }
+}
+
+/* 水滴：正弦音高上滑，圓潤的「叮咚」 */
+function droplet(at: number, gain: number, from = 520, to = 980, dur = 0.22) {
+  tone(from, dur, { gain, at, slideTo: to, attack: 0.006, lowpass: 2400 });
+  tone(from * 2, dur * 0.5, { gain: gain * 0.18, at, slideTo: to * 2, attack: 0.005, lowpass: 2800 });
+}
+
+/* 泡泡破裂：短促下墜 + 一點水聲 */
+function bubblePop(at: number, gain: number, base = 640) {
+  tone(base, 0.11, { gain, at, slideTo: base * 0.55, attack: 0.004, lowpass: 1800 });
+  noise(0.03, { gain: gain * 0.25, at, from: 1500, to: 700, q: 1, attack: 0.002 });
+}
+
 /* 貓叫：共振峰合成——鋸齒波基頻滑音過帶通共振峰 + 顫音，柔和不突兀 */
 function meow(at: number, gain: number, base = 540) {
   if (!ctx || !sfxBus) return;
@@ -833,7 +1244,11 @@ export function playSfx(name: SfxName, intensity = 0) {
   const jitter = 0.99 + Math.random() * 0.02;
   const noteMidi = pentaMidi(intensity);
   const s = crowdScale;
+  renderSfx(name, prefs.sfxPack, t, s, noteMidi, jitter);
+}
 
+/* ---------- 音效包：舊版（第三版原樣保留） ---------- */
+function renderSfxClassic(name: SfxName, t: number, s: number, noteMidi: number, jitter: number) {
   switch (name) {
     case "click": // 按鈕：木質輕敲，不是塑膠點擊
       wood(430 * jitter, t, 0.032 * s, 0.09);
@@ -927,3 +1342,295 @@ export function playSfx(name: SfxName, intensity = 0) {
       break;
   }
 }
+
+/* ---------- 音效包 A：木質陶盤（打磨版） ----------
+   同方向但更圓潤：常觸發聲更小、陶盤更低更短、馬林巴為主 */
+function renderSfxWood(name: SfxName, t: number, s: number, noteMidi: number, jitter: number) {
+  switch (name) {
+    case "click":
+      wood(380 * jitter, t, 0.026 * s, 0.09);
+      break;
+    case "pop":
+      ceramic(t, 0.014 * s, 1400 * jitter);
+      wood(240 * jitter, t, 0.04 * s, 0.15);
+      break;
+    case "coin":
+      marimba(mf(noteMidi + 12), t, 0.028 * s, 0.5);
+      break;
+    case "eat":
+      tone(240, 0.13, { gain: 0.048 * s, at: t, slideTo: 420, lowpass: 1400 });
+      marimba(mf(noteMidi + 12), t + 0.06, 0.028 * s, 0.5);
+      break;
+    case "cat":
+      meow(t, 0.036 * s, 500 + Math.random() * 50);
+      if (Math.random() < 0.3) meow(t + 0.42, 0.027 * s, 560);
+      break;
+    case "merge":
+      [62, 66, 69, 74].forEach((m, i) => marimba(mf(m + 12), t + i * 0.07, 0.034 * s, 0.7));
+      guitar(74, t + 0.21, 0.05 * s, 1.3, sfxBus);
+      break;
+    case "unlock":
+      duckMusic(0.5, 0.9);
+      [69, 73, 76, 81].forEach((m, i) => marimba(mf(m + 12), t + i * 0.1, 0.036, 0.9));
+      tone(mf(50), 1.0, { gain: 0.028, at: t, attack: 0.05, lowpass: 950 });
+      break;
+    case "place":
+      wood(150, t, 0.08 * s, 0.24);
+      ceramic(t + 0.04, 0.013 * s, 1350);
+      marimba(mf(81), t + 0.08, 0.03 * s, 0.7);
+      break;
+    case "upgrade":
+      [69, 74, 78].forEach((m, i) => marimba(mf(m + 12), t + i * 0.08, 0.034 * s, 0.8));
+      break;
+    case "error":
+      wood(170, t, 0.045, 0.18);
+      wood(152, t + 0.15, 0.04, 0.22);
+      break;
+    case "fanfare":
+      duckMusic(0.4, 1.4);
+      [57, 62, 66, 69].forEach((m, i) => guitar(m, t + i * 0.045, 0.07, 2.0, sfxBus));
+      [74, 78, 81, 86].forEach((m, i) => marimba(mf(m + 12), t + 0.25 + i * 0.14, 0.034, 0.9));
+      tone(mf(38), 1.6, { gain: 0.038, at: t, attack: 0.04, lowpass: 760 });
+      break;
+    case "claim":
+      [74, 78, 81].forEach((m, i) => marimba(mf(m + 12), t + i * 0.08, 0.034 * s, 0.85));
+      ceramic(t + 0.2, 0.01 * s, 1800);
+      break;
+    case "speed":
+      noise(0.5, { gain: 0.014 * s, at: t, from: 300, to: 780, q: 1.1, type: "lowpass", attack: 0.1 });
+      break;
+    case "fresh":
+      marimba(mf(86), t, 0.02 * s, 0.6);
+      marimba(mf(90), t + 0.1, 0.014 * s, 0.7);
+      break;
+    case "leave":
+      marimba(mf(83), t, 0.026 * s, 0.7);
+      marimba(mf(78), t + 0.2, 0.024 * s, 0.8);
+      break;
+    case "tea":
+      noise(0.42, { gain: 0.012 * s, at: t, from: 950, to: 550, q: 1, attack: 0.07 });
+      ceramic(t + 0.22, 0.014 * s, 1750 * jitter);
+      ceramic(t + 0.36, 0.01 * s, 1950 * jitter);
+      break;
+    case "cheer":
+      duckMusic(0.55, 0.8);
+      tone(126, 0.26, { gain: 0.095, at: t, slideTo: 70, lowpass: 600 });
+      noise(0.06, { gain: 0.02, at: t, from: 480, to: 190, q: 0.7, attack: 0.003 });
+      tone(126, 0.3, { gain: 0.095, at: t + 0.23, slideTo: 70, lowpass: 600 });
+      noise(0.06, { gain: 0.02, at: t + 0.23, from: 480, to: 190, q: 0.7, attack: 0.003 });
+      [69, 74, 78].forEach((m, i) => marimba(mf(m + 12), t + 0.44 + i * 0.1, 0.036, 0.9));
+      break;
+    case "golden":
+      duckMusic(0.5, 0.9);
+      [74, 78, 81, 86].forEach((m, i) => {
+        marimba(mf(m + 12), t + i * 0.08, 0.034, 0.9);
+        ceramic(t + i * 0.08, 0.008, 2100);
+      });
+      break;
+    case "rush":
+      noise(0.45, { gain: 0.018, at: t, from: 360, to: 950, q: 1.2, type: "lowpass", attack: 0.09 });
+      wood(520, t + 0.12, 0.036, 0.12);
+      wood(520, t + 0.3, 0.036, 0.12);
+      marimba(mf(93), t + 0.48, 0.026, 0.7);
+      break;
+  }
+}
+
+/* ---------- 音效包 B：鈴鐺玻璃 ----------
+   清脆但音量壓低、高頻擱架擋著，不刺耳 */
+function renderSfxBell(name: SfxName, t: number, s: number, noteMidi: number, jitter: number) {
+  switch (name) {
+    case "click":
+      glass(1560 * jitter, t, 0.016 * s, 0.35);
+      break;
+    case "pop":
+      glass(1180 * jitter, t, 0.02 * s, 0.45);
+      tone(320, 0.1, { gain: 0.03 * s, at: t, slideTo: 210, lowpass: 1200 });
+      break;
+    case "coin":
+      glass(mf(noteMidi + 24), t, 0.02 * s, 0.7);
+      glass(mf(noteMidi + 31), t + 0.06, 0.012 * s, 0.6);
+      break;
+    case "eat":
+      glass(mf(noteMidi + 19), t, 0.018 * s, 0.5);
+      tone(280, 0.12, { gain: 0.04 * s, at: t, slideTo: 460, lowpass: 1400 });
+      break;
+    case "cat":
+      meow(t, 0.034 * s, 560 + Math.random() * 60);
+      glass(mf(93), t + 0.3, 0.01 * s, 0.6);
+      break;
+    case "merge":
+      [74, 78, 81, 86].forEach((m, i) => glass(mf(m + 12), t + i * 0.07, 0.02 * s, 0.8));
+      break;
+    case "unlock":
+      duckMusic(0.5, 0.9);
+      [81, 85, 88, 93].forEach((m, i) => glass(mf(m), t + i * 0.1, 0.022, 1.0));
+      tone(mf(50), 1.0, { gain: 0.026, at: t, attack: 0.05, lowpass: 950 });
+      break;
+    case "place":
+      glass(980, t, 0.022 * s, 0.6);
+      tone(180, 0.18, { gain: 0.05 * s, at: t, slideTo: 120, lowpass: 700 });
+      break;
+    case "upgrade":
+      [81, 86, 90].forEach((m, i) => glass(mf(m), t + i * 0.08, 0.02 * s, 0.8));
+      break;
+    case "error":
+      glass(620, t, 0.02, 0.4);
+      glass(554, t + 0.16, 0.018, 0.5);
+      break;
+    case "fanfare":
+      duckMusic(0.4, 1.4);
+      [74, 78, 81, 86, 90, 93].forEach((m, i) => glass(mf(m + 12), t + i * 0.11, 0.022, 1.1));
+      [62, 66, 69].forEach((m) => piano(m, t + 0.1, 0.04, 1.6, sfxBus));
+      tone(mf(38), 1.6, { gain: 0.036, at: t, attack: 0.04, lowpass: 760 });
+      break;
+    case "claim":
+      [86, 90, 93].forEach((m, i) => glass(mf(m), t + i * 0.08, 0.02 * s, 0.9));
+      break;
+    case "speed":
+      noise(0.5, { gain: 0.011 * s, at: t, from: 1400, to: 2600, q: 0.8, attack: 0.12 });
+      glass(mf(93), t + 0.18, 0.008 * s, 0.5);
+      break;
+    case "fresh":
+      glass(mf(93), t, 0.014 * s, 0.8);
+      glass(mf(97), t + 0.1, 0.01 * s, 0.9);
+      break;
+    case "leave":
+      glass(mf(86), t, 0.016 * s, 0.7);
+      glass(mf(81), t + 0.2, 0.014 * s, 0.8);
+      break;
+    case "tea":
+      noise(0.42, { gain: 0.01 * s, at: t, from: 1200, to: 700, q: 1, attack: 0.07 });
+      glass(2100 * jitter, t + 0.22, 0.014 * s, 0.5);
+      glass(2400 * jitter, t + 0.36, 0.01 * s, 0.5);
+      break;
+    case "cheer":
+      duckMusic(0.55, 0.8);
+      [0, 0.09, 0.18].forEach((off) => glass(mf(93), t + off, 0.016, 0.5));
+      [81, 86, 90].forEach((m, i) => glass(mf(m), t + 0.34 + i * 0.1, 0.022, 0.9));
+      tone(126, 0.28, { gain: 0.08, at: t, slideTo: 70, lowpass: 600 });
+      break;
+    case "golden":
+      duckMusic(0.5, 0.9);
+      [86, 90, 93, 98, 102].forEach((m, i) => glass(mf(m), t + i * 0.07, 0.02, 1.0));
+      break;
+    case "rush":
+      glass(mf(93), t, 0.02, 0.6);
+      glass(mf(93), t + 0.18, 0.02, 0.6);
+      glass(mf(98), t + 0.4, 0.022, 0.8);
+      break;
+  }
+}
+
+/* ---------- 音效包 C：水滴泡泡 ----------
+   柔和水感：水滴上滑、泡泡破裂、輕水聲 */
+function renderSfxBubble(name: SfxName, t: number, s: number, noteMidi: number, jitter: number) {
+  switch (name) {
+    case "click":
+      droplet(t, 0.03 * s, 620 * jitter, 1050 * jitter, 0.14);
+      break;
+    case "pop":
+      bubblePop(t, 0.055 * s, 660 * jitter);
+      droplet(t + 0.05, 0.026 * s, 520, 900, 0.18);
+      break;
+    case "coin":
+      droplet(t, 0.04 * s, mf(noteMidi) * 0.9, mf(noteMidi + 7), 0.24);
+      break;
+    case "eat":
+      bubblePop(t, 0.045 * s, 540);
+      droplet(t + 0.09, 0.034 * s, 460, 860, 0.2);
+      break;
+    case "cat":
+      meow(t, 0.033 * s, 480 + Math.random() * 50);
+      bubblePop(t + 0.36, 0.03 * s, 720);
+      break;
+    case "merge":
+      [0, 1, 2, 3].forEach((i) =>
+        droplet(t + i * 0.07, 0.036 * s, 480 + i * 130, 900 + i * 190, 0.22),
+      );
+      break;
+    case "unlock":
+      duckMusic(0.5, 0.9);
+      [0, 1, 2, 3, 4].forEach((i) =>
+        droplet(t + i * 0.09, 0.038, 520 + i * 140, 980 + i * 200, 0.26),
+      );
+      tone(mf(50), 1.0, { gain: 0.026, at: t, attack: 0.05, lowpass: 900 });
+      break;
+    case "place":
+      tone(160, 0.2, { gain: 0.06 * s, at: t, slideTo: 105, lowpass: 650 });
+      bubblePop(t + 0.05, 0.04 * s, 520);
+      droplet(t + 0.12, 0.03 * s, 560, 980, 0.2);
+      break;
+    case "upgrade":
+      [0, 1, 2].forEach((i) => droplet(t + i * 0.08, 0.036 * s, 560 + i * 160, 1020 + i * 220, 0.22));
+      break;
+    case "error":
+      droplet(t, 0.04, 420, 260, 0.24);
+      droplet(t + 0.17, 0.036, 380, 230, 0.28);
+      break;
+    case "fanfare":
+      duckMusic(0.4, 1.4);
+      [0, 1, 2, 3, 4, 5].forEach((i) =>
+        droplet(t + i * 0.1, 0.04, 520 + i * 130, 980 + i * 190, 0.3),
+      );
+      [62, 66, 69].forEach((m) => piano(m, t + 0.15, 0.038, 1.6, sfxBus));
+      tone(mf(38), 1.6, { gain: 0.036, at: t, attack: 0.04, lowpass: 740 });
+      break;
+    case "claim":
+      [0, 1, 2].forEach((i) => droplet(t + i * 0.08, 0.038 * s, 640 + i * 170, 1150 + i * 230, 0.24));
+      bubblePop(t + 0.28, 0.032 * s, 820);
+      break;
+    case "speed":
+      noise(0.55, { gain: 0.015 * s, at: t, from: 500, to: 1300, q: 0.9, type: "lowpass", attack: 0.12 });
+      droplet(t + 0.2, 0.024 * s, 700, 1250, 0.2);
+      break;
+    case "fresh":
+      droplet(t, 0.03 * s, 880, 1500, 0.24);
+      droplet(t + 0.12, 0.024 * s, 1020, 1700, 0.26);
+      break;
+    case "leave":
+      droplet(t, 0.034 * s, 760, 480, 0.26);
+      droplet(t + 0.22, 0.03 * s, 640, 400, 0.3);
+      break;
+    case "tea":
+      noise(0.45, { gain: 0.014 * s, at: t, from: 900, to: 520, q: 0.9, attack: 0.08 });
+      droplet(t + 0.24, 0.03 * s, 720, 1240, 0.2);
+      droplet(t + 0.38, 0.024 * s, 840, 1400, 0.2);
+      break;
+    case "cheer":
+      duckMusic(0.55, 0.8);
+      [0, 1, 2, 3].forEach((i) => bubblePop(t + i * 0.09, 0.045, 600 + i * 110));
+      [0, 1, 2].forEach((i) => droplet(t + 0.42 + i * 0.1, 0.038, 640 + i * 170, 1150 + i * 230, 0.26));
+      break;
+    case "golden":
+      duckMusic(0.5, 0.9);
+      [0, 1, 2, 3, 4].forEach((i) =>
+        droplet(t + i * 0.07, 0.038, 700 + i * 150, 1250 + i * 210, 0.28),
+      );
+      break;
+    case "rush":
+      droplet(t, 0.038, 700, 1250, 0.2);
+      droplet(t + 0.16, 0.038, 700, 1250, 0.2);
+      droplet(t + 0.36, 0.042, 860, 1500, 0.24);
+      break;
+  }
+}
+
+function renderSfx(name: SfxName, pack: SfxPack, t: number, s: number, noteMidi: number, jitter: number) {
+  if (pack === "wood") renderSfxWood(name, t, s, noteMidi, jitter);
+  else if (pack === "bell") renderSfxBell(name, t, s, noteMidi, jitter);
+  else if (pack === "bubble") renderSfxBubble(name, t, s, noteMidi, jitter);
+  else renderSfxClassic(name, t, s, noteMidi, jitter);
+}
+
+/* 試聽音效包：依序播出餐、合成、收銀、領獎四個代表音。
+   不受節流影響；總靜音時不出聲。 */
+export function previewSfxPack(pack: SfxPack) {
+  if (!ctx || prefs.muted) return;
+  const t = ctx.currentTime + 0.03;
+  const seq: [SfxName, number][] = [["pop", 0], ["merge", 0.5], ["coin", 1.25], ["claim", 1.75]];
+  for (const [name, off] of seq) renderSfx(name, pack, t + off, 1, pentaMidi(6), 1);
+}
+
+/* 客觀檢查用（峰值/響度估算、調音）：不影響遊戲行為 */
+export const audioDebug = { TRACKS, scheduleStep, renderSfx };

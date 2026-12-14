@@ -18,10 +18,13 @@ import { fxStarImg, fxSparkImg, fxFlareImg } from "./assets/fxAssets";
 import {
   getAudioPrefs,
   playSfx,
+  previewMusic,
+  previewSfxPack,
   setAudioPrefs,
   unlockAudio,
   type AudioPrefs,
   type MusicTrack,
+  type SfxPack,
 } from "./audio";
 import {
   clearAnalytics,
@@ -799,13 +802,35 @@ const STR_ZH_TW = {
   trackJazz: "深夜爵士鋼琴",
   trackWa: "和風木吉他",
   trackLight: "輕快小調",
+  trackFestival: "日式祭典",
+  trackFestivalDesc: "太鼓＋篠笛＋三味線，熱鬧有精神",
+  trackJazzbar: "深夜爵士吧",
+  trackJazzbarDesc: "鋼琴＋低音提琴＋刷鼓，深夜小酌感",
+  trackHealing: "療癒鋼琴",
+  trackHealingDesc: "慢鋼琴＋弦樂墊，最安靜耐聽",
+  trackUkulele: "輕快小店",
+  trackUkuleleDesc: "烏克麗麗刷弦＋口哨，陽光輕快",
+  trackOldTag: "舊版",
+  auditionLabel: "試聽",
+  auditionStop: "停止",
+  useThisLabel: "使用這個",
+  auditionHint: "點「試聽」先聽聽看，喜歡再按「使用這個」，音樂和音效分開選、分開記住。",
+  sfxPackLabel: "音效風格",
+  packWood: "木質陶盤",
+  packWoodDesc: "木頭與陶盤，溫暖圓潤（打磨版）",
+  packBell: "鈴鐺玻璃",
+  packBellDesc: "清脆鈴聲與玻璃輕碰",
+  packBubble: "水滴泡泡",
+  packBubbleDesc: "水滴與泡泡，柔和俏皮",
+  packClassic: "舊版音效",
+  packClassicDesc: "上一版的溫暖音效",
   creditsTitle: "素材出處",
-  creditsIntro: "音樂與音效為本遊戲原創程序化演奏（木吉他、鋼琴、貝斯與溫暖音效即時合成），無第三方音檔；特效圖片使用 CC0 素材，謝謝原作者。",
+  creditsIntro: "音樂與音效為本遊戲原創程序化演奏（太鼓、篠笛、鋼琴、烏克麗麗與音效即時合成），無第三方音檔；特效圖片使用 CC0 素材，謝謝原作者。",
   creditsMusic: "背景音樂",
   creditsSfx: "音效與特效",
   creditsSub: "原創音樂 · CC0 特效",
-  creditsMusicLine: "「和風木吉他」「深夜爵士鋼琴」「輕快小調」— 本遊戲原創作曲，木吉他／鋼琴／貝斯即時演奏合成",
-  creditsSfxLine: "音效 — 本遊戲原創合成（木質敲擊、陶盤、柔鈴、茶水、貓叫）",
+  creditsMusicLine: "「日式祭典」「深夜爵士吧」「療癒鋼琴」「輕快小店」與舊版三首 — 本遊戲原創作曲，即時演奏合成",
+  creditsSfxLine: "音效 — 本遊戲原創合成（木質陶盤、鈴鐺玻璃、水滴泡泡與舊版四套）",
   creditsFxLine: "Kenney — Particle Pack（特效圖片）",
   spawnRare: (name: string) => `稀有食材！${name}`,
   spawnFee: (fee: string) => `食材費 -${fee}`,
@@ -1414,13 +1439,35 @@ const STR_ZH_CN: Strings = {
   trackJazz: "深夜爵士钢琴",
   trackWa: "和风木吉他",
   trackLight: "轻快小调",
+  trackFestival: "日式祭典",
+  trackFestivalDesc: "太鼓＋篠笛＋三味线，热闹有精神",
+  trackJazzbar: "深夜爵士吧",
+  trackJazzbarDesc: "钢琴＋低音提琴＋刷鼓，深夜小酌感",
+  trackHealing: "治愈钢琴",
+  trackHealingDesc: "慢钢琴＋弦乐垫，最安静耐听",
+  trackUkulele: "轻快小店",
+  trackUkuleleDesc: "尤克里里扫弦＋口哨，阳光轻快",
+  trackOldTag: "旧版",
+  auditionLabel: "试听",
+  auditionStop: "停止",
+  useThisLabel: "使用这个",
+  auditionHint: "点“试听”先听听看，喜欢再点“使用这个”，音乐和音效分开选、分开记住。",
+  sfxPackLabel: "音效风格",
+  packWood: "木质陶盘",
+  packWoodDesc: "木头与陶盘，温暖圆润（打磨版）",
+  packBell: "铃铛玻璃",
+  packBellDesc: "清脆铃声与玻璃轻碰",
+  packBubble: "水滴泡泡",
+  packBubbleDesc: "水滴与泡泡，柔和俏皮",
+  packClassic: "旧版音效",
+  packClassicDesc: "上一版的温暖音效",
   creditsTitle: "素材出处",
-  creditsIntro: "音乐与音效为本游戏原创程序化演奏（木吉他、钢琴、贝斯与温暖音效实时合成），无第三方音频；特效图片使用 CC0 素材，谢谢原作者。",
+  creditsIntro: "音乐与音效为本游戏原创程序化演奏（太鼓、篠笛、钢琴、尤克里里与音效实时合成），无第三方音频；特效图片使用 CC0 素材，谢谢原作者。",
   creditsMusic: "背景音乐",
   creditsSfx: "音效与特效",
   creditsSub: "原创音乐 · CC0 特效",
-  creditsMusicLine: "「和风木吉他」「深夜爵士钢琴」「轻快小调」— 本游戏原创作曲，木吉他／钢琴／贝斯实时演奏合成",
-  creditsSfxLine: "音效 — 本游戏原创合成（木质敲击、陶盘、柔铃、茶水、猫叫）",
+  creditsMusicLine: "「日式祭典」「深夜爵士吧」「治愈钢琴」「轻快小店」与旧版三首 — 本游戏原创作曲，实时演奏合成",
+  creditsSfxLine: "音效 — 本游戏原创合成（木质陶盘、铃铛玻璃、水滴泡泡与旧版四套）",
   creditsFxLine: "Kenney — Particle Pack（特效图片）",
   spawnRare: (name) => `稀有食材！${name}`,
   spawnFee: (fee) => `食材费 -${fee}`,
@@ -2016,13 +2063,35 @@ const STR_EN: Strings = {
   trackJazz: "Late-night jazz piano",
   trackWa: "Japanese guitar",
   trackLight: "Breezy tune",
+  trackFestival: "Matsuri Festival",
+  trackFestivalDesc: "Taiko drums, shinobue flute and shamisen — lively",
+  trackJazzbar: "Late-Night Jazz Bar",
+  trackJazzbarDesc: "Piano, upright bass and brushes",
+  trackHealing: "Healing Piano",
+  trackHealingDesc: "Slow piano with strings — the quietest",
+  trackUkulele: "Sunny Ukulele Shop",
+  trackUkuleleDesc: "Ukulele strums and a whistled tune",
+  trackOldTag: "old",
+  auditionLabel: "Preview",
+  auditionStop: "Stop",
+  useThisLabel: "Use this",
+  auditionHint: "Tap Preview to listen first, then Use this to keep it. Music and effects are chosen and remembered separately.",
+  sfxPackLabel: "Sound style",
+  packWood: "Wood & Ceramic",
+  packWoodDesc: "Warm wood and ceramic plates (refined)",
+  packBell: "Bell & Glass",
+  packBellDesc: "Bright little bells and glass taps",
+  packBubble: "Water Drops",
+  packBubbleDesc: "Soft droplets and bubbles",
+  packClassic: "Classic sounds",
+  packClassicDesc: "The previous warm sound set",
   creditsTitle: "Asset credits",
-  creditsIntro: "Music and sounds are original procedural performances for this game (guitar, piano, bass and warm effects synthesized live) with no third-party audio; effect images use CC0 assets. Thanks to their authors.",
+  creditsIntro: "Music and sounds are original procedural performances for this game (taiko, shinobue, piano, ukulele and effects synthesized live) with no third-party audio; effect images use CC0 assets. Thanks to their authors.",
   creditsMusic: "Music",
   creditsSfx: "Sounds & effects",
   creditsSub: "Original music · CC0 effects",
-  creditsMusicLine: "\"Japanese guitar\" \"Late-night jazz piano\" \"Breezy tune\" — original compositions for this game, performed live by synthesized guitar, piano and bass",
-  creditsSfxLine: "Sounds — original synthesis for this game (wood, ceramic, soft bells, tea, cat)",
+  creditsMusicLine: "\"Matsuri Festival\" \"Late-Night Jazz Bar\" \"Healing Piano\" \"Sunny Ukulele Shop\" plus three older tracks — original compositions for this game, synthesized live",
+  creditsSfxLine: "Sounds — original synthesis for this game (wood & ceramic, bell & glass, water drops, and the classic set)",
   creditsFxLine: "Kenney — Particle Pack (effect images)",
   spawnRare: (name) => `Rare catch! ${name}`,
   spawnFee: (fee) => `Ingredient fee -${fee}`,
@@ -2619,13 +2688,35 @@ const STR_JA: Strings = {
   trackJazz: "深夜ジャズピアノ",
   trackWa: "和風ギター",
   trackLight: "軽やかな小調",
+  trackFestival: "祭囃子",
+  trackFestivalDesc: "太鼓・篠笛・三味線でにぎやかに",
+  trackJazzbar: "深夜ジャズバー",
+  trackJazzbarDesc: "ピアノ・ウッドベース・ブラシ",
+  trackHealing: "癒しのピアノ",
+  trackHealingDesc: "ゆったりピアノと弦楽器、いちばん静か",
+  trackUkulele: "陽気なウクレレ",
+  trackUkuleleDesc: "ウクレレと口笛で軽やかに",
+  trackOldTag: "旧",
+  auditionLabel: "試聴",
+  auditionStop: "停止",
+  useThisLabel: "これにする",
+  auditionHint: "「試聴」で聞いて、気に入ったら「これにする」。音楽と効果音は別々に選んで保存されます。",
+  sfxPackLabel: "効果音スタイル",
+  packWood: "木と陶器",
+  packWoodDesc: "木と陶器の温かい音（調整版）",
+  packBell: "鈴とガラス",
+  packBellDesc: "澄んだ鈴とガラスの音",
+  packBubble: "水滴と泡",
+  packBubbleDesc: "柔らかい水滴と泡の音",
+  packClassic: "旧バージョン",
+  packClassicDesc: "前バージョンの温かい効果音",
   creditsTitle: "素材クレジット",
-  creditsIntro: "音楽と効果音は本ゲームのオリジナル演奏（ギター・ピアノ・ベースと温かい効果音のリアルタイム合成）で、第三者の音声素材は使っていません。エフェクト画像は CC0 素材です。作者の皆さまに感謝します。",
+  creditsIntro: "音楽と効果音は本ゲームのオリジナル演奏（太鼓・篠笛・ピアノ・ウクレレと効果音のリアルタイム合成）で、第三者の音声素材は使っていません。エフェクト画像は CC0 素材です。作者の皆さまに感謝します。",
   creditsMusic: "BGM",
   creditsSfx: "効果音とエフェクト",
   creditsSub: "オリジナル音楽 · CC0 エフェクト",
-  creditsMusicLine: "「和風ギター」「深夜ジャズピアノ」「軽やかな小調」— 本ゲームのオリジナル曲、ギター／ピアノ／ベースのリアルタイム合成演奏",
-  creditsSfxLine: "効果音 — 本ゲームのオリジナル合成（木・陶器・柔らかい鈴・お茶・猫）",
+  creditsMusicLine: "「祭囃子」「深夜ジャズバー」「癒しのピアノ」「陽気なウクレレ」と旧3曲 — 本ゲームのオリジナル曲、リアルタイム合成演奏",
+  creditsSfxLine: "効果音 — 本ゲームのオリジナル合成（木と陶器・鈴とガラス・水滴と泡・旧バージョン）",
   creditsFxLine: "Kenney — Particle Pack（エフェクト画像）",
   spawnRare: (name) => `レア食材！${name}`,
   spawnFee: (fee) => `食材費 -${fee}`,
@@ -3222,13 +3313,35 @@ const STR_KO: Strings = {
   trackJazz: "심야 재즈 피아노",
   trackWa: "일본풍 기타",
   trackLight: "경쾌한 소조",
+  trackFestival: "일본 축제",
+  trackFestivalDesc: "타이코·시노부에·샤미센, 신나는 분위기",
+  trackJazzbar: "심야 재즈바",
+  trackJazzbarDesc: "피아노·콘트라베이스·브러시",
+  trackHealing: "힐링 피아노",
+  trackHealingDesc: "느린 피아노와 현악, 가장 조용해요",
+  trackUkulele: "경쾌한 우쿨렐레",
+  trackUkuleleDesc: "우쿨렐레 스트럼과 휘파람",
+  trackOldTag: "구버전",
+  auditionLabel: "미리 듣기",
+  auditionStop: "정지",
+  useThisLabel: "이걸로 하기",
+  auditionHint: "‘미리 듣기’로 먼저 들어 보고 마음에 들면 ‘이걸로 하기’를 누르세요. 음악과 효과음은 따로 선택·저장됩니다.",
+  sfxPackLabel: "효과음 스타일",
+  packWood: "나무와 도자기",
+  packWoodDesc: "따뜻하고 둥근 나무·도자기 소리(다듬은 버전)",
+  packBell: "방울과 유리",
+  packBellDesc: "맑은 방울과 유리 소리",
+  packBubble: "물방울과 거품",
+  packBubbleDesc: "부드러운 물방울과 거품 소리",
+  packClassic: "구버전 효과음",
+  packClassicDesc: "이전 버전의 따뜻한 효과음",
   creditsTitle: "소재 출처",
-  creditsIntro: "음악과 효과음은 이 게임의 오리지널 연주(기타·피아노·베이스와 따뜻한 효과음 실시간 합성)이며 제3자 오디오는 없습니다. 이펙트 이미지는 CC0 소재입니다. 작가분들께 감사드립니다.",
+  creditsIntro: "음악과 효과음은 이 게임의 오리지널 연주(타이코·시노부에·피아노·우쿨렐레와 효과음 실시간 합성)이며 제3자 오디오는 없습니다. 이펙트 이미지는 CC0 소재입니다. 작가분들께 감사드립니다.",
   creditsMusic: "배경 음악",
   creditsSfx: "효과음과 이펙트",
   creditsSub: "오리지널 음악 · CC0 이펙트",
-  creditsMusicLine: "「일본풍 기타」「심야 재즈 피아노」「경쾌한 소조」— 이 게임의 오리지널 곡, 기타／피아노／베이스 실시간 합성 연주",
-  creditsSfxLine: "효과음 — 이 게임의 오리지널 합성(나무·도자기·부드러운 종·차·고양이)",
+  creditsMusicLine: "「일본 축제」「심야 재즈바」「힐링 피아노」「경쾌한 우쿨렐레」와 구버전 3곡 — 이 게임의 오리지널 곡, 실시간 합성 연주",
+  creditsSfxLine: "효과음 — 이 게임의 오리지널 합성(나무와 도자기·방울과 유리·물방울과 거품·구버전)",
   creditsFxLine: "Kenney — Particle Pack(이펙트 이미지)",
   spawnRare: (name) => `희귀 재료! ${name}`,
   spawnFee: (fee) => `재료비 -${fee}`,
@@ -8614,6 +8727,14 @@ function GameApp() {
   const [audioPrefs, setAudioPrefsState] = useState<AudioPrefs>(() => getAudioPrefs());
   const updateAudio = (next: Partial<AudioPrefs>) =>
     setAudioPrefsState(setAudioPrefs(next));
+  /* 音樂試聽：點試聽先播、按使用這個才套用記住；離開選單自動停試聽 */
+  const [previewing, setPreviewing] = useState<MusicTrack | null>(null);
+  useEffect(() => {
+    if (panel !== "menu" && previewing) {
+      previewMusic(null);
+      setPreviewing(null);
+    }
+  }, [panel, previewing]);
 
   /* 舞台視圖：null = 尚未調整，用依舞台比例算的預設倍率 */
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -11754,35 +11875,155 @@ function GameApp() {
                       {Math.round(audioPrefs.volume * 100)}%
                     </span>
                   </div>
-                  <div className="mt-2.5 flex items-center gap-2">
-                    <span className="shrink-0 text-sm font-black">{t.trackLabel}</span>
-                    <div className="flex min-w-0 flex-1 gap-1.5" role="group" aria-label={t.trackLabel}>
-                      {(
-                        [
-                          ["wa", t.trackWa],
-                          ["jazz", t.trackJazz],
-                          ["light", t.trackLight],
-                        ] as [MusicTrack, string][]
-                      ).map(([track, label]) => (
-                        <button
+                  <p className="mt-3 text-xs font-bold leading-relaxed text-[#a3b3d6]">
+                    {t.auditionHint}
+                  </p>
+                  <p className="mt-2.5 text-sm font-black">{t.trackLabel}</p>
+                  <div className="mt-1.5 space-y-1.5" role="group" aria-label={t.trackLabel}>
+                    {(
+                      [
+                        ["festival", t.trackFestival, t.trackFestivalDesc, false],
+                        ["jazzbar", t.trackJazzbar, t.trackJazzbarDesc, false],
+                        ["healing", t.trackHealing, t.trackHealingDesc, false],
+                        ["ukulele", t.trackUkulele, t.trackUkuleleDesc, false],
+                        ["wa", t.trackWa, "", true],
+                        ["jazz", t.trackJazz, "", true],
+                        ["light", t.trackLight, "", true],
+                      ] as [MusicTrack, string, string, boolean][]
+                    ).map(([track, label, desc, isOld]) => {
+                      const using = audioPrefs.track === track;
+                      const isPreviewing = previewing === track;
+                      return (
+                        <div
                           key={track}
-                          type="button"
-                          aria-pressed={audioPrefs.track === track}
-                          aria-label={`${t.trackLabel} ${label}`}
-                          onClick={() => {
-                            updateAudio({ track, music: true, muted: false });
-                            unlockAudio();
-                          }}
-                          className={`chunky min-w-0 flex-1 truncate rounded-full px-2 py-1.5 text-xs font-black ring-1 ${
-                            audioPrefs.track === track
-                              ? "bg-gradient-to-b from-[#f0b84a] to-[#d99a26] text-[#4a3419] ring-[#ffd97a]/70"
-                              : "bg-[#16213a] text-[#a3b3d6] ring-[#33477a]"
+                          className={`flex flex-wrap items-center justify-end gap-x-2 gap-y-1.5 rounded-xl px-2.5 py-2 ring-1 ${
+                            using
+                              ? "bg-[#f0b84a]/15 ring-[#f0b84a]/60"
+                              : isPreviewing
+                                ? "bg-[#2fae9c]/15 ring-[#3ec6a7]/60"
+                                : "bg-[#16213a] ring-[#33477a]/60"
                           }`}
                         >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
+                          <span className="min-w-[7rem] flex-1">
+                            <span className="flex flex-wrap items-center gap-1.5 text-sm font-black leading-tight">
+                              {label}
+                              {isOld && (
+                                <span className="rounded-sm bg-[#33477a] px-1 py-px text-[10px] font-black text-[#a3b3d6]">
+                                  {t.trackOldTag}
+                                </span>
+                              )}
+                            </span>
+                            {desc && (
+                              <span className="block text-[11px] font-bold leading-snug text-[#a3b3d6]">
+                                {desc}
+                              </span>
+                            )}
+                          </span>
+                          <button
+                            type="button"
+                            aria-pressed={isPreviewing}
+                            aria-label={`${t.auditionLabel} ${label}`}
+                            onClick={() => {
+                              unlockAudio();
+                              if (audioPrefs.muted) updateAudio({ muted: false });
+                              if (isPreviewing) {
+                                previewMusic(null);
+                                setPreviewing(null);
+                              } else {
+                                previewMusic(track);
+                                setPreviewing(track);
+                              }
+                            }}
+                            className={`chunky max-w-full shrink-0 rounded-full px-3 py-1.5 text-center text-xs font-black leading-snug ring-1 ${
+                              isPreviewing
+                                ? "bg-gradient-to-b from-[#2fae9c] to-[#1e7d6f] text-white ring-[#3ec6a7]/60"
+                                : "bg-[#24365e] text-[#f2ead9] ring-[#3d5a94]/80"
+                            }`}
+                          >
+                            {isPreviewing ? `■ ${t.auditionStop}` : `▶ ${t.auditionLabel}`}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={using}
+                            aria-pressed={using}
+                            aria-label={`${t.useThisLabel} ${label}`}
+                            onClick={() => {
+                              unlockAudio();
+                              previewMusic(null);
+                              setPreviewing(null);
+                              updateAudio({ track, music: true, muted: false });
+                            }}
+                            className={`chunky max-w-full shrink-0 rounded-full px-3 py-1.5 text-center text-xs font-black leading-snug ring-1 ${
+                              using
+                                ? "bg-gradient-to-b from-[#f0b84a] to-[#d99a26] text-[#4a3419] ring-[#ffd97a]/70"
+                                : "bg-[#24365e] text-[#f0b84a] ring-[#f0b84a]/50"
+                            }`}
+                          >
+                            {using ? t.equipped : t.useThisLabel}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-3 text-sm font-black">{t.sfxPackLabel}</p>
+                  <div className="mt-1.5 space-y-1.5" role="group" aria-label={t.sfxPackLabel}>
+                    {(
+                      [
+                        ["wood", t.packWood, t.packWoodDesc],
+                        ["bell", t.packBell, t.packBellDesc],
+                        ["bubble", t.packBubble, t.packBubbleDesc],
+                        ["classic", t.packClassic, t.packClassicDesc],
+                      ] as [SfxPack, string, string][]
+                    ).map(([pack, label, desc]) => {
+                      const using = audioPrefs.sfxPack === pack;
+                      return (
+                        <div
+                          key={pack}
+                          className={`flex flex-wrap items-center justify-end gap-x-2 gap-y-1.5 rounded-xl px-2.5 py-2 ring-1 ${
+                            using
+                              ? "bg-[#f0b84a]/15 ring-[#f0b84a]/60"
+                              : "bg-[#16213a] ring-[#33477a]/60"
+                          }`}
+                        >
+                          <span className="min-w-[7rem] flex-1">
+                            <span className="block text-sm font-black leading-tight">{label}</span>
+                            <span className="block text-[11px] font-bold leading-snug text-[#a3b3d6]">
+                              {desc}
+                            </span>
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={`${t.auditionLabel} ${label}`}
+                            onClick={() => {
+                              unlockAudio();
+                              if (audioPrefs.muted) updateAudio({ muted: false });
+                              previewSfxPack(pack);
+                            }}
+                            className="chunky max-w-full shrink-0 rounded-full bg-[#24365e] px-3 py-1.5 text-center text-xs font-black leading-snug text-[#f2ead9] ring-1 ring-[#3d5a94]/80"
+                          >
+                            {`▶ ${t.auditionLabel}`}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={using}
+                            aria-pressed={using}
+                            aria-label={`${t.useThisLabel} ${label}`}
+                            onClick={() => {
+                              unlockAudio();
+                              updateAudio({ sfxPack: pack, sfx: true, muted: false });
+                              previewSfxPack(pack);
+                            }}
+                            className={`chunky max-w-full shrink-0 rounded-full px-3 py-1.5 text-center text-xs font-black leading-snug ring-1 ${
+                              using
+                                ? "bg-gradient-to-b from-[#f0b84a] to-[#d99a26] text-[#4a3419] ring-[#ffd97a]/70"
+                                : "bg-[#24365e] text-[#f0b84a] ring-[#f0b84a]/50"
+                            }`}
+                          >
+                            {using ? t.equipped : t.useThisLabel}
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
                 {/* 設定：低效能 / 本地數據 / 分享（裝置設定，不進存檔） */}

@@ -9263,6 +9263,13 @@ function GameApp() {
   expandLevelRef.current = expandLevel;
   const activeZoneRef = useRef(activeZone);
   activeZoneRef.current = activeZone;
+  const zoneTabRef = useRef<HTMLDivElement | null>(null);
+  /* 切區後把目前區域的 Tab 捲進可視範圍 */
+  useEffect(() => {
+    zoneTabRef.current
+      ?.querySelector('[aria-pressed="true"]')
+      ?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [activeZone]);
 
   const applyView = useCallback((v: StageView, persist = true, level?: number) => {
     const { w, h } = stageSizeRef.current;
@@ -11902,7 +11909,7 @@ function GameApp() {
                       <path d="M9 1 L1.5 7 L9 13 Z" fill="currentColor" />
                     </svg>
                   </button>
-                  <div className="zone-tab-scroll flex items-center gap-1 overflow-x-auto">
+                  <div ref={zoneTabRef} className="zone-tab-scroll flex items-center gap-1 overflow-x-auto">
                     {zones.map((zone) => (
                       <button
                         key={zone}

@@ -8048,9 +8048,9 @@ function spawnCustomer(g: Game) {
   // 階段上限夾限：帶上剛好有上限+1 級、且已服務滿 35 位時，小機率例外被點走
   {
     const cap = orderTierCap(g, kind);
-    const beltBonusTier = orderTierCap(g) + 1;
+    const beltBonusTier = cap + 1;
     const beltBonus = g.sushi.find((x) => x.tier === beltBonusTier);
-    if (beltBonus && g.served >= 35 && Math.random() < 0.12) {
+    if (beltBonus && g.served >= 35 && beltBonusTier > order && Math.random() < 0.12) {
       order = beltBonusTier;
     } else {
       order = Math.max(1, Math.min(cap, order));
@@ -8155,7 +8155,7 @@ function tickGame(g: Game, dt: number) {
     g.rushTimer -= dt;
     if (g.rushTimer <= 0) {
       const maxTierOnBelt = Math.max(1, ...g.sushi.map((x) => x.tier));
-      const tier = Math.min(orderTierCap(g) + (g.served >= 35 ? 1 : 0), Math.max(2, Math.min(maxTierOnBelt + (Math.random() < 0.5 ? 1 : 0), orderTierCap(g) + (g.served >= 35 ? 1 : 0))));
+      const tier = Math.min(orderTierCap(g), Math.max(2, maxTierOnBelt + (Math.random() < 0.5 ? 1 : 0)));
       g.rush = {
         tier,
         until: g.time + 75,

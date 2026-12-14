@@ -885,7 +885,7 @@ const STR_ZH_TW = {
   combo: (n: number, m: string) => `連擊 x${n}（收益 x${m}）`,
   collectionBtn: (n: number) => `圖鑑 ${n}/12`,
   branchBtn: "分店",
-  helpBtn: "玩法",
+
   langBtn: "語言",
   langTitle: "語言 / Language",
   langDesc: "選擇介面語言，進度不受影響。",
@@ -995,7 +995,27 @@ const STR_ZH_TW = {
   collectionTitle: (n: number) => `壽司圖鑑 ${n}/12`,
   branchTitle: "分店與輸送帶",
   gateTypeTitle: "選一種站點",
-  helpTitle: "玩法",
+  helpTitle: "遊戲說明",
+  helpBtn: "遊戲說明",
+  helpMenuSub: "從目標、按鈕到所有系統，一次看懂",
+  helpIntro: "歡迎來到藍簾壽司！你經營一間深夜迴轉壽司店：把壽司放上輸送帶，滿足客人點的餐，賺金幣把店越做越大。這份說明照順序看完，就知道每個按鈕和系統在做什麼；也可以只看你想查的那一段。",
+  helpClose: "關閉說明",
+  helpSections: [
+    ["先懂目標：怎麼賺錢", "客人坐在輸送帶旁，頭上泡泡是他想吃的壽司，下面是耐心條。壽司轉到他面前，他就會吃掉並付一大筆錢；連續滿足客人會累積連擊，收益越來越高。壽司在帶上每經過一個站點，也會入帳或得到效果。耐心條歸零客人就離開、連擊減半，所以優先做客人正在等的餐。壽司繞圈會慢慢不新鮮、售價下降，快不新鮮時畫面會先提醒你。"],
+    ["四個操作按鈕", "出餐：花金幣放一貫壽司上帶，食材隨機，玩越後期越容易出高級食材。拼盤升級：把兩貫同級拼成一貫更高級，有 12% 機會暴擊直接跳兩級；在圖鑑裡也能直接進貨指定等級，貴一點但不用等合成。增設站點：在輸送帶內圈的空位放新站點。強化站點：把現有站點升級，效果更強。後期可以批量 ×10 一次做十次；金額很大時會先跳確認，不會誤花。"],
+    ["點客人泡泡看合成路徑", "不知道客人點的壽司怎麼做，點他頭上的餐點泡泡：會顯示從玉子燒一路拼到目標的路徑、帶上還差多少材料、預估花費，還能直接出餐或拼盤。貓客人會給小費，VIP 點高級壽司付更多但耐心最短；美食評論家和熟客招待好，有額外好處。"],
+    ["七種站點", "站點放在輸送帶內圈，壽司經過就觸發。收銀站：經過就入帳，約售價六成多，升級更高。急行站：讓壽司加速衝向客人。冷藏站：回復新鮮度，本來就新鮮還能拿小費。主廚站：有機會自動把兩貫同級拼成更高級。茶水站：奉茶回復所有等候客人的耐心，沒人等候時改收茶資。自動出餐站（服務滿 150 位客人後可買，50 萬金幣起）自動補貨；自動合成站（服務滿 250 位，120 萬金幣起）自動拼盤，兩個分開買、可以升級加速、開新店保留。8 字型分店的中央交會點放站點，每圈觸發兩次。"],
+    ["員工和老闆打氣", "選單「員工」可以雇三位站在老闆旁邊幫忙：出餐員阿福自動免費補玉子燒、合成師小滿免費拼盤、招呼員阿茶回復等候客人的耐心；都能升級到 Lv.5，動作更快，開新店會跟著你走。點輸送帶中央的老闆可以打氣：30 秒全店收益 +50%、客人多等一下，冷卻 2 分鐘，老闆頭上有提示時就可以點。"],
+    ["今日特餐、稀有金盤、限時急單", "每天選 3 種今日特餐（從頂欄或選單進入）：客人更常點、售價 +40%，特餐會有「特」標記。輸送帶上偶爾出現金光閃閃的稀有金盤，30 秒內點到拿一大筆金幣和 5 代幣；前 15 秒客人吃不到，之後沒點到可能被客人吃掉（售價變三倍）。限時急單出現時，在時間內讓客人吃到指定壽司有額外獎勵，點急單也能看合成路徑。"],
+    ["任務、成就和領獎", "經營任務鏈有 12 步，照著做就懂遊戲節奏，完成領金幣。每日任務每天 3 個、午夜重置，全部領完再送一張加速券。成就達成里程碑領金幣，進度一直累積。選單頂部有「一鍵領取」，把所有能領的獎勵一次領完；紅點數字就是待領的數量。"],
+    ["客人點評、口碑和熟客聊天", "客人吃完或等太久離開後會留下點評，星等看等待時間、新鮮度、特餐和服務；平均星等影響收益和客人耐心。選單「客人點評牆」可以接評語任務、回覆低星評語挽回星等、累積口碑點數換代幣、加速券和免費生成外觀；口碑等級越高，收益越高、VIP 和評論家越常來，星等掉太多會降級。好評多次提到的壽司會認證成招牌菜，售價和點餐率永久提升；好評偶爾爆紅，限時客流暴增、收益加倍。在「客人故事」點熟客聊天，推薦特餐或他的最愛能提升好感、拿到小費，還可能接到專屬訂單，他會記得你上次推薦什麼。"],
+    ["擴建這間店、商城和外觀", "後期金幣可以花在同一間店的六階擴建：擴大用餐區、飲料吧、小菜區、吧台包廂、廚房升級、豪華裝潢（全店收益 +15%），還能雇最多 3 位服務員送飲料小菜、招呼客人。選單「商店與裝潢」用金幣和活動代幣換老闆、壽司、客人、貓客人和店面外觀，也能取自己的店名，會顯示在頂欄和招牌上。「外觀工坊」輸入一句描述就能生成專屬外觀，同一句永遠同一款，預覽免費、保存才收費，裝備後畫面真的會變。外觀只賣可愛、不賣強度。"],
+    ["圖鑑、關卡和增益", "食材共 20 級，從玉子燒一路拼到最高級；圖鑑集滿套裝（例如經典三貫、傳說三貫）有永久收益加成。關卡一關接一關、幾百關玩不完，目標輪換：服務客人、賺金幣、賣飲料小菜、拿五星好評、做出新食材。每過 5 關可以三選一本店增益（收益、耐心、新鮮度、暴擊率、茶水效果），開新店時重置、之後再重新選。"],
+    ["廣告和付費說明", "目前版本不收真錢。每天看一次廣告，當天全天自動出餐加自動合成，第二天要重新看一次；已經買了自動站的話，看廣告改成速度加倍。現在的廣告是遊戲內模擬短片，不用付錢。商店裡的新手禮包、店長月卡、去廣告也都是遊戲內模擬，用金幣或代幣運作，不會扣真錢。加速券讓 10 分鐘收益 x2，也能讓離線收益翻倍領。"],
+    ["開新店重新挑戰（可選）", "存夠錢可以開分店，輸送帶形狀會變（橢圓、U 型、六邊形、8 字型）。開新店是自願的重新挑戰：金幣、站點、帶上壽司和連擊重新算，從小店做起；圖鑑、成就、已開分店、客人故事、外觀、員工、擴建、服務員和自動站都保留，還多 1 顆聲望星，全店收益永久 x1.6。不想開也可以，繼續把這間店做大完全沒問題。切換已開的分店只是換輸送帶形狀，不會重置。"],
+    ["離線收益、存檔和設定", "離線時店裡照常營業，下次打開領收益，最多計算 8 小時。進度自動存檔；選單裡的存檔備份可以產生備份碼，換裝置或搬到網站版時貼上就能帶走進度。語言（五種）、音樂曲目、音效、音量、低效能模式都在選單裡調整，設定會記住。畫面可以拖曳移動、雙指或雙點縮放，右下角按鈕能放大縮小，點倍率回到全景；直式橫式都能玩。"],
+    ["新手小提示", "先跟著畫面上方的「下一步」提示走，發光的按鈕就是現在最值得按的。優先滿足客人正在等的餐，連擊不要斷。錢先花在出餐補貨和拼盤升級，帶上熱鬧起來再增設站點；站點放客人前面或長路段效果更好。每天記得選今日特餐、領每日任務和店長禮包。卡關時看經營任務鏈的下一步目標，通常就是最划算的投資。"],
+  ],
   achievementsTitle: "成就",
   unknownTier: "？？？",
   tierPrice: (tier: number, price: string) => `Tier ${tier}・售價 ${price}`,
@@ -1570,6 +1590,41 @@ const STR_ZH_CN: Strings = {
   claim: "领取",
   claimAria: "领取离线收益",
   closePanel: "关闭面板",
+  helpTitle: "游戏说明",
+  helpBtn: "游戏说明",
+  helpMenuSub: "从目标、按钮到所有系统，一次看懂",
+  helpIntro: "欢迎来到蓝帘寿司！你经营一家深夜回转寿司店：把寿司放到输送带上，满足客人点的餐，赚金币把店越做越大。这份说明按顺序看完，就知道每个按钮和系统是干什么的；也可以只看你想查的那一段。",
+  helpClose: "关闭说明",
+  helpSections: [
+    ["先懂目标：怎么赚钱", "客人坐在输送带旁，头上的气泡是他想吃的寿司，下面是耐心条。寿司转到他面前，他就会吃掉并付一大笔钱；连续满足客人会积累连击，收益越来越高。寿司在带上每经过一个站点，也会入账或得到效果。耐心条归零客人就离开、连击减半，所以优先做客人正在等的餐。寿司绕圈会慢慢不新鲜、售价下降，快不新鲜时画面会先提醒你。"],
+    ["四个操作按钮", "出餐：花金币放一贯寿司上带，食材随机，玩越后期越容易出高级食材。拼盘升级：把两贯同级拼成一贯更高级，有 12% 机会暴击直接跳两级；在图鉴里也能直接进货指定等级，贵一点但不用等合成。增设站点：在输送带内圈的空位放新站点。强化站点：把现有站点升级，效果更强。后期可以批量 ×10 一次做十次；金额很大时会先跳确认，不会误花。"],
+    ["点客人气泡看合成路径", "不知道客人点的寿司怎么做，点他头上的餐点气泡：会显示从玉子烧一路拼到目标的路径、带上还差多少材料、预估花费，还能直接出餐或拼盘。猫客人会给小费，VIP 点高级寿司付更多但耐心最短；美食评论家和熟客招待好，有额外好处。"],
+    ["七种站点", "站点放在输送带内圈，寿司经过就触发。收银站：经过就入账，约售价六成多，升级更高。急行站：让寿司加速冲向客人。冷藏站：回复新鲜度，本来就新鲜还能拿小费。主厨站：有机会自动把两贯同级拼成更高级。茶水站：奉茶回复所有等候客人的耐心，没人等候时改收茶资。自动出餐站（服务满 150 位客人后可买，50 万金币起）自动补货；自动合成站（服务满 250 位，120 万金币起）自动拼盘，两个分开买、可以升级加速、开新店保留。8 字型分店的中央交会点放站点，每圈触发两次。"],
+    ["员工和老板打气", "菜单「员工」可以雇三位站在老板旁边帮忙：出餐员阿福自动免费补玉子烧、合成师小满免费拼盘、招呼员阿茶回复等候客人的耐心；都能升级到 Lv.5，动作更快，开新店会跟着你走。点输送带中央的老板可以打气：30 秒全店收益 +50%、客人多等一下，冷却 2 分钟，老板头上有提示时就可以点。"],
+    ["今日特餐、稀有金盘、限时急单", "每天选 3 种今日特餐（从顶栏或菜单进入）：客人更常点、售价 +40%，特餐会有「特」标记。输送带上偶尔出现金光闪闪的稀有金盘，30 秒内点到拿一大笔金币和 5 代币；前 15 秒客人吃不到，之后没点到可能被客人吃掉（售价变三倍）。限时急单出现时，在时间内让客人吃到指定寿司有额外奖励，点急单也能看合成路径。"],
+    ["任务、成就和领奖", "经营任务链有 12 步，照着做就懂游戏节奏，完成领金币。每日任务每天 3 个、午夜重置，全部领完再送一张加速券。成就达成里程碑领金币，进度一直积累。菜单顶部有「一键领取」，把所有能领的奖励一次领完；红点数字就是待领的数量。"],
+    ["客人点评、口碑和熟客聊天", "客人吃完或等太久离开后会留下点评，星等看等待时间、新鲜度、特餐和服务；平均星等影响收益和客人耐心。菜单「客人点评墙」可以接评语任务、回复低星评语挽回星等、积累口碑点数换代币、加速券和免费生成外观；口碑等级越高，收益越高、VIP 和评论家越常来，星等掉太多会降级。好评多次提到的寿司会认证成招牌菜，售价和点餐率永久提升；好评偶尔爆红，限时客流暴增、收益加倍。在「客人故事」点熟客聊天，推荐特餐或他的最爱能提升好感、拿到小费，还可能接到专属订单，他会记得你上次推荐什么。"],
+    ["扩建这家店、商城和外观", "后期金币可以花在同一家店的六阶扩建：扩大用餐区、饮料吧、小菜区、吧台包厢、厨房升级、豪华装潢（全店收益 +15%），还能雇最多 3 位服务员送饮料小菜、招呼客人。菜单「商店与装潢」用金币和活动代币换老板、寿司、客人、猫客人和店面外观，也能取自己的店名，会显示在顶栏和招牌上。「外观工坊」输入一句话就能生成专属外观，同一句话永远同一款，预览免费、保存才收费，装备后画面真的会变。外观只卖可爱、不卖强度。"],
+    ["图鉴、关卡和增益", "食材共 20 级，从玉子烧一路拼到最高级；图鉴集满套装（比如经典三贯、传说三贯）有永久收益加成。关卡一关接一关、几百关玩不完，目标轮换：服务客人、赚金币、卖饮料小菜、拿五星好评、做出新食材。每过 5 关可以三选一本店增益（收益、耐心、新鲜度、暴击率、茶水效果），开新店时重置、之后再重新选。"],
+    ["广告和付费说明", "目前版本不收真钱。每天看一次广告，当天全天自动出餐加自动合成，第二天要重新看一次；已经买了自动站的话，看广告改成速度加倍。现在的广告是游戏内模拟短片，不用付钱。商店里的新手礼包、店长月卡、去广告也都是游戏内模拟，用金币或代币运作，不会扣真钱。加速券让 10 分钟收益 x2，也能让离线收益翻倍领。"],
+    ["开新店重新挑战（可选）", "存够钱可以开分店，输送带形状会变（椭圆、U 型、六边形、8 字型）。开新店是自愿的重新挑战：金币、站点、带上寿司和连击重新算，从小店做起；图鉴、成就、已开分店、客人故事、外观、员工、扩建、服务员和自动站都保留，还多 1 颗声望星，全店收益永久 x1.6。不想开也可以，继续把这家店做大完全没问题。切换已开的分店只是换输送带形状，不会重置。"],
+    ["离线收益、存档和设置", "离线时店里照常营业，下次打开领收益，最多计算 8 小时。进度自动存档；菜单里的存档备份可以生成备份码，换设备或搬到网站版时粘贴就能带走进度。语言（五种）、音乐曲目、音效、音量、低效能模式都在菜单里调整，设置会记住。画面可以拖动移动、双指或双击缩放，右下角按钮能放大缩小，点倍率回到全景；竖屏横屏都能玩。"],
+    ["新手小提示", "先跟着画面上方的「下一步」提示走，发光的按钮就是现在最值得按的。优先满足客人正在等的餐，连击不要断。钱先花在出餐补货和拼盘升级，带上热闹起来再增设站点；站点放客人前面或长路段效果更好。每天记得选今日特餐、领每日任务和店长礼包。卡关时看经营任务链的下一步目标，通常就是最划算的投资。"],
+  ],
+  branchBtn: "分店",
+  cancel: "取消",
+  addIcon: "出",
+  mergeIcon: "拼",
+  mergeSub: (from, to) => `${from}→${to}`,
+  gateIcon: "站",
+  gateSubRec: (n, name) => `${n}/8・推${name}`,
+  upgradeSub: (name, lv) => `${name} Lv.${lv}→${lv + 1}`,
+  tierBang: (name) => `${name}！`,
+  eating: "好吃！",
+  whoVip: "VIP",
+  whoGuest: "客人",
+  unknownTier: "？？？",
+  achProgress: (cur, target) => `${cur} / ${target}`,
   collectionTitle: (n) => `寿司图鉴 ${n}/12`,
   branchTitle: "分店与输送带",
   gateTypeTitle: "选一种站点",
@@ -2047,7 +2102,7 @@ const STR_EN: Strings = {
   combo: (n, m) => `Combo x${n} (earnings x${m})`,
   collectionBtn: (n) => `Dex ${n}/12`,
   branchBtn: "Shops",
-  helpBtn: "How to play",
+
   langBtn: "Language",
   langTitle: "Language / 語言",
   langDesc: "Choose the interface language. Your progress is unaffected.",
@@ -2154,7 +2209,27 @@ const STR_EN: Strings = {
   collectionTitle: (n) => `Sushi Dex ${n}/12`,
   branchTitle: "Shops & Belts",
   gateTypeTitle: "Choose a station",
-  helpTitle: "How to play",
+  helpTitle: "Game Guide",
+  helpBtn: "Game Guide",
+  helpMenuSub: "Every system explained, start to finish",
+  helpIntro: "Welcome to Blue Noren Sushi! You run a late-night conveyor-belt sushi shop: put sushi on the belt, serve what guests order, and earn coins to grow the shop. Read this guide in order to learn every button and system, or jump to the part you need.",
+  helpClose: "Close guide",
+  helpSections: [
+    ["The goal: how you earn", "Guests sit by the belt with the sushi they want in a bubble overhead and a patience bar below it. When that plate reaches them, they eat it and pay a lot; serving guests in a row builds a combo that raises earnings. Plates also earn coins or effects each time they pass a station. If patience runs out, the guest leaves and your combo is halved, so make what guests are waiting for first. Plates slowly go stale as they loop and their price drops; the game warns you before that happens."],
+    ["The four action buttons", "Serve: spend coins to put a plate on the belt. The ingredient is random, with better odds of premium ingredients later on. Merge: combine two same-tier plates into one higher tier, with a 12% crit chance to jump two tiers. You can also buy a specific tier directly in the collection — pricier, but no merging. Add Station: place a new station on an empty slot inside the belt. Upgrade Station: level up a station to strengthen its effect. Later you can batch ×10 to do ten at once; large amounts ask for confirmation first, so you won't overspend by accident."],
+    ["Tap a guest bubble for the merge path", "Not sure how to make what a guest ordered? Tap the dish bubble over their head to see the full merge path from Tamago to the target, how much material is still missing, and the estimated cost — you can serve or merge right from there. Cat guests leave tips, VIPs order premium sushi and pay more but have the shortest patience, and food critics and regulars reward good service."],
+    ["The seven stations", "Stations sit inside the belt and trigger when a plate passes. Cashier: pays out about two-thirds of the plate's price, more when upgraded. Express: speeds plates toward guests. Chiller: restores freshness, and already-fresh plates earn a tip. Chef: may automatically merge two same-tier plates into a higher tier. Tea House: serves tea to restore every waiting guest's patience, or earns a tea tip when nobody is waiting. The Auto-Serve station (buy after serving 150 guests, from 500,000 coins) restocks automatically; the Auto-Merge station (250 guests, from 1,200,000 coins) merges automatically. They are bought separately, can be upgraded for speed, and stay when you open a new shop. On the figure-8 shop, a station on the center crossing triggers twice per loop."],
+    ["Staff and the boss cheer", "Hire three staff in Menu → Staff to stand beside the boss: Server Fu adds free Tamago, Merger Man merges plates for free, and Host Cha restores waiting guests' patience. Each can reach Lv.5 to work faster, and they follow you to a new shop. Tap the boss in the middle of the belt to cheer: +50% earnings for 30 seconds and guests wait a little longer, with a 2-minute cooldown. Tap when the prompt shows over the boss's head."],
+    ["Daily specials, golden plates, rush orders", "Pick 3 daily specials each day (from the top bar or the menu): guests order them more often and they sell for +40%, marked with a special tag. A glittering golden plate sometimes rides the belt — tap it within 30 seconds for a big coin reward and 5 tokens. Guests can't eat it in the first 15 seconds; after that, a guest may eat it first at triple price. Rush orders appear without warning: get the named sushi eaten in time for a bonus, and tap the order to see its merge path."],
+    ["Quests, achievements and claiming", "The 12-step management quest chain teaches the game's rhythm and pays coins as you go. Daily tasks give 3 goals a day, reset at midnight, and award a boost ticket when all are claimed. Achievements pay coins at milestones and keep accumulating. The Claim All button at the top of the menu collects every ready reward at once; the red badge shows how many are waiting."],
+    ["Reviews, reputation and regulars", "Guests leave reviews after eating or leaving, based on wait time, freshness, specials and service; your average stars affect earnings and guest patience. On the Review Wall you can take review quests, reply to low-star reviews to win stars back, and spend reputation points on tokens, boost tickets and free atelier looks. Higher reputation levels raise earnings and bring more VIPs and critics; dropping stars demotes you. Sushi praised again and again becomes a signature dish with permanently higher price and order rate, and a glowing review may go viral for a timed crowd rush at double earnings. In Guest Stories, chat with regulars: recommending a special or their favorite raises affinity, earns tips and may bring an exclusive order — and they remember what you recommended last time."],
+    ["Expanding this shop, the store and looks", "Late-game coins can expand this same shop in six stages: bigger dining area, drink bar, side dishes, bar and booths, kitchen upgrade, and luxury decor (+15% earnings), plus up to 3 waiters who serve drinks and sides and look after guests. In Menu → Shop & Decor, spend coins and event tokens on boss, sushi, guest, cat and shop looks, and set your own shop name, shown in the top bar and on the sign. The Look Atelier generates a custom look from one sentence you type — the same sentence always makes the same look, preview is free, saving costs coins or tokens, and equipping really changes the scene. Looks are cosmetic only, never power."],
+    ["Collection, stages and buffs", "There are 20 ingredient tiers, from Tamago all the way to the top. Completing collection sets (such as the Classic Trio or Legendary Trio) grants permanent earnings bonuses. Stages run one after another for hundreds of levels, rotating goals: serve guests, earn coins, sell drinks and sides, earn five-star reviews, and make new ingredients. Every 5 stages you pick 1 of 3 shop buffs (earnings, patience, freshness, crit rate, tea effect); they reset when you open a new shop and can be picked again."],
+    ["Ads and payments", "This version charges no real money. Watch one ad a day for all-day auto-serve plus auto-merge; the next day you watch again. If you already own the auto stations, the ad doubles their speed instead. The current ads are simulated clips inside the game and cost nothing. The starter pack, monthly card and ad-free option in the shop are also in-game simulations that run on coins or tokens — no real money is ever charged. A boost ticket doubles earnings for 10 minutes and can double your offline earnings when you claim them."],
+    ["Opening a new shop (optional)", "Save enough to open branch shops with different belt shapes (oval, U shape, hexagon, figure-8). Opening a new shop is a voluntary fresh challenge: coins, stations, belt sushi and combo start over from a small shop, while your collection, achievements, opened shops, guest stories, looks, staff, expansion, waiters and auto stations all stay — plus a prestige star that permanently multiplies earnings by 1.6. You never have to: growing this shop instead is completely fine. Switching between opened shops only changes the belt shape and resets nothing."],
+    ["Offline earnings, saves and settings", "The shop keeps running while you're away; claim the earnings next time you open the game, counted for up to 8 hours. Progress saves automatically, and the save backup in the menu creates a backup code you can paste on another device or the web version to carry your progress over. Language (five options), music track, sound effects, volume and low-performance mode are all in the menu and are remembered. Drag to pan the view, pinch or double-tap to zoom, use the corner buttons to zoom in and out, and tap the zoom level to fit the whole board. Portrait and landscape both work."],
+    ["Tips for new players", "Follow the Next hint at the top of the screen — the glowing button is the best move right now. Serve what guests are waiting for first and keep the combo alive. Spend early coins on serving and merging; add stations once the belt is busy, and place them in front of guests or on long stretches for the best effect. Each day, pick your specials and claim daily tasks and the manager's gift. When stuck, check the next management quest goal — it is usually the best investment."],
+  ],
   achievementsTitle: "Goals",
   unknownTier: "???",
   tierPrice: (tier, price) => `Tier ${tier} · sells for ${price}`,
@@ -2630,7 +2705,7 @@ const STR_JA: Strings = {
   combo: (n, m) => `コンボ x${n}（収益 x${m}）`,
   collectionBtn: (n) => `図鑑 ${n}/12`,
   branchBtn: "店舗",
-  helpBtn: "遊び方",
+
   langBtn: "言語",
   langTitle: "言語 / Language",
   langDesc: "表示言語を選んでください。進行状況は変わりません。",
@@ -2737,7 +2812,27 @@ const STR_JA: Strings = {
   collectionTitle: (n) => `寿司図鑑 ${n}/12`,
   branchTitle: "店舗とベルト",
   gateTypeTitle: "駅の種類を選択",
-  helpTitle: "遊び方",
+  helpTitle: "ゲーム説明",
+  helpBtn: "ゲーム説明",
+  helpMenuSub: "目標から全システムまでまとめて解説",
+  helpIntro: "藍簾寿司へようこそ！深夜の回転寿司店を経営し、寿司をベルトに乗せて客の注文に応え、コインを稼いで店を大きくしていくゲームです。順番に読めば全てのボタンとシステムが分かります。知りたい部分だけ読んでも大丈夫です。",
+  helpClose: "説明を閉じる",
+  helpSections: [
+    ["目標：どう稼ぐか", "客はベルトの横に座り、頭上の吹き出しに食べたい寿司、下に忍耐バーが表示されます。その皿が客の前に来ると食べて大金を払います。連続で客を満足させるとコンボが伸びて収益が上がります。皿はステーションを通るたびにも入金や効果があります。忍耐が尽きると客は帰り、コンボは半分になるので、待っている客の注文を優先しましょう。皿は周回で少しずつ鮮度が落ちて売値も下がりますが、事前に警告が出ます。"],
+    ["4つの操作ボタン", "配膳：コインを使って皿をベルトに乗せます。食材はランダムで、進むほど高級食材が出やすくなります。合体：同じ級の皿2枚を1級上に合体し、12%の確率でクリティカルして2級跳びます。図鑑で指定ランクを直接仕入れることもでき、少し高い代わりに合体待ちがありません。ステーション追加：ベルト内側の空きに新しいステーションを置きます。ステーション強化：既存のステーションを上げて効果を強くします。後半は×10の一括操作もでき、大きな金額では確認が出るので誤って使いすぎる心配はありません。"],
+    ["客の吹き出しで合体ルートを見る", "客の注文の作り方が分からないときは、頭上の料理吹き出しをタップしてください。玉子から目標までの合体ルート、不足している材料、予想費用が表示され、その場で配膳や合体もできます。猫の客はチップをくれ、VIPは高級寿司を注文して多く払いますが忍耐は最短です。美食評論家と常連を大切にすると特典があります。"],
+    ["7種類のステーション", "ステーションはベルトの内側に置き、皿が通るたびに発動します。レジ：売値の約3分の2を入金し、強化で増えます。急行：皿を加速して客へ急がせます。冷蔵：鮮度を回復し、もともと新鮮ならチップももらえます。職人：同じ級の皿2枚を自動で合体することがあります。お茶処：お茶を出して待っている客全員の忍耐を回復し、誰も待っていなければ茶代チップになります。自動配膳ステーション（客150人接客後に購入可、50万コインから）は自動で補充し、自動合成ステーション（250人、120万コインから）は自動で合体します。別々に購入でき、速度アップの強化も可能で、新店舗でも保持されます。8字型店舗の中央交差点に置くと1周で2回発動します。"],
+    ["スタッフと店主の応援", "メニュー「スタッフ」で3人を雇うと店主の隣で手伝います。配膳の福さんは玉子を無料で補充し、合体職人の満ちゃんは無料で合体し、接客の茶さんは待っている客の忍耐を回復します。全員Lv.5まで上げられ、新店舗にもついてきます。ベルト中央の店主をタップすると応援できます。30秒間収益+50%で客も少し長く待ち、クールダウンは2分です。店主の頭上に合図が出たらタップしましょう。"],
+    ["今日のおすすめ、金皿、急ぎ注文", "毎日3種の今日のおすすめを選べます（上部バーかメニューから）。客が注文しやすくなり売値+40%で、目印が付きます。ベルトには時々金色のレア皿が現れます。30秒以内にタップすると大量のコインとトークン5個がもらえます。最初の15秒は客が食べられず、それを過ぎると客に食べられてしまうことがあります（売値は3倍）。急ぎ注文が出たら、時間内に指定の寿司を食べてもらうとボーナスがあり、注文をタップすると合体ルートも見られます。"],
+    ["任務、実績、受け取り", "経営任務は12ステップあり、順に進めるとゲームのリズムが分かり、コインももらえます。デイリー任務は毎日3つで深夜にリセットされ、全て受け取ると加速券がもらえます。実績はマイルストーンごとにコインがもらえ、進捗は累積します。メニュー上部の「一括受け取り」で受け取れる報酬をまとめて回収でき、赤い数字が待機中の数です。"],
+    ["口コミ、評判、常連トーク", "客は食べた後や待ちきれず帰った後に口コミを残します。星は待ち時間、鮮度、おすすめ、接客で決まり、平均星が収益と客の忍耐に影響します。メニュー「口コミ掲示板」では口コミ任務、低い星への返信での挽回、評判ポイントとトークン・加速券・無料の見た目生成との交換ができます。評判レベルが上がると収益が増え、VIPと評論家が来やすくなり、星が下がりすぎると降格します。何度も褒められた寿司は看板メニューに認定され、売値と注文率が永久に上がります。高評価がバズると限時で客が殺到し収益が2倍になります。「客の物語」で常連と話し、おすすめや好物を勧めると好感度が上がり、チップや特別注文がもらえます。前回のおすすめも覚えています。"],
+    ["店舗拡張、ショップ、見た目", "後半のコインは同じ店の6段階拡張に使えます。食事エリア拡大、ドリンクバー、小鉢、バーと個室、厨房アップグレード、豪華内装（収益+15%）で、飲み物や小鉢を運び客の世話をする店員も最大3人雇えます。メニュー「ショップと内装」ではコインとイベントトークンで店主・寿司・客・猫客・店内の見た目を交換でき、自分の店名も付けられます（上部バーと看板に表示）。「見た目工房」では一文入力するだけで専用の見た目を生成でき、同じ文はいつも同じ見た目、プレビュー無料、保存は有料、装備すると画面が本当に変わります。見た目は可愛さだけで、強さは売りません。"],
+    ["図鑑、ステージ、バフ", "食材は全20ランクで、玉子から最高ランクまで合体していきます。図鑑のセット（定番三貫、伝説三貫など）を揃えると永久の収益ボーナスがあります。ステージは何百も続き、目標は客の接客、コイン稼ぎ、飲み物・小鉢の販売、星5口コミ、新食材作りと入れ替わります。5ステージごとに店のバフを3つから1つ選べます（収益、忍耐、鮮度、クリティカル率、お茶効果）。新店舗ではリセットされ、また選び直せます。"],
+    ["広告と課金について", "現在のバージョンでは本物のお金はかかりません。広告を1日1回見ると、その日ずっと自動配膳と自動合成が有効になり、翌日また見る必要があります。自動ステーションを購入済みの場合は、代わりに速度が2倍になります。現在の広告はゲーム内の模擬短編で無料です。ショップのスターターパック、月額カード、広告なしもゲーム内の模擬で、コインやトークンで動くため本物のお金が引かれることはありません。加速券は10分間収益2倍で、オフライン収益の受け取りも2倍にできます。"],
+    ["新店舗で再挑戦（任意）", "お金が貯まるとベルトの形が違う分店（楕円、U字、六角形、8字型）を開けます。新店舗は任意の再挑戦で、コイン、ステーション、ベルトの寿司、コンボは小さな店からやり直しになりますが、図鑑、実績、開いた店舗、客の物語、見た目、スタッフ、拡張、店員、自動ステーションは保持され、名声の星で収益が永久にx1.6になります。開かずにこの店を大きくし続けても全く問題ありません。開いた店舗同士の切り替えはベルトの形が変わるだけで、何もリセットされません。"],
+    ["オフライン収益、セーブ、設定", "離れている間も店は営業し、次に開いたときに最大8時間分の収益を受け取れます。進捗は自動保存され、メニューのセーブバックアップでバックアップコードを作れば、別の端末やWeb版に貼って進捗を持ち運べます。言語（5種類）、音楽の曲、効果音、音量、低パフォーマンスモードはメニューで変更でき、設定は記憶されます。画面はドラッグで移動、ピンチやダブルタップで拡大でき、隅のボタンでも拡大縮小でき、倍率をタップすると全体表示に戻ります。縦でも横でも遊べます。"],
+    ["初心者へのヒント", "まずは画面上部の「次の一手」に従いましょう。光っているボタンが今いちばん価値のある操作です。待っている客の注文を優先し、コンボを切らさないようにしましょう。序盤のコインは配膳と合体に使い、ベルトが賑わってきたらステーションを追加します。ステーションは客の前や長い区間に置くと効果的です。毎日おすすめを選び、デイリー任務と店長ギフトを受け取りましょう。行き詰まったら経営任務の次の目標を見てください。たいていそれが一番割のいい投資です。"],
+  ],
   achievementsTitle: "実績",
   unknownTier: "？？？",
   tierPrice: (tier, price) => `Tier ${tier}・売値 ${price}`,
@@ -3213,7 +3308,7 @@ const STR_KO: Strings = {
   combo: (n, m) => `콤보 x${n} (수익 x${m})`,
   collectionBtn: (n) => `도감 ${n}/12`,
   branchBtn: "지점",
-  helpBtn: "놀이법",
+
   langBtn: "언어",
   langTitle: "언어 / Language",
   langDesc: "화면 언어를 선택하세요. 진행 상황은 그대로입니다.",
@@ -3320,7 +3415,27 @@ const STR_KO: Strings = {
   collectionTitle: (n) => `초밥 도감 ${n}/12`,
   branchTitle: "지점과 벨트",
   gateTypeTitle: "스테이션 종류 선택",
-  helpTitle: "놀이법",
+  helpTitle: "게임 설명",
+  helpBtn: "게임 설명",
+  helpMenuSub: "목표부터 모든 시스템까지 한 번에 정리",
+  helpIntro: "블루 노렌 스시에 오신 것을 환영합니다! 심야 회전초밥집을 운영하며 초밥을 벨트에 올리고 손님 주문을 만족시켜 코인을 벌고 가게를 키워 나가는 게임입니다. 순서대로 읽으면 모든 버튼과 시스템을 알 수 있고, 필요한 부분만 봐도 됩니다.",
+  helpClose: "설명 닫기",
+  helpSections: [
+    ["목표: 어떻게 버나요", "손님은 벨트 옆에 앉아 있고, 머리 위 말풍선에는 먹고 싶은 초밥, 아래에는 인내심 바가 표시됩니다. 그 접시가 손님 앞에 오면 먹고 큰돈을 냅니다. 손님을 연속으로 만족시키면 콤보가 쌓여 수익이 오릅니다. 접시는 스테이션을 지날 때마다 입금이나 효과를 받습니다. 인내심이 다하면 손님이 떠나고 콤보가 절반이 되니, 기다리는 손님의 주문을 먼저 만드세요. 접시는 돌수록 조금씩 신선도가 떨어지고 가격도 내려가지만, 미리 경고가 나옵니다."],
+    ["네 가지 조작 버튼", "서빙: 코인을 써서 접시를 벨트에 올립니다. 재료는 무작위이며 진행할수록 고급 재료가 잘 나옵니다. 합체: 같은 등급 접시 두 개를 한 등급 위로 합치고, 12% 확률로 치명타가 터져 두 등급을 뜁니다. 도감에서 원하는 등급을 바로 살 수도 있는데, 조금 비싼 대신 합체를 기다리지 않아도 됩니다. 스테이션 추가: 벨트 안쪽 빈자리에 새 스테이션을 놓습니다. 스테이션 강화: 기존 스테이션을 올려 효과를 강하게 합니다. 후반에는 ×10 일괄 작업도 가능하고, 큰 금액은 먼저 확인 창이 떠서 실수로 많이 쓰는 일이 없습니다."],
+    ["손님 말풍선으로 합체 경로 보기", "손님이 주문한 초밥을 어떻게 만드는지 모르겠다면 머리 위 음식 말풍선을 누르세요. 계란말이부터 목표까지의 합체 경로, 부족한 재료, 예상 비용이 표시되고 그 자리에서 서빙이나 합체도 할 수 있습니다. 고양이 손님은 팁을 주고, VIP는 고급 초밥을 주문하며 더 많이 내지만 인내심이 가장 짧습니다. 음식 평론가와 단골을 잘 대접하면 추가 혜택이 있습니다."],
+    ["일곱 가지 스테이션", "스테이션은 벨트 안쪽에 놓고 접시가 지날 때마다 발동합니다. 계산대: 판매가의 약 3분의 2를 입금하고 강화하면 늘어납니다. 급행: 접시를 가속해 손님에게 서두르게 합니다. 냉장: 신선도를 회복하고, 원래 신선하면 팁도 받습니다. 셰프: 같은 등급 접시 두 개를 자동으로 합칠 수 있습니다. 찻집: 차를 대접해 기다리는 손님 전원의 인내심을 회복하고, 기다리는 손님이 없으면 찻값 팁을 받습니다. 자동 서빙 스테이션(손님 150명 서빙 후 구매 가능, 50만 코인부터)은 자동으로 보충하고, 자동 합성 스테이션(250명, 120만 코인부터)은 자동으로 합칩니다. 따로따로 사고, 속도 업그레이드도 가능하며, 새 가게를 열어도 유지됩니다. 8자형 가게의 중앙 교차점에 놓으면 한 바퀴에 두 번 발동합니다."],
+    ["직원과 사장님 응원", "메뉴 '직원'에서 세 명을 고용하면 사장님 옆에서 돕습니다. 서빙 담당 아복은 계란말이를 무료로 보충하고, 합체 장인 샤오만은 무료로 합치고, 접객 담당 아차는 기다리는 손님의 인내심을 회복합니다. 모두 Lv.5까지 올릴 수 있고 새 가게에도 따라갑니다. 벨트 중앙의 사장님을 누르면 응원할 수 있습니다. 30초 동안 수익 +50%에 손님이 조금 더 기다려 주고, 재사용 대기시간은 2분입니다. 사장님 머리 위에 표시가 뜨면 누르세요."],
+    ["오늘의 특선, 황금 접시, 긴급 주문", "매일 오늘의 특선 3종을 고를 수 있습니다(상단 바나 메뉴에서). 손님이 더 자주 주문하고 가격이 +40%이며 표시가 붙습니다. 벨트에는 가끔 반짝이는 황금 접시가 나타납니다. 30초 안에 누르면 큰 코인과 토큰 5개를 받습니다. 처음 15초는 손님이 먹을 수 없고, 그 뒤에는 손님이 먼저 먹어 버릴 수 있습니다(가격은 3배). 긴급 주문이 나타나면 시간 안에 지정 초밥을 먹이면 보너스를 받고, 주문을 누르면 합체 경로도 볼 수 있습니다."],
+    ["임무, 업적, 보상 받기", "경영 임무는 12단계로, 순서대로 하면 게임 흐름을 익히고 코인도 받습니다. 일일 임무는 매일 3개, 자정에 초기화되며 모두 받으면 가속권을 줍니다. 업적은 이정표마다 코인을 주고 진행도가 계속 쌓입니다. 메뉴 상단의 '한 번에 받기'로 받을 수 있는 보상을 한꺼번에 회수할 수 있고, 빨간 숫자가 대기 중인 개수입니다."],
+    ["손님 리뷰, 입소문, 단골 대화", "손님은 먹은 뒤나 너무 기다려 떠난 뒤 리뷰를 남깁니다. 별점은 대기 시간, 신선도, 특선, 서비스로 정해지고 평균 별점이 수익과 손님 인내심에 영향을 줍니다. 메뉴 '손님 리뷰 벽'에서는 리뷰 임무, 낮은 별점에 답글로 만회하기, 입소문 포인트를 토큰·가속권·무료 외관 생성으로 바꾸기가 가능합니다. 입소문 등급이 오르면 수익이 늘고 VIP와 평론가가 자주 오며, 별점이 너무 떨어지면 강등됩니다. 여러 번 칭찬받은 초밥은 대표 메뉴로 인증되어 가격과 주문률이 영구히 오릅니다. 호평이 폭발하면 한동안 손님이 몰리고 수익이 두 배가 됩니다. '손님 이야기'에서 단골과 대화해 특선이나 좋아하는 메뉴를 추천하면 호감도가 오르고 팁과 전용 주문을 받을 수 있으며, 지난 추천도 기억합니다."],
+    ["가게 확장, 상점, 외관", "후반 코인은 같은 가게의 6단계 확장에 쓸 수 있습니다. 식사 공간 확대, 음료 바, 사이드 코너, 바와 룸, 주방 업그레이드, 고급 인테리어(수익 +15%)이며, 음료와 사이드를 나르고 손님을 챙기는 직원도 최대 3명 고용할 수 있습니다. 메뉴 '상점과 인테리어'에서는 코인과 이벤트 토큰으로 사장님·초밥·손님·고양이 손님·가게 외관을 바꾸고, 자기 가게 이름도 지을 수 있습니다(상단 바와 간판에 표시). '외관 공방'에서는 한 문장만 입력하면 전용 외관을 생성하는데, 같은 문장은 언제나 같은 외관이고 미리보기는 무료, 저장은 유료이며 장착하면 화면이 실제로 바뀝니다. 외관은 귀여움만 팔고 강함은 팔지 않습니다."],
+    ["도감, 스테이지, 부스트", "재료는 총 20등급으로 계란말이부터 최고 등급까지 합쳐 나갑니다. 도감 세트(클래식 3종, 전설 3종 등)를 모으면 영구 수익 보너스가 있습니다. 스테이지는 수백 개가 이어지고 목표는 손님 서빙, 코인 벌기, 음료·사이드 판매, 별 5개 리뷰, 새 재료 만들기로 바뀝니다. 5스테이지마다 가게 부스트를 3개 중 1개 고를 수 있습니다(수익, 인내심, 신선도, 치명타율, 차 효과). 새 가게를 열면 초기화되고 다시 고를 수 있습니다."],
+    ["광고와 결제 안내", "현재 버전은 실제 돈을 받지 않습니다. 하루에 한 번 광고를 보면 그날 하루 자동 서빙과 자동 합성이 켜지고, 다음 날 다시 봐야 합니다. 자동 스테이션을 이미 샀다면 대신 속도가 두 배가 됩니다. 현재 광고는 게임 안의 모의 영상으로 무료입니다. 상점의 스타터 팩, 월정액 카드, 광고 제거도 게임 안 모의로 코인이나 토큰으로 작동해 실제 돈이 빠져나가지 않습니다. 가속권은 10분 동안 수익을 두 배로 하고, 오프라인 수익을 받을 때도 두 배로 만들 수 있습니다."],
+    ["새 가게로 다시 도전(선택)", "돈이 모이면 벨트 모양이 다른 지점(타원형, U자형, 육각형, 8자형)을 열 수 있습니다. 새 가게는 자발적인 재도전으로, 코인·스테이션·벨트 위 초밥·콤보는 작은 가게부터 다시 시작하지만 도감, 업적, 연 지점, 손님 이야기, 외관, 직원, 확장, 서빙 직원, 자동 스테이션은 유지되고 명성 별로 수익이 영구히 x1.6 됩니다. 열지 않고 이 가게를 계속 키워도 전혀 문제없습니다. 연 지점끼리 전환하면 벨트 모양만 바뀌고 아무것도 초기화되지 않습니다."],
+    ["오프라인 수익, 저장, 설정", "자리를 비운 동안에도 가게는 영업하고, 다음에 열 때 최대 8시간분 수익을 받습니다. 진행도는 자동 저장되며, 메뉴의 저장 백업으로 백업 코드를 만들면 다른 기기나 웹 버전에 붙여 넣어 진행도를 옮길 수 있습니다. 언어(다섯 가지), 음악 곡, 효과음, 음량, 저성능 모드는 메뉴에서 바꿀 수 있고 설정은 기억됩니다. 화면은 드래그로 이동, 핀치나 더블탭으로 확대할 수 있고 모서리 버튼으로도 확대·축소할 수 있으며, 배율을 누르면 전체 보기로 돌아갑니다. 세로와 가로 모두 플레이할 수 있습니다."],
+    ["초보자 팁", "먼저 화면 상단의 '다음 수' 안내를 따르세요. 빛나는 버튼이 지금 가장 가치 있는 조작입니다. 기다리는 손님의 주문을 먼저 만족시키고 콤보를 끊지 마세요. 초반 코인은 서빙과 합체에 쓰고, 벨트가 붐비기 시작하면 스테이션을 추가하세요. 스테이션은 손님 앞이나 긴 구간에 놓으면 효과적입니다. 매일 특선을 고르고 일일 임무와 점장 선물을 받으세요. 막히면 경영 임무의 다음 목표를 보세요. 보통 그게 가장 가성비 좋은 투자입니다."],
+  ],
   achievementsTitle: "업적",
   unknownTier: "???",
   tierPrice: (tier, price) => `Tier ${tier} · 판매가 ${price}`,
@@ -11464,6 +11579,7 @@ function GameApp() {
                 )}
                 {(
                   [
+                    ["help", t.helpTitle, t.helpMenuSub, 0, false],
                     ["collection", t.collectionTitle(collectedCount), t.fullCollection, 0, false],
                     [
                       "branch",
@@ -11541,7 +11657,6 @@ function GameApp() {
                       0,
                       false,
                     ],
-                    ["help", t.helpTitle, t.served(g.served), 0, false],
                     ["auto", t.autoTitle, autoAdActive(g) ? t.autoChipAd : autoUnlocked(g) ? `${t.autoSpawn} ${g.auto.spawnOn ? t.autoOn : t.autoOff}・${t.autoMerge} ${g.auto.mergeOn ? t.autoOn : t.autoOff}` : t.autoLocked(Math.max(0, AUTO_SPAWN_UNLOCK_SERVED - g.served)), autoAdAvailable ? 1 : 0, (autoUnlocked(g) && !g.auto.seen) || autoAdAvailable],
                     ["expand", t.expandTitle, `${t.expandStage(g.expand.level)}・${t.waiterTitle} ${g.expand.waiters}/3`, g.buffs.pending.length, g.buffs.pending.length > 0 || (expandCost(g) !== null && g.coins >= (expandCost(g) as number))],
                     ["credits", t.creditsTitle, t.creditsSub, 0, false],
@@ -12892,15 +13007,18 @@ function GameApp() {
 
             {panel === "help" && (
               <div className="space-y-2 text-sm font-bold leading-relaxed">
-                {t.helpParas.map((para, i) => (
-                  <p key={i}>{para}</p>
+                <p className="rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#f0b84a]/40">{t.helpIntro}</p>
+                {t.helpSections.map(([title, body], i) => (
+                  <section key={i} className="rounded-2xl bg-[#24365e]/70 p-3 ring-1 ring-[#33477a]/60">
+                    <h3 className="flex items-center gap-2 text-[15px] font-black leading-snug text-[#ffd97a]">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#e4572e] text-[11px] font-black text-white">
+                        {i + 1}
+                      </span>
+                      {title}
+                    </h3>
+                    <p className="mt-1.5 text-sm font-bold leading-relaxed text-[#e8eefc]">{body}</p>
+                  </section>
                 ))}
-                {t.helpExtra.map((para, i) => (
-                  <p key={`x${i}`}>{para}</p>
-                ))}
-                <p>{t.helpNew}</p>
-                <p>{t.helpSocial}</p>
-                <p>{t.helpAtelier}</p>
                 <div className="grid grid-cols-3 gap-2 pt-1 text-center">
                   <div className="rounded-2xl bg-[#24365e] p-2">
                     <p className="text-lg font-black">{g.served}</p>
@@ -12926,6 +13044,14 @@ function GameApp() {
                   className="chunky w-full rounded-full bg-[#24365e] py-2 text-sm font-bold ring-1 ring-[#f0b84a]/50"
                 >
                   {t.langBtn}：{(LANGS.find((l) => l.id === lang) as (typeof LANGS)[number]).label}
+                </button>
+                <button
+                  type="button"
+                  aria-label={t.helpClose}
+                  onClick={() => setPanel("none")}
+                  className="chunky w-full rounded-full bg-gradient-to-b from-[#ffd97a] to-[#f0b84a] py-2.5 text-sm font-black text-[#4a3419]"
+                >
+                  {t.helpClose}
                 </button>
                 <button
                   type="button"

@@ -1147,7 +1147,7 @@ const STR_ZH_TW = {
   prestigeResetList: "重置：金幣、站點、壽司、連擊",
   prestigeKeepList: "保留：圖鑑、成就、分店、故事、外觀、員工",
   prestigeConfirm: (name: string, cost: string) => `確定轉生開${name}？花 ${cost} 金幣，其餘金幣與站點重置`,
-  prestigeConfirmShort: "確定轉生？重置金幣與站點",
+  prestigeConfirmShort: "確定開新店重新挑戰",
   prestigeAgain: "聲望傳承（再轉生）",
   prestigeAgainDesc: (cost: string) => `分店全開了。花 ${cost} 金幣回到本店重新經營，再得 1 顆聲望星，收益再 x1.6。`,
   prestigeFund: (n: string) => `開店基金 +${n}`,
@@ -1755,7 +1755,7 @@ const STR_ZH_CN: Strings = {
   prestigeResetList: "重置：金币、站点、寿司、连击",
   prestigeKeepList: "保留：图鉴、成就、分店、故事、外观、员工",
   prestigeConfirm: (name, cost) => `确定开新店：${name}？花 ${cost} 金币，其余金币与站点重置`,
-  prestigeConfirmShort: "确定开新店重新挑战？重置金币与站点",
+  prestigeConfirmShort: "确定开新店重新挑战",
   prestigeAgain: "声望传承（再开新店挑战）",
   prestigeAgainDesc: (cost) => `分店全开了。花 ${cost} 金币回到本店重新经营，再得 1 颗声望星，收益再 x1.6。`,
   prestigeFund: (n) => `开店基金 +${n}`,
@@ -2359,7 +2359,7 @@ const STR_EN: Strings = {
   prestigeResetList: "Resets: coins, stations, sushi, combo",
   prestigeKeepList: "Keeps: dex, achievements, shops, stories, decor, staff",
   prestigeConfirm: (name, cost) => `Prestige into ${name} for ${cost} coins? Other coins and stations reset`,
-  prestigeConfirmShort: "Prestige? Coins & stations reset",
+  prestigeConfirmShort: "Confirm prestige",
   prestigeAgain: "Prestige again",
   prestigeAgainDesc: (cost) => `All shops are open. Pay ${cost} coins to restart at the main shop for another prestige star (x1.6 again).`,
   prestigeFund: (n) => `Opening fund +${n}`,
@@ -2962,7 +2962,7 @@ const STR_JA: Strings = {
   prestigeResetList: "リセット：コイン、駅、寿司、コンボ",
   prestigeKeepList: "保持：図鑑、実績、店舗、物語、装飾、スタッフ",
   prestigeConfirm: (name, cost) => `${cost} コインで${name}へ転生しますか？他のコインと駅はリセットされます`,
-  prestigeConfirmShort: "転生する？コインと駅はリセット",
+  prestigeConfirmShort: "転生を確定する",
   prestigeAgain: "名声を継ぐ（再転生）",
   prestigeAgainDesc: (cost) => `全店舗が開きました。${cost} コインで本店から再スタートし、名声の星をもう1つ（再び x1.6）。`,
   prestigeFund: (n) => `開店資金 +${n}`,
@@ -3565,7 +3565,7 @@ const STR_KO: Strings = {
   prestigeResetList: "초기화: 코인, 스테이션, 초밥, 콤보",
   prestigeKeepList: "유지: 도감, 업적, 지점, 이야기, 장식, 직원",
   prestigeConfirm: (name, cost) => `${cost} 코인으로 ${name}에 환생할까요? 나머지 코인과 스테이션은 초기화됩니다`,
-  prestigeConfirmShort: "환생할까요? 코인과 스테이션 초기화",
+  prestigeConfirmShort: "환생 확정하기",
   prestigeAgain: "명성 계승 (재환생)",
   prestigeAgainDesc: (cost) => `모든 지점이 열렸습니다. ${cost} 코인으로 본점에서 다시 시작해 명성 별을 하나 더 얻으세요 (다시 x1.6).`,
   prestigeFund: (n) => `개점 자금 +${n}`,
@@ -8517,7 +8517,7 @@ type Panel = "none" | "batch" | "menu" | "collection" | "branch" | "gateType" | 
 
 function RecBadge() {
   return (
-    <span className="absolute -top-2 right-1 z-10 rounded-sm bg-[#e4572e] px-1.5 py-px text-[10px] font-black text-white shadow">
+    <span className="absolute -top-2.5 -right-1 z-10 whitespace-nowrap rounded-sm bg-[#e4572e] px-1.5 py-px text-[10px] font-black text-white shadow">
       {S().recommended}
     </span>
   );
@@ -12273,8 +12273,8 @@ function GameApp() {
                   ["spawn", t.autoSpawn, g.auto.spawnOn, g.auto.spawnLv, autoSpawnInterval(g), g.auto.spawnOwned, autoSpawnUnlocked(g), AUTO_SPAWN_UNLOCK_SERVED],
                   ["merge", t.autoMerge, g.auto.mergeOn, g.auto.mergeLv, autoMergeInterval(g), g.auto.mergeOwned, autoMergeUnlocked(g), AUTO_MERGE_UNLOCK_SERVED],
                 ] as ["spawn" | "merge", string, boolean, number, number, boolean, boolean, number][]).map(([kind, label, on, lv, sec, owned, unlocked, need]) => (
-                  <div key={kind} className="flex items-center gap-2 rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
-                    <div className="min-w-0 flex-1">
+                  <div key={kind} className="flex flex-wrap items-center justify-end gap-x-2 gap-y-2 rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
+                    <div className="min-w-[7rem] flex-1">
                       <p className="font-black">{label}</p>
                       <p className="text-xs font-bold text-[#a3b3d6]">{owned ? t.autoLv(lv, sec.toFixed(1)) : unlocked ? fmt(autoStationCost(g, kind)) : t.autoLocked(Math.max(0, need - g.served))}</p>
                     </div>
@@ -12284,7 +12284,7 @@ function GameApp() {
                       aria-label={`${label} ${on ? t.autoOn : t.autoOff}`}
                       aria-pressed={on}
                       onClick={() => doToggleAuto(kind)}
-                      className={`chunky shrink-0 rounded-xl px-3.5 py-2 font-black text-white ${on ? "bg-[#2fae9c]" : "bg-[#33477a]"}`}
+                      className={`chunky max-w-full shrink-0 rounded-xl px-3.5 py-2 text-center font-black leading-snug text-white ${on ? "bg-[#2fae9c]" : "bg-[#33477a]"}`}
                     >
                       {on ? t.autoOn : t.autoOff}
                     </button>
@@ -12294,7 +12294,7 @@ function GameApp() {
                       aria-label={`${label} ${fmt(autoStationCost(g, kind))}`}
                       disabled={!unlocked || g.coins < autoStationCost(g, kind)}
                       onClick={() => doBuyAutoStation(kind)}
-                      className="chunky shrink-0 rounded-xl bg-[#f0b84a] px-3.5 py-2 font-black text-[#3a2a05] disabled:opacity-50"
+                      className="chunky max-w-full shrink-0 rounded-xl bg-[#f0b84a] px-3.5 py-2 text-center font-black leading-snug text-[#3a2a05] disabled:opacity-50"
                     >
                       {fmt(autoStationCost(g, kind))}
                     </button>
@@ -12304,7 +12304,7 @@ function GameApp() {
                       aria-label={`${label} ${t.autoUpgrade(fmt(autoUpgradeCost(g, lv)))}`}
                       disabled={lv >= 10}
                       onClick={() => doUpgradeAuto(kind)}
-                      className="chunky shrink-0 rounded-xl bg-[#e4572e] px-3 py-2 text-xs font-black text-white disabled:opacity-50"
+                      className="chunky max-w-full shrink-0 rounded-xl bg-[#e4572e] px-3 py-2 text-center text-xs font-black leading-snug text-white disabled:opacity-50"
                     >
                       {lv >= 10 ? "MAX" : t.autoUpgrade(fmt(autoUpgradeCost(g, lv)))}
                     </button>
@@ -12448,13 +12448,14 @@ function GameApp() {
                     : idx <= g.maxBranch ? "switch"
                     : idx === g.maxBranch + 1 ? "buy"
                     : "locked";
+                  const armed = state === "buy" && prestigeArmed === idx;
                   return (
-                    <div key={idx} className="flex items-center gap-3 rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#33477a]/60">
+                    <div key={idx} className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#33477a]/60">
                       <svg viewBox="0 0 100 100" className="h-16 w-16 shrink-0" aria-hidden="true">
                         <path d={BELTS[b.shape].path} fill="#182544" stroke="#8a5a3b" strokeWidth="9" strokeLinejoin="round" />
                         <path d={BELTS[b.shape].path} fill="none" stroke="#232f4d" strokeWidth="6" strokeLinejoin="round" />
                       </svg>
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-[7.5rem] flex-1">
                         <p className="font-black">{branchName(idx)}</p>
                         <p className="text-xs font-bold leading-snug text-[#a3b3d6]">{branchTrait(idx)}</p>
                       </div>
@@ -12463,22 +12464,26 @@ function GameApp() {
                         aria-label={
                           state === "current" ? t.branchAriaCurrent(branchName(idx))
                           : state === "switch" ? t.branchAriaSwitch(branchName(idx))
-                          : state === "buy" ? t.branchAriaBuy(branchName(idx), fmt(b.cost))
+                          : state === "buy"
+                            ? armed
+                              ? `${t.prestigeConfirmShort}：${branchName(idx)}`
+                              : t.branchAriaBuy(branchName(idx), fmt(b.cost))
                           : t.branchAriaLocked(branchName(idx))
                         }
                         disabled={state === "current" || state === "locked"}
                         onClick={() => doBranch(idx)}
-                        className={`chunky relative shrink-0 rounded-full px-3.5 py-2 text-sm font-black ${
+                        className={`chunky relative max-w-full shrink-0 rounded-full px-3.5 py-2 text-center text-sm font-black leading-snug ${
                           state === "current" ? "bg-[#2bb3a3] text-white"
                           : state === "locked" ? "bg-[#33477a] text-[#a3b3d6]"
+                          : armed ? "bg-[#e4572e] text-white"
                           : "bg-[#f0b84a] text-[#4a3419]"
-                        } ${state === "buy" && rec.action === "branch" ? "rec-glow" : ""}`}
+                        } ${armed ? "w-full" : ""} ${state === "buy" && rec.action === "branch" ? "rec-glow" : ""}`}
                       >
                         {state === "buy" && rec.action === "branch" && <RecBadge />}
                         {state === "current" ? t.current
                           : state === "switch" ? t.switchTo
                           : state === "buy"
-                            ? prestigeArmed === idx
+                            ? armed
                               ? t.prestigeConfirmShort
                               : t.openShop(fmt(b.cost))
                           : t.locked}
@@ -12536,13 +12541,13 @@ function GameApp() {
                   return (
                     <div
                       key={task.id}
-                      className={`flex items-center gap-3 rounded-2xl p-3 ring-1 ${
+                      className={`flex flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-2xl p-3 ring-1 ${
                         done && !claimed
                           ? "bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] text-[#4a3419] ring-[#f0b84a]"
                           : "bg-[#24365e] ring-[#33477a]/60"
                       } ${claimed ? "opacity-70" : ""}`}
                     >
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-[8rem] flex-1">
                         <p className="font-black leading-tight">
                           {lt(task.names).replace("{n}", fmt(task.target))}
                         </p>
@@ -12557,7 +12562,7 @@ function GameApp() {
                         </div>
                       </div>
                       {claimed ? (
-                        <span className="shrink-0 rounded-full bg-[#2bb3a3]/20 px-3 py-1.5 text-sm font-black text-[#3ec6a7]">
+                        <span className="max-w-full shrink-0 rounded-full bg-[#2bb3a3]/20 px-3 py-1.5 text-center text-sm font-black leading-snug text-[#3ec6a7]">
                           {t.dailyClaimed}
                         </span>
                       ) : (
@@ -12566,7 +12571,7 @@ function GameApp() {
                           aria-label={`${lt(task.names).replace("{n}", fmt(task.target))} ${t.dailyReward(fmt(dailyReward(g, task)))}`}
                           disabled={!done}
                           onClick={() => doClaimDaily(task)}
-                          className={`chunky shrink-0 rounded-full px-3 py-1.5 text-sm font-black ${
+                          className={`chunky max-w-full shrink-0 rounded-full px-3 py-1.5 text-center text-sm font-black leading-snug ${
                             done ? "bg-[#e4572e] text-white" : "bg-[#33477a] text-[#a3b3d6]"
                           }`}
                         >
@@ -12740,8 +12745,8 @@ function GameApp() {
                     </button>
                   </form>
                 </div>
-                <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] p-3 text-[#4a3419] ring-1 ring-[#f0b84a]">
-                  <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-2xl bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] p-3 text-[#4a3419] ring-1 ring-[#f0b84a]">
+                  <div className="min-w-[8rem] flex-1">
                     <p className="font-black leading-tight">{t.giftTitle}</p>
                     <p className="text-xs font-bold text-[#8a6d3b]">{t.giftDesc(fmt(giftAmount(g)))}</p>
                   </div>
@@ -12750,7 +12755,7 @@ function GameApp() {
                     aria-label={t.giftTitle}
                     disabled={g.giftDate === todayKey()}
                     onClick={doClaimGift}
-                    className={`chunky shrink-0 rounded-full px-3.5 py-2 text-sm font-black ${
+                    className={`chunky max-w-full shrink-0 rounded-full px-3.5 py-2 text-center text-sm font-black leading-snug ${
                       g.giftDate === todayKey() ? "bg-[#d9c48f] text-[#8a6d3b]" : "bg-[#e4572e] text-white"
                     }`}
                   >
@@ -12793,8 +12798,8 @@ function GameApp() {
                 <p className="text-sm font-black">{t.packTitle}</p>
                 <p className="text-[11px] font-bold leading-relaxed text-[#a3b3d6]">{t.simNote}</p>
                 {!g.starterClaimed && (
-                  <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[#ffe9c9] to-[#f7d9a8] p-3 text-[#4a3419] ring-1 ring-[#f0b84a]">
-                    <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-2xl bg-gradient-to-b from-[#ffe9c9] to-[#f7d9a8] p-3 text-[#4a3419] ring-1 ring-[#f0b84a]">
+                    <div className="min-w-[8rem] flex-1">
                       <p className="font-black leading-tight">{t.starterPack}</p>
                       <p className="text-xs font-bold text-[#8a6d3b]">{t.starterDesc(fmt(giftAmount(g) * 4))}</p>
                     </div>
@@ -12802,7 +12807,7 @@ function GameApp() {
                       type="button"
                       aria-label={t.starterClaim}
                       onClick={doClaimStarter}
-                      className="chunky shrink-0 rounded-full bg-[#e4572e] px-3.5 py-2 text-sm font-black text-white"
+                      className="chunky max-w-full shrink-0 rounded-full bg-[#e4572e] px-3.5 py-2 text-center text-sm font-black leading-snug text-white"
                     >
                       {t.giftClaim}
                     </button>
@@ -13282,13 +13287,13 @@ function GameApp() {
                 return (
                   <div
                     key={q.id}
-                    className={`flex items-center gap-3 rounded-2xl p-3 ring-1 ${
+                    className={`flex flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-2xl p-3 ring-1 ${
                       done && !claimed
                         ? "bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] text-[#4a3419] ring-[#f0b84a]"
                         : "bg-[#24365e] ring-[#33477a]/60"
                     } ${claimed ? "opacity-70" : ""}`}
                   >
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-[8rem] flex-1">
                       <p className="font-black leading-tight">
                         <span
                           className={`mr-1.5 rounded-sm px-1.5 py-px text-[10px] font-black text-white ${
@@ -13320,7 +13325,7 @@ function GameApp() {
                       </div>
                     </div>
                     {claimed ? (
-                      <span className="shrink-0 rounded-full bg-[#2bb3a3]/20 px-3 py-1.5 text-sm font-black text-[#3ec6a7]">
+                      <span className="max-w-full shrink-0 rounded-full bg-[#2bb3a3]/20 px-3 py-1.5 text-center text-sm font-black leading-snug text-[#3ec6a7]">
                         {t.questClaimed}
                       </span>
                     ) : (
@@ -13329,7 +13334,7 @@ function GameApp() {
                         aria-label={`${lt(q.names)} ${t.questReward(fmt(reviewQuestReward(g, q)), q.tokens)}`}
                         disabled={!done}
                         onClick={() => doClaimReviewQuest(q, standing)}
-                        className={`chunky shrink-0 rounded-full px-3 py-1.5 text-sm font-black ${
+                        className={`chunky max-w-full shrink-0 rounded-full px-3 py-1.5 text-center text-sm font-black leading-snug ${
                           done
                             ? "bg-[#e4572e] text-white"
                             : "bg-[#33477a] text-[#a3b3d6]"
@@ -14041,7 +14046,7 @@ function GameApp() {
                   return (
                     <div
                       key={a.id}
-                      className={`flex items-center gap-3 rounded-2xl p-3 ring-1 ${
+                      className={`flex flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-2xl p-3 ring-1 ${
                         done && !claimed
                           ? "bg-gradient-to-b from-[#f7efdc] to-[#f3e3bc] text-[#4a3419] ring-[#f0b84a]"
                           : "bg-[#24365e] ring-[#33477a]/60"
@@ -14059,7 +14064,7 @@ function GameApp() {
                       >
                         {claimed ? "✓" : "★"}
                       </span>
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-[8rem] flex-1">
                         <p className="font-black leading-tight">{lt(a.names)}</p>
                         <p className={`text-xs font-bold leading-snug ${done && !claimed ? "text-[#8a6d3b]" : "text-[#a3b3d6]"}`}>
                           {lt(a.descs)}・{t.questReward(fmt(a.reward), a.tokens ?? 0)}・{t.achProgress(fmt(cur), fmt(target))}
@@ -14072,7 +14077,7 @@ function GameApp() {
                         </div>
                       </div>
                       {claimed ? (
-                        <span className="shrink-0 rounded-full bg-[#2bb3a3]/20 px-3 py-1.5 text-sm font-black text-[#3ec6a7]">
+                        <span className="max-w-full shrink-0 rounded-full bg-[#2bb3a3]/20 px-3 py-1.5 text-center text-sm font-black leading-snug text-[#3ec6a7]">
                           {t.achClaimed}
                         </span>
                       ) : (
@@ -14081,7 +14086,7 @@ function GameApp() {
                           aria-label={`${lt(a.names)} ${t.questReward(fmt(a.reward), a.tokens ?? 0)}`}
                           disabled={!done}
                           onClick={() => doClaimAchievement(a)}
-                          className={`chunky shrink-0 rounded-full px-3 py-1.5 text-sm font-black ${
+                          className={`chunky max-w-full shrink-0 rounded-full px-3 py-1.5 text-center text-sm font-black leading-snug ${
                             done
                               ? "bg-[#e4572e] text-white"
                               : "bg-[#33477a] text-[#a3b3d6]"

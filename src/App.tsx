@@ -856,13 +856,13 @@ const STR_ZH_TW = {
   autoPopup: "自動",
   helpAuto: "自動化：玩到一定階段分開買自動出餐站（服務150位）和自動合成站（服務250位）；每天看一次廣告，當天全天自動，已買站看廣告加速。",
   expandTitle: "店面擴建",
-  expandIntro: "在原本這間店直接擴大：擴座位、飲料吧、小菜區、包廂、廚房、豪華裝潢。擴建與服務員轉生保留，不會消失。",
+  expandIntro: "整間店往兩側和下方擴大，軌道只是中央一塊：逐階長出用餐區、左側飲料吧、右側小菜區、臨窗座位、包間吧台與旗艦裝潢，連成一整間店。點舞台下方的區域標籤或左右箭頭，畫面會滑到那一區；也可以直接拖曳逛整間店。擴建與服務員開新店後保留，不會消失。",
   expandStage: (lv: number) => `擴建 ${lv}/6`,
   expandNext: (name: string, cost: string) => `下一階：${name}・${cost} 金幣`,
   expandBuy: (cost: string) => `擴建 ${cost}`,
   expandMax: "已擴建到最豪華",
   expandNeed: (n: string) => `還差 ${n} 金幣`,
-  expandNames: ["擴大用餐區（座位+2、帶上+4）", "飲料吧（客人加點飲料）", "小菜區（味噌湯/毛豆/布丁加點）", "吧台包廂（VIP/評論家更常來）", "廚房升級（出餐更易高級、合成暴擊率升）", "豪華裝潢（全店收益 +15%）"],
+  expandNames: ["擴大用餐區：店面往兩側擴（座位+2、帶上+4）", "左側飲料吧：店面往左擴出飲料區（客人加點飲料）", "右側小菜區：店面往右擴出小菜區（味噌湯/毛豆/布丁加點）", "臨窗座位與吧台包廂：店面往上擴（VIP/評論家更常來）", "包間吧台與廚房升級：下方擴出包間區（出餐更易高級、合成暴擊率升）", "旗艦店豪華裝潢：全店升級（全店收益 +15%）"],
   waiterTitle: "服務員",
   waiterDesc: (n: number, lv: number) => `服務員 ${n}/3 位・Lv.${lv}：送飲料小菜、招呼客人回耐心`,
   waiterHire: (cost: string) => `雇服務員 ${cost}`,
@@ -871,7 +871,7 @@ const STR_ZH_TW = {
   sideNames: ["味噌湯", "毛豆", "茶碗蒸", "布丁"],
   addonPopup: (name: string, amt: string) => `${name} +${amt}`,
   expandDone: (name: string) => `擴建完成：${name}`,
-  helpExpand: "店面擴建：後期金幣花在同一間店擴大——座位、飲料吧、小菜區、包廂、廚房、裝潢，還能雇服務員送飲料小菜；擴建與服務員開新店後保留。",
+  helpExpand: "店面擴建：整間店往兩側和下方長大，軌道只是中央一塊——用餐區、左側飲料吧、右側小菜區、臨窗座位、包間吧台、旗艦裝潢逐階出現，連成一整間店；點區域標籤或左右箭頭滑到那一區，也能拖曳逛店。還能雇服務員送飲料小菜；擴建與服務員開新店後保留。",
   stageTitle: "關卡",
   stageLevel: (n: number) => `第 ${n} 關`,
   stageGoalServe: (n: number) => `服務 ${n} 位客人`,
@@ -891,7 +891,11 @@ const STR_ZH_TW = {
   zoomInLabel: "放大畫面",
   zoomOutLabel: "縮小畫面",
   zoomFitLabel: "回到全景",
-  zoomHint: "拖曳移動 · 雙指或雙點縮放",
+  zoomHint: "拖曳逛店 · 雙指或雙點縮放",
+  zoneNames: { drink: "飲料吧", belt: "軌道區", sides: "小菜區", dining: "用餐區", window: "臨窗座位", booth: "包間吧台", whole: "全店" },
+  zoneNavLabel: "店面區域切換",
+  zonePrevLabel: "滑到左邊的區域",
+  zoneNextLabel: "滑到右邊的區域",
   soundDesc: "第一次點畫面後開始播放，設定會記住。",
   saveTitle: "存檔備份",
   saveDesc: "進度會同時存在這台裝置上。換裝置或搬到網站版時，用備份碼帶走進度。",
@@ -1034,7 +1038,7 @@ const STR_ZH_TW = {
     ["今日特餐、稀有金盤、限時急單", "每天選 3 種今日特餐（從頂欄或選單進入）：客人更常點、售價 +40%，特餐會有「特」標記。輸送帶上偶爾出現金光閃閃的稀有金盤，30 秒內點到拿一大筆金幣和 5 代幣；前 15 秒客人吃不到，之後沒點到可能被客人吃掉（售價變三倍）。限時急單出現時，在時間內讓客人吃到指定壽司有額外獎勵，點急單也能看合成路徑。"],
     ["任務、成就和領獎", "經營任務鏈有 12 步，照著做就懂遊戲節奏，完成領金幣。每日任務每天 3 個、午夜重置，全部領完再送一張加速券。成就達成里程碑領金幣，進度一直累積。選單頂部有「一鍵領取」，把所有能領的獎勵一次領完；紅點數字就是待領的數量。"],
     ["客人點評、口碑和熟客聊天", "客人吃完或等太久離開後會留下點評，星等看等待時間、新鮮度、特餐和服務；平均星等影響收益和客人耐心。選單「客人點評牆」可以接評語任務、回覆低星評語挽回星等、累積口碑點數換代幣、加速券和免費生成外觀；口碑等級越高，收益越高、VIP 和評論家越常來，星等掉太多會降級。好評多次提到的壽司會認證成招牌菜，售價和點餐率永久提升；好評偶爾爆紅，限時客流暴增、收益加倍。在「客人故事」點熟客聊天，推薦特餐或他的最愛能提升好感、拿到小費，還可能接到專屬訂單，他會記得你上次推薦什麼。"],
-    ["擴建這間店、商城和外觀", "後期金幣可以花在同一間店的六階擴建：擴大用餐區、飲料吧、小菜區、吧台包廂、廚房升級、豪華裝潢（全店收益 +15%），還能雇最多 3 位服務員送飲料小菜、招呼客人。選單「商店與裝潢」用金幣和活動代幣換老闆、壽司、客人、貓客人和店面外觀，也能取自己的店名，會顯示在頂欄和招牌上。「外觀工坊」輸入一句描述就能生成專屬外觀，同一句永遠同一款，預覽免費、保存才收費，裝備後畫面真的會變。外觀只賣可愛、不賣強度。"],
+    ["擴建這間店、商城和外觀", "後期金幣可以花在同一間店的六階擴建：整間店往兩側和下方長大，軌道只是中央一塊，逐階長出用餐區、左側飲料吧、右側小菜區、臨窗座位、包間吧台與旗艦裝潢（全店收益 +15%），連成一整間店；點舞台下方的區域標籤或左右箭頭，畫面會滑到那一區，也可以拖曳逛完整間店。還能雇最多 3 位服務員送飲料小菜、招呼客人。選單「商店與裝潢」用金幣和活動代幣換老闆、壽司、客人、貓客人和店面外觀，也能取自己的店名，會顯示在頂欄和招牌上。「外觀工坊」輸入一句描述就能生成專屬外觀，同一句永遠同一款，預覽免費、保存才收費，裝備後畫面真的會變。外觀只賣可愛、不賣強度。"],
     ["圖鑑、關卡和增益", "食材共 20 級，從玉子燒一路拼到最高級；圖鑑集滿套裝（例如經典三貫、傳說三貫）有永久收益加成。關卡一關接一關、幾百關玩不完，目標輪換：服務客人、賺金幣、賣飲料小菜、拿五星好評、做出新食材。每過 5 關可以三選一本店增益（收益、耐心、新鮮度、暴擊率、茶水效果），開新店時重置、之後再重新選。"],
     ["廣告和付費說明", "目前版本不收真錢。每天看一次廣告，當天全天自動出餐加自動合成，第二天要重新看一次；已經買了自動站的話，看廣告改成速度加倍。現在的廣告是遊戲內模擬短片，不用付錢。商店裡的新手禮包、店長月卡、去廣告也都是遊戲內模擬，用金幣或代幣運作，不會扣真錢。加速券讓 10 分鐘收益 x2，也能讓離線收益翻倍領。"],
     ["開新店重新挑戰（可選）", "存夠錢可以開分店，輸送帶形狀會變（橢圓、U 型、六邊形、8 字型）。開新店是自願的重新挑戰：金幣、站點、帶上壽司和連擊重新算，從小店做起；圖鑑、成就、已開分店、客人故事、外觀、員工、擴建、服務員和自動站都保留，還多 1 顆聲望星，全店收益永久 x1.6。不想開也可以，繼續把這間店做大完全沒問題。切換已開的分店只是換輸送帶形狀，不會重置。"],
@@ -1493,13 +1497,13 @@ const STR_ZH_CN: Strings = {
   autoPopup: "自动",
   helpAuto: "自动化：玩到一定阶段分开买自动出餐站（服务150位）和自动合成站（服务250位），菜单「自动化」开关与升级速度，开新店后保留；每天看一次广告，当天全天自动，已买站看广告加速。",
   expandTitle: "店面扩建",
-  expandIntro: "在原本这间店直接扩大：扩座位、饮料吧、小菜区、包厢、厨房、豪华装潢。扩建与服务员开新店后保留，不会消失。",
+  expandIntro: "整家店往两侧和下方扩大，轨道只是中央一块：逐级长出用餐区、左侧饮料吧、右侧小菜区、临窗座位、包间吧台和旗舰店装潢，连成一整家店。点舞台下方的区域标签或左右箭头，画面会滑到那一区；也可以直接拖动逛整家店。扩建与服务员开新店后保留，不会消失。",
   expandStage: (lv) => `扩建 ${lv}/6`,
   expandNext: (name, cost) => `下一阶：${name}・${cost} 金币`,
   expandBuy: (cost) => `扩建 ${cost}`,
   expandMax: "已扩建到最豪华",
   expandNeed: (n) => `还差 ${n} 金币`,
-  expandNames: ["扩大用餐区（座位+2、带上+4）", "饮料吧（客人加点饮料）", "小菜区（味噌汤/毛豆/布丁加点）", "吧台包厢（VIP/评论家更常来）", "厨房升级（出餐更易高级、合成暴击率升）", "豪华装潢（全店收益 +15%）"],
+  expandNames: ["扩大用餐区：店面往两侧扩（座位+2、带上+4）", "左侧饮料吧：店面往左扩出饮料区（客人加点饮料）", "右侧小菜区：店面往右扩出小菜区（味噌汤/毛豆/布丁加点）", "临窗座位与吧台包厢：店面往上扩（VIP/评论家更常来）", "包间吧台与厨房升级：下方扩出包间区（出餐更容易出高级、合成暴击率提升）", "旗舰店豪华装潢：全店升级（全店收益 +15%）"],
   waiterTitle: "服务员",
   waiterDesc: (n, lv) => `服务员 ${n}/3 位・Lv.${lv}：送饮料小菜、招呼客人回耐心`,
   waiterHire: (cost) => `雇服务员 ${cost}`,
@@ -1508,7 +1512,7 @@ const STR_ZH_CN: Strings = {
   sideNames: ["味噌汤", "毛豆", "茶碗蒸", "布丁"],
   addonPopup: (name, amt) => `${name} +${amt}`,
   expandDone: (name) => `扩建完成：${name}`,
-  helpExpand: "店面扩建：后期金币花在同一间店扩大——座位、饮料吧、小菜区、包厢、厨房、装潢，还能雇服务员送饮料小菜；扩建与服务员开新店后保留。",
+  helpExpand: "店面扩建：整家店往两侧和下方长大，轨道只是中央一块——用餐区、左侧饮料吧、右侧小菜区、临窗座位、包间吧台、旗舰店装潢逐级出现，连成一整家店；点区域标签或左右箭头滑到那一区，也能拖动逛店。还能雇服务员送饮料小菜；扩建与服务员开新店后保留。",
   stageTitle: "关卡",
   stageLevel: (n) => `第 ${n} 关`,
   stageGoalServe: (n) => `服务 ${n} 位客人`,
@@ -1528,7 +1532,11 @@ const STR_ZH_CN: Strings = {
   zoomInLabel: "放大画面",
   zoomOutLabel: "缩小画面",
   zoomFitLabel: "回到全景",
-  zoomHint: "拖动移动 · 双指或双击缩放",
+  zoomHint: "拖动逛店 · 双指或双击缩放",
+  zoneNames: { drink: "饮料吧", belt: "轨道区", sides: "小菜区", dining: "用餐区", window: "临窗座位", booth: "包间吧台", whole: "全店" },
+  zoneNavLabel: "店面区域切换",
+  zonePrevLabel: "滑到左边的区域",
+  zoneNextLabel: "滑到右边的区域",
   soundDesc: "第一次点画面后开始播放，设置会记住。",
   saveTitle: "存档备份",
   saveDesc: "进度会同时存在这台设备上。换设备或搬到网站版时，用备份码带走进度。",
@@ -1651,7 +1659,7 @@ const STR_ZH_CN: Strings = {
     ["今日特餐、稀有金盘、限时急单", "每天选 3 种今日特餐（从顶栏或菜单进入）：客人更常点、售价 +40%，特餐会有「特」标记。输送带上偶尔出现金光闪闪的稀有金盘，30 秒内点到拿一大笔金币和 5 代币；前 15 秒客人吃不到，之后没点到可能被客人吃掉（售价变三倍）。限时急单出现时，在时间内让客人吃到指定寿司有额外奖励，点急单也能看合成路径。"],
     ["任务、成就和领奖", "经营任务链有 12 步，照着做就懂游戏节奏，完成领金币。每日任务每天 3 个、午夜重置，全部领完再送一张加速券。成就达成里程碑领金币，进度一直积累。菜单顶部有「一键领取」，把所有能领的奖励一次领完；红点数字就是待领的数量。"],
     ["客人点评、口碑和熟客聊天", "客人吃完或等太久离开后会留下点评，星等看等待时间、新鲜度、特餐和服务；平均星等影响收益和客人耐心。菜单「客人点评墙」可以接评语任务、回复低星评语挽回星等、积累口碑点数换代币、加速券和免费生成外观；口碑等级越高，收益越高、VIP 和评论家越常来，星等掉太多会降级。好评多次提到的寿司会认证成招牌菜，售价和点餐率永久提升；好评偶尔爆红，限时客流暴增、收益加倍。在「客人故事」点熟客聊天，推荐特餐或他的最爱能提升好感、拿到小费，还可能接到专属订单，他会记得你上次推荐什么。"],
-    ["扩建这家店、商城和外观", "后期金币可以花在同一家店的六阶扩建：扩大用餐区、饮料吧、小菜区、吧台包厢、厨房升级、豪华装潢（全店收益 +15%），还能雇最多 3 位服务员送饮料小菜、招呼客人。菜单「商店与装潢」用金币和活动代币换老板、寿司、客人、猫客人和店面外观，也能取自己的店名，会显示在顶栏和招牌上。「外观工坊」输入一句话就能生成专属外观，同一句话永远同一款，预览免费、保存才收费，装备后画面真的会变。外观只卖可爱、不卖强度。"],
+    ["扩建这家店、商城和外观", "后期金币可以花在同一家店的六阶扩建：整家店往两侧和下方长大，轨道只是中央一块，逐级长出用餐区、左侧饮料吧、右侧小菜区、临窗座位、包间吧台和旗舰店装潢（全店收益 +15%），连成一整家店；点舞台下方的区域标签或左右箭头，画面会滑到那一区，也可以拖动逛完整家店。还能雇最多 3 位服务员送饮料小菜、招呼客人。菜单「商店与装潢」用金币和活动代币换老板、寿司、客人、猫客人和店面外观，也能取自己的店名，会显示在顶栏和招牌上。「外观工坊」输入一句话就能生成专属外观，同一句话永远同一款，预览免费、保存才收费，装备后画面真的会变。外观只卖可爱、不卖强度。"],
     ["图鉴、关卡和增益", "食材共 20 级，从玉子烧一路拼到最高级；图鉴集满套装（比如经典三贯、传说三贯）有永久收益加成。关卡一关接一关、几百关玩不完，目标轮换：服务客人、赚金币、卖饮料小菜、拿五星好评、做出新食材。每过 5 关可以三选一本店增益（收益、耐心、新鲜度、暴击率、茶水效果），开新店时重置、之后再重新选。"],
     ["广告和付费说明", "目前版本不收真钱。每天看一次广告，当天全天自动出餐加自动合成，第二天要重新看一次；已经买了自动站的话，看广告改成速度加倍。现在的广告是游戏内模拟短片，不用付钱。商店里的新手礼包、店长月卡、去广告也都是游戏内模拟，用金币或代币运作，不会扣真钱。加速券让 10 分钟收益 x2，也能让离线收益翻倍领。"],
     ["开新店重新挑战（可选）", "存够钱可以开分店，输送带形状会变（椭圆、U 型、六边形、8 字型）。开新店是自愿的重新挑战：金币、站点、带上寿司和连击重新算，从小店做起；图鉴、成就、已开分店、客人故事、外观、员工、扩建、服务员和自动站都保留，还多 1 颗声望星，全店收益永久 x1.6。不想开也可以，继续把这家店做大完全没问题。切换已开的分店只是换输送带形状，不会重置。"],
@@ -2117,13 +2125,13 @@ const STR_EN: Strings = {
   autoPopup: "Auto",
   helpAuto: "Automation: buy auto-serve (150 guests) and auto-merge (250 guests) stations separately later in the game. One ad a day gives all-day automation; owners get speed boost.",
   expandTitle: "Shop expansion",
-  expandIntro: "Expand this very shop: more seats, a drink bar, side dishes, private booths, a better kitchen, luxury decor. Expansion and waiters are kept after prestige.",
+  expandIntro: "The whole shop grows sideways and downward, with the belt as just the middle piece: dining area, a drink bar on the left, side dishes on the right, window seats, booths with a bar, then flagship decor, all connected as one shop. Tap a zone tab or the arrows under the stage to slide to that area, or drag to wander the shop. Expansion and waiters are kept after prestige.",
   expandStage: (lv) => `Expansion ${lv}/6`,
   expandNext: (name, cost) => `Next: ${name} · ${cost} coins`,
   expandBuy: (cost) => `Expand ${cost}`,
   expandMax: "Fully expanded",
   expandNeed: (n) => `${n} more coins needed`,
-  expandNames: ["Bigger dining area (+2 seats, +4 belt)", "Drink bar (guests add drinks)", "Side dishes (miso, edamame, pudding)", "Bar & booths (more VIPs/critics)", "Kitchen upgrade (luckier serves, more merge crits)", "Luxury decor (+15% earnings)"],
+  expandNames: ["Bigger dining area: shop widens (+2 seats, +4 belt)", "Drink bar on the left: new drink zone (guests add drinks)", "Side dishes on the right: new side zone (miso, edamame, pudding)", "Window seats & bar booths: shop grows upward (more VIPs/critics)", "Booths, bar & kitchen upgrade: new booth zone below (luckier serves, more merge crits)", "Flagship luxury decor: whole-shop upgrade (+15% earnings)"],
   waiterTitle: "Waiters",
   waiterDesc: (n, lv) => `${n}/3 waiters · Lv.${lv}: serve drinks/sides, restore patience`,
   waiterHire: (cost) => `Hire waiter ${cost}`,
@@ -2132,7 +2140,7 @@ const STR_EN: Strings = {
   sideNames: ["Miso soup", "Edamame", "Chawanmushi", "Pudding"],
   addonPopup: (name, amt) => `${name} +${amt}`,
   expandDone: (name) => `Expansion complete: ${name}`,
-  helpExpand: "Expansion: spend late-game coins growing this shop — seats, drink bar, sides, booths, kitchen, decor, plus waiters. Kept after prestige.",
+  helpExpand: "Expansion: the whole shop grows sideways and downward around the belt — dining area, drink bar left, sides right, window seats, booths, flagship decor. Tap zone tabs or arrows to slide there, or drag to wander. Waiters included; kept after prestige.",
   stageTitle: "Stages",
   stageLevel: (n) => `Stage ${n}`,
   stageGoalServe: (n) => `Serve ${n} guests`,
@@ -2152,7 +2160,11 @@ const STR_EN: Strings = {
   zoomInLabel: "Zoom in",
   zoomOutLabel: "Zoom out",
   zoomFitLabel: "Fit whole board",
-  zoomHint: "Drag to pan · pinch or double-tap to zoom",
+  zoomHint: "Drag to wander · pinch or double-tap to zoom",
+  zoneNames: { drink: "Drink bar", belt: "Belt", sides: "Sides", dining: "Dining", window: "Window seats", booth: "Booths", whole: "Whole shop" },
+  zoneNavLabel: "Shop zones",
+  zonePrevLabel: "Slide to the zone on the left",
+  zoneNextLabel: "Slide to the zone on the right",
   soundDesc: "Starts after your first tap. Your settings are remembered.",
   saveTitle: "Save backup",
   saveDesc: "Progress is also kept on this device. Use a backup code to move it to another device or the web version.",
@@ -2292,7 +2304,7 @@ const STR_EN: Strings = {
     ["Daily specials, golden plates, rush orders", "Pick 3 daily specials each day (from the top bar or the menu): guests order them more often and they sell for +40%, marked with a special tag. A glittering golden plate sometimes rides the belt — tap it within 30 seconds for a big coin reward and 5 tokens. Guests can't eat it in the first 15 seconds; after that, a guest may eat it first at triple price. Rush orders appear without warning: get the named sushi eaten in time for a bonus, and tap the order to see its merge path."],
     ["Quests, achievements and claiming", "The 12-step management quest chain teaches the game's rhythm and pays coins as you go. Daily tasks give 3 goals a day, reset at midnight, and award a boost ticket when all are claimed. Achievements pay coins at milestones and keep accumulating. The Claim All button at the top of the menu collects every ready reward at once; the red badge shows how many are waiting."],
     ["Reviews, reputation and regulars", "Guests leave reviews after eating or leaving, based on wait time, freshness, specials and service; your average stars affect earnings and guest patience. On the Review Wall you can take review quests, reply to low-star reviews to win stars back, and spend reputation points on tokens, boost tickets and free atelier looks. Higher reputation levels raise earnings and bring more VIPs and critics; dropping stars demotes you. Sushi praised again and again becomes a signature dish with permanently higher price and order rate, and a glowing review may go viral for a timed crowd rush at double earnings. In Guest Stories, chat with regulars: recommending a special or their favorite raises affinity, earns tips and may bring an exclusive order — and they remember what you recommended last time."],
-    ["Expanding this shop, the store and looks", "Late-game coins can expand this same shop in six stages: bigger dining area, drink bar, side dishes, bar and booths, kitchen upgrade, and luxury decor (+15% earnings), plus up to 3 waiters who serve drinks and sides and look after guests. In Menu → Shop & Decor, spend coins and event tokens on boss, sushi, guest, cat and shop looks, and set your own shop name, shown in the top bar and on the sign. The Look Atelier generates a custom look from one sentence you type — the same sentence always makes the same look, preview is free, saving costs coins or tokens, and equipping really changes the scene. Looks are cosmetic only, never power."],
+    ["Expanding this shop, the store and looks", "Late-game coins expand this same shop in six stages: the whole shop grows sideways and downward with the belt as just the middle piece — dining area, drink bar on the left, side dishes on the right, window seats, booths with a bar and a kitchen upgrade, then flagship decor (+15% earnings), all connected as one shop. Tap a zone tab or the arrows under the stage to slide to that area, or drag to wander the whole shop. Plus up to 3 waiters who serve drinks and sides and look after guests. In Menu → Shop & Decor, spend coins and event tokens on boss, sushi, guest, cat and shop looks, and set your own shop name, shown in the top bar and on the sign. The Look Atelier generates a custom look from one sentence you type — the same sentence always makes the same look, preview is free, saving costs coins or tokens, and equipping really changes the scene. Looks are cosmetic only, never power."],
     ["Collection, stages and buffs", "There are 20 ingredient tiers, from Tamago all the way to the top. Completing collection sets (such as the Classic Trio or Legendary Trio) grants permanent earnings bonuses. Stages run one after another for hundreds of levels, rotating goals: serve guests, earn coins, sell drinks and sides, earn five-star reviews, and make new ingredients. Every 5 stages you pick 1 of 3 shop buffs (earnings, patience, freshness, crit rate, tea effect); they reset when you open a new shop and can be picked again."],
     ["Ads and payments", "This version charges no real money. Watch one ad a day for all-day auto-serve plus auto-merge; the next day you watch again. If you already own the auto stations, the ad doubles their speed instead. The current ads are simulated clips inside the game and cost nothing. The starter pack, monthly card and ad-free option in the shop are also in-game simulations that run on coins or tokens — no real money is ever charged. A boost ticket doubles earnings for 10 minutes and can double your offline earnings when you claim them."],
     ["Opening a new shop (optional)", "Save enough to open branch shops with different belt shapes (oval, U shape, hexagon, figure-8). Opening a new shop is a voluntary fresh challenge: coins, stations, belt sushi and combo start over from a small shop, while your collection, achievements, opened shops, guest stories, looks, staff, expansion, waiters and auto stations all stay — plus a prestige star that permanently multiplies earnings by 1.6. You never have to: growing this shop instead is completely fine. Switching between opened shops only changes the belt shape and resets nothing."],
@@ -2742,13 +2754,13 @@ const STR_JA: Strings = {
   autoPopup: "自動",
   helpAuto: "自動化：自動配膳（150人）と自動合成（250人）ステーションを別々に購入。広告は1日1回でその日ずっと自動。",
   expandTitle: "店舗拡張",
-  expandIntro: "この店を直接大きく：席数、ドリンクバー、小鉢、個室、厨房、豪華内装。拡張と店員は転生後も保持されます。",
+  expandIntro: "店全体が左右と下に広がり、ベルトは中央の一部になります：客席、左のドリンクバー、右の小鉢、窓際席、個室カウンター、旗艦店の内装がつながった一つの店に。ステージ下のエリアタブや左右の矢印でそのエリアへスライド、ドラッグで店内を巡れます。拡張と店員は転生後も保持されます。",
   expandStage: (lv) => `拡張 ${lv}/6`,
   expandNext: (name, cost) => `次：${name}・${cost}コイン`,
   expandBuy: (cost) => `拡張 ${cost}`,
   expandMax: "最大まで拡張済み",
   expandNeed: (n) => `あと${n}コイン`,
-  expandNames: ["客席拡大（席+2、ベルト+4）", "ドリンクバー（飲み物追加注文）", "小鉢コーナー（味噌汁/枝豆/プリン）", "カウンター個室（VIP/評論家増加）", "厨房強化（高級が出やすく合成クリ率UP）", "豪華内装（収益+15%）"],
+  expandNames: ["客席拡大：店が左右に広がる（席+2、ベルト+4）", "左のドリンクバー：左にドリンクエリア新設（飲み物追加注文）", "右の小鉢コーナー：右に小鉢エリア新設（味噌汁/枝豆/プリン）", "窓際席とカウンター個室：店が上に広がる（VIP/評論家増加）", "個室カウンターと厨房強化：下に個室エリア新設（高級が出やすく合成クリ率UP）", "旗艦店の豪華内装：店全体アップグレード（収益+15%）"],
   waiterTitle: "ホール店員",
   waiterDesc: (n, lv) => `店員 ${n}/3人・Lv.${lv}：飲み物小鉢を運び、我慢を回復`,
   waiterHire: (cost) => `店員を雇う ${cost}`,
@@ -2757,7 +2769,7 @@ const STR_JA: Strings = {
   sideNames: ["味噌汁", "枝豆", "茶碗蒸し", "プリン"],
   addonPopup: (name, amt) => `${name} +${amt}`,
   expandDone: (name) => `拡張完了：${name}`,
-  helpExpand: "店舗拡張：後半のコインでこの店を拡大。席、ドリンク、小鉢、個室、厨房、内装、店員。転生後も保持。",
+  helpExpand: "店舗拡張：店全体が左右と下に広がりベルトは中央の一部に。客席、左ドリンクバー、右小鉢、窓際席、個室、旗艦内装が順に出現。エリアタブや矢印でスライド、ドラッグで巡回。店員も雇えます。転生後も保持。",
   stageTitle: "ステージ",
   stageLevel: (n) => `第${n}ステージ`,
   stageGoalServe: (n) => `客${n}人接客`,
@@ -2777,7 +2789,11 @@ const STR_JA: Strings = {
   zoomInLabel: "拡大",
   zoomOutLabel: "縮小",
   zoomFitLabel: "全体表示",
-  zoomHint: "ドラッグで移動 · ピンチ/ダブルタップで拡大",
+  zoomHint: "ドラッグで店内巡回 · ピンチ/ダブルタップで拡大",
+  zoneNames: { drink: "ドリンクバー", belt: "ベルト", sides: "小鉢", dining: "客席", window: "窓際席", booth: "個室", whole: "店全体" },
+  zoneNavLabel: "店内エリア切替",
+  zonePrevLabel: "左のエリアへスライド",
+  zoneNextLabel: "右のエリアへスライド",
   soundDesc: "最初のタップで再生が始まります。設定は保存されます。",
   saveTitle: "セーブバックアップ",
   saveDesc: "進捗はこの端末にも保存されます。別の端末やWeb版へはバックアップコードで移せます。",
@@ -2917,7 +2933,7 @@ const STR_JA: Strings = {
     ["今日のおすすめ、金皿、急ぎ注文", "毎日3種の今日のおすすめを選べます（上部バーかメニューから）。客が注文しやすくなり売値+40%で、目印が付きます。ベルトには時々金色のレア皿が現れます。30秒以内にタップすると大量のコインとトークン5個がもらえます。最初の15秒は客が食べられず、それを過ぎると客に食べられてしまうことがあります（売値は3倍）。急ぎ注文が出たら、時間内に指定の寿司を食べてもらうとボーナスがあり、注文をタップすると合体ルートも見られます。"],
     ["任務、実績、受け取り", "経営任務は12ステップあり、順に進めるとゲームのリズムが分かり、コインももらえます。デイリー任務は毎日3つで深夜にリセットされ、全て受け取ると加速券がもらえます。実績はマイルストーンごとにコインがもらえ、進捗は累積します。メニュー上部の「一括受け取り」で受け取れる報酬をまとめて回収でき、赤い数字が待機中の数です。"],
     ["口コミ、評判、常連トーク", "客は食べた後や待ちきれず帰った後に口コミを残します。星は待ち時間、鮮度、おすすめ、接客で決まり、平均星が収益と客の忍耐に影響します。メニュー「口コミ掲示板」では口コミ任務、低い星への返信での挽回、評判ポイントとトークン・加速券・無料の見た目生成との交換ができます。評判レベルが上がると収益が増え、VIPと評論家が来やすくなり、星が下がりすぎると降格します。何度も褒められた寿司は看板メニューに認定され、売値と注文率が永久に上がります。高評価がバズると限時で客が殺到し収益が2倍になります。「客の物語」で常連と話し、おすすめや好物を勧めると好感度が上がり、チップや特別注文がもらえます。前回のおすすめも覚えています。"],
-    ["店舗拡張、ショップ、見た目", "後半のコインは同じ店の6段階拡張に使えます。食事エリア拡大、ドリンクバー、小鉢、バーと個室、厨房アップグレード、豪華内装（収益+15%）で、飲み物や小鉢を運び客の世話をする店員も最大3人雇えます。メニュー「ショップと内装」ではコインとイベントトークンで店主・寿司・客・猫客・店内の見た目を交換でき、自分の店名も付けられます（上部バーと看板に表示）。「見た目工房」では一文入力するだけで専用の見た目を生成でき、同じ文はいつも同じ見た目、プレビュー無料、保存は有料、装備すると画面が本当に変わります。見た目は可愛さだけで、強さは売りません。"],
+    ["店舗拡張、ショップ、見た目", "後半のコインは同じ店の6段階拡張に使えます。店全体が左右と下に広がりベルトは中央の一部に：客席、左のドリンクバー、右の小鉢、窓際席、個室カウンターと厨房強化、旗艦店の豪華内装（収益+15%）がつながった一つの店になります。ステージ下のエリアタブや左右の矢印でそのエリアへスライドし、ドラッグで店内を巡れます。飲み物や小鉢を運び客の世話をする店員も最大3人雇えます。メニュー「ショップと内装」ではコインとイベントトークンで店主・寿司・客・猫客・店内の見た目を交換でき、自分の店名も付けられます（上部バーと看板に表示）。「見た目工房」では一文入力するだけで専用の見た目を生成でき、同じ文はいつも同じ見た目、プレビュー無料、保存は有料、装備すると画面が本当に変わります。見た目は可愛さだけで、強さは売りません。"],
     ["図鑑、ステージ、バフ", "食材は全20ランクで、玉子から最高ランクまで合体していきます。図鑑のセット（定番三貫、伝説三貫など）を揃えると永久の収益ボーナスがあります。ステージは何百も続き、目標は客の接客、コイン稼ぎ、飲み物・小鉢の販売、星5口コミ、新食材作りと入れ替わります。5ステージごとに店のバフを3つから1つ選べます（収益、忍耐、鮮度、クリティカル率、お茶効果）。新店舗ではリセットされ、また選び直せます。"],
     ["広告と課金について", "現在のバージョンでは本物のお金はかかりません。広告を1日1回見ると、その日ずっと自動配膳と自動合成が有効になり、翌日また見る必要があります。自動ステーションを購入済みの場合は、代わりに速度が2倍になります。現在の広告はゲーム内の模擬短編で無料です。ショップのスターターパック、月額カード、広告なしもゲーム内の模擬で、コインやトークンで動くため本物のお金が引かれることはありません。加速券は10分間収益2倍で、オフライン収益の受け取りも2倍にできます。"],
     ["新店舗で再挑戦（任意）", "お金が貯まるとベルトの形が違う分店（楕円、U字、六角形、8字型）を開けます。新店舗は任意の再挑戦で、コイン、ステーション、ベルトの寿司、コンボは小さな店からやり直しになりますが、図鑑、実績、開いた店舗、客の物語、見た目、スタッフ、拡張、店員、自動ステーションは保持され、名声の星で収益が永久にx1.6になります。開かずにこの店を大きくし続けても全く問題ありません。開いた店舗同士の切り替えはベルトの形が変わるだけで、何もリセットされません。"],
@@ -3367,13 +3383,13 @@ const STR_KO: Strings = {
   autoPopup: "자동",
   helpAuto: "자동화: 자동 서빙(150명)과 자동 합성(250명) 스테이션을 따로 구매. 광고는 하루 1번, 그날 하루 자동.",
   expandTitle: "가게 확장",
-  expandIntro: "이 가게를 직접 키우세요: 좌석, 음료 바, 사이드, 룸, 주방, 고급 인테리어. 확장과 직원은 전생 후에도 유지됩니다.",
+  expandIntro: "가게 전체가 양옆과 아래로 넓어지고 벨트는 가운데 한 부분이 됩니다: 식사 공간, 왼쪽 음료 바, 오른쪽 사이드, 창가 좌석, 룸 바, 플래그십 인테리어가 이어진 하나의 가게로. 스테이지 아래 구역 탭이나 좌우 화살표로 그 구역으로 미끄러져 이동하고, 드래그로 가게를 둘러볼 수 있어요. 확장과 직원은 전생 후에도 유지됩니다.",
   expandStage: (lv) => `확장 ${lv}/6`,
   expandNext: (name, cost) => `다음: ${name} · ${cost}코인`,
   expandBuy: (cost) => `확장 ${cost}`,
   expandMax: "최대 확장 완료",
   expandNeed: (n) => `${n}코인 더 필요`,
-  expandNames: ["식사 공간 확대(좌석+2, 벨트+4)", "음료 바(음료 추가 주문)", "사이드 코너(미소/풋콩/푸딩)", "바·룸(VIP/평론가 증가)", "주방 업그레이드(고급 확률·합성 크리 상승)", "고급 인테리어(수익 +15%)"],
+  expandNames: ["식사 공간 확대: 가게가 양옆으로 넓어짐(좌석+2, 벨트+4)", "왼쪽 음료 바: 왼쪽에 음료 구역 신설(음료 추가 주문)", "오른쪽 사이드 코너: 오른쪽에 사이드 구역 신설(미소/풋콩/푸딩)", "창가 좌석과 바·룸: 가게가 위로 넓어짐(VIP/평론가 증가)", "룸 바와 주방 업그레이드: 아래에 룸 구역 신설(고급 확률·합성 크리 상승)", "플래그십 고급 인테리어: 가게 전체 업그레이드(수익 +15%)"],
   waiterTitle: "서빙 직원",
   waiterDesc: (n, lv) => `직원 ${n}/3명 · Lv.${lv}: 음료·사이드 서빙, 인내 회복`,
   waiterHire: (cost) => `직원 고용 ${cost}`,
@@ -3382,7 +3398,7 @@ const STR_KO: Strings = {
   sideNames: ["미소국", "풋콩", "차완무시", "푸딩"],
   addonPopup: (name, amt) => `${name} +${amt}`,
   expandDone: (name) => `확장 완료: ${name}`,
-  helpExpand: "가게 확장: 후반 코인으로 이 가게를 키우세요. 좌석, 음료, 사이드, 룸, 주방, 인테리어, 직원. 전생 후 유지.",
+  helpExpand: "가게 확장: 가게 전체가 양옆과 아래로 넓어지고 벨트는 가운데 한 부분. 식사 공간, 왼쪽 음료 바, 오른쪽 사이드, 창가 좌석, 룸, 플래그십 인테리어가 차례로 생깁니다. 구역 탭이나 화살표로 이동, 드래그로 둘러보기. 직원 고용 가능, 전생 후 유지.",
   stageTitle: "스테이지",
   stageLevel: (n) => `${n}단계`,
   stageGoalServe: (n) => `손님 ${n}명 서빙`,
@@ -3402,7 +3418,11 @@ const STR_KO: Strings = {
   zoomInLabel: "확대",
   zoomOutLabel: "축소",
   zoomFitLabel: "전체 보기",
-  zoomHint: "드래그로 이동 · 핀치/더블탭으로 확대",
+  zoomHint: "드래그로 가게 둘러보기 · 핀치/더블탭으로 확대",
+  zoneNames: { drink: "음료 바", belt: "벨트", sides: "사이드", dining: "식사 공간", window: "창가 좌석", booth: "룸 바", whole: "가게 전체" },
+  zoneNavLabel: "가게 구역 전환",
+  zonePrevLabel: "왼쪽 구역으로 이동",
+  zoneNextLabel: "오른쪽 구역으로 이동",
   soundDesc: "처음 화면을 누르면 재생이 시작되고, 설정이 저장됩니다.",
   saveTitle: "저장 백업",
   saveDesc: "진행 상황은 이 기기에도 저장됩니다. 다른 기기나 웹 버전으로는 백업 코드로 옮길 수 있습니다.",
@@ -3542,7 +3562,7 @@ const STR_KO: Strings = {
     ["오늘의 특선, 황금 접시, 긴급 주문", "매일 오늘의 특선 3종을 고를 수 있습니다(상단 바나 메뉴에서). 손님이 더 자주 주문하고 가격이 +40%이며 표시가 붙습니다. 벨트에는 가끔 반짝이는 황금 접시가 나타납니다. 30초 안에 누르면 큰 코인과 토큰 5개를 받습니다. 처음 15초는 손님이 먹을 수 없고, 그 뒤에는 손님이 먼저 먹어 버릴 수 있습니다(가격은 3배). 긴급 주문이 나타나면 시간 안에 지정 초밥을 먹이면 보너스를 받고, 주문을 누르면 합체 경로도 볼 수 있습니다."],
     ["임무, 업적, 보상 받기", "경영 임무는 12단계로, 순서대로 하면 게임 흐름을 익히고 코인도 받습니다. 일일 임무는 매일 3개, 자정에 초기화되며 모두 받으면 가속권을 줍니다. 업적은 이정표마다 코인을 주고 진행도가 계속 쌓입니다. 메뉴 상단의 '한 번에 받기'로 받을 수 있는 보상을 한꺼번에 회수할 수 있고, 빨간 숫자가 대기 중인 개수입니다."],
     ["손님 리뷰, 입소문, 단골 대화", "손님은 먹은 뒤나 너무 기다려 떠난 뒤 리뷰를 남깁니다. 별점은 대기 시간, 신선도, 특선, 서비스로 정해지고 평균 별점이 수익과 손님 인내심에 영향을 줍니다. 메뉴 '손님 리뷰 벽'에서는 리뷰 임무, 낮은 별점에 답글로 만회하기, 입소문 포인트를 토큰·가속권·무료 외관 생성으로 바꾸기가 가능합니다. 입소문 등급이 오르면 수익이 늘고 VIP와 평론가가 자주 오며, 별점이 너무 떨어지면 강등됩니다. 여러 번 칭찬받은 초밥은 대표 메뉴로 인증되어 가격과 주문률이 영구히 오릅니다. 호평이 폭발하면 한동안 손님이 몰리고 수익이 두 배가 됩니다. '손님 이야기'에서 단골과 대화해 특선이나 좋아하는 메뉴를 추천하면 호감도가 오르고 팁과 전용 주문을 받을 수 있으며, 지난 추천도 기억합니다."],
-    ["가게 확장, 상점, 외관", "후반 코인은 같은 가게의 6단계 확장에 쓸 수 있습니다. 식사 공간 확대, 음료 바, 사이드 코너, 바와 룸, 주방 업그레이드, 고급 인테리어(수익 +15%)이며, 음료와 사이드를 나르고 손님을 챙기는 직원도 최대 3명 고용할 수 있습니다. 메뉴 '상점과 인테리어'에서는 코인과 이벤트 토큰으로 사장님·초밥·손님·고양이 손님·가게 외관을 바꾸고, 자기 가게 이름도 지을 수 있습니다(상단 바와 간판에 표시). '외관 공방'에서는 한 문장만 입력하면 전용 외관을 생성하는데, 같은 문장은 언제나 같은 외관이고 미리보기는 무료, 저장은 유료이며 장착하면 화면이 실제로 바뀝니다. 외관은 귀여움만 팔고 강함은 팔지 않습니다."],
+    ["가게 확장, 상점, 외관", "후반 코인은 같은 가게의 6단계 확장에 쓸 수 있습니다. 가게 전체가 양옆과 아래로 넓어지고 벨트는 가운데 한 부분이 됩니다: 식사 공간, 왼쪽 음료 바, 오른쪽 사이드 코너, 창가 좌석, 룸 바와 주방 업그레이드, 플래그십 고급 인테리어(수익 +15%)가 이어진 하나의 가게. 스테이지 아래 구역 탭이나 좌우 화살표로 그 구역으로 이동하고 드래그로 둘러볼 수 있어요. 음료와 사이드를 나르고 손님을 챙기는 직원도 최대 3명 고용할 수 있습니다. 메뉴 '상점과 인테리어'에서는 코인과 이벤트 토큰으로 사장님·초밥·손님·고양이 손님·가게 외관을 바꾸고, 자기 가게 이름도 지을 수 있습니다(상단 바와 간판에 표시). '외관 공방'에서는 한 문장만 입력하면 전용 외관을 생성하는데, 같은 문장은 언제나 같은 외관이고 미리보기는 무료, 저장은 유료이며 장착하면 화면이 실제로 바뀝니다. 외관은 귀여움만 팔고 강함은 팔지 않습니다."],
     ["도감, 스테이지, 부스트", "재료는 총 20등급으로 계란말이부터 최고 등급까지 합쳐 나갑니다. 도감 세트(클래식 3종, 전설 3종 등)를 모으면 영구 수익 보너스가 있습니다. 스테이지는 수백 개가 이어지고 목표는 손님 서빙, 코인 벌기, 음료·사이드 판매, 별 5개 리뷰, 새 재료 만들기로 바뀝니다. 5스테이지마다 가게 부스트를 3개 중 1개 고를 수 있습니다(수익, 인내심, 신선도, 치명타율, 차 효과). 새 가게를 열면 초기화되고 다시 고를 수 있습니다."],
     ["광고와 결제 안내", "현재 버전은 실제 돈을 받지 않습니다. 하루에 한 번 광고를 보면 그날 하루 자동 서빙과 자동 합성이 켜지고, 다음 날 다시 봐야 합니다. 자동 스테이션을 이미 샀다면 대신 속도가 두 배가 됩니다. 현재 광고는 게임 안의 모의 영상으로 무료입니다. 상점의 스타터 팩, 월정액 카드, 광고 제거도 게임 안 모의로 코인이나 토큰으로 작동해 실제 돈이 빠져나가지 않습니다. 가속권은 10분 동안 수익을 두 배로 하고, 오프라인 수익을 받을 때도 두 배로 만들 수 있습니다."],
     ["새 가게로 다시 도전(선택)", "돈이 모이면 벨트 모양이 다른 지점(타원형, U자형, 육각형, 8자형)을 열 수 있습니다. 새 가게는 자발적인 재도전으로, 코인·스테이션·벨트 위 초밥·콤보는 작은 가게부터 다시 시작하지만 도감, 업적, 연 지점, 손님 이야기, 외관, 직원, 확장, 서빙 직원, 자동 스테이션은 유지되고 명성 별로 수익이 영구히 x1.6 됩니다. 열지 않고 이 가게를 계속 키워도 전혀 문제없습니다. 연 지점끼리 전환하면 벨트 모양만 바뀌고 아무것도 초기화되지 않습니다."],
@@ -8674,10 +8694,425 @@ function RecBadge() {
   );
 }
 
+/* ============================== 店面擴建：連續全景 ============================== */
+/* 整間店是一個連續平面：軌道區固定 100x100 在中央，擴建往兩側/下方/上方
+   長出新區（飲料吧—軌道區—小菜區—座位包間相連）。店面世界座標隨等級
+   變大；相機（縮放/拖曳）平移到某一區滿屏，拖曳可連續逛完整間店，
+   「全店」區則把整間店縮進一屏看長大了多少。 */
+
+type ZoneId = "drink" | "belt" | "sides" | "dining" | "window" | "booth" | "whole";
+
+interface ShopLayout {
+  w: number; // 店面世界寬
+  h: number; // 店面世界高
+  bx: number; // 軌道區（100x100）左上角
+  by: number;
+}
+
+const SHOP_LAYOUTS: ShopLayout[] = [
+  { w: 108, h: 110, bx: 4, by: 5 }, // Lv0 小店：只有軌道區
+  { w: 128, h: 120, bx: 14, by: 5 }, // Lv1 用餐區：往兩側與下方擴
+  { w: 152, h: 126, bx: 38, by: 5 }, // Lv2 左側飲料吧
+  { w: 176, h: 132, bx: 38, by: 5 }, // Lv3 右側小菜區
+  { w: 190, h: 146, bx: 45, by: 19 }, // Lv4 臨窗座位：往上擴
+  { w: 204, h: 160, bx: 52, by: 19 }, // Lv5 包間吧台：下方擴出包間區
+  { w: 216, h: 168, bx: 58, by: 23 }, // Lv6 旗艦店裝潢：全店再放大一圈
+];
+const shopLayout = (level: number): ShopLayout =>
+  SHOP_LAYOUTS[Math.min(6, Math.max(0, level))] as ShopLayout;
+
+/* 各區相機取景框（世界座標）：框住該區主體，邊緣帶到相鄰區保持連續感 */
+function zoneRect(zone: ZoneId, l: ShopLayout): { x: number; y: number; w: number; h: number } {
+  switch (zone) {
+    case "drink":
+      return { x: 0, y: l.by, w: l.bx + 14, h: 100 };
+    case "sides":
+      return { x: l.bx + 86, y: l.by, w: l.w - (l.bx + 86), h: 100 };
+    case "dining":
+      return { x: Math.max(0, l.bx - 20), y: l.by + 68, w: 140, h: l.h - (l.by + 68) };
+    case "window":
+      return { x: Math.max(0, l.bx - 16), y: 0, w: 132, h: l.by + 32 };
+    case "booth":
+      return { x: Math.max(0, l.bx - 8), y: l.by + 86, w: 116, h: l.h - (l.by + 86) };
+    case "whole":
+      return { x: 0, y: 0, w: l.w, h: l.h };
+    case "belt":
+    default:
+      return { x: l.bx - 4, y: l.by - 4, w: 108, h: 108 };
+  }
+}
+
+/* 依擴建等級解鎖的區域（左→右全景順序：飲料吧—軌道—小菜—用餐/臨窗/包間—全店） */
+function availableZones(level: number): ZoneId[] {
+  const zones: ZoneId[] = [];
+  if (level >= 2) zones.push("drink");
+  zones.push("belt");
+  if (level >= 3) zones.push("sides");
+  if (level >= 1 && level < 5) zones.push("dining");
+  if (level >= 4) zones.push("window");
+  if (level >= 5) zones.push("booth");
+  if (level >= 1) zones.push("whole");
+  return zones;
+}
+const zoneForExpandLevel = (level: number): ZoneId =>
+  level >= 6 ? "whole"
+  : level === 5 ? "booth"
+  : level === 4 ? "window"
+  : level === 3 ? "sides"
+  : level === 2 ? "drink"
+  : "dining";
+
+/* 店面地板與各區裝潢（畫在軌道區底下、往外長；絕不壓軌道壽司/泡泡/客人） */
+function ShopFloor({
+  level,
+  waiters,
+  time,
+  labels,
+}: {
+  level: number;
+  waiters: number;
+  time: number;
+  labels: Record<ZoneId, string>;
+}) {
+  const l = shopLayout(level);
+  const { w, h, bx, by } = l;
+  const bottleColors = ["#7fae4c", "#e0aa6e", "#ff7d9c", "#f5b921", "#5aa7d6", "#c96f4a"];
+  const sign = (x: number, y: number, text: string, gold = false) => (
+    <g transform={`translate(${x} ${y})`}>
+      <rect x={-11} y={-3.4} width={22} height={6.8} rx={1.6}
+        fill={gold ? "#8a5a00" : "#5d3c20"} stroke={gold ? "#ffd97a" : "#c98a4b"} strokeWidth={0.45} />
+      <text x={0} y={1.55} textAnchor="middle" fontSize={4.1} fontWeight={900}
+        fill={gold ? "#fff3cf" : "#f7efdc"}>{text}</text>
+    </g>
+  );
+  const plant = (x: number, y: number, s = 1) => (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-2.2,2.6 L2.2,2.6 L1.6,5.4 L-1.6,5.4 Z" fill="#a33327" stroke="rgba(13,21,38,0.4)" strokeWidth={0.3} />
+      {[-2.4, -1.2, 0, 1.2, 2.4].map((dx, i) => (
+        <path key={i} d={`M0,2.8 Q${dx},-1.5 ${dx * 1.35},${-3.6 - (i % 2)}`}
+          fill="none" stroke={i % 2 ? "#3e8e5a" : "#57b06e"} strokeWidth={1.15} strokeLinecap="round" />
+      ))}
+    </g>
+  );
+  const pendant = (x: number, y: number, color = "#f6c453") => (
+    <g transform={`translate(${x} ${y})`}>
+      <circle cx={0} cy={2.6} r={6.4} fill="rgba(246,196,83,0.16)" />
+      <line x1={0} y1={-3.4} x2={0} y2={0.4} stroke="#8a5a3b" strokeWidth={0.45} />
+      <path d="M-3,2.4 L0,-0.2 L3,2.4 Z" fill="#2c4472" stroke="#f0b84a" strokeWidth={0.35} />
+      <circle cx={0} cy={3} r={1.55} fill={color} stroke="#c98a1b" strokeWidth={0.3} />
+    </g>
+  );
+  const table = (x: number, y: number, r = 4.4) => (
+    <g transform={`translate(${x} ${y})`}>
+      {[0, 90, 180, 270].map((deg) => {
+        const rad = (deg * Math.PI) / 180;
+        return (
+          <circle key={deg} cx={Math.cos(rad) * (r + 2.5)} cy={Math.sin(rad) * (r + 2.5)}
+            r={2.1} fill="#8a5a3b" stroke="#5d3c20" strokeWidth={0.4} />
+        );
+      })}
+      <circle cx={0} cy={0.5} r={r} fill="rgba(0,0,0,0.3)" />
+      <circle cx={0} cy={0} r={r} fill="#a06a3c" stroke="#5d3c20" strokeWidth={0.5} />
+      <circle cx={0} cy={0} r={r - 1.1} fill="#bd8550" />
+      <circle cx={-1.4} cy={-0.8} r={1.25} fill="#f2ead9" />
+      <circle cx={1.5} cy={0.9} r={1.05} fill="#f2ead9" />
+      <circle cx={0.2} cy={-1.7} r={0.75} fill="#ff9d7a" />
+    </g>
+  );
+  const booth = (x: number, y: number) => (
+    <g transform={`translate(${x} ${y})`}>
+      <rect x={-13} y={-9} width={26} height={19} rx={2.4} fill="#33477a" stroke="#24365e" strokeWidth={0.6} />
+      <rect x={-11.6} y={-7.6} width={23.2} height={6.4} rx={2} fill="#7a2e3f" />
+      <rect x={-11.6} y={4.6} width={23.2} height={4.2} rx={1.8} fill="#93394e" />
+      {[-7.5, 0, 7.5].map((dx) => (
+        <line key={dx} x1={dx} y1={-7.4} x2={dx} y2={-1.4} stroke="rgba(255,220,200,0.35)" strokeWidth={0.5} />
+      ))}
+      <rect x={-8.6} y={-0.6} width={17.2} height={4.6} rx={1.2} fill="#a06a3c" stroke="#5d3c20" strokeWidth={0.45} />
+      <circle cx={-4.4} cy={1.7} r={1.35} fill="#f2ead9" />
+      <circle cx={0.4} cy={1.7} r={1.15} fill="#ffd9a8" />
+      <circle cx={4.8} cy={1.7} r={1.35} fill="#f2ead9" />
+    </g>
+  );
+
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
+      <defs>
+        <linearGradient id="shop-floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#7d5a38" />
+          <stop offset="55%" stopColor="#6b4a2c" />
+          <stop offset="100%" stopColor="#593c22" />
+        </linearGradient>
+        <linearGradient id="shop-night" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#16294f" />
+          <stop offset="100%" stopColor="#2c4472" />
+        </linearGradient>
+        <pattern id="shop-plank" width="14" height="7" patternUnits="userSpaceOnUse">
+          <path d="M0,0 H14 M0,7 H14 M7,0 V7" fill="none" stroke="rgba(40,24,10,0.35)" strokeWidth="0.45" />
+          <path d="M0,3.5 H14" fill="none" stroke="rgba(255,220,170,0.08)" strokeWidth="0.8" />
+        </pattern>
+        <pattern id="shop-tatami" width="12" height="12" patternUnits="userSpaceOnUse">
+          <rect width="12" height="12" fill="none" stroke="rgba(240,220,170,0.07)" strokeWidth="0.7" />
+          <path d="M6,0 V12 M0,6 H12" stroke="rgba(20,30,55,0.25)" strokeWidth="0.4" />
+        </pattern>
+      </defs>
+
+      {/* 店面外牆 + 木地板（整個店面，隨擴建變大） */}
+      <rect x={0.4} y={0.4} width={w - 0.8} height={h - 0.8} rx={4.5}
+        fill="#1e2c4d" stroke={level >= 6 ? "#f0b84a" : "#8a5a3b"} strokeWidth={level >= 6 ? 1.5 : 1} />
+      <rect x={2.2} y={2.2} width={w - 4.4} height={h - 4.4} rx={3.4} fill="url(#shop-floor)" />
+      <rect x={2.2} y={2.2} width={w - 4.4} height={h - 4.4} rx={3.4} fill="url(#shop-plank)" />
+      {level >= 6 && (
+        <rect x={4.4} y={4.4} width={w - 8.8} height={h - 8.8} rx={2.8} fill="none"
+          stroke="rgba(255,217,122,0.65)" strokeWidth={0.55} strokeDasharray="2.4 1.6" />
+      )}
+      {/* 軌道區地墊：中央一塊 */}
+      <rect x={bx - 3} y={by - 3} width={106} height={106} rx={7}
+        fill="#22355e" stroke="rgba(240,184,74,0.4)" strokeWidth={0.6} />
+      <rect x={bx - 3} y={by - 3} width={106} height={106} rx={7} fill="url(#shop-tatami)" />
+
+      {/* Lv1 用餐區：兩側與下方餐桌（之後兩側讓給飲料吧/小菜區，下方讓給包間） */}
+      {level === 1 && (
+        <g className="shop-zone-in">
+          {table(bx / 2 + 0.5, by + 28, 3.9)}
+          {table(bx / 2 + 0.5, by + 66, 3.9)}
+          {table(w - bx / 2 - 0.5, by + 28, 3.9)}
+          {table(w - bx / 2 - 0.5, by + 66, 3.9)}
+          {sign(19, h - 4.6, labels.dining)}
+        </g>
+      )}
+      {level >= 1 && level < 5 && (
+        <g className="shop-zone-in">
+          {[0.22, 0.5, 0.78].map((f) => table(bx + 100 * f, h - 8.6, 4.1))}
+          {level >= 2 && sign(bx + 50, by + 104.5, labels.dining)}
+        </g>
+      )}
+
+      {/* Lv2 左側飲料吧：酒架牆 + 長吧檯 + 吧檯椅 + 走道 */}
+      {level >= 2 && (
+        <g className="shop-zone-in">
+          <rect x={3} y={by + 8} width={bx - 8} height={86} rx={3} fill="rgba(24,38,70,0.45)" />
+          <rect x={3.6} y={by + 12} width={8.4} height={74} rx={1.6} fill="#4a2f18" stroke="#8a5a3b" strokeWidth={0.5} />
+          {[0, 1, 2, 3, 4].map((row) => (
+            <g key={row}>
+              <line x1={4.2} y1={by + 25 + row * 14.5} x2={11.4} y2={by + 25 + row * 14.5}
+                stroke="#c98a4b" strokeWidth={0.7} />
+              {[0, 1, 2].map((col) => (
+                <g key={col} transform={`translate(${5.6 + col * 2.6} ${by + 21.6 + row * 14.5})`}>
+                  <rect x={-0.95} y={-3.2} width={1.9} height={6.4} rx={0.7}
+                    fill={bottleColors[(row * 3 + col) % bottleColors.length]} stroke="rgba(13,21,38,0.4)" strokeWidth={0.25} />
+                  <rect x={-0.4} y={-4.6} width={0.8} height={1.7} fill="#f2ead9" />
+                </g>
+              ))}
+            </g>
+          ))}
+          <rect x={14} y={by + 14} width={9.5} height={70} rx={2.2} fill="#7a4f28" stroke="#4a2f18" strokeWidth={0.6} />
+          <rect x={14.8} y={by + 14.8} width={7.9} height={68.4} rx={1.8} fill="#a06a3c" />
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <g key={i} transform={`translate(${18.8} ${by + 21 + i * 11.4})`}>
+              <path d="M-1.7,-1.6 L1.7,-1.6 L1.25,2 L-1.25,2 Z"
+                fill={bottleColors[i % bottleColors.length]} stroke="rgba(13,21,38,0.4)" strokeWidth={0.3} />
+              <line x1={0.8} y1={-3.4} x2={0.2} y2={-1.2} stroke="#f2ead9" strokeWidth={0.55} strokeLinecap="round" />
+            </g>
+          ))}
+          {[0, 1, 2, 3, 4].map((i) => (
+            <g key={i}>
+              <circle cx={27.6} cy={by + 24 + i * 14} r={3.1} fill="#8a5a3b" stroke="#5d3c20" strokeWidth={0.5} />
+              <circle cx={27.6} cy={by + 24 + i * 14} r={2.25} fill="#2fae9c" />
+            </g>
+          ))}
+          {bx > 46 && table(bx - 11, by + 34, 4.2)}
+          {bx > 46 && table(bx - 11, by + 68, 4.2)}
+          {pendant(18.8, by + 8)}
+          {pendant(18.8, by + 90)}
+          {plant(6.4, by + 96.5, 1.05)}
+          {sign(bx / 2 + 1, by + 5.2, labels.drink)}
+          <line x1={bx - 4.6} y1={by + 14} x2={bx - 4.6} y2={by + 92}
+            stroke="rgba(247,239,220,0.35)" strokeWidth={0.7} strokeDasharray="2 2.4" strokeLinecap="round" />
+        </g>
+      )}
+
+      {/* Lv3 右側小菜區：展示櫃 + 長櫃檯 + 蒸氣小碗 */}
+      {level >= 3 && (
+        <g className="shop-zone-in">
+          <rect x={bx + 105} y={by + 8} width={w - bx - 108} height={86} rx={3} fill="rgba(24,38,70,0.45)" />
+          <rect x={w - 12} y={by + 12} width={8.4} height={74} rx={1.6} fill="#4a2f18" stroke="#8a5a3b" strokeWidth={0.5} />
+          {[0, 1, 2, 3, 4].map((row) => (
+            <g key={row}>
+              <line x1={w - 11.4} y1={by + 25 + row * 14.5} x2={w - 4.2} y2={by + 25 + row * 14.5}
+                stroke="#c98a4b" strokeWidth={0.7} />
+              {[0, 1, 2].map((col) => (
+                <g key={col} transform={`translate(${w - 9.6 + col * 2.6} ${by + 22.4 + row * 14.5})`}>
+                  <ellipse cx={0} cy={0.8} rx={1.25} ry={0.62} fill="#f2ead9" stroke="rgba(13,21,38,0.35)" strokeWidth={0.25} />
+                  <circle cx={0} cy={0} r={0.82} fill={["#e8dcc0", "#7fae4c", "#ffd93c", "#ffb4c8"][(row + col) % 4]} />
+                </g>
+              ))}
+            </g>
+          ))}
+          <rect x={w - 23.5} y={by + 14} width={9.5} height={70} rx={2.2} fill="#6d4525" stroke="#4a2f18" strokeWidth={0.6} />
+          <rect x={w - 22.7} y={by + 14.8} width={7.9} height={68.4} rx={1.8} fill="#96683a" />
+          <rect x={w - 22.2} y={by + 17} width={6.9} height={64} rx={1.4}
+            fill="rgba(200,230,245,0.28)" stroke="rgba(242,234,217,0.55)" strokeWidth={0.4} />
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <g key={i} transform={`translate(${w - 18.8} ${by + 23 + i * 11.4})`}>
+              <ellipse cx={0} cy={1} rx={2.1} ry={0.95} fill="#f2ead9" stroke="rgba(13,21,38,0.35)" strokeWidth={0.3} />
+              <circle cx={0} cy={0.2} r={1.25} fill={["#e8dcc0", "#7fae4c", "#ffd93c", "#ffb4c8"][i % 4]} />
+              <path d="M-0.9,-2.6 Q-1.5,-4.2 -0.7,-5.4 M0.9,-2.6 Q0.3,-4.2 1.1,-5.4"
+                fill="none" stroke="rgba(242,234,217,0.75)" strokeWidth={0.5} strokeLinecap="round" />
+            </g>
+          ))}
+          {[0, 1, 2, 3, 4].map((i) => (
+            <g key={i}>
+              <circle cx={w - 27.6} cy={by + 24 + i * 14} r={3.1} fill="#8a5a3b" stroke="#5d3c20" strokeWidth={0.5} />
+              <circle cx={w - 27.6} cy={by + 24 + i * 14} r={2.25} fill="#e4572e" />
+            </g>
+          ))}
+          {w - bx - 100 > 46 && table(bx + 111, by + 34, 4.2)}
+          {w - bx - 100 > 46 && table(bx + 111, by + 68, 4.2)}
+          {pendant(w - 18.8, by + 8)}
+          {pendant(w - 18.8, by + 90)}
+          {plant(w - 6.4, by + 96.5, 1.05)}
+          {sign(bx + 100 + (w - bx - 100) / 2, by + 5.2, labels.sides)}
+          <line x1={bx + 104.6} y1={by + 14} x2={bx + 104.6} y2={by + 92}
+            stroke="rgba(247,239,220,0.35)" strokeWidth={0.7} strokeDasharray="2 2.4" strokeLinecap="round" />
+        </g>
+      )}
+
+      {/* Lv4 臨窗座位：整排夜景窗 + 窗邊小桌 */}
+      {level >= 4 && (
+        <g className="shop-zone-in">
+          {Array.from({ length: Math.floor((w - 16) / 27) }).map((_, i) => {
+            const x = 8 + i * 27;
+            return (
+              <g key={i}>
+                <rect x={x} y={3.4} width={24} height={by - 8.6} rx={1.8}
+                  fill="url(#shop-night)" stroke="#8a5a3b" strokeWidth={0.8} />
+                <circle cx={x + 18.5} cy={7.6} r={2.1} fill="#f7efdc" opacity={0.9} />
+                {([[4, 6], [9, 9.5], [14, 5.6], [7, 12.4], [20, 12]] as [number, number][]).map(([dx, dy], j) => (
+                  <circle key={j} cx={x + dx} cy={dy} r={0.42} fill="#ffe9a8" opacity={0.85} />
+                ))}
+                <path d={`M${x + 1},${by - 5.6} l4,-3.4 l3.4,2.2 l4.6,-4 l3.6,2.6 l4.2,-2.8 l2.2,5.4 Z`}
+                  fill="#101c36" opacity={0.85} />
+                <line x1={x + 12} y1={3.4} x2={x + 12} y2={by - 5.2} stroke="#8a5a3b" strokeWidth={0.7} />
+              </g>
+            );
+          })}
+          {[0.18, 0.38, 0.62, 0.82].map((f) => table(w * f, by - 3.4, 2.9))}
+          {plant(6.2, by - 4.4, 0.95)}
+          {plant(w - 6.2, by - 4.4, 0.95)}
+          {sign(bx + 16, 8.6, labels.window)}
+        </g>
+      )}
+
+      {/* Lv5 包間吧台：下方整排包間 + 中央吧檯 */}
+      {level >= 5 && (
+        <g className="shop-zone-in">
+          <rect x={3} y={by + 106} width={w - 6} height={h - by - 109} rx={3} fill="rgba(24,38,70,0.5)" />
+          {[0.13, 0.31, 0.69, 0.87].map((f) => booth(w * f, h - 15.5))}
+          <g transform={`translate(${w / 2} ${h - 15.5})`}>
+            <rect x={-14} y={-10} width={28} height={20} rx={2.6} fill="#5d3c20" stroke="#c98a4b" strokeWidth={0.6} />
+            <rect x={-12.6} y={-8.6} width={25.2} height={7} rx={1.6} fill="#4a2f18" />
+            {[-9, -5.4, -1.8, 1.8, 5.4, 9].map((dx, i) => (
+              <g key={dx} transform={`translate(${dx} -5.4)`}>
+                <rect x={-1.05} y={-3} width={2.1} height={6} rx={0.75}
+                  fill={bottleColors[i % bottleColors.length]} stroke="rgba(13,21,38,0.4)" strokeWidth={0.25} />
+                <rect x={-0.42} y={-4.3} width={0.84} height={1.6} fill="#f2ead9" />
+              </g>
+            ))}
+            <rect x={-12.6} y={0.4} width={25.2} height={5.4} rx={1.6} fill="#a06a3c" />
+            {[-8, -2.7, 2.7, 8].map((dx, i) => (
+              <g key={dx} transform={`translate(${dx} 3.1)`}>
+                <path d="M-1.6,-1.5 L1.6,-1.5 L1.15,1.9 L-1.15,1.9 Z"
+                  fill={bottleColors[(i + 2) % bottleColors.length]} stroke="rgba(13,21,38,0.4)" strokeWidth={0.3} />
+              </g>
+            ))}
+            {[-9, -3, 3, 9].map((dx) => (
+              <circle key={dx} cx={dx} cy={9.6} r={2.5} fill="#2fae9c" stroke="#5d3c20" strokeWidth={0.5} />
+            ))}
+          </g>
+          {[0.13, 0.31, 0.5, 0.69, 0.87].map((f) => pendant(w * f, by + 110.5))}
+          {sign(w / 2, by + 108.6, labels.booth)}
+        </g>
+      )}
+
+      {/* Lv6 旗艦店裝潢：紅毯、吊燈、金燈籠、暖簾大門 */}
+      {level >= 6 && (
+        <g className="shop-zone-in">
+          <rect x={w / 2 - 7} y={by + 112.5} width={14} height={h - by - 114.5} fill="#a33327" opacity={0.85} />
+          <rect x={w / 2 - 7} y={by + 112.5} width={14} height={h - by - 114.5} fill="none"
+            stroke="#f0b84a" strokeWidth={0.55} strokeDasharray="2.2 1.8" />
+          {[10, w - 10].map((x) => (
+            <g key={x} transform={`translate(${x} 10)`}>
+              <circle cx={0} cy={0} r={9} fill="rgba(246,196,83,0.2)" />
+              <circle cx={0} cy={0} r={2.2} fill="#ffd97a" stroke="#c98a1b" strokeWidth={0.4} />
+              {[0, 60, 120, 180, 240, 300].map((deg) => {
+                const rad = (deg * Math.PI) / 180;
+                return (
+                  <g key={deg}>
+                    <line x1={0} y1={0} x2={Math.cos(rad) * 5.4} y2={Math.sin(rad) * 5.4}
+                      stroke="#c98a1b" strokeWidth={0.5} />
+                    <circle cx={Math.cos(rad) * 5.8} cy={Math.sin(rad) * 5.8} r={1.15}
+                      fill="#fff3cf" stroke="#f0b84a" strokeWidth={0.35} />
+                  </g>
+                );
+              })}
+            </g>
+          ))}
+          {[0.24, 0.76].map((f) => (
+            <g key={f} transform={`translate(${w * f} ${h - 6.4})`}>
+              <circle cx={0} cy={0} r={7.6} fill="rgba(246,196,83,0.16)" />
+              <ellipse cx={0} cy={0} rx={3.1} ry={3.7} fill="#f0b84a" stroke="#c98a1b" strokeWidth={0.45} />
+              <path d="M-2.9,-1.4 Q0,0.2 2.9,-1.4 M-2.9,1.4 Q0,3 2.9,1.4" fill="none" stroke="#b97e14" strokeWidth={0.5} />
+            </g>
+          ))}
+          <g transform={`translate(${w / 2} ${h - 3.2})`}>
+            {[-9.6, -3.2, 3.2, 9.6].map((dx) => (
+              <rect key={dx} x={dx - 2.9} y={-3.4} width={5.8} height={6.2} rx={0.7}
+                fill="#33508c" stroke="#24365e" strokeWidth={0.4} />
+            ))}
+            <circle cx={0} cy={-0.4} r={1.5} fill="#f7efdc" />
+          </g>
+          {sign(w / 2, 6.4, labels.whole, true)}
+        </g>
+      )}
+
+      {/* 入口地墊（未擴建到包間前在下方中央） */}
+      {level < 5 && (
+        <g transform={`translate(${w / 2} ${h - 3})`}>
+          <rect x={-10} y={-1.8} width={20} height={3.6} rx={1.4} fill="#33508c" stroke="#24365e" strokeWidth={0.45} />
+          <circle cx={0} cy={0} r={1.15} fill="#f7efdc" />
+        </g>
+      )}
+      {plant(6, h - 6.4, 1)}
+      {plant(w - 6, h - 6.4, 1)}
+
+      {/* 服務員在下方走道來回送餐（整間店的走道，不壓軌道） */}
+      {Array.from({ length: waiters }).map((_, i) => {
+        const span = level >= 2 ? w - 44 : 56;
+        const wx = w / 2 + Math.sin(time * 0.32 + i * 2.1) * (span / 2);
+        const wy = level >= 5 ? by + 109.5 : level >= 2 ? by + 106.4 - (i % 2) * 1.6 : h - 5.6 - (i % 2) * 2.6;
+        return (
+          <g key={i} transform={`translate(${wx} ${wy}) scale(0.72)`}>
+            <ellipse cx={0} cy={4.6} rx={4.4} ry={1.5} fill="rgba(0,0,0,0.32)" />
+            <circle cx={0} cy={-6} r={3.4} fill="#ffd9b8" stroke="rgba(13,21,38,0.35)" strokeWidth={0.4} />
+            <path d="M-3.4,-7.5 A3.4,3.4 0 0 1 3.4,-7.5 L3.4,-6.2 L-3.4,-6.2 Z" fill="#24365e" />
+            <circle cx={-1.1} cy={-6} r={0.45} fill="#24365e" />
+            <circle cx={1.1} cy={-6} r={0.45} fill="#24365e" />
+            <path d="M-1.2,-4.2 Q0,-3.4 1.2,-4.2" stroke="#b23c1a" strokeWidth={0.5} fill="none" strokeLinecap="round" />
+            <path d="M-3.2,4.4 L-2.2,-3 L2.2,-3 L3.2,4.4 Z" fill="#2fae9c" stroke="rgba(13,21,38,0.35)" strokeWidth={0.4} />
+            <rect x={-2.2} y={-0.5} width={4.4} height={3.6} rx={0.8} fill="#f2ead9" />
+            <ellipse cx={5.4} cy={-3.6} rx={3.1} ry={0.95} fill="#c9d6f2" stroke="rgba(13,21,38,0.35)" strokeWidth={0.3} />
+            <path d="M4.6,-5.9 L6.2,-5.9 L5.9,-4.1 L4.9,-4.1 Z" fill="#ff7d9c" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 /* ============================== 舞台縮放/拖曳 ============================== */
-/* 棋盤可放大拖曳：k=1 是全景（棋盤貼齊舞台短邊），x/y 是相對舞台中心的平移 px。
-   手機直向舞台比棋盤高很多，預設先放大一點填掉上下空白，拖曳看兩側；
-   使用者調整過的倍率/位置會記在 localStorage。 */
+/* 相機：k=1 是整間店入鏡（全店區），k>1 平移到某一區滿屏，x/y 是相對
+   舞台中心的平移 px。預設停在軌道區滿屏；擴建後滑到新區；Tab/左右三角
+   緩動滑動切區，拖曳放手吸附最近區。倍率/位置記在 localStorage。 */
 
 interface StageView {
   k: number;
@@ -8685,14 +9120,17 @@ interface StageView {
   y: number;
 }
 const VIEW_MIN_K = 1;
-const VIEW_MAX_K = 2.6;
+const VIEW_MAX_K = 3.4;
 
-function clampStageView(v: StageView, w: number, h: number): StageView {
+function clampStageView(v: StageView, w: number, h: number, level: number): StageView {
   const k = Math.min(VIEW_MAX_K, Math.max(VIEW_MIN_K, v.k));
   if (!w || !h) return { k, x: v.x, y: v.y };
-  const board = Math.min(w, h) * k;
-  const maxX = board > w ? (board - w) / 2 + 16 : 0;
-  const maxY = board > h ? (board - h) / 2 + 16 : 0;
+  const l = shopLayout(level);
+  const scale = Math.min(w / l.w, h / l.h);
+  const boardW = l.w * scale * k;
+  const boardH = l.h * scale * k;
+  const maxX = boardW > w ? (boardW - w) / 2 + 24 + w * 0.18 : w * 0.18;
+  const maxY = boardH > h ? (boardH - h) / 2 + 24 + h * 0.18 : h * 0.18;
   return {
     k,
     x: Math.min(maxX, Math.max(-maxX, v.x)),
@@ -8700,15 +9138,35 @@ function clampStageView(v: StageView, w: number, h: number): StageView {
   };
 }
 
-function defaultStageView(w: number, h: number): StageView {
-  const ratio = w ? h / w : 1;
-  const k = ratio > 1.12 ? Math.min(1.18, 1 + (ratio - 1.12) * 0.38) : 1;
-  return { k, x: 0, y: 0 };
+/* 某區滿屏的相機位置：取景框盡量填滿舞台，相鄰區在邊緣連續露出 */
+function frameZoneView(zone: ZoneId, w: number, h: number, level: number): StageView {
+  if (!w || !h) return { k: 1, x: 0, y: 0 };
+  const l = shopLayout(level);
+  const scale = Math.min(w / l.w, h / l.h);
+  const r = zoneRect(zone, l);
+  const k = Math.min(
+    VIEW_MAX_K,
+    Math.max(VIEW_MIN_K, Math.min(w / (r.w * scale), h / (r.h * scale)) * 0.99),
+  );
+  return clampStageView(
+    {
+      k,
+      x: -(r.x + r.w / 2 - l.w / 2) * scale * k,
+      y: -(r.y + r.h / 2 - l.h / 2) * scale * k,
+    },
+    w,
+    h,
+    level,
+  );
+}
+
+function defaultStageView(w: number, h: number, level: number): StageView {
+  return frameZoneView("belt", w, h, level);
 }
 
 function loadStoredView(): StageView | null {
   try {
-    const raw = platform.storage.get("ao-noren-view");
+    const raw = platform.storage.get("ao-noren-view-v2");
     if (!raw) return null;
     const v = JSON.parse(raw) as Partial<StageView>;
     if (
@@ -8774,42 +9232,103 @@ function GameApp() {
     }
   }, [panel, previewing]);
 
-  /* 舞台視圖：null = 尚未調整，用依舞台比例算的預設倍率 */
+  /* 舞台相機：null = 尚未調整，預設停在軌道區滿屏；activeZone 是目前
+     滑到的區域（手動拖曳/縮放後清除，吸附或點 Tab 時再設定） */
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [stageSize, setStageSize] = useState({ w: 0, h: 0 });
   const [view, setViewState] = useState<StageView | null>(() => loadStoredView());
-  const [viewAnim, setViewAnim] = useState(false);
+  const [viewAnimMs, setViewAnimMs] = useState(0);
   const [viewHintSeen, setViewHintSeen] = useState(false);
-  const stageBase = Math.min(stageSize.w, stageSize.h);
+  const [activeZone, setActiveZone] = useState<ZoneId | null>(() =>
+    loadStoredView() ? null : "belt",
+  );
+  const expandLevel = gameRef.current.expand.level;
+  const layout = shopLayout(expandLevel);
+  const shopScale =
+    stageSize.w && stageSize.h
+      ? Math.min(stageSize.w / layout.w, stageSize.h / layout.h)
+      : 0;
   const effView = clampStageView(
-    view ?? defaultStageView(stageSize.w, stageSize.h),
+    view ?? defaultStageView(stageSize.w, stageSize.h, expandLevel),
     stageSize.w,
     stageSize.h,
+    expandLevel,
   );
+  const beltPx = shopScale ? 100 * shopScale * effView.k : 360;
   const viewRef = useRef(effView);
   viewRef.current = effView;
   const stageSizeRef = useRef(stageSize);
   stageSizeRef.current = stageSize;
+  const expandLevelRef = useRef(expandLevel);
+  expandLevelRef.current = expandLevel;
+  const activeZoneRef = useRef(activeZone);
+  activeZoneRef.current = activeZone;
 
-  const applyView = useCallback((v: StageView, persist = true) => {
+  const applyView = useCallback((v: StageView, persist = true, level?: number) => {
     const { w, h } = stageSizeRef.current;
-    const next = clampStageView(v, w, h);
+    const next = clampStageView(v, w, h, level ?? expandLevelRef.current);
     viewRef.current = next;
     setViewState(next);
     if (persist) {
-      platform.storage.set("ao-noren-view", JSON.stringify(next));
+      platform.storage.set("ao-noren-view-v2", JSON.stringify(next));
     }
     return next;
   }, []);
 
-  /* 以舞台中心為原點的焦點 (fx, fy) 為中心縮放，焦點下的棋盤點保持不動 */
+  /* 滑到某區滿屏：緩動平移+縮放一起動，不瞬間跳 */
+  const goZone = useCallback(
+    (zone: ZoneId, animMs = 560, level?: number) => {
+      const lv = level ?? expandLevelRef.current;
+      const { w, h } = stageSizeRef.current;
+      setViewAnimMs(animMs);
+      setViewHintSeen(true);
+      setActiveZone(zone);
+      applyView(frameZoneView(zone, w, h, lv), true, lv);
+    },
+    [applyView],
+  );
+  const goZoneRef = useRef(goZone);
+  goZoneRef.current = goZone;
+
+  /* 拖曳放手吸附到最近區（滑順滑過去）；放大很深在看細節時不搶畫面 */
+  const snapToNearestZone = useCallback(() => {
+    const lv = expandLevelRef.current;
+    if (lv < 1) return;
+    const { w, h } = stageSizeRef.current;
+    if (!w || !h) return;
+    const l = shopLayout(lv);
+    const scale = Math.min(w / l.w, h / l.h);
+    const cur = viewRef.current;
+    const cx = l.w / 2 - cur.x / (scale * cur.k);
+    const cy = l.h / 2 - cur.y / (scale * cur.k);
+    let best: ZoneId | null = null;
+    let bestD = Infinity;
+    for (const zone of availableZones(lv)) {
+      if (zone === "whole") continue;
+      const r = zoneRect(zone, l);
+      const d = Math.hypot(cx - (r.x + r.w / 2), cy - (r.y + r.h / 2));
+      if (d < bestD) {
+        bestD = d;
+        best = zone;
+      }
+    }
+    if (!best || bestD > 62) return;
+    const zoneK = frameZoneView(best, w, h, lv).k;
+    if (cur.k > zoneK * 1.45) return;
+    goZoneRef.current(best, 480);
+  }, []);
+  const snapRef = useRef(snapToNearestZone);
+  snapRef.current = snapToNearestZone;
+
+  /* 以舞台中心為原點的焦點 (fx, fy) 為中心縮放，焦點下的店面點保持不動 */
   const zoomTo = useCallback(
     (k: number, fx = 0, fy = 0, animate = true) => {
       const cur = viewRef.current;
       const nk = Math.min(VIEW_MAX_K, Math.max(VIEW_MIN_K, k));
       const ratio = nk / cur.k;
-      setViewAnim(animate);
+      setViewAnimMs(animate ? 260 : 0);
       setViewHintSeen(true);
+      setActiveZone(null);
       applyView({ k: nk, x: fx - (fx - cur.x) * ratio, y: fy - (fy - cur.y) * ratio });
     },
     [applyView],
@@ -8837,7 +9356,7 @@ function GameApp() {
   const onStagePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    setViewAnim(false);
+    setViewAnimMs(0);
     if (pointersRef.current.size === 1) {
       gestureRef.current = {
         startView: viewRef.current,
@@ -9014,15 +9533,20 @@ function GameApp() {
     return () => ro.disconnect();
   }, [ready]);
 
-  /* 轉向（直式↔橫式）時回到該方向的全景倍率，避免沿用另一方向的放大/平移
-     把棋盤推到畫面外；不覆寫記住的倍率。 */
+  /* 轉向（直式↔橫式）時重取景目前區域（沒在某區就回軌道區），
+     橫式利用寬度露出相鄰區；不覆寫記住的倍率。 */
   const stageOrientRef = useRef<"portrait" | "landscape" | null>(null);
   useEffect(() => {
     if (!stageSize.w || !stageSize.h) return;
     const orient = stageSize.w >= stageSize.h ? "landscape" : "portrait";
     if (stageOrientRef.current && stageOrientRef.current !== orient) {
-      setViewAnim(false);
-      applyView(defaultStageView(stageSize.w, stageSize.h), false);
+      const zone = activeZoneRef.current ?? "belt";
+      setViewAnimMs(420);
+      setActiveZone(zone);
+      applyView(
+        frameZoneView(zone, stageSize.w, stageSize.h, expandLevelRef.current),
+        false,
+      );
     }
     stageOrientRef.current = orient;
   }, [stageSize, applyView]);
@@ -9042,6 +9566,7 @@ function GameApp() {
           gesture.moved = true;
           suppressClickRef.current = true;
           setViewHintSeen(true);
+          setActiveZone(null);
         }
         if (gesture.moved) {
           applyView(
@@ -9095,6 +9620,7 @@ function GameApp() {
       gestureRef.current = null;
       if (gesture.moved) {
         applyView(viewRef.current);
+        if (!gesture.pinch) snapRef.current();
         /* 拖曳後的 click 要吞掉（不觸發站點/泡泡）；click 沒來也要清掉旗標 */
         setTimeout(() => {
           suppressClickRef.current = false;
@@ -9111,9 +9637,7 @@ function GameApp() {
           suppressClickRef.current = false;
         }, 400);
         if (viewRef.current.k > VIEW_MIN_K + 0.05) {
-          setViewAnim(true);
-          setViewHintSeen(true);
-          applyView({ k: VIEW_MIN_K, x: 0, y: 0 });
+          goZoneRef.current("whole", 480);
         } else {
           const pt = stagePoint(e.clientX, e.clientY);
           zoomTo(1.9, pt.x, pt.y);
@@ -9414,6 +9938,9 @@ function GameApp() {
     g.expand.level += 1;
     playSfx("fanfare");
     addPopup(g, 50, 36, S().expandDone(S().expandNames[g.expand.level - 1] as string), "#f0b84a", true);
+    setPanel("none");
+    showToast(S().expandDone(S().expandNames[g.expand.level - 1] as string));
+    goZone(zoneForExpandLevel(g.expand.level), 720, g.expand.level);
     saveNow();
     bump();
   }
@@ -10824,15 +11351,41 @@ function GameApp() {
               }
             }}
           >
-            {/* 棋盤邊長 = 舞台短邊（全景）；量到尺寸前先用 cqh 退路 */}
+            {/* 店面世界：寬高隨擴建等級長大（k=1 全店入鏡）；量到尺寸前用 cqh 退路 */}
             <div
-              className="absolute left-1/2 top-1/2 aspect-square will-change-transform"
+              className="absolute left-1/2 top-1/2 will-change-transform"
               style={{
-                width: stageBase
-                  ? `${stageBase}px`
-                  : "min(calc(100% - 0.25rem), calc(100cqh - 0.5rem))",
+                width: shopScale
+                  ? `${layout.w * shopScale}px`
+                  : `min(calc(100% - 0.25rem), calc((100cqh - 0.5rem) * ${(layout.w / layout.h).toFixed(4)}))`,
+                aspectRatio: `${layout.w} / ${layout.h}`,
                 transform: `translate(calc(-50% + ${effView.x}px), calc(-50% + ${effView.y}px)) scale(${effView.k})`,
-                transition: viewAnim ? "transform 0.22s ease" : undefined,
+                transition: [
+                  viewAnimMs
+                    ? `transform ${viewAnimMs}ms cubic-bezier(0.22, 0.9, 0.28, 1)`
+                    : "",
+                  "width 0.55s ease",
+                ]
+                  .filter(Boolean)
+                  .join(", "),
+              }}
+            >
+            {/* 店面地板與各區（飲料吧/小菜區/臨窗/包間/旗艦裝潢，往外長） */}
+            <ShopFloor
+              level={g.expand.level}
+              waiters={g.expand.waiters}
+              time={g.time}
+              labels={t.zoneNames}
+            />
+            {/* 軌道區：店面中央一塊，原 100x100 座標（軌道/座位/泡泡/站點） */}
+            <div
+              className="absolute"
+              style={{
+                left: `${(layout.bx / layout.w) * 100}%`,
+                top: `${(layout.by / layout.h) * 100}%`,
+                width: `${(100 / layout.w) * 100}%`,
+                height: `${(100 / layout.h) * 100}%`,
+                transition: "left 0.55s ease, top 0.55s ease, width 0.55s ease, height 0.55s ease",
               }}
             >
             <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden="true">
@@ -10906,7 +11459,7 @@ function GameApp() {
                   </g>
                 );
               })}
-              {/* 店面擴建視覺：飲料吧/小菜區/包廂燈籠/服務員 */}
+              {/* 自動站機器（軌道區內兩側） */}
               {g.auto.spawnOwned && (
                 <g transform="translate(16 50)">
                   <rect x="-5" y="-6" width="10" height="12" rx="2" fill="#2fae9c" stroke="#1e7d6f" strokeWidth="0.5" />
@@ -10924,60 +11477,6 @@ function GameApp() {
                   <circle cx="0" cy="4" r="1.6" fill="#ff7a59" />
                 </g>
               )}
-              {g.expand.level >= 2 && (
-                <g transform="translate(24 78)">
-                  <rect x="-9" y="-2.5" width="18" height="5" rx="1.2" fill="#5d3c20" stroke="#8a5a3b" strokeWidth="0.4" />
-                  <rect x="-9" y="-3.4" width="18" height="1.6" rx="0.8" fill="#8a5a3b" />
-                  {[-6, -2, 2, 6].map((x, i) => (
-                    <g key={i} transform={`translate(${x} -4.6)`}>
-                      <path d="M-1.1,0 L1.1,0 L0.8,2.2 L-0.8,2.2 Z" fill={["#7fae4c", "#e0aa6e", "#ff7d9c", "#f5b921"][i]} stroke="rgba(13,21,38,0.4)" strokeWidth="0.25" />
-                      <line x1="0.5" y1="-1.6" x2="0.1" y2="0.4" stroke="#f2ead9" strokeWidth="0.45" strokeLinecap="round" />
-                    </g>
-                  ))}
-                </g>
-              )}
-              {g.expand.level >= 3 && (
-                <g transform="translate(76 78)">
-                  <rect x="-9" y="-2.5" width="18" height="5" rx="1.2" fill="#4a2f18" stroke="#8a5a3b" strokeWidth="0.4" />
-                  <rect x="-9" y="-3.4" width="18" height="1.6" rx="0.8" fill="#a33327" />
-                  {[-6, -2, 2, 6].map((x, i) => (
-                    <g key={i} transform={`translate(${x} -4.4)`}>
-                      <ellipse cx="0" cy="1" rx="1.7" ry="0.8" fill="#f2ead9" stroke="rgba(13,21,38,0.35)" strokeWidth="0.25" />
-                      <circle cx="0" cy="0.4" r="1" fill={["#e8dcc0", "#7fae4c", "#ffd93c", "#ffb4c8"][i]} />
-                    </g>
-                  ))}
-                </g>
-              )}
-              {g.expand.level >= 4 && [14, 86].map((x) => (
-                <g key={x} transform={`translate(${x} 16)`} className="lantern-sway">
-                  <line x1="0" y1="-6" x2="0" y2="-2.5" stroke="#8a5a3b" strokeWidth="0.4" />
-                  <ellipse cx="0" cy="1" rx="3.2" ry="3.8" fill="#e4572e" stroke="#b23c1a" strokeWidth="0.4" />
-                  <ellipse cx="0" cy="1" rx="1.6" ry="3.4" fill="#f0b84a" opacity="0.65" />
-                </g>
-              ))}
-              {g.expand.level >= 6 && [30, 70].map((x) => (
-                <g key={x} transform={`translate(${x} 10)`} className="lantern-sway">
-                  <line x1="0" y1="-5" x2="0" y2="-2" stroke="#8a5a3b" strokeWidth="0.4" />
-                  <ellipse cx="0" cy="1" rx="2.6" ry="3.1" fill="#f0b84a" stroke="#c98a1b" strokeWidth="0.4" />
-                </g>
-              ))}
-              {Array.from({ length: g.expand.waiters }).map((_, i) => {
-                const wx = 50 + Math.sin(g.time * 0.35 + i * 2.1) * 26;
-                const wy = 84 + (i % 2) * 4;
-                return (
-                  <g key={i} transform={`translate(${wx} ${wy}) scale(0.55)`}>
-                    <circle cx="0" cy="-6" r="3.4" fill="#ffd9b8" stroke="rgba(13,21,38,0.35)" strokeWidth="0.4" />
-                    <path d="M-3.4,-7.5 A3.4,3.4 0 0 1 3.4,-7.5 L3.4,-6.2 L-3.4,-6.2 Z" fill="#24365e" />
-                    <circle cx="-1.1" cy="-6" r="0.45" fill="#24365e" />
-                    <circle cx="1.1" cy="-6" r="0.45" fill="#24365e" />
-                    <path d="M-1.2,-4.2 Q0,-3.4 1.2,-4.2" stroke="#b23c1a" strokeWidth="0.5" fill="none" strokeLinecap="round" />
-                    <path d="M-3.2,3 L-2.2,-3 L2.2,-3 L3.2,3 Z" fill="#2fae9c" stroke="rgba(13,21,38,0.35)" strokeWidth="0.4" />
-                    <rect x="-2.2" y="-0.5" width="4.4" height="3.4" rx="0.8" fill="#f2ead9" />
-                    <ellipse cx="5.2" cy="-3.4" rx="3" ry="0.9" fill="#c9d6f2" stroke="rgba(13,21,38,0.35)" strokeWidth="0.3" />
-                    <path d="M4.4,-5.6 L6,-5.6 L5.7,-3.8 L4.7,-3.8 Z" fill="#ff7d9c" />
-                  </g>
-                );
-              })}
               {/* 中央老闆 + 店名招牌（8 字型站在交會點，縮小一點） */}
               <g
                 transform={`translate(50 ${branch.shape === "fig8" ? 50.5 : 51}) scale(${branch.shape === "fig8" ? 0.78 : 0.92})`}
@@ -11208,9 +11707,9 @@ function GameApp() {
                       setPanel("gateDetail");
                     }}
                     style={style}
-                    className="absolute z-10 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
+                    className="absolute z-10 flex h-[10.5%] w-[10.5%] -translate-x-1/2 -translate-y-1/2 items-center justify-center"
                   >
-                    <span className="chunky relative block h-[34px] w-[34px]">
+                    <span className="chunky relative block h-[86%] w-[86%]">
                       <img
                         src={GATE_IMAGES[gate.type]}
                         alt=""
@@ -11218,7 +11717,10 @@ function GameApp() {
                         style={{ borderColor: def.dark }}
                         className="h-full w-full rounded-full border-2 object-cover shadow-[0_2px_6px_rgba(0,0,0,0.5)] ring-1 ring-[#0d1526]/60"
                       />
-                      <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0d1526]/90 px-1 text-[8px] font-black leading-tight text-[#f2ead9] ring-1 ring-[#f0b84a]/70">
+                      <span
+                        className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0d1526]/90 px-1 font-black leading-tight text-[#f2ead9] ring-1 ring-[#f0b84a]/70"
+                        style={{ fontSize: Math.max(7, Math.min(9, beltPx * 0.024)) }}
+                      >
                         Lv.{gate.level}
                       </span>
                       {slot.center && (
@@ -11243,17 +11745,20 @@ function GameApp() {
                     }
                   }}
                   style={style}
-                  className="absolute z-10 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
+                  className="absolute z-10 flex h-[10.5%] w-[10.5%] -translate-x-1/2 -translate-y-1/2 items-center justify-center"
                 >
                   {placingType ? (
                     <img
                       src={GATE_IMAGES[placingType]}
                       alt=""
                       draggable={false}
-                      className="h-[34px] w-[34px] rounded-full border-2 border-dashed border-[#f0b84a] object-cover opacity-75 shadow-[0_0_0_4px_rgba(240,184,74,0.25)]"
+                      className="h-[86%] w-[86%] rounded-full border-2 border-dashed border-[#f0b84a] object-cover opacity-75 shadow-[0_0_0_4px_rgba(240,184,74,0.25)]"
                     />
                   ) : (
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full border border-dashed border-[#f0b84a]/40 bg-[#0d1526]/35 text-[11px] font-black text-[#f0b84a]/70">
+                    <span
+                      className="flex h-[62%] w-[62%] items-center justify-center rounded-full border border-dashed border-[#f0b84a]/40 bg-[#0d1526]/35 font-black text-[#f0b84a]/70"
+                      style={{ fontSize: Math.max(9, Math.min(13, beltPx * 0.034)) }}
+                    >
                       +
                     </span>
                   )}
@@ -11339,7 +11844,7 @@ function GameApp() {
                   left: `${p.x}%`,
                   top: `${p.y}%`,
                   color: p.color,
-                  fontSize: p.big ? 17 : 13,
+                  fontSize: (p.big ? 17 : 13) * Math.min(1.1, Math.max(0.62, beltPx / 380)),
                   textShadow: "0 1px 0 #0d1526, 0 -1px 0 #0d1526, 1px 0 0 #0d1526, -1px 0 0 #0d1526",
                 }}
               >
@@ -11354,25 +11859,85 @@ function GameApp() {
                 {p.text}
               </span>
             ))}
-
+            </div>
             </div>
 
             {toast && (
               <div
                 role="status"
-                className="absolute bottom-12 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0d1526] px-4 py-1.5 text-sm font-bold text-[#f2ead9] shadow-lg ring-1 ring-[#f0b84a]/60"
+                className="absolute bottom-14 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0d1526] px-4 py-1.5 text-sm font-bold text-[#f2ead9] shadow-lg ring-1 ring-[#f0b84a]/60"
               >
                 {toast}
               </div>
             )}
 
             {!viewHintSeen && (
-              <p className="pointer-events-none absolute bottom-2 left-2 z-40 max-w-[58%] rounded-full bg-[#0d1526]/85 px-2.5 py-1 text-[10px] font-bold leading-tight text-[#b9c8e8] ring-1 ring-[#33477a]">
+              <p className={`pointer-events-none absolute left-2 z-40 max-w-[58%] rounded-full bg-[#0d1526]/85 px-2.5 py-1 text-[10px] font-bold leading-tight text-[#b9c8e8] ring-1 ring-[#33477a] ${g.expand.level >= 1 ? "bottom-12" : "bottom-2"}`}>
                 {t.zoomHint}
               </p>
             )}
 
-            {/* 縮放控制：− / 倍率（點了回全景）/ ＋ */}
+            {/* 區域切換：Tab + 左右三角，滑順滑到該區滿屏；與拖曳縮放並存 */}
+            {g.expand.level >= 1 && (() => {
+              const zones = availableZones(g.expand.level);
+              const curIdx = Math.max(0, zones.indexOf(activeZone ?? "belt"));
+              const stepZone = (dir: number) => {
+                const next = zones[(curIdx + dir + zones.length) % zones.length] as ZoneId;
+                playSfx("click");
+                goZone(next, 560);
+              };
+              return (
+                <nav
+                  aria-label={t.zoneNavLabel}
+                  className="absolute bottom-2 left-2 z-40 flex max-w-[calc(100%-8.25rem)] items-center gap-0.5 rounded-full bg-[#0d1526]/88 p-1 ring-1 ring-[#33477a]"
+                  onPointerDown={(e) => e.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    aria-label={t.zonePrevLabel}
+                    onClick={() => stepZone(-1)}
+                    className="flex h-8 w-7 shrink-0 items-center justify-center rounded-full text-[#f0b84a]"
+                  >
+                    <svg viewBox="0 0 10 14" className="h-3.5 w-2.5" aria-hidden="true">
+                      <path d="M9 1 L1.5 7 L9 13 Z" fill="currentColor" />
+                    </svg>
+                  </button>
+                  <div className="zone-tab-scroll flex items-center gap-1 overflow-x-auto">
+                    {zones.map((zone) => (
+                      <button
+                        key={zone}
+                        type="button"
+                        aria-label={t.zoneNames[zone]}
+                        aria-pressed={activeZone === zone}
+                        onClick={() => {
+                          playSfx("click");
+                          goZone(zone, 560);
+                        }}
+                        className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-black leading-tight transition-colors ${
+                          activeZone === zone
+                            ? "bg-[#f0b84a] text-[#4a3419]"
+                            : "text-[#c9d6f2]"
+                        }`}
+                      >
+                        {t.zoneNames[zone]}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={t.zoneNextLabel}
+                    onClick={() => stepZone(1)}
+                    className="flex h-8 w-7 shrink-0 items-center justify-center rounded-full text-[#f0b84a]"
+                  >
+                    <svg viewBox="0 0 10 14" className="h-3.5 w-2.5" aria-hidden="true">
+                      <path d="M1 1 L8.5 7 L1 13 Z" fill="currentColor" />
+                    </svg>
+                  </button>
+                </nav>
+              );
+            })()}
+
+            {/* 縮放控制：− / 倍率（點了滑回全店）/ ＋ */}
             <div
               className="absolute bottom-2 right-2 z-40 flex items-center gap-0.5 rounded-full bg-[#0d1526]/85 p-1 ring-1 ring-[#33477a]"
               onPointerDown={(e) => e.stopPropagation()}
@@ -11389,11 +11954,7 @@ function GameApp() {
               <button
                 type="button"
                 aria-label={t.zoomFitLabel}
-                onClick={() => {
-                  setViewAnim(true);
-                  setViewHintSeen(true);
-                  applyView({ k: VIEW_MIN_K, x: 0, y: 0 });
-                }}
+                onClick={() => goZone("whole", 520)}
                 className="min-w-11 rounded-full px-1 text-center text-[11px] font-black tabular-nums text-[#f2ead9]"
               >
                 {Math.round(effView.k * 100)}%

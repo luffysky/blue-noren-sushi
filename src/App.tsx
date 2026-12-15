@@ -794,7 +794,7 @@ const BELT_SPEED = 23; // units / sec in the 100x100 arena
 /* ============================== 介面文字（四種語言） ============================== */
 
 const STR_ZH_TW = {
-  shop: "藍簾壽司",
+  shop: "壽司疊疊疊",
   menuBtn: "選單",
   soundTitle: "音效與音樂",
   musicLabel: "背景音樂",
@@ -908,7 +908,7 @@ const STR_ZH_TW = {
   importDone: "進度已匯入",
   importInvalid: "備份碼無效",
   saveCodePlaceholder: "在這裡貼上備份碼",
-  loading: "藍簾壽司準備中…",
+  loading: "壽司疊疊疊準備中…",
   coinLabel: (n: string) => `金幣 ${n}`,
   coinSymbol: "幣",
   combo: (n: number, m: string) => `連擊 x${n}（收益 x${m}）`,
@@ -1027,7 +1027,7 @@ const STR_ZH_TW = {
   helpTitle: "遊戲說明",
   helpBtn: "遊戲說明",
   helpMenuSub: "從目標、按鈕到所有系統，一次看懂",
-  helpIntro: "歡迎來到藍簾壽司！你經營一間深夜迴轉壽司店：把壽司放上輸送帶，滿足客人點的餐，賺金幣把店越做越大。這份說明照順序看完，就知道每個按鈕和系統在做什麼；也可以只看你想查的那一段。",
+  helpIntro: "歡迎來到壽司疊疊疊！你經營一間深夜迴轉壽司店：把壽司放上輸送帶，滿足客人點的餐，賺金幣把店越做越大。這份說明照順序看完，就知道每個按鈕和系統在做什麼；也可以只看你想查的那一段。",
   helpClose: "關閉說明",
   helpSections: [
     ["先懂目標：怎麼賺錢", "客人坐在輸送帶旁，頭上泡泡是他想吃的壽司，下面是耐心條。壽司轉到他面前，他就會吃掉並付一大筆錢；連續滿足客人會累積連擊，收益越來越高。壽司在帶上每經過一個站點，也會入帳或得到效果。耐心條歸零客人就離開、連擊減半，所以優先做客人正在等的餐。壽司繞圈會慢慢不新鮮、售價下降，快不新鮮時畫面會先提醒你。客人點的等級會隨你服務的人數慢慢提高：開局只點 1 到 3 級，服務越多人、關卡越高，才會點到更高等級，不會一開始就點你做不出來的。"],
@@ -1427,7 +1427,7 @@ const STR_ZH_TW = {
   nextUnlock: (label: string) => `下一個解鎖：${label}`,
   shareBtn: "分享店鋪",
   shareText: (shop: string, stage: number, served: number) =>
-    `我的「${shop}」打到第 ${stage} 關、服務 ${served} 位客人了，來玩藍簾壽司！`,
+    `我的「${shop}」打到第 ${stage} 關、服務 ${served} 位客人了，來玩壽司疊疊疊！`,
   shareDone: "已分享/複製",
   simNote: "目前是遊戲內模擬版：禮包、月卡與廣告都用遊戲貨幣運作，不收真錢。",
 };
@@ -1435,7 +1435,7 @@ type Strings = typeof STR_ZH_TW;
 
 const STR_ZH_CN: Strings = {
   ...STR_ZH_TW,
-  shop: "蓝帘寿司",
+  shop: "寿司叠叠叠",
   menuBtn: "菜单",
   soundTitle: "音效与音乐",
   musicLabel: "背景音乐",
@@ -1549,7 +1549,7 @@ const STR_ZH_CN: Strings = {
   importDone: "进度已导入",
   importInvalid: "备份码无效",
   saveCodePlaceholder: "在这里粘贴备份码",
-  loading: "蓝帘寿司准备中…",
+  loading: "寿司叠叠叠准备中…",
   coinLabel: (n) => `金币 ${n}`,
   coinSymbol: "币",
   combo: (n, m) => `连击 x${n}（收益 x${m}）`,
@@ -1648,7 +1648,7 @@ const STR_ZH_CN: Strings = {
   helpTitle: "游戏说明",
   helpBtn: "游戏说明",
   helpMenuSub: "从目标、按钮到所有系统，一次看懂",
-  helpIntro: "欢迎来到蓝帘寿司！你经营一家深夜回转寿司店：把寿司放到输送带上，满足客人点的餐，赚金币把店越做越大。这份说明按顺序看完，就知道每个按钮和系统是干什么的；也可以只看你想查的那一段。",
+  helpIntro: "欢迎来到寿司叠叠叠！你经营一家深夜回转寿司店：把寿司放到输送带上，满足客人点的餐，赚金币把店越做越大。这份说明按顺序看完，就知道每个按钮和系统是干什么的；也可以只看你想查的那一段。",
   helpClose: "关闭说明",
   helpSections: [
     ["先懂目标：怎么赚钱", "客人坐在输送带旁，头上的气泡是他想吃的寿司，下面是耐心条。寿司转到他面前，他就会吃掉并付一大笔钱；连续满足客人会积累连击，收益越来越高。寿司在带上每经过一个站点，也会入账或得到效果。耐心条归零客人就离开、连击减半，所以优先做客人正在等的餐。寿司绕圈会慢慢不新鲜、售价下降，快不新鲜时画面会先提醒你。客人点的等级会随你服务的人数慢慢提高：开局只点 1 到 3 级，服务越多人、关卡越高，才会点到更高等级，不会一开始就点你做不出来的。"],
@@ -2057,13 +2057,13 @@ const STR_ZH_CN: Strings = {
   nextUnlock: (label) => `下一个解锁：${label}`,
   shareBtn: "分享店铺",
   shareText: (shop, stage, served) =>
-    `我的「${shop}」打到第 ${stage} 关、服务 ${served} 位客人了，来玩蓝帘寿司！`,
+    `我的「${shop}」打到第 ${stage} 关、服务 ${served} 位客人了，来玩寿司叠叠叠！`,
   shareDone: "已分享/复制",
   simNote: "目前是游戏内模拟版：礼包、月卡与广告都用游戏货币运作，不收真钱。",
 };
 
 const STR_EN: Strings = {
-  shop: "Ao Noren Sushi",
+  shop: "Sushi Stack Stack Stack",
   menuBtn: "Menu",
   soundTitle: "Sound & Music",
   musicLabel: "Background music",
@@ -2177,7 +2177,7 @@ const STR_EN: Strings = {
   importDone: "Progress imported",
   importInvalid: "Invalid backup code",
   saveCodePlaceholder: "Paste your backup code here",
-  loading: "Ao Noren Sushi is getting ready…",
+  loading: "Sushi Stack Stack Stack is getting ready…",
   coinLabel: (n) => `${n} coins`,
   coinSymbol: "$",
   combo: (n, m) => `Combo x${n} (earnings x${m})`,
@@ -2293,7 +2293,7 @@ const STR_EN: Strings = {
   helpTitle: "Game Guide",
   helpBtn: "Game Guide",
   helpMenuSub: "Every system explained, start to finish",
-  helpIntro: "Welcome to Blue Noren Sushi! You run a late-night conveyor-belt sushi shop: put sushi on the belt, serve what guests order, and earn coins to grow the shop. Read this guide in order to learn every button and system, or jump to the part you need.",
+  helpIntro: "Welcome to Sushi Stack Stack Stack! You run a late-night conveyor-belt sushi shop: put sushi on the belt, serve what guests order, and earn coins to grow the shop. Read this guide in order to learn every button and system, or jump to the part you need.",
   helpClose: "Close guide",
   helpSections: [
     ["The goal: how you earn", "Guests sit by the belt with the sushi they want in a bubble overhead and a patience bar below it. When that plate reaches them, they eat it and pay a lot; serving guests in a row builds a combo that raises earnings. Plates also earn coins or effects each time they pass a station. If patience runs out, the guest leaves and your combo is halved, so make what guests are waiting for first. Plates slowly go stale as they loop and their price drops; the game warns you before that happens. The tiers guests order rise gradually with how many guests you have served: at the start they only order tiers 1-3, and higher tiers unlock as you serve more guests and clear more stages, so nobody orders something you cannot make yet."],
@@ -2686,13 +2686,13 @@ const STR_EN: Strings = {
   nextUnlock: (label) => `Next unlock: ${label}`,
   shareBtn: "Share shop",
   shareText: (shop, stage, served) =>
-    `My shop "${shop}" reached stage ${stage} and served ${served} guests. Come play Ao Noren Sushi!`,
+    `My shop "${shop}" reached stage ${stage} and served ${served} guests. Come play Sushi Stack Stack Stack!`,
   shareDone: "Shared / copied",
   simNote: "In-game simulation for now: packs, the monthly card and ads run on game currency, no real money.",
 };
 
 const STR_JA: Strings = {
-  shop: "藍簾寿司",
+  shop: "寿司畳畳畳",
   menuBtn: "メニュー",
   soundTitle: "サウンドと音楽",
   musicLabel: "BGM",
@@ -2806,7 +2806,7 @@ const STR_JA: Strings = {
   importDone: "進捗をインポートしました",
   importInvalid: "コードが無効です",
   saveCodePlaceholder: "ここにコードを貼り付け",
-  loading: "藍簾寿司を準備中…",
+  loading: "寿司畳畳畳を準備中…",
   coinLabel: (n) => `コイン ${n}`,
   coinSymbol: "円",
   combo: (n, m) => `コンボ x${n}（収益 x${m}）`,
@@ -2922,7 +2922,7 @@ const STR_JA: Strings = {
   helpTitle: "ゲーム説明",
   helpBtn: "ゲーム説明",
   helpMenuSub: "目標から全システムまでまとめて解説",
-  helpIntro: "藍簾寿司へようこそ！深夜の回転寿司店を経営し、寿司をベルトに乗せて客の注文に応え、コインを稼いで店を大きくしていくゲームです。順番に読めば全てのボタンとシステムが分かります。知りたい部分だけ読んでも大丈夫です。",
+  helpIntro: "寿司畳畳畳へようこそ！深夜の回転寿司店を経営し、寿司をベルトに乗せて客の注文に応え、コインを稼いで店を大きくしていくゲームです。順番に読めば全てのボタンとシステムが分かります。知りたい部分だけ読んでも大丈夫です。",
   helpClose: "説明を閉じる",
   helpSections: [
     ["目標：どう稼ぐか", "客はベルトの横に座り、頭上の吹き出しに食べたい寿司、下に忍耐バーが表示されます。その皿が客の前に来ると食べて大金を払います。連続で客を満足させるとコンボが伸びて収益が上がります。皿はステーションを通るたびにも入金や効果があります。忍耐が尽きると客は帰り、コンボは半分になるので、待っている客の注文を優先しましょう。皿は周回で少しずつ鮮度が落ちて売値も下がりますが、事前に警告が出ます。客が注文するランクは接客した人数に応じて少しずつ上がります。序盤は1〜3ランクだけで、接客数とステージが進むほど高いランクを注文するようになるので、作れないものをいきなり注文されることはありません。"],
@@ -3315,13 +3315,13 @@ const STR_JA: Strings = {
   nextUnlock: (label) => `次の解放：${label}`,
   shareBtn: "店をシェア",
   shareText: (shop, stage, served) =>
-    `私の「${shop}」は第${stage}ステージ到達、客${served}人接客！藍簾寿司で遊ぼう`,
+    `私の「${shop}」は第${stage}ステージ到達、客${served}人接客！寿司畳畳畳で遊ぼう`,
   shareDone: "シェア/コピーしました",
   simNote: "現在はゲーム内シミュレーション版。パック・月額・広告はゲーム内通貨で動き、実費はかかりません。",
 };
 
 const STR_KO: Strings = {
-  shop: "남렴 초밥",
+  shop: "초밥첩첩첩",
   menuBtn: "메뉴",
   soundTitle: "효과음과 음악",
   musicLabel: "배경 음악",
@@ -3435,7 +3435,7 @@ const STR_KO: Strings = {
   importDone: "진행 상황을 가져왔습니다",
   importInvalid: "유효하지 않은 백업 코드입니다",
   saveCodePlaceholder: "여기에 백업 코드를 붙여넣으세요",
-  loading: "남렴 초밥 준비 중…",
+  loading: "초밥첩첩첩 준비 중…",
   coinLabel: (n) => `코인 ${n}`,
   coinSymbol: "원",
   combo: (n, m) => `콤보 x${n} (수익 x${m})`,
@@ -3944,7 +3944,7 @@ const STR_KO: Strings = {
   nextUnlock: (label) => `다음 해금: ${label}`,
   shareBtn: "가게 공유",
   shareText: (shop, stage, served) =>
-    `제 가게 "${shop}"는 ${stage}스테이지 도달, 손님 ${served}명 서빙! 남렴 초밥 놀러 오세요`,
+    `제 가게 "${shop}"는 ${stage}스테이지 도달, 손님 ${served}명 서빙! 초밥첩첩첩 놀러 오세요`,
   shareDone: "공유/복사했어요",
   simNote: "현재는 게임 내 시뮬레이션 버전입니다. 패키지·월정액·광고 모두 게임 화폐로 동작하며 실제 돈은 들지 않습니다.",
 };

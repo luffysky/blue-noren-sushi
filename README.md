@@ -1,4 +1,4 @@
-# 藍簾壽司（Blue Noren Sushi）
+# 壽司疊疊疊（Sushi Stack Stack Stack）
 
 深夜食堂風格的迴轉壽司放置合成遊戲：客人點餐、策略站點（Gate）、收集養成，
 外加原創合成的和風背景音樂與音效（WebAudio 即時合成，無外部音檔）。

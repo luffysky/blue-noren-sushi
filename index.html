@@ -22,8 +22,8 @@
     <meta property="og:description" content="《藍簾壽司》是一款深夜食堂風格的迴轉壽司放置合成網頁遊戲。依照客人點餐合成壽司，在輸送帶安排站點，賺取金幣、收集圖鑑並開設分店。" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://blue-noren-sushi.vercel.app/" />
-    <script type="application/ld+json">
-{
+    <meta property="og:image" content="https://blue-noren-sushi.vercel.app/share.png"><meta property="og:image:alt" content="藍簾壽司與暖簾下的鮭魚握壽司"><meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -66,11 +66,17 @@
         "en",
         "ja",
         "ko"
-      ]
+      ],
+      "creator": {
+        "@type": "Person",
+        "@id": "https://blue-noren-sushi.vercel.app/updates.html#developer",
+        "name": "luffysky",
+        "url": "https://github.com/luffysky"
+      },
+      "image": "https://blue-noren-sushi.vercel.app/share.png"
     }
   ]
-}
-    </script>
+}</script>
   </head>
   <body>
     <div id="root">
@@ -88,6 +94,7 @@
         <p>如果客人常在餐點送達前離開，可用急行站加快配送，或用茶水站恢復等候客人的耐心。壽司繞了好幾圈還沒賣出時，冷藏站能恢復新鮮度，收銀站則能在壽司經過時賺取金幣。</p>
         <h2>換裝置怎麼保留進度？</h2>
         <p>網頁版將存檔保存在目前的瀏覽器。換裝置前，先在原裝置選「產生備份碼」並保存。再到新裝置開啟遊戲，貼上代碼並選「匯入備份碼」。確認進度正確後再清除舊裝置的資料。</p>
+      <nav><a href="/guide.html">新手攻略</a> <a href="/faq.html">常見問題</a> <a href="/updates.html">更新日誌</a> </nav>
       </main>
     </div>
     <script type="module" src="/src/main.tsx"></script>

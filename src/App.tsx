@@ -13861,6 +13861,13 @@ function GameApp() {
             {panel === "help" && (
               <div className="space-y-2 text-sm font-bold leading-relaxed">
                 <p className="rounded-2xl bg-[#24365e] p-3 ring-1 ring-[#f0b84a]/40">{t.helpIntro}</p>
+                {lang === "zh-TW" && (
+                  <nav className="flex flex-wrap justify-around gap-2 text-[#ffd97a] underline">
+                    <a target="_blank" rel="noopener" href="/guide.html">新手攻略</a>
+                    <a target="_blank" rel="noopener" href="/faq.html">常見問題</a>
+                    <a target="_blank" rel="noopener" href="/updates.html">更新日誌</a>
+                  </nav>
+                )}
                 {t.helpSections.map(([title, body], i) => (
                   <section key={i} className="rounded-2xl bg-[#24365e]/70 p-3 ring-1 ring-[#33477a]/60">
                     <h3 className="flex items-center gap-2 text-[15px] font-black leading-snug text-[#ffd97a]">

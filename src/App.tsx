@@ -12056,9 +12056,7 @@ function GameApp() {
             </span>
             <span className={navTitleClass}>{t.gateTitle}</span>
             <span className={navSubClass}>
-              {rec.action === "gate" && rec.gateType
-                ? t.gateSubRec(g.gates.length, gateName(rec.gateType))
-                : t.gateSub(g.gates.length)}
+              {t.gateSub(g.gates.length)}
             </span>
           </button>
           <div className="relative flex">

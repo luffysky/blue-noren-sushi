@@ -262,7 +262,7 @@ const EVENTS: EventDef[] = [
     descs: { "zh-TW": "高級壽司（Tier 5 以上）售價 +50%。", "zh-CN": "高级寿司（Tier 5 以上）售价 +50%。", en: "Premium sushi (Tier 5+) sells for +50%.", ja: "高級寿司（Tier 5以上）が +50%。", ko: "고급 초밥(Tier 5 이상) 가격 +50%." } },
   { id: "star", color: "#8e6cc8",
     names: { "zh-TW": "星空祭", "zh-CN": "星空祭", en: "Starlight Festival", ja: "星空祭", ko: "별빛 축제" },
-    descs: { "zh-TW": "收銀站入帳 +30%，活動代幣有機會雙倍。", "zh-CN": "收银站入账 +30%，活动代币有机会双倍。", en: "Cashier stations pay +30%; event tokens can double.", ja: "レジの入金 +30%、イベントコインが倍になることも。", ko: "계산대 입금 +30%, 이벤트 토큰이 두 배가 될 수도 있습니다." } },
+    descs: { "zh-TW": "收銀站入帳 +30%，活動壽司幣有機會雙倍。", "zh-CN": "收银站入账 +30%，活动寿司币有机会双倍。", en: "Cashier stations pay +30%; event sushi coins can double.", ja: "レジの入金 +30%、イベント寿司コインが倍になることも。", ko: "계산대 입금 +30%, 이벤트 스시 코인이 두 배가 될 수도 있습니다." } },
 ];
 const currentEvent = (): EventDef =>
   EVENTS[(new Date().getMonth()) % EVENTS.length] as EventDef;
@@ -275,7 +275,7 @@ interface GuestDef {
 const GUESTS: GuestDef[] = [
   { id: "critic", kind: "critic", favorite: 9, color: "#5b3a8e",
     names: { "zh-TW": "美食評論家・阿岑", "zh-CN": "美食评论家・阿岑", en: "Food Critic Cen", ja: "美食評論家・岑さん", ko: "미식 평론가 천" },
-    stories: { "zh-TW": "她寫專欄從不留情面，卻在這裡吃完大腹後默默續了一貫。招待好她，小費與代幣都豐厚。", "zh-CN": "她写专栏从不留情面，却在这里吃完大腹后默默续了一贯。招待好她，小费与代币都丰厚。", en: "Her column spares no one, yet here she quietly orders a second otoro. Serve her well for rich tips and tokens.", ja: "辛口コラムで知られる彼女が、ここでは黙って大トロをおかわり。チップもコインも弾みます。", ko: "칼럼에서는 가차 없지만 여기서는 조용히 오도로를 한 접시 더 주문합니다. 팁과 토큰이 후합니다." } },
+    stories: { "zh-TW": "她寫專欄從不留情面，卻在這裡吃完大腹後默默續了一貫。招待好她，小費與壽司幣都豐厚。", "zh-CN": "她写专栏从不留情面，却在这里吃完大腹后默默续了一贯。招待好她，小费与寿司币都丰厚。", en: "Her column spares no one, yet here she quietly orders a second otoro. Serve her well for rich tips and sushi coins.", ja: "辛口コラムで知られる彼女が、ここでは黙って大トロをおかわり。チップも寿司コインも弾みます。", ko: "칼럼에서는 가차 없지만 여기서는 조용히 오도로를 한 접시 더 주문합니다. 팁과 스시 코인이 후합니다." } },
   { id: "grandma", kind: "regular", favorite: 3, color: "#d96a8a",
     names: { "zh-TW": "巷口阿婆", "zh-CN": "巷口阿婆", en: "Granny from the Alley", ja: "路地のおばあちゃん", ko: "골목 할머니" },
     stories: { "zh-TW": "每天散步經過都要坐一下，說鮭魚的顏色像她年輕時的圍巾。", "zh-CN": "每天散步经过都要坐一下，说三文鱼的颜色像她年轻时的围巾。", en: "She stops by on her daily walk; the salmon reminds her of a scarf from her youth.", ja: "毎日の散歩で必ず立ち寄り、サーモンの色が若い頃のスカーフに似ていると言います。", ko: "매일 산책길에 들러 연어 색이 젊을 때 스카프 같다고 합니다." } },
@@ -1035,12 +1035,12 @@ const STR_ZH_TW = {
     ["點客人泡泡看合成路徑", "不知道客人點的壽司怎麼做，點他頭上的餐點泡泡：會顯示從玉子燒一路拼到目標的路徑、帶上還差多少材料、預估花費，還能直接出餐或拼盤。貓客人會給小費，VIP 點高級壽司付更多但耐心最短；美食評論家和熟客招待好，有額外好處。"],
     ["七種站點", "站點放在輸送帶內圈，壽司經過就觸發。收銀站：經過就入帳，約售價六成多，升級更高。急行站：讓壽司加速衝向客人。冷藏站：回復新鮮度，本來就新鮮還能拿小費。主廚站：有機會自動把兩貫同級拼成更高級。茶水站：奉茶回復所有等候客人的耐心，沒人等候時改收茶資。自動出餐站（服務滿 150 位客人後可買，50 萬金幣起）自動補貨；自動合成站（服務滿 250 位，120 萬金幣起）自動拼盤，兩個分開買、可以升級加速、開新店保留。8 字型分店的中央交會點放站點，每圈觸發兩次。"],
     ["員工和老闆打氣", "選單「員工」可以雇三位站在老闆旁邊幫忙：出餐員阿福自動免費補玉子燒、合成師小滿免費拼盤、招呼員阿茶回復等候客人的耐心；都能升級到 Lv.5，動作更快，開新店會跟著你走。點輸送帶中央的老闆可以打氣：30 秒全店收益 +50%、客人多等一下，冷卻 2 分鐘，老闆頭上有提示時就可以點。"],
-    ["今日特餐、稀有金盤、限時急單", "每天選 3 種今日特餐（從頂欄或選單進入）：客人更常點、售價 +40%，特餐會有「特」標記。輸送帶上偶爾出現金光閃閃的稀有金盤，30 秒內點到拿一大筆金幣和 5 代幣；前 15 秒客人吃不到，之後沒點到可能被客人吃掉（售價變三倍）。限時急單出現時，在時間內讓客人吃到指定壽司有額外獎勵，點急單也能看合成路徑。"],
+    ["今日特餐、稀有金盤、限時急單", "每天選 3 種今日特餐（從頂欄或選單進入）：客人更常點、售價 +40%，特餐會有「特」標記。輸送帶上偶爾出現金光閃閃的稀有金盤，30 秒內點到拿一大筆金幣和 5 壽司幣；前 15 秒客人吃不到，之後沒點到可能被客人吃掉（售價變三倍）。限時急單出現時，在時間內讓客人吃到指定壽司有額外獎勵，點急單也能看合成路徑。"],
     ["任務、成就和領獎", "經營任務鏈有 12 步，照著做就懂遊戲節奏，完成領金幣。每日任務每天 3 個、午夜重置，全部領完再送一張加速券。成就達成里程碑領金幣，進度一直累積。選單頂部有「一鍵領取」，把所有能領的獎勵一次領完；紅點數字就是待領的數量。"],
-    ["客人點評、口碑和熟客聊天", "客人吃完或等太久離開後會留下點評，星等看等待時間、新鮮度、特餐和服務；平均星等影響收益和客人耐心。選單「客人點評牆」可以接評語任務、回覆低星評語挽回星等、累積口碑點數換代幣、加速券和免費生成外觀；口碑等級越高，收益越高、VIP 和評論家越常來，星等掉太多會降級。好評多次提到的壽司會認證成招牌菜，售價和點餐率永久提升；好評偶爾爆紅，限時客流暴增、收益加倍。在「客人故事」點熟客聊天，推薦特餐或他的最愛能提升好感、拿到小費，還可能接到專屬訂單，他會記得你上次推薦什麼。"],
-    ["擴建這間店、商城和外觀", "後期金幣可以花在同一間店的六階擴建：整間店往兩側和下方長大，軌道只是中央一塊，逐階長出用餐區、左側飲料吧、右側小菜區、臨窗座位、包間吧台與旗艦裝潢（全店收益 +15%），連成一整間店；點舞台下方的區域標籤或左右箭頭，畫面會滑到那一區，也可以拖曳逛完整間店。還能雇最多 3 位服務員送飲料小菜、招呼客人。選單「商店與裝潢」用金幣和活動代幣換老闆、壽司、客人、貓客人和店面外觀，也能取自己的店名，會顯示在頂欄和招牌上。「外觀工坊」輸入一句描述就能生成專屬外觀，同一句永遠同一款，預覽免費、保存才收費，裝備後畫面真的會變。外觀只賣可愛、不賣強度。"],
+    ["客人點評、口碑和熟客聊天", "客人吃完或等太久離開後會留下點評，星等看等待時間、新鮮度、特餐和服務；平均星等影響收益和客人耐心。選單「客人點評牆」可以接評語任務、回覆低星評語挽回星等、累積口碑點數換壽司幣、加速券和免費生成外觀；口碑等級越高，收益越高、VIP 和評論家越常來，星等掉太多會降級。好評多次提到的壽司會認證成招牌菜，售價和點餐率永久提升；好評偶爾爆紅，限時客流暴增、收益加倍。在「客人故事」點熟客聊天，推薦特餐或他的最愛能提升好感、拿到小費，還可能接到專屬訂單，他會記得你上次推薦什麼。"],
+    ["擴建這間店、商城和外觀", "後期金幣可以花在同一間店的六階擴建：整間店往兩側和下方長大，軌道只是中央一塊，逐階長出用餐區、左側飲料吧、右側小菜區、臨窗座位、包間吧台與旗艦裝潢（全店收益 +15%），連成一整間店；點舞台下方的區域標籤或左右箭頭，畫面會滑到那一區，也可以拖曳逛完整間店。還能雇最多 3 位服務員送飲料小菜、招呼客人。選單「商店與裝潢」用金幣和活動壽司幣換老闆、壽司、客人、貓客人和店面外觀，也能取自己的店名，會顯示在頂欄和招牌上。「外觀工坊」輸入一句描述就能生成專屬外觀，同一句永遠同一款，預覽免費、保存才收費，裝備後畫面真的會變。外觀只賣可愛、不賣強度。"],
     ["圖鑑、關卡和增益", "食材共 20 級，從玉子燒一路拼到最高級；圖鑑集滿套裝（例如經典三貫、傳說三貫）有永久收益加成。關卡一關接一關、幾百關玩不完，目標輪換：服務客人、賺金幣、賣飲料小菜、拿五星好評、做出新食材。每過 5 關可以三選一本店增益（收益、耐心、新鮮度、暴擊率、茶水效果），開新店時重置、之後再重新選。"],
-    ["廣告和付費說明", "目前版本不收真錢。每天看一次廣告，當天全天自動出餐加自動合成，第二天要重新看一次；已經買了自動站的話，看廣告改成速度加倍。現在的廣告是遊戲內模擬短片，不用付錢。商店裡的新手禮包、店長月卡、去廣告也都是遊戲內模擬，用金幣或代幣運作，不會扣真錢。加速券讓 10 分鐘收益 x2，也能讓離線收益翻倍領。"],
+    ["廣告和付費說明", "目前版本不收真錢。每天看一次廣告，當天全天自動出餐加自動合成，第二天要重新看一次；已經買了自動站的話，看廣告改成速度加倍。現在的廣告是遊戲內模擬短片，不用付錢。商店裡的新手禮包、店長月卡、去廣告也都是遊戲內模擬，用金幣或壽司幣運作，不會扣真錢。加速券讓 10 分鐘收益 x2，也能讓離線收益翻倍領。"],
     ["開新店重新挑戰（可選）", "存夠錢可以開分店，輸送帶形狀會變（橢圓、U 型、六邊形、8 字型）。開新店是自願的重新挑戰：金幣、站點、帶上壽司和連擊重新算，從小店做起；圖鑑、成就、已開分店、客人故事、外觀、員工、擴建、服務員和自動站都保留，還多 1 顆聲望星，全店收益永久 x1.6。不想開也可以，繼續把這間店做大完全沒問題。切換已開的分店只是換輸送帶形狀，不會重置。"],
     ["離線收益、存檔和設定", "離線時店裡照常營業，下次開啟時領收益，最多計算 8 小時。進度自動存檔；選單裡的存檔備份可以產生備份碼，換裝置或搬到網站版時貼上就能帶走進度。語言（五種）、音樂曲目、音效、音量、低效能模式都在選單裡調整，設定會記住。畫面可以拖曳移動、雙指或雙點縮放，右下角按鈕能放大縮小，點倍率回到全景；直式橫式都能玩。"],
     ["新手小提示", "先跟著畫面上方的「下一步」提示走，發光的按鈕就是現在最值得按的。優先滿足客人正在等的餐，連擊不要斷。錢先花在出餐補貨和拼盤升級，帶上熱鬧起來再增設站點；站點放客人前面或長路段效果更好。每天記得選今日特餐、領每日任務和店長禮包。卡關時看經營任務鏈的下一步目標，通常就是最划算的投資。"],
@@ -1137,12 +1137,12 @@ const STR_ZH_TW = {
   guestFirst: (name: string) => `新客人故事：${name}`,
   eventTitle: "季節活動",
   eventNow: (name: string) => `本月活動：${name}`,
-  eventTokens: (n: number) => `活動代幣 ${n}`,
-  eventTokenUnit: "代幣",
-  eventEndsNote: "活動每月輪替。服務客人獲得活動代幣，可在商店換限定外觀。",
+  eventTokens: (n: number) => `活動壽司幣 ${n}`,
+  eventTokenUnit: "壽司幣",
+  eventEndsNote: "活動每月輪替。服務客人獲得活動壽司幣，可在商店換限定外觀。",
   eventGoShop: "去商店換外觀",
   shopTitle: "商店與裝潢",
-  shopIntro: "外觀只賣可愛、不賣強度：用金幣與活動代幣換老闆、壽司、客人的造型與店面裝潢，還能幫店取自己的名字。",
+  shopIntro: "外觀只賣可愛、不賣強度：用金幣與活動壽司幣換老闆、壽司、客人的造型與店面裝潢，還能幫店取自己的名字。",
   giftTitle: "每日店長禮包",
   giftDesc: (n: string) => `免費領 ${n} 金幣，每天一次`,
   giftClaim: "免費領取",
@@ -1151,7 +1151,7 @@ const STR_ZH_TW = {
   boostDesc: "使用後 10 分鐘全店收益 x2；也能讓離線收益翻倍領取。",
   boostUse: (n: number) => `使用加速券（持有 ${n}）`,
   boostActive: (min: number) => `收益 x2 剩 ${min} 分鐘`,
-  boostBuy: (n: number) => `用 ${n} 代幣換一張`,
+  boostBuy: (n: number) => `用 ${n} 壽司幣換一張`,
   boostStarted: "加速開始！10 分鐘收益 x2",
   tickets: (n: number) => `加速券 x${n}`,
   cosmeticTitle: "店面外觀",
@@ -1167,7 +1167,7 @@ const STR_ZH_TW = {
   shopNameSave: "儲存店名",
   shopNameSaved: "店名已更新",
   buyCoins: (n: string) => `${n} 金幣`,
-  buyTokens: (n: number) => `${n} 代幣`,
+  buyTokens: (n: number) => `${n} 壽司幣`,
   equip: "裝備",
   equipped: "使用中",
   owned: "已擁有",
@@ -1182,16 +1182,16 @@ const STR_ZH_TW = {
   prestigeFund: (n: string) => `開店基金 +${n}`,
   switchNote: "切換已開分店只是換輸送帶形狀，不會重置。",
   wipeTitle: "已全部清掉，重新開始",
-  wipeDesc: "舊存檔已全部清除：金幣、站點、壽司、圖鑑、成就、已開分店、聲望星、代幣與外觀都歸零，只保留語言設定。從本店重新經營，開新分店時金幣與站點會照轉生制重算。",
+  wipeDesc: "舊存檔已全部清除：金幣、站點、壽司、圖鑑、成就、已開分店、聲望星、壽司幣與外觀都歸零，只保留語言設定。從本店重新經營，開新分店時金幣與站點會照轉生制重算。",
   wipeOk: "知道了，開始經營",
   offlineDouble: (n: string) => `用加速券翻倍領 ${n}`,
   offlineNoTicket: "沒有加速券（每日任務可獲得）",
-  tokenLabel: (n: number) => `活動代幣 ${n}`,
+  tokenLabel: (n: number) => `活動壽司幣 ${n}`,
   statPrestige: "聲望星級",
   helpExtra: [
     "開新店是轉生制：金幣、站點與帶上壽司重算，保留圖鑑、成就與已開分店，並獲得聲望星讓全店收益永久 x1.6。分店全開後還能聲望傳承，回到本店再轉生一次。",
     "每日任務每天重置，限時急單會突然出現；美食評論家與熟客來訪時招待好他們，能解鎖客人故事與額外小費。",
-    "季節活動每月輪替，服務客人賺活動代幣，在商店換裝潢、盤面與貓客人外觀；加速券讓 10 分鐘收益 x2，也能翻倍領離線收益。",
+    "季節活動每月輪替，服務客人賺活動壽司幣，在商店換裝潢、盤面與貓客人外觀；加速券讓 10 分鐘收益 x2，也能翻倍領離線收益。",
   ],
   packTitle: "禮包與月卡",
   starterPack: "新手禮包",
@@ -1199,7 +1199,7 @@ const STR_ZH_TW = {
   starterClaim: "領取新手禮包",
   monthCard: "店長月卡",
   monthDesc: "啟用後 30 天，每天可再領一份月卡金幣。",
-  monthBuy: (n: number) => `用 ${n} 代幣啟用月卡`,
+  monthBuy: (n: number) => `用 ${n} 壽司幣啟用月卡`,
   monthClaimDaily: (n: string) => `領今日月卡 ${n} 金幣`,
   monthActive: (days: number) => `月卡生效中，剩 ${days} 天`,
   monthClaimedToday: "今日月卡已領",
@@ -1279,7 +1279,7 @@ const STR_ZH_TW = {
   genDetected: "解析結果",
   genNameLabel: "幫它取名字",
   genNamePlaceholder: "外觀名稱（最多 16 字）",
-  genSaveTokens: (n: number) => `用 ${n} 代幣保存並裝備`,
+  genSaveTokens: (n: number) => `用 ${n} 壽司幣保存並裝備`,
   genSaveCoins: (n: string) => `用 ${n} 金幣保存並裝備`,
   genAlreadyOwned: "已在收藏裡，直接裝備",
   genSaved: (name: string) => `「${name}」已保存並裝備`,
@@ -1295,7 +1295,7 @@ const STR_ZH_TW = {
   genCount: (n: number) => `我的生成 ${n} 件`,
   genFull: "收藏滿了，先刪除一件再生成",
   helpSocial: "客人點評與熟客聊天：客人吃完或離開後會依等待、新鮮度、特餐與服務留下點評，平均星等影響收益與耐心（選單「客人點評牆」）。在「客人故事」點熟客聊天，推薦特餐或他的最愛能提升好感度，拿到小費與專屬訂單，他還會記得你上次推薦什麼。點評牆還能接評語任務、回覆評語挽回低星、累積口碑點數換獎勵；口碑等級越高收益與 VIP／評論家來訪越多，掉星會降級。好評偶爾爆紅，限時客流暴增收益加倍；被好評提多壽司會認證招牌菜，售價與點餐率永久提升。",
-  helpAtelier: "外觀工坊：輸入一句描述（例如「櫻花祭貓耳老闆」），用關鍵詞與種子演算法生成老闆、壽司、客人或店面外觀，同一句永遠同一款。預覽免費，保存到「我的生成」用代幣或金幣收費，裝備後畫面真的會變。",
+  helpAtelier: "外觀工坊：輸入一句描述（例如「櫻花祭貓耳老闆」），用關鍵詞與種子演算法生成老闆、壽司、客人或店面外觀，同一句永遠同一款。預覽免費，保存到「我的生成」用壽司幣或金幣收費，裝備後畫面真的會變。",
   repLevelTitle: "口碑等級",
   repNext: (count: number, avg: string, name: string) =>
     `下一級「${name}」：累計 ${count} 則・平均 ★${avg}`,
@@ -1303,12 +1303,12 @@ const STR_ZH_TW = {
   repVipCritic: (vip: string, critic: string) =>
     `VIP 來訪 +${vip}%・評論家來訪 +${critic}%`,
   repPoints: (n: number) => `口碑點數 ${n}`,
-  repPointsDesc: "好評累積口碑點數：五星 +3、四星 +2、三星 +1，評論家好評雙倍。點數可換代幣、加速券與外觀工坊免費生成。",
-  exchangeTokens: (pts: number, tok: number) => `${pts} 點換 ${tok} 代幣`,
+  repPointsDesc: "好評累積口碑點數：五星 +3、四星 +2、三星 +1，評論家好評雙倍。點數可換壽司幣、加速券與外觀工坊免費生成。",
+  exchangeTokens: (pts: number, tok: number) => `${pts} 點換 ${tok} 壽司幣`,
   exchangeBoost: (pts: number) => `${pts} 點換加速券`,
   exchangeGen: (pts: number) => `${pts} 點換免費生成`,
   pointsNotEnough: (n: number) => `口碑點數不足，需要 ${n} 點`,
-  exchangeDoneTokens: (n: number) => `兌換成功，代幣 +${n}`,
+  exchangeDoneTokens: (n: number) => `兌換成功，壽司幣 +${n}`,
   exchangeDoneBoost: "兌換成功，加速券 +1",
   exchangeDoneGen: "兌換成功，外觀工坊免費生成 +1",
   reviewQuestsTitle: "評語任務",
@@ -1319,7 +1319,7 @@ const STR_ZH_TW = {
   questClaim: "領取",
   questClaimed: "已領取",
   questReward: (coins: string, tokens: number) =>
-    tokens > 0 ? `獎勵 ${coins} 金幣 + ${tokens} 代幣` : `獎勵 ${coins} 金幣`,
+    tokens > 0 ? `獎勵 ${coins} 金幣 + ${tokens} 壽司幣` : `獎勵 ${coins} 金幣`,
   questFailed: "今日已出現差評，明天再挑戰",
   replyApology: "道歉補償",
   replyThanks: "感謝回覆",
@@ -1338,7 +1338,7 @@ const STR_ZH_TW = {
     `一則好評爆紅了：${sec} 秒內客流暴增、收益 x2，但客人耐心變短。服務滿 ${need} 位且離開不超過 2 位拿大獎勵，沒撐住星等會下跌。`,
   viralStart: "評語爆紅！客流暴增，收益 x2",
   viralWin: (coins: string, tokens: number) =>
-    `爆紅撐過去了！獎勵 ${coins} 金幣 + ${tokens} 代幣`,
+    `爆紅撐過去了！獎勵 ${coins} 金幣 + ${tokens} 壽司幣`,
   viralFail: "爆紅沒撐住，星等下跌了",
   viralBadge: "爆紅",
   signatureTitle: "招牌菜認證",
@@ -1369,7 +1369,7 @@ const STR_ZH_TW = {
   claimAllTitle: "一鍵領取結果",
   claimAllEmpty: "目前沒有可領的獎勵",
   claimTotal: (coins: string, tokens: number, tickets: number) =>
-    `合計 +${coins} 金幣${tokens > 0 ? `・+${tokens} 代幣` : ""}${tickets > 0 ? `・+${tickets} 加速券` : ""}`,
+    `合計 +${coins} 金幣${tokens > 0 ? `・+${tokens} 壽司幣` : ""}${tickets > 0 ? `・+${tickets} 加速券` : ""}`,
   buffTitle: (stage: number) => `第 ${stage} 關獎勵：三選一增益`,
   buffDesc: "選一個本店永久增益（開新店重新挑戰時重置，之後每 5 關再選）。不用付費、不用抽。",
   buffEarn: "收益 +8%",
@@ -1656,12 +1656,12 @@ const STR_ZH_CN: Strings = {
     ["点客人气泡看合成路径", "不知道客人点的寿司怎么做，点他头上的餐点气泡：会显示从玉子烧一路拼到目标的路径、带上还差多少材料、预估花费，还能直接出餐或拼盘。猫客人会给小费，VIP 点高级寿司付更多但耐心最短；美食评论家和熟客招待好，有额外好处。"],
     ["七种站点", "站点放在输送带内圈，寿司经过就触发。收银站：经过就入账，约售价六成多，升级更高。急行站：让寿司加速冲向客人。冷藏站：回复新鲜度，本来就新鲜还能拿小费。主厨站：有机会自动把两贯同级拼成更高级。茶水站：奉茶回复所有等候客人的耐心，没人等候时改收茶资。自动出餐站（服务满 150 位客人后可买，50 万金币起）自动补货；自动合成站（服务满 250 位，120 万金币起）自动拼盘，两个分开买、可以升级加速、开新店保留。8 字型分店的中央交会点放站点，每圈触发两次。"],
     ["员工和老板打气", "菜单「员工」可以雇三位站在老板旁边帮忙：出餐员阿福自动免费补玉子烧、合成师小满免费拼盘、招呼员阿茶回复等候客人的耐心；都能升级到 Lv.5，动作更快，开新店会跟着你走。点输送带中央的老板可以打气：30 秒全店收益 +50%、客人多等一下，冷却 2 分钟，老板头上有提示时就可以点。"],
-    ["今日特餐、稀有金盘、限时急单", "每天选 3 种今日特餐（从顶栏或菜单进入）：客人更常点、售价 +40%，特餐会有「特」标记。输送带上偶尔出现金光闪闪的稀有金盘，30 秒内点到拿一大笔金币和 5 代币；前 15 秒客人吃不到，之后没点到可能被客人吃掉（售价变三倍）。限时急单出现时，在时间内让客人吃到指定寿司有额外奖励，点急单也能看合成路径。"],
+    ["今日特餐、稀有金盘、限时急单", "每天选 3 种今日特餐（从顶栏或菜单进入）：客人更常点、售价 +40%，特餐会有「特」标记。输送带上偶尔出现金光闪闪的稀有金盘，30 秒内点到拿一大笔金币和 5 寿司币；前 15 秒客人吃不到，之后没点到可能被客人吃掉（售价变三倍）。限时急单出现时，在时间内让客人吃到指定寿司有额外奖励，点急单也能看合成路径。"],
     ["任务、成就和领奖", "经营任务链有 12 步，照着做就懂游戏节奏，完成领金币。每日任务每天 3 个、午夜重置，全部领完再送一张加速券。成就达成里程碑领金币，进度一直积累。菜单顶部有「一键领取」，把所有能领的奖励一次领完；红点数字就是待领的数量。"],
-    ["客人点评、口碑和熟客聊天", "客人吃完或等太久离开后会留下点评，星等看等待时间、新鲜度、特餐和服务；平均星等影响收益和客人耐心。菜单「客人点评墙」可以接评语任务、回复低星评语挽回星等、积累口碑点数换代币、加速券和免费生成外观；口碑等级越高，收益越高、VIP 和评论家越常来，星等掉太多会降级。好评多次提到的寿司会认证成招牌菜，售价和点餐率永久提升；好评偶尔爆红，限时客流暴增、收益加倍。在「客人故事」点熟客聊天，推荐特餐或他的最爱能提升好感、拿到小费，还可能接到专属订单，他会记得你上次推荐什么。"],
-    ["扩建这家店、商城和外观", "后期金币可以花在同一家店的六阶扩建：整家店往两侧和下方长大，轨道只是中央一块，逐级长出用餐区、左侧饮料吧、右侧小菜区、临窗座位、包间吧台和旗舰店装潢（全店收益 +15%），连成一整家店；点舞台下方的区域标签或左右箭头，画面会滑到那一区，也可以拖动逛完整家店。还能雇最多 3 位服务员送饮料小菜、招呼客人。菜单「商店与装潢」用金币和活动代币换老板、寿司、客人、猫客人和店面外观，也能取自己的店名，会显示在顶栏和招牌上。「外观工坊」输入一句话就能生成专属外观，同一句话永远同一款，预览免费、保存才收费，装备后画面真的会变。外观只卖可爱、不卖强度。"],
+    ["客人点评、口碑和熟客聊天", "客人吃完或等太久离开后会留下点评，星等看等待时间、新鲜度、特餐和服务；平均星等影响收益和客人耐心。菜单「客人点评墙」可以接评语任务、回复低星评语挽回星等、积累口碑点数换寿司币、加速券和免费生成外观；口碑等级越高，收益越高、VIP 和评论家越常来，星等掉太多会降级。好评多次提到的寿司会认证成招牌菜，售价和点餐率永久提升；好评偶尔爆红，限时客流暴增、收益加倍。在「客人故事」点熟客聊天，推荐特餐或他的最爱能提升好感、拿到小费，还可能接到专属订单，他会记得你上次推荐什么。"],
+    ["扩建这家店、商城和外观", "后期金币可以花在同一家店的六阶扩建：整家店往两侧和下方长大，轨道只是中央一块，逐级长出用餐区、左侧饮料吧、右侧小菜区、临窗座位、包间吧台和旗舰店装潢（全店收益 +15%），连成一整家店；点舞台下方的区域标签或左右箭头，画面会滑到那一区，也可以拖动逛完整家店。还能雇最多 3 位服务员送饮料小菜、招呼客人。菜单「商店与装潢」用金币和活动寿司币换老板、寿司、客人、猫客人和店面外观，也能取自己的店名，会显示在顶栏和招牌上。「外观工坊」输入一句话就能生成专属外观，同一句话永远同一款，预览免费、保存才收费，装备后画面真的会变。外观只卖可爱、不卖强度。"],
     ["图鉴、关卡和增益", "食材共 20 级，从玉子烧一路拼到最高级；图鉴集满套装（比如经典三贯、传说三贯）有永久收益加成。关卡一关接一关、几百关玩不完，目标轮换：服务客人、赚金币、卖饮料小菜、拿五星好评、做出新食材。每过 5 关可以三选一本店增益（收益、耐心、新鲜度、暴击率、茶水效果），开新店时重置、之后再重新选。"],
-    ["广告和付费说明", "目前版本不收真钱。每天看一次广告，当天全天自动出餐加自动合成，第二天要重新看一次；已经买了自动站的话，看广告改成速度加倍。现在的广告是游戏内模拟短片，不用付钱。商店里的新手礼包、店长月卡、去广告也都是游戏内模拟，用金币或代币运作，不会扣真钱。加速券让 10 分钟收益 x2，也能让离线收益翻倍领。"],
+    ["广告和付费说明", "目前版本不收真钱。每天看一次广告，当天全天自动出餐加自动合成，第二天要重新看一次；已经买了自动站的话，看广告改成速度加倍。现在的广告是游戏内模拟短片，不用付钱。商店里的新手礼包、店长月卡、去广告也都是游戏内模拟，用金币或寿司币运作，不会扣真钱。加速券让 10 分钟收益 x2，也能让离线收益翻倍领。"],
     ["开新店重新挑战（可选）", "存够钱可以开分店，输送带形状会变（椭圆、U 型、六边形、8 字型）。开新店是自愿的重新挑战：金币、站点、带上寿司和连击重新算，从小店做起；图鉴、成就、已开分店、客人故事、外观、员工、扩建、服务员和自动站都保留，还多 1 颗声望星，全店收益永久 x1.6。不想开也可以，继续把这家店做大完全没问题。切换已开的分店只是换输送带形状，不会重置。"],
     ["离线收益、存档和设置", "离线时店里照常营业（挂机收益），下次打开就能领，最多计算 8 小时。进度自动存档；菜单里的存档备份可以生成备份码，换设备或搬到网站版时粘贴就能带走进度。语言（五种）、音乐曲目、音效、音量、低性能模式都在菜单里调整，设置会记住。画面可以拖动移动、双指或双击缩放，右下角按钮能放大缩小，点倍率回到全景；竖屏横屏都能玩。"],
     ["新手小提示", "先跟着画面上方的「下一步」提示走，发光的按钮就是现在最值得按的。优先满足客人正在等的餐，连击不要断。钱先花在出餐补货和拼盘升级，带上热闹起来再增设站点；站点放客人前面或长路段效果更好。每天记得选今日特餐、领每日任务和店长礼包。卡关时看经营任务链的下一步目标，通常就是最划算的投资。"],
@@ -1771,12 +1771,12 @@ const STR_ZH_CN: Strings = {
   guestFirst: (name) => `新客人故事：${name}`,
   eventTitle: "季节活动",
   eventNow: (name) => `本月活动：${name}`,
-  eventTokens: (n) => `活动代币 ${n}`,
-  eventTokenUnit: "代币",
-  eventEndsNote: "活动每月轮替。服务客人获得活动代币，可在商店换限定外观。",
+  eventTokens: (n) => `活动寿司币 ${n}`,
+  eventTokenUnit: "寿司币",
+  eventEndsNote: "活动每月轮替。服务客人获得活动寿司币，可在商店换限定外观。",
   eventGoShop: "去商店换外观",
   shopTitle: "商店与装潢",
-  shopIntro: "外观只卖可爱、不卖强度：用金币与活动代币换老板、寿司、客人的造型与店面装潢，还能给店取自己的名字。",
+  shopIntro: "外观只卖可爱、不卖强度：用金币与活动寿司币换老板、寿司、客人的造型与店面装潢，还能给店取自己的名字。",
   giftTitle: "每日店长礼包",
   giftDesc: (n) => `免费领 ${n} 金币，每天一次`,
   giftClaim: "免费领取",
@@ -1785,7 +1785,7 @@ const STR_ZH_CN: Strings = {
   boostDesc: "使用后 10 分钟全店收益 x2；也能让离线收益翻倍领取。",
   boostUse: (n) => `使用加速券（持有 ${n}）`,
   boostActive: (min) => `收益 x2 剩 ${min} 分钟`,
-  boostBuy: (n) => `用 ${n} 代币换一张`,
+  boostBuy: (n) => `用 ${n} 寿司币换一张`,
   boostStarted: "加速开始！10 分钟收益 x2",
   tickets: (n) => `加速券 x${n}`,
   cosmeticTitle: "店面外观",
@@ -1801,7 +1801,7 @@ const STR_ZH_CN: Strings = {
   shopNameSave: "保存店名",
   shopNameSaved: "店名已更新",
   buyCoins: (n) => `${n} 金币`,
-  buyTokens: (n) => `${n} 代币`,
+  buyTokens: (n) => `${n} 寿司币`,
   equip: "装备",
   equipped: "使用中",
   owned: "已拥有",
@@ -1816,16 +1816,16 @@ const STR_ZH_CN: Strings = {
   prestigeFund: (n) => `开店基金 +${n}`,
   switchNote: "切换已开分店只是换输送带形状，不会重置。",
   wipeTitle: "已全部清掉，重新开始",
-  wipeDesc: "旧存档已全部清除：金币、站点、寿司、图鉴、成就、已开分店、声望星、代币与外观都归零，只保留语言设置。从本店重新经营，开新分店时金币与站点会照开新店规则重算。",
+  wipeDesc: "旧存档已全部清除：金币、站点、寿司、图鉴、成就、已开分店、声望星、寿司币与外观都归零，只保留语言设置。从本店重新经营，开新分店时金币与站点会照开新店规则重算。",
   wipeOk: "知道了，开始经营",
   offlineDouble: (n) => `用加速券翻倍领 ${n}`,
   offlineNoTicket: "没有加速券（每日任务可获得）",
-  tokenLabel: (n) => `活动代币 ${n}`,
+  tokenLabel: (n) => `活动寿司币 ${n}`,
   statPrestige: "声望星级",
   helpExtra: [
     "开新店重新挑战：金币、站点与带上寿司重算，保留图鉴、成就与已开分店，并获得声望星让全店收益永久 x1.6。分店全开后还能声望传承，回到本店再挑战一次。",
     "每日任务每天重置，限时急单会突然出现；美食评论家与熟客来访时招待好他们，能解锁客人故事与额外小费。",
-    "季节活动每月轮替，服务客人赚活动代币，在商店换装潢、盘面与猫客人外观；加速券让 10 分钟收益 x2，也能翻倍领离线收益。",
+    "季节活动每月轮替，服务客人赚活动寿司币，在商店换装潢、盘面与猫客人外观；加速券让 10 分钟收益 x2，也能翻倍领离线收益。",
   ],
   packTitle: "礼包与月卡",
   starterPack: "新手礼包",
@@ -1833,7 +1833,7 @@ const STR_ZH_CN: Strings = {
   starterClaim: "领取新手礼包",
   monthCard: "店长月卡",
   monthDesc: "启用后 30 天，每天可再领一份月卡金币。",
-  monthBuy: (n) => `用 ${n} 代币启用月卡`,
+  monthBuy: (n) => `用 ${n} 寿司币启用月卡`,
   monthClaimDaily: (n) => `领今日月卡 ${n} 金币`,
   monthActive: (days) => `月卡生效中，剩 ${days} 天`,
   monthClaimedToday: "今日月卡已领",
@@ -1913,7 +1913,7 @@ const STR_ZH_CN: Strings = {
   genDetected: "解析结果",
   genNameLabel: "帮它取名字",
   genNamePlaceholder: "外观名称（最多 16 字）",
-  genSaveTokens: (n: number) => `用 ${n} 代币保存并装备`,
+  genSaveTokens: (n: number) => `用 ${n} 寿司币保存并装备`,
   genSaveCoins: (n: string) => `用 ${n} 金币保存并装备`,
   genAlreadyOwned: "已在收藏里，直接装备",
   genSaved: (name: string) => `「${name}」已保存并装备`,
@@ -1929,18 +1929,18 @@ const STR_ZH_CN: Strings = {
   genCount: (n: number) => `我的生成 ${n} 件`,
   genFull: "收藏满了，先删除一件再生成",
   helpSocial: "客人点评与熟客聊天：客人吃完或离开后会依等待、新鲜度、特餐与服务留下点评，平均星等影响收益与耐心（菜单「客人点评墙」）。在「客人故事」点熟客聊天，推荐特餐或他的最爱能提升好感度，拿到小费与专属订单，他还会记得你上次推荐什么。点评墙还能接评语任务、回复评语挽回低星、累积口碑点数换奖励；口碑等级越高收益与 VIP／评论家来访越多，掉星会降级。好评偶尔爆红，限时客流暴增收益加倍；被好评提多的寿司会认证招牌菜，售价与点餐率永久提升。",
-  helpAtelier: "外观工坊：输入一句描述（例如「樱花祭猫耳老板」），用关键词与种子算法生成老板、寿司、客人或店面外观，同一句永远同一款。预览免费，保存到「我的生成」用代币或金币收费，装备后画面真的会变。",
+  helpAtelier: "外观工坊：输入一句描述（例如「樱花祭猫耳老板」），用关键词与种子算法生成老板、寿司、客人或店面外观，同一句永远同一款。预览免费，保存到「我的生成」用寿司币或金币收费，装备后画面真的会变。",
   repLevelTitle: "口碑等级",
   repNext: (count, avg, name) => `下一级「${name}」：累计 ${count} 则・平均 ★${avg}`,
   repMaxLevel: "已是最高口碑等级，守住星等别掉下来",
   repVipCritic: (vip, critic) => `VIP 来访 +${vip}%・评论家来访 +${critic}%`,
   repPoints: (n) => `口碑点数 ${n}`,
-  repPointsDesc: "好评累积口碑点数：五星 +3、四星 +2、三星 +1，评论家好评双倍。点数可换代币、加速券与外观工坊免费生成。",
-  exchangeTokens: (pts, tok) => `${pts} 点换 ${tok} 代币`,
+  repPointsDesc: "好评累积口碑点数：五星 +3、四星 +2、三星 +1，评论家好评双倍。点数可换寿司币、加速券与外观工坊免费生成。",
+  exchangeTokens: (pts, tok) => `${pts} 点换 ${tok} 寿司币`,
   exchangeBoost: (pts) => `${pts} 点换加速券`,
   exchangeGen: (pts) => `${pts} 点换免费生成`,
   pointsNotEnough: (n) => `口碑点数不足，需要 ${n} 点`,
-  exchangeDoneTokens: (n) => `兑换成功，代币 +${n}`,
+  exchangeDoneTokens: (n) => `兑换成功，寿司币 +${n}`,
   exchangeDoneBoost: "兑换成功，加速券 +1",
   exchangeDoneGen: "兑换成功，外观工坊免费生成 +1",
   reviewQuestsTitle: "评语任务",
@@ -1950,7 +1950,7 @@ const STR_ZH_CN: Strings = {
   questClaim: "领取",
   questClaimed: "已领取",
   questReward: (coins, tokens) =>
-    tokens > 0 ? `奖励 ${coins} 金币 + ${tokens} 代币` : `奖励 ${coins} 金币`,
+    tokens > 0 ? `奖励 ${coins} 金币 + ${tokens} 寿司币` : `奖励 ${coins} 金币`,
   questFailed: "今日已出现差评，明天再挑战",
   replyApology: "道歉补偿",
   replyThanks: "感谢回复",
@@ -1967,7 +1967,7 @@ const STR_ZH_CN: Strings = {
   viralDesc: (sec, need) =>
     `一则好评爆红了：${sec} 秒内客流暴增、收益 x2，但客人耐心变短。服务满 ${need} 位且离开不超过 2 位拿大奖励，没撑住星等会下跌。`,
   viralStart: "评语爆红！客流暴增，收益 x2",
-  viralWin: (coins, tokens) => `爆红撑过去了！奖励 ${coins} 金币 + ${tokens} 代币`,
+  viralWin: (coins, tokens) => `爆红撑过去了！奖励 ${coins} 金币 + ${tokens} 寿司币`,
   viralFail: "爆红没撑住，星等下跌了",
   viralBadge: "爆红",
   signatureTitle: "招牌菜认证",
@@ -1999,7 +1999,7 @@ const STR_ZH_CN: Strings = {
   claimAllTitle: "一键领取结果",
   claimAllEmpty: "目前没有可领的奖励",
   claimTotal: (coins, tokens, tickets) =>
-    `合计 +${coins} 金币${tokens > 0 ? `・+${tokens} 代币` : ""}${tickets > 0 ? `・+${tickets} 加速券` : ""}`,
+    `合计 +${coins} 金币${tokens > 0 ? `・+${tokens} 寿司币` : ""}${tickets > 0 ? `・+${tickets} 加速券` : ""}`,
   buffTitle: (stage) => `第 ${stage} 关奖励：三选一增益`,
   buffDesc: "选一个本店永久增益（开新店重新挑战时重置，之后每 5 关再选）。不用付费、不用抽。",
   buffEarn: "收益 +8%",
@@ -2301,12 +2301,12 @@ const STR_EN: Strings = {
     ["Tap a guest bubble for the merge path", "Not sure how to make what a guest ordered? Tap the dish bubble over their head to see the full merge path from Tamago to the target, how much material is still missing, and the estimated cost — you can serve or merge right from there. Cat guests leave tips, VIPs order premium sushi and pay more but have the shortest patience, and food critics and regulars reward good service."],
     ["The seven stations", "Stations sit inside the belt and trigger when a plate passes. Cashier: pays out about two-thirds of the plate's price, more when upgraded. Express: speeds plates toward guests. Chiller: restores freshness, and already-fresh plates earn a tip. Chef: may automatically merge two same-tier plates into a higher tier. Tea House: serves tea to restore every waiting guest's patience, or earns a tea tip when nobody is waiting. The Auto-Serve station (buy after serving 150 guests, from 500,000 coins) restocks automatically; the Auto-Merge station (250 guests, from 1,200,000 coins) merges automatically. They are bought separately, can be upgraded for speed, and stay when you open a new shop. On the figure-8 shop, a station on the center crossing triggers twice per loop."],
     ["Staff and the boss cheer", "Hire three staff in Menu → Staff to stand beside the boss: Server Fu adds free Tamago, Merger Man merges plates for free, and Host Cha restores waiting guests' patience. Each can reach Lv.5 to work faster, and they follow you to a new shop. Tap the boss in the middle of the belt to cheer: +50% earnings for 30 seconds and guests wait a little longer, with a 2-minute cooldown. Tap when the prompt shows over the boss's head."],
-    ["Daily specials, golden plates, rush orders", "Pick 3 daily specials each day (from the top bar or the menu): guests order them more often and they sell for +40%, marked with a special tag. A glittering golden plate sometimes rides the belt — tap it within 30 seconds for a big coin reward and 5 tokens. Guests can't eat it in the first 15 seconds; after that, a guest may eat it first at triple price. Rush orders appear without warning: get the named sushi eaten in time for a bonus, and tap the order to see its merge path."],
+    ["Daily specials, golden plates, rush orders", "Pick 3 daily specials each day (from the top bar or the menu): guests order them more often and they sell for +40%, marked with a special tag. A glittering golden plate sometimes rides the belt — tap it within 30 seconds for a big coin reward and 5 sushi coins. Guests can't eat it in the first 15 seconds; after that, a guest may eat it first at triple price. Rush orders appear without warning: get the named sushi eaten in time for a bonus, and tap the order to see its merge path."],
     ["Quests, achievements and claiming", "The 12-step management quest chain teaches the game's rhythm and pays coins as you go. Daily tasks give 3 goals a day, reset at midnight, and award a boost ticket when all are claimed. Achievements pay coins at milestones and keep accumulating. The Claim All button at the top of the menu collects every ready reward at once; the red badge shows how many are waiting."],
-    ["Reviews, reputation and regulars", "Guests leave reviews after eating or leaving, based on wait time, freshness, specials and service; your average stars affect earnings and guest patience. On the Review Wall you can take review quests, reply to low-star reviews to win stars back, and spend reputation points on tokens, boost tickets and free atelier looks. Higher reputation levels raise earnings and bring more VIPs and critics; dropping stars demotes you. Sushi praised again and again becomes a signature dish with permanently higher price and order rate, and a glowing review may go viral for a timed crowd rush at double earnings. In Guest Stories, chat with regulars: recommending a special or their favorite raises affinity, earns tips and may bring an exclusive order — and they remember what you recommended last time."],
-    ["Expanding this shop, the store and looks", "Late-game coins expand this same shop in six stages: the whole shop grows sideways and downward with the belt as just the middle piece — dining area, drink bar on the left, side dishes on the right, window seats, booths with a bar and a kitchen upgrade, then flagship decor (+15% earnings), all connected as one shop. Tap a zone tab or the arrows under the stage to slide to that area, or drag to wander the whole shop. Plus up to 3 waiters who serve drinks and sides and look after guests. In Menu → Shop & Decor, spend coins and event tokens on boss, sushi, guest, cat and shop looks, and set your own shop name, shown in the top bar and on the sign. The Look Atelier generates a custom look from one sentence you type — the same sentence always makes the same look, preview is free, saving costs coins or tokens, and equipping really changes the scene. Looks are cosmetic only, never power."],
+    ["Reviews, reputation and regulars", "Guests leave reviews after eating or leaving, based on wait time, freshness, specials and service; your average stars affect earnings and guest patience. On the Review Wall you can take review quests, reply to low-star reviews to win stars back, and spend reputation points on sushi coins, boost tickets and free atelier looks. Higher reputation levels raise earnings and bring more VIPs and critics; dropping stars demotes you. Sushi praised again and again becomes a signature dish with permanently higher price and order rate, and a glowing review may go viral for a timed crowd rush at double earnings. In Guest Stories, chat with regulars: recommending a special or their favorite raises affinity, earns tips and may bring an exclusive order — and they remember what you recommended last time."],
+    ["Expanding this shop, the store and looks", "Late-game coins expand this same shop in six stages: the whole shop grows sideways and downward with the belt as just the middle piece — dining area, drink bar on the left, side dishes on the right, window seats, booths with a bar and a kitchen upgrade, then flagship decor (+15% earnings), all connected as one shop. Tap a zone tab or the arrows under the stage to slide to that area, or drag to wander the whole shop. Plus up to 3 waiters who serve drinks and sides and look after guests. In Menu → Shop & Decor, spend coins and event sushi coins on boss, sushi, guest, cat and shop looks, and set your own shop name, shown in the top bar and on the sign. The Look Atelier generates a custom look from one sentence you type — the same sentence always makes the same look, preview is free, saving costs coins or sushi coins, and equipping really changes the scene. Looks are cosmetic only, never power."],
     ["Collection, stages and buffs", "There are 20 ingredient tiers, from Tamago all the way to the top. Completing collection sets (such as the Classic Trio or Legendary Trio) grants permanent earnings bonuses. Stages run one after another for hundreds of levels, rotating goals: serve guests, earn coins, sell drinks and sides, earn five-star reviews, and make new ingredients. Every 5 stages you pick 1 of 3 shop buffs (earnings, patience, freshness, crit rate, tea effect); they reset when you open a new shop and can be picked again."],
-    ["Ads and payments", "This version charges no real money. Watch one ad a day for all-day auto-serve plus auto-merge; the next day you watch again. If you already own the auto stations, the ad doubles their speed instead. The current ads are simulated clips inside the game and cost nothing. The starter pack, monthly card and ad-free option in the shop are also in-game simulations that run on coins or tokens — no real money is ever charged. A boost ticket doubles earnings for 10 minutes and can double your offline earnings when you claim them."],
+    ["Ads and payments", "This version charges no real money. Watch one ad a day for all-day auto-serve plus auto-merge; the next day you watch again. If you already own the auto stations, the ad doubles their speed instead. The current ads are simulated clips inside the game and cost nothing. The starter pack, monthly card and ad-free option in the shop are also in-game simulations that run on coins or sushi coins — no real money is ever charged. A boost ticket doubles earnings for 10 minutes and can double your offline earnings when you claim them."],
     ["Opening a new shop (optional)", "Save enough to open branch shops with different belt shapes (oval, U shape, hexagon, figure-8). Opening a new shop is a voluntary fresh challenge: coins, stations, belt sushi and combo start over from a small shop, while your collection, achievements, opened shops, guest stories, looks, staff, expansion, waiters and auto stations all stay — plus a prestige star that permanently multiplies earnings by 1.6. You never have to: growing this shop instead is completely fine. Switching between opened shops only changes the belt shape and resets nothing."],
     ["Offline earnings, saves and settings", "The shop keeps running while you're away; claim the earnings next time you open the game, counted for up to 8 hours. Progress saves automatically, and the save backup in the menu creates a backup code you can paste on another device or the web version to carry your progress over. Language (five options), music track, sound effects, volume and low-performance mode are all in the menu and are remembered. Drag to pan the view, pinch or double-tap to zoom, use the corner buttons to zoom in and out, and tap the zoom level to fit the whole board. Portrait and landscape both work."],
     ["Tips for new players", "Follow the Next hint at the top of the screen — the glowing button is the best move right now. Serve what guests are waiting for first and keep the combo alive. Spend early coins on serving and merging; add stations once the belt is busy, and place them in front of guests or on long stretches for the best effect. Each day, pick your specials and claim daily tasks and the manager's gift. When stuck, check the next management quest goal — it is usually the best investment."],
@@ -2401,12 +2401,12 @@ const STR_EN: Strings = {
   guestFirst: (name) => `New guest story: ${name}`,
   eventTitle: "Seasonal Event",
   eventNow: (name) => `This month: ${name}`,
-  eventTokens: (n) => `Event tokens ${n}`,
-  eventTokenUnit: "tokens",
-  eventEndsNote: "Events rotate monthly. Serving guests earns event tokens for limited decor in the shop.",
-  eventGoShop: "Trade tokens in the shop",
+  eventTokens: (n) => `Event sushi coins ${n}`,
+  eventTokenUnit: "sushi coins",
+  eventEndsNote: "Events rotate monthly. Serving guests earns event sushi coins for limited decor in the shop.",
+  eventGoShop: "Trade sushi coins in the shop",
   shopTitle: "Shop & Decor",
-  shopIntro: "Cosmetics sell cute, not power: trade coins and event tokens for boss, sushi and guest looks, shop decor, and your own shop name.",
+  shopIntro: "Cosmetics sell cute, not power: trade coins and event sushi coins for boss, sushi and guest looks, shop decor, and your own shop name.",
   giftTitle: "Daily manager gift",
   giftDesc: (n) => `Free ${n} coins, once a day`,
   giftClaim: "Claim free",
@@ -2415,7 +2415,7 @@ const STR_EN: Strings = {
   boostDesc: "Use for 10 minutes of x2 earnings, or double your offline earnings.",
   boostUse: (n) => `Use a boost ticket (${n} held)`,
   boostActive: (min) => `x2 earnings, ${min} min left`,
-  boostBuy: (n) => `Trade ${n} tokens for one`,
+  boostBuy: (n) => `Trade ${n} sushi coins for one`,
   boostStarted: "Boost on! x2 earnings for 10 minutes",
   tickets: (n) => `Boost tickets x${n}`,
   cosmeticTitle: "Shop decor",
@@ -2431,7 +2431,7 @@ const STR_EN: Strings = {
   shopNameSave: "Save name",
   shopNameSaved: "Shop name updated",
   buyCoins: (n) => `${n} coins`,
-  buyTokens: (n) => `${n} tokens`,
+  buyTokens: (n) => `${n} sushi coins`,
   equip: "Equip",
   equipped: "Equipped",
   owned: "Owned",
@@ -2446,16 +2446,16 @@ const STR_EN: Strings = {
   prestigeFund: (n) => `Opening fund +${n}`,
   switchNote: "Switching between open shops only changes the belt shape — no reset.",
   wipeTitle: "Everything cleared — fresh start",
-  wipeDesc: "The old save has been wiped completely: coins, stations, sushi, dex, achievements, opened shops, prestige stars, tokens and decor are all back to zero. Only your language setting was kept. Rebuild from the main shop — opening a new shop will reset coins and stations under the prestige rules.",
+  wipeDesc: "The old save has been wiped completely: coins, stations, sushi, dex, achievements, opened shops, prestige stars, sushi coins and decor are all back to zero. Only your language setting was kept. Rebuild from the main shop — opening a new shop will reset coins and stations under the prestige rules.",
   wipeOk: "Got it, start serving",
   offlineDouble: (n) => `Use a ticket to claim ${n} (x2)`,
   offlineNoTicket: "No boost ticket (earn one from daily tasks)",
-  tokenLabel: (n) => `Event tokens ${n}`,
+  tokenLabel: (n) => `Event sushi coins ${n}`,
   statPrestige: "Prestige stars",
   helpExtra: [
     "Opening a new shop prestiges you: coins, stations and belt sushi reset, your dex, achievements and opened shops stay, and a prestige star permanently multiplies earnings by 1.6. With all shops open you can prestige again from the main shop.",
     "Daily tasks reset each day and rush orders appear without warning. Serve the food critic and regulars well to unlock guest stories and extra tips.",
-    "Seasonal events rotate monthly; serving guests earns event tokens for decor, plates and cat looks in the shop. Boost tickets give 10 minutes of x2 earnings or double offline earnings.",
+    "Seasonal events rotate monthly; serving guests earns event sushi coins for decor, plates and cat looks in the shop. Boost tickets give 10 minutes of x2 earnings or double offline earnings.",
   ],
   packTitle: "Packs & Monthly Card",
   starterPack: "Starter Pack",
@@ -2463,7 +2463,7 @@ const STR_EN: Strings = {
   starterClaim: "Claim starter pack",
   monthCard: "Manager Monthly Card",
   monthDesc: "30 days of an extra daily coin claim.",
-  monthBuy: (n) => `Activate for ${n} tokens`,
+  monthBuy: (n) => `Activate for ${n} sushi coins`,
   monthClaimDaily: (n) => `Claim today's ${n} coins`,
   monthActive: (days) => `Monthly card active, ${days} days left`,
   monthClaimedToday: "Claimed today",
@@ -2534,7 +2534,7 @@ const STR_EN: Strings = {
   chatLocked: "Serve them once first, then chat",
   genBtn: "Look Atelier",
   genTitle: "Look Atelier",
-  genIntro: "Type one description and a keyword parser plus fixed seed procedurally generates a look: the same sentence always makes the same look. Preview is free; saving to My Looks costs coins or tokens.",
+  genIntro: "Type one description and a keyword parser plus fixed seed procedurally generates a look: the same sentence always makes the same look. Preview is free; saving to My Looks costs coins or sushi coins.",
   genPromptLabel: "Describe the look you want",
   genPromptPlaceholder: "e.g. sakura festival cat-ear boss",
   genExamples: "Try these",
@@ -2543,7 +2543,7 @@ const STR_EN: Strings = {
   genDetected: "Parsed as",
   genNameLabel: "Name it",
   genNamePlaceholder: "Look name (up to 16 characters)",
-  genSaveTokens: (n: number) => `Save & equip for ${n} tokens`,
+  genSaveTokens: (n: number) => `Save & equip for ${n} sushi coins`,
   genSaveCoins: (n: string) => `Save & equip for ${n} coins`,
   genAlreadyOwned: "Already in your collection — equip it",
   genSaved: (name: string) => `"${name}" saved and equipped`,
@@ -2559,18 +2559,18 @@ const STR_EN: Strings = {
   genCount: (n: number) => `${n} generated looks`,
   genFull: "Collection is full — delete one first",
   helpSocial: "Reviews & regulars: guests leave reviews based on wait, freshness, specials and service, and your average stars affect earnings and patience (Menu → Review Wall). In Guest Stories, chat with regulars: recommending a special or their favorite raises affinity for tips and exclusive orders — and they remember what you recommended last time. The Review Wall also has review quests, replies that rescue low stars, and points to spend; higher reputation levels boost earnings and VIP/critic visits, and dropping stars demotes you. A glowing review may go viral for a timed crowd rush at double earnings, and much-praised sushi becomes a signature dish with permanently higher price and order rate.",
-  helpAtelier: "Look Atelier: type a description like \"sakura festival cat-ear boss\" and keywords plus a seed generate a boss, sushi, guest or decor look — the same sentence always makes the same look. Preview is free; saving costs tokens or coins, and equipping really changes the scene.",
+  helpAtelier: "Look Atelier: type a description like \"sakura festival cat-ear boss\" and keywords plus a seed generate a boss, sushi, guest or decor look — the same sentence always makes the same look. Preview is free; saving costs sushi coins or coins, and equipping really changes the scene.",
   repLevelTitle: "Reputation Level",
   repNext: (count, avg, name) => `Next: ${name} — ${count} reviews · ★${avg} average`,
   repMaxLevel: "Top reputation level — hold your stars to keep it",
   repVipCritic: (vip, critic) => `VIP visits +${vip}% · Critic visits +${critic}%`,
   repPoints: (n) => `Reputation points ${n}`,
-  repPointsDesc: "Good reviews earn points: 5★ +3, 4★ +2, 3★ +1, critic praise counts double. Spend them on tokens, boost tickets and free atelier looks.",
-  exchangeTokens: (pts, tok) => `${pts} pts → ${tok} tokens`,
+  repPointsDesc: "Good reviews earn points: 5★ +3, 4★ +2, 3★ +1, critic praise counts double. Spend them on sushi coins, boost tickets and free atelier looks.",
+  exchangeTokens: (pts, tok) => `${pts} pts → ${tok} sushi coins`,
   exchangeBoost: (pts) => `${pts} pts → boost ticket`,
   exchangeGen: (pts) => `${pts} pts → free look`,
   pointsNotEnough: (n) => `Not enough points — need ${n}`,
-  exchangeDoneTokens: (n) => `Exchanged: +${n} tokens`,
+  exchangeDoneTokens: (n) => `Exchanged: +${n} sushi coins`,
   exchangeDoneBoost: "Exchanged: +1 boost ticket",
   exchangeDoneGen: "Exchanged: +1 free atelier look",
   reviewQuestsTitle: "Review Quests",
@@ -2580,7 +2580,7 @@ const STR_EN: Strings = {
   questClaim: "Claim",
   questClaimed: "Claimed",
   questReward: (coins, tokens) =>
-    tokens > 0 ? `Reward ${coins} coins + ${tokens} tokens` : `Reward ${coins} coins`,
+    tokens > 0 ? `Reward ${coins} coins + ${tokens} sushi coins` : `Reward ${coins} coins`,
   questFailed: "A low review landed today — try again tomorrow",
   replyApology: "Apologize & compensate",
   replyThanks: "Thank them",
@@ -2597,7 +2597,7 @@ const STR_EN: Strings = {
   viralDesc: (sec, need) =>
     `A glowing review blew up: for ${sec}s guests flood in and earnings double, but patience runs short. Serve ${need} guests with at most 2 walkouts for a big reward — fail and your stars drop.`,
   viralStart: "A review went viral! Crowds incoming, earnings x2",
-  viralWin: (coins, tokens) => `You survived the rush! +${coins} coins + ${tokens} tokens`,
+  viralWin: (coins, tokens) => `You survived the rush! +${coins} coins + ${tokens} sushi coins`,
   viralFail: "The rush overwhelmed you — stars dropped",
   viralBadge: "Viral",
   signatureTitle: "Signature Dish",
@@ -2628,7 +2628,7 @@ const STR_EN: Strings = {
   claimAllTitle: "Claim-all results",
   claimAllEmpty: "Nothing to claim right now",
   claimTotal: (coins, tokens, tickets) =>
-    `Total +${coins} coins${tokens > 0 ? ` · +${tokens} tokens` : ""}${tickets > 0 ? ` · +${tickets} boost tickets` : ""}`,
+    `Total +${coins} coins${tokens > 0 ? ` · +${tokens} sushi coins` : ""}${tickets > 0 ? ` · +${tickets} boost tickets` : ""}`,
   buffTitle: (stage) => `Stage ${stage} reward: pick 1 of 3 boosts`,
   buffDesc: "Pick a permanent boost for this shop (resets when you open a new shop; pick again every 5 stages). No payment, no gacha.",
   buffEarn: "Earnings +8%",
@@ -2930,12 +2930,12 @@ const STR_JA: Strings = {
     ["客の吹き出しで合体ルートを見る", "客の注文の作り方が分からないときは、頭上の料理吹き出しをタップしてください。玉子から目標までの合体ルート、不足している材料、予想費用が表示され、その場で配膳や合体もできます。猫の客はチップをくれ、VIPは高級寿司を注文して多く払いますが忍耐は最短です。美食評論家と常連を大切にすると特典があります。"],
     ["7種類のステーション", "ステーションはベルトの内側に置き、皿が通るたびに発動します。レジ：売値の約3分の2を入金し、強化で増えます。急行：皿を加速して客へ急がせます。冷蔵：鮮度を回復し、もともと新鮮ならチップももらえます。職人：同じ級の皿2枚を自動で合体することがあります。お茶処：お茶を出して待っている客全員の忍耐を回復し、誰も待っていなければ茶代チップになります。自動配膳ステーション（客150人接客後に購入可、50万コインから）は自動で補充し、自動合成ステーション（250人、120万コインから）は自動で合体します。別々に購入でき、速度アップの強化も可能で、新店舗でも保持されます。8字型店舗の中央交差点に置くと1周で2回発動します。"],
     ["スタッフと店主の応援", "メニュー「スタッフ」で3人を雇うと店主の隣で手伝います。配膳の福さんは玉子を無料で補充し、合体職人の満ちゃんは無料で合体し、接客の茶さんは待っている客の忍耐を回復します。全員Lv.5まで上げられ、新店舗にもついてきます。ベルト中央の店主をタップすると応援できます。30秒間収益+50%で客も少し長く待ち、クールダウンは2分です。店主の頭上に合図が出たらタップしましょう。"],
-    ["今日のおすすめ、金皿、急ぎ注文", "毎日3種の今日のおすすめを選べます（上部バーかメニューから）。客が注文しやすくなり売値+40%で、目印が付きます。ベルトには時々金色のレア皿が現れます。30秒以内にタップすると大量のコインとトークン5個がもらえます。最初の15秒は客が食べられず、それを過ぎると客に食べられてしまうことがあります（売値は3倍）。急ぎ注文が出たら、時間内に指定の寿司を食べてもらうとボーナスがあり、注文をタップすると合体ルートも見られます。"],
+    ["今日のおすすめ、金皿、急ぎ注文", "毎日3種の今日のおすすめを選べます（上部バーかメニューから）。客が注文しやすくなり売値+40%で、目印が付きます。ベルトには時々金色のレア皿が現れます。30秒以内にタップすると大量のコインと寿司コイン5個がもらえます。最初の15秒は客が食べられず、それを過ぎると客に食べられてしまうことがあります（売値は3倍）。急ぎ注文が出たら、時間内に指定の寿司を食べてもらうとボーナスがあり、注文をタップすると合体ルートも見られます。"],
     ["任務、実績、受け取り", "経営任務は12ステップあり、順に進めるとゲームのリズムが分かり、コインももらえます。デイリー任務は毎日3つで深夜にリセットされ、全て受け取ると加速券がもらえます。実績はマイルストーンごとにコインがもらえ、進捗は累積します。メニュー上部の「一括受け取り」で受け取れる報酬をまとめて回収でき、赤い数字が待機中の数です。"],
-    ["口コミ、評判、常連トーク", "客は食べた後や待ちきれず帰った後に口コミを残します。星は待ち時間、鮮度、おすすめ、接客で決まり、平均星が収益と客の忍耐に影響します。メニュー「口コミ掲示板」では口コミ任務、低い星への返信での挽回、評判ポイントとトークン・加速券・無料の見た目生成との交換ができます。評判レベルが上がると収益が増え、VIPと評論家が来やすくなり、星が下がりすぎると降格します。何度も褒められた寿司は看板メニューに認定され、売値と注文率が永久に上がります。高評価がバズると限時で客が殺到し収益が2倍になります。「客の物語」で常連と話し、おすすめや好物を勧めると好感度が上がり、チップや特別注文がもらえます。前回のおすすめも覚えています。"],
-    ["店舗拡張、ショップ、見た目", "後半のコインは同じ店の6段階拡張に使えます。店全体が左右と下に広がりベルトは中央の一部に：客席、左のドリンクバー、右の小鉢、窓際席、個室カウンターと厨房強化、旗艦店の豪華内装（収益+15%）がつながった一つの店になります。ステージ下のエリアタブや左右の矢印でそのエリアへスライドし、ドラッグで店内を巡れます。飲み物や小鉢を運び客の世話をする店員も最大3人雇えます。メニュー「ショップと内装」ではコインとイベントトークンで店主・寿司・客・猫客・店内の見た目を交換でき、自分の店名も付けられます（上部バーと看板に表示）。「見た目工房」では一文入力するだけで専用の見た目を生成でき、同じ文はいつも同じ見た目、プレビュー無料、保存は有料、装備すると画面が本当に変わります。見た目は可愛さだけで、強さは売りません。"],
+    ["口コミ、評判、常連トーク", "客は食べた後や待ちきれず帰った後に口コミを残します。星は待ち時間、鮮度、おすすめ、接客で決まり、平均星が収益と客の忍耐に影響します。メニュー「口コミ掲示板」では口コミ任務、低い星への返信での挽回、評判ポイントと寿司コイン・加速券・無料の見た目生成との交換ができます。評判レベルが上がると収益が増え、VIPと評論家が来やすくなり、星が下がりすぎると降格します。何度も褒められた寿司は看板メニューに認定され、売値と注文率が永久に上がります。高評価がバズると限時で客が殺到し収益が2倍になります。「客の物語」で常連と話し、おすすめや好物を勧めると好感度が上がり、チップや特別注文がもらえます。前回のおすすめも覚えています。"],
+    ["店舗拡張、ショップ、見た目", "後半のコインは同じ店の6段階拡張に使えます。店全体が左右と下に広がりベルトは中央の一部に：客席、左のドリンクバー、右の小鉢、窓際席、個室カウンターと厨房強化、旗艦店の豪華内装（収益+15%）がつながった一つの店になります。ステージ下のエリアタブや左右の矢印でそのエリアへスライドし、ドラッグで店内を巡れます。飲み物や小鉢を運び客の世話をする店員も最大3人雇えます。メニュー「ショップと内装」ではコインとイベント寿司コインで店主・寿司・客・猫客・店内の見た目を交換でき、自分の店名も付けられます（上部バーと看板に表示）。「見た目工房」では一文入力するだけで専用の見た目を生成でき、同じ文はいつも同じ見た目、プレビュー無料、保存は有料、装備すると画面が本当に変わります。見た目は可愛さだけで、強さは売りません。"],
     ["図鑑、ステージ、バフ", "食材は全20ランクで、玉子から最高ランクまで合体していきます。図鑑のセット（定番三貫、伝説三貫など）を揃えると永久の収益ボーナスがあります。ステージは何百も続き、目標は客の接客、コイン稼ぎ、飲み物・小鉢の販売、星5口コミ、新食材作りと入れ替わります。5ステージごとに店のバフを3つから1つ選べます（収益、忍耐、鮮度、クリティカル率、お茶効果）。新店舗ではリセットされ、また選び直せます。"],
-    ["広告と課金について", "現在のバージョンでは本物のお金はかかりません。広告を1日1回見ると、その日ずっと自動配膳と自動合成が有効になり、翌日また見る必要があります。自動ステーションを購入済みの場合は、代わりに速度が2倍になります。現在の広告はゲーム内の模擬短編で無料です。ショップのスターターパック、月額カード、広告なしもゲーム内の模擬で、コインやトークンで動くため本物のお金が引かれることはありません。加速券は10分間収益2倍で、オフライン収益の受け取りも2倍にできます。"],
+    ["広告と課金について", "現在のバージョンでは本物のお金はかかりません。広告を1日1回見ると、その日ずっと自動配膳と自動合成が有効になり、翌日また見る必要があります。自動ステーションを購入済みの場合は、代わりに速度が2倍になります。現在の広告はゲーム内の模擬短編で無料です。ショップのスターターパック、月額カード、広告なしもゲーム内の模擬で、コインや寿司コインで動くため本物のお金が引かれることはありません。加速券は10分間収益2倍で、オフライン収益の受け取りも2倍にできます。"],
     ["新店舗で再挑戦（任意）", "お金が貯まるとベルトの形が違う分店（楕円、U字、六角形、8字型）を開けます。新店舗は任意の再挑戦で、コイン、ステーション、ベルトの寿司、コンボは小さな店からやり直しになりますが、図鑑、実績、開いた店舗、客の物語、見た目、スタッフ、拡張、店員、自動ステーションは保持され、名声の星で収益が永久にx1.6になります。開かずにこの店を大きくし続けても全く問題ありません。開いた店舗同士の切り替えはベルトの形が変わるだけで、何もリセットされません。"],
     ["オフライン収益、セーブ、設定", "離れている間も店は営業し、次に開いたときに最大8時間分の収益を受け取れます。進捗は自動保存され、メニューのセーブバックアップでバックアップコードを作れば、別の端末やWeb版に貼って進捗を持ち運べます。言語（5種類）、音楽の曲、効果音、音量、低パフォーマンスモードはメニューで変更でき、設定は記憶されます。画面はドラッグで移動、ピンチやダブルタップで拡大でき、隅のボタンでも拡大縮小でき、倍率をタップすると全体表示に戻ります。縦でも横でも遊べます。"],
     ["初心者へのヒント", "まずは画面上部の「次の一手」に従いましょう。光っているボタンが今いちばん価値のある操作です。待っている客の注文を優先し、コンボを切らさないようにしましょう。序盤のコインは配膳と合体に使い、ベルトが賑わってきたらステーションを追加します。ステーションは客の前や長い区間に置くと効果的です。毎日おすすめを選び、デイリー任務と店長ギフトを受け取りましょう。行き詰まったら経営任務の次の目標を見てください。たいていそれが一番割のいい投資です。"],
@@ -3030,12 +3030,12 @@ const STR_JA: Strings = {
   guestFirst: (name) => `新しい物語：${name}`,
   eventTitle: "季節イベント",
   eventNow: (name) => `今月：${name}`,
-  eventTokens: (n) => `イベントコイン ${n}`,
-  eventTokenUnit: "コイン",
-  eventEndsNote: "イベントは月替わり。接客でイベントコインを集め、ショップで限定装飾と交換できます。",
+  eventTokens: (n) => `イベント寿司コイン ${n}`,
+  eventTokenUnit: "寿司コイン",
+  eventEndsNote: "イベントは月替わり。接客でイベント寿司コインを集め、ショップで限定装飾と交換できます。",
   eventGoShop: "ショップで交換する",
   shopTitle: "ショップと装飾",
-  shopIntro: "見た目は可愛さだけ、強さは売りません。コインとイベントコインで店主・寿司・客の見た目や装飾を交換し、店名も付けられます。",
+  shopIntro: "見た目は可愛さだけ、強さは売りません。コインとイベント寿司コインで店主・寿司・客の見た目や装飾を交換し、店名も付けられます。",
   giftTitle: "毎日の店長ギフト",
   giftDesc: (n) => `${n} コインを無料で、1日1回`,
   giftClaim: "無料で受け取る",
@@ -3075,16 +3075,16 @@ const STR_JA: Strings = {
   prestigeFund: (n) => `開店資金 +${n}`,
   switchNote: "開いた店舗の切り替えはベルトの形が変わるだけ。リセットされません。",
   wipeTitle: "全部消去して最初から",
-  wipeDesc: "旧セーブはすべて消去されました：コイン・駅・寿司・図鑑・実績・開いた店舗・名声の星・トークン・装飾はすべてゼロに戻り、言語設定だけ保持されています。本店から再スタートし、新店舗を開くときは転生ルールでコインと駅がリセットされます。",
+  wipeDesc: "旧セーブはすべて消去されました：コイン・駅・寿司・図鑑・実績・開いた店舗・名声の星・寿司コイン・装飾はすべてゼロに戻り、言語設定だけ保持されています。本店から再スタートし、新店舗を開くときは転生ルールでコインと駅がリセットされます。",
   wipeOk: "了解、営業開始",
   offlineDouble: (n) => `加速券で ${n} を倍受け取り`,
   offlineNoTicket: "加速券がありません（デイリー任務で入手）",
-  tokenLabel: (n) => `イベントコイン ${n}`,
+  tokenLabel: (n) => `イベント寿司コイン ${n}`,
   statPrestige: "名声の星",
   helpExtra: [
     "新店舗は転生制です。コイン・駅・ベルトの寿司はリセット、図鑑・実績・開いた店舗は保持され、名声の星で収益が永久 x1.6。全店舗が開いたら本店から再転生できます。",
     "デイリー任務は毎日リセット、急ぎ注文は突然現れます。美食評論家と常連さんをもてなすと物語と追加チップが解放されます。",
-    "季節イベントは月替わり。接客でイベントコインを集めて装飾・皿・猫の見た目と交換。加速券は10分間収益 x2、オフライン収益の倍受け取りにも使えます。",
+    "季節イベントは月替わり。接客でイベント寿司コインを集めて装飾・皿・猫の見た目と交換。加速券は10分間収益 x2、オフライン収益の倍受け取りにも使えます。",
   ],
   packTitle: "パックと月額カード",
   starterPack: "スターターパック",
@@ -3163,7 +3163,7 @@ const STR_JA: Strings = {
   chatLocked: "まず1回接客してから話しましょう",
   genBtn: "見た目工房",
   genTitle: "見た目工房",
-  genIntro: "一文を入力すると、キーワード解析と固定シードで見た目を生成します。同じ文はいつも同じ見た目。プレビューは無料、保存でコインかトークンがかかります。",
+  genIntro: "一文を入力すると、キーワード解析と固定シードで見た目を生成します。同じ文はいつも同じ見た目。プレビューは無料、保存でコインか寿司コインがかかります。",
   genPromptLabel: "欲しい見た目を一文で",
   genPromptPlaceholder: "例：桜祭りの猫耳店主",
   genExamples: "試してみる",
@@ -3172,7 +3172,7 @@ const STR_JA: Strings = {
   genDetected: "解析結果",
   genNameLabel: "名前をつける",
   genNamePlaceholder: "名前（16文字まで）",
-  genSaveTokens: (n: number) => `${n} トークンで保存して装備`,
+  genSaveTokens: (n: number) => `${n} 寿司コインで保存して装備`,
   genSaveCoins: (n: string) => `${n} コインで保存して装備`,
   genAlreadyOwned: "すでにコレクションにあります。装備する",
   genSaved: (name: string) => `「${name}」を保存して装備しました`,
@@ -3188,18 +3188,18 @@ const STR_JA: Strings = {
   genCount: (n: number) => `マイ生成 ${n} 件`,
   genFull: "コレクションが満杯です。先に1件削除してください",
   helpSocial: "口コミと常連トーク：客は待ち時間・鮮度・おすすめ・接客をもとに口コミを残し、平均星が売上と忍耐に影響します（メニュー「口コミ掲示板」）。「客の物語」で常連と話し、おすすめや好物を勧めると好感度が上がり、チップや特別注文がもらえます。前回のおすすめも覚えています。掲示板では口コミ任務、返信での低評価挽回、ポイント交換も可能。評判レベルが上がると売上とVIP・評論家の来訪が増え、星が下がると降格します。高評価がバズると限時で客殺到・売上2倍、褒められた寿司は看板メニューとして売値と注文率が永久に上がります。",
-  helpAtelier: "見た目工房：「桜祭りの猫耳店主」のような一文で、キーワードとシードから店主・寿司・客・店内の見た目を生成します。同じ文はいつも同じ見た目。プレビュー無料、保存はトークンかコイン、装備すると画面が本当に変わります。",
+  helpAtelier: "見た目工房：「桜祭りの猫耳店主」のような一文で、キーワードとシードから店主・寿司・客・店内の見た目を生成します。同じ文はいつも同じ見た目。プレビュー無料、保存は寿司コインかコイン、装備すると画面が本当に変わります。",
   repLevelTitle: "評判レベル",
   repNext: (count, avg, name) => `次は「${name}」：累計 ${count} 件・平均 ★${avg}`,
   repMaxLevel: "最高の評判レベルです。星を守りましょう",
   repVipCritic: (vip, critic) => `VIP 来訪 +${vip}%・評論家来訪 +${critic}%`,
   repPoints: (n) => `評判ポイント ${n}`,
-  repPointsDesc: "高評価でポイント獲得：★5 +3、★4 +2、★3 +1、評論家の高評価は2倍。トークン・加速券・工房の無料生成と交換できます。",
-  exchangeTokens: (pts, tok) => `${pts} pt → トークン ${tok}`,
+  repPointsDesc: "高評価でポイント獲得：★5 +3、★4 +2、★3 +1、評論家の高評価は2倍。寿司コイン・加速券・工房の無料生成と交換できます。",
+  exchangeTokens: (pts, tok) => `${pts} pt → 寿司コイン ${tok}`,
   exchangeBoost: (pts) => `${pts} pt → 加速券`,
   exchangeGen: (pts) => `${pts} pt → 無料生成`,
   pointsNotEnough: (n) => `ポイント不足です（${n} pt 必要）`,
-  exchangeDoneTokens: (n) => `交換成功：トークン +${n}`,
+  exchangeDoneTokens: (n) => `交換成功：寿司コイン +${n}`,
   exchangeDoneBoost: "交換成功：加速券 +1",
   exchangeDoneGen: "交換成功：工房の無料生成 +1",
   reviewQuestsTitle: "口コミ任務",
@@ -3209,7 +3209,7 @@ const STR_JA: Strings = {
   questClaim: "受け取る",
   questClaimed: "受取済み",
   questReward: (coins, tokens) =>
-    tokens > 0 ? `報酬 ${coins} コイン + トークン ${tokens}` : `報酬 ${coins} コイン`,
+    tokens > 0 ? `報酬 ${coins} コイン + 寿司コイン ${tokens}` : `報酬 ${coins} コイン`,
   questFailed: "今日は低評価が出ました。また明日挑戦を",
   replyApology: "謝罪と補償",
   replyThanks: "感謝の返信",
@@ -3226,7 +3226,7 @@ const STR_JA: Strings = {
   viralDesc: (sec, need) =>
     `高評価口コミが拡散中：${sec} 秒間、客が殺到し売上 x2、ただし忍耐は短め。${need} 人接客し、帰る客を2人以下に抑えれば大報酬。失敗すると星が下がります。`,
   viralStart: "口コミがバズった！客殺到、売上 x2",
-  viralWin: (coins, tokens) => `バズりを乗り切った！報酬 ${coins} コイン + トークン ${tokens}`,
+  viralWin: (coins, tokens) => `バズりを乗り切った！報酬 ${coins} コイン + 寿司コイン ${tokens}`,
   viralFail: "バズりに耐えきれず、星が下がりました",
   viralBadge: "バズり",
   signatureTitle: "看板メニュー認定",
@@ -3257,7 +3257,7 @@ const STR_JA: Strings = {
   claimAllTitle: "一括受取の結果",
   claimAllEmpty: "今受け取れる報酬はありません",
   claimTotal: (coins, tokens, tickets) =>
-    `合計 +${coins} コイン${tokens > 0 ? `・+${tokens} トークン` : ""}${tickets > 0 ? `・+${tickets} 加速券` : ""}`,
+    `合計 +${coins} コイン${tokens > 0 ? `・+${tokens} 寿司コイン` : ""}${tickets > 0 ? `・+${tickets} 加速券` : ""}`,
   buffTitle: (stage) => `第${stage}ステージ報酬：3択ブースト`,
   buffDesc: "この店の永続ブーストを1つ選ぼう（新店舗でリセット、5ステージごとに再選択）。課金・ガチャなし。",
   buffEarn: "収益 +8%",
@@ -3559,12 +3559,12 @@ const STR_KO: Strings = {
     ["손님 말풍선으로 합체 경로 보기", "손님이 주문한 초밥을 어떻게 만드는지 모르겠다면 머리 위 음식 말풍선을 누르세요. 계란말이부터 목표까지의 합체 경로, 부족한 재료, 예상 비용이 표시되고 그 자리에서 서빙이나 합체도 할 수 있습니다. 고양이 손님은 팁을 주고, VIP는 고급 초밥을 주문하며 더 많이 내지만 인내심이 가장 짧습니다. 음식 평론가와 단골을 잘 대접하면 추가 혜택이 있습니다."],
     ["일곱 가지 스테이션", "스테이션은 벨트 안쪽에 놓고 접시가 지날 때마다 발동합니다. 계산대: 판매가의 약 3분의 2를 입금하고 강화하면 늘어납니다. 급행: 접시를 가속해 손님에게 서두르게 합니다. 냉장: 신선도를 회복하고, 원래 신선하면 팁도 받습니다. 셰프: 같은 등급 접시 두 개를 자동으로 합칠 수 있습니다. 찻집: 차를 대접해 기다리는 손님 전원의 인내심을 회복하고, 기다리는 손님이 없으면 찻값 팁을 받습니다. 자동 서빙 스테이션(손님 150명 서빙 후 구매 가능, 50만 코인부터)은 자동으로 보충하고, 자동 합성 스테이션(250명, 120만 코인부터)은 자동으로 합칩니다. 따로따로 사고, 속도 업그레이드도 가능하며, 새 가게를 열어도 유지됩니다. 8자형 가게의 중앙 교차점에 놓으면 한 바퀴에 두 번 발동합니다."],
     ["직원과 사장님 응원", "메뉴 '직원'에서 세 명을 고용하면 사장님 옆에서 돕습니다. 서빙 담당 아복은 계란말이를 무료로 보충하고, 합체 장인 샤오만은 무료로 합치고, 접객 담당 아차는 기다리는 손님의 인내심을 회복합니다. 모두 Lv.5까지 올릴 수 있고 새 가게에도 따라갑니다. 벨트 중앙의 사장님을 누르면 응원할 수 있습니다. 30초 동안 수익 +50%에 손님이 조금 더 기다려 주고, 재사용 대기시간은 2분입니다. 사장님 머리 위에 표시가 뜨면 누르세요."],
-    ["오늘의 특선, 황금 접시, 긴급 주문", "매일 오늘의 특선 3종을 고를 수 있습니다(상단 바나 메뉴에서). 손님이 더 자주 주문하고 가격이 +40%이며 표시가 붙습니다. 벨트에는 가끔 반짝이는 황금 접시가 나타납니다. 30초 안에 누르면 큰 코인과 토큰 5개를 받습니다. 처음 15초는 손님이 먹을 수 없고, 그 뒤에는 손님이 먼저 먹어 버릴 수 있습니다(가격은 3배). 긴급 주문이 나타나면 시간 안에 지정 초밥을 먹이면 보너스를 받고, 주문을 누르면 합체 경로도 볼 수 있습니다."],
+    ["오늘의 특선, 황금 접시, 긴급 주문", "매일 오늘의 특선 3종을 고를 수 있습니다(상단 바나 메뉴에서). 손님이 더 자주 주문하고 가격이 +40%이며 표시가 붙습니다. 벨트에는 가끔 반짝이는 황금 접시가 나타납니다. 30초 안에 누르면 큰 코인과 스시 코인 5개를 받습니다. 처음 15초는 손님이 먹을 수 없고, 그 뒤에는 손님이 먼저 먹어 버릴 수 있습니다(가격은 3배). 긴급 주문이 나타나면 시간 안에 지정 초밥을 먹이면 보너스를 받고, 주문을 누르면 합체 경로도 볼 수 있습니다."],
     ["임무, 업적, 보상 받기", "경영 임무는 12단계로, 순서대로 하면 게임 흐름을 익히고 코인도 받습니다. 일일 임무는 매일 3개, 자정에 초기화되며 모두 받으면 가속권을 줍니다. 업적은 이정표마다 코인을 주고 진행도가 계속 쌓입니다. 메뉴 상단의 '한 번에 받기'로 받을 수 있는 보상을 한꺼번에 회수할 수 있고, 빨간 숫자가 대기 중인 개수입니다."],
-    ["손님 리뷰, 입소문, 단골 대화", "손님은 먹은 뒤나 너무 기다려 떠난 뒤 리뷰를 남깁니다. 별점은 대기 시간, 신선도, 특선, 서비스로 정해지고 평균 별점이 수익과 손님 인내심에 영향을 줍니다. 메뉴 '손님 리뷰 벽'에서는 리뷰 임무, 낮은 별점에 답글로 만회하기, 입소문 포인트를 토큰·가속권·무료 외관 생성으로 바꾸기가 가능합니다. 입소문 등급이 오르면 수익이 늘고 VIP와 평론가가 자주 오며, 별점이 너무 떨어지면 강등됩니다. 여러 번 칭찬받은 초밥은 대표 메뉴로 인증되어 가격과 주문률이 영구히 오릅니다. 호평이 폭발하면 한동안 손님이 몰리고 수익이 두 배가 됩니다. '손님 이야기'에서 단골과 대화해 특선이나 좋아하는 메뉴를 추천하면 호감도가 오르고 팁과 전용 주문을 받을 수 있으며, 지난 추천도 기억합니다."],
-    ["가게 확장, 상점, 외관", "후반 코인은 같은 가게의 6단계 확장에 쓸 수 있습니다. 가게 전체가 양옆과 아래로 넓어지고 벨트는 가운데 한 부분이 됩니다: 식사 공간, 왼쪽 음료 바, 오른쪽 사이드 코너, 창가 좌석, 룸 바와 주방 업그레이드, 플래그십 고급 인테리어(수익 +15%)가 이어진 하나의 가게. 스테이지 아래 구역 탭이나 좌우 화살표로 그 구역으로 이동하고 드래그로 둘러볼 수 있어요. 음료와 사이드를 나르고 손님을 챙기는 직원도 최대 3명 고용할 수 있습니다. 메뉴 '상점과 인테리어'에서는 코인과 이벤트 토큰으로 사장님·초밥·손님·고양이 손님·가게 외관을 바꾸고, 자기 가게 이름도 지을 수 있습니다(상단 바와 간판에 표시). '외관 공방'에서는 한 문장만 입력하면 전용 외관을 생성하는데, 같은 문장은 언제나 같은 외관이고 미리보기는 무료, 저장은 유료이며 장착하면 화면이 실제로 바뀝니다. 외관은 귀여움만 팔고 강함은 팔지 않습니다."],
+    ["손님 리뷰, 입소문, 단골 대화", "손님은 먹은 뒤나 너무 기다려 떠난 뒤 리뷰를 남깁니다. 별점은 대기 시간, 신선도, 특선, 서비스로 정해지고 평균 별점이 수익과 손님 인내심에 영향을 줍니다. 메뉴 '손님 리뷰 벽'에서는 리뷰 임무, 낮은 별점에 답글로 만회하기, 입소문 포인트를 스시 코인·가속권·무료 외관 생성으로 바꾸기가 가능합니다. 입소문 등급이 오르면 수익이 늘고 VIP와 평론가가 자주 오며, 별점이 너무 떨어지면 강등됩니다. 여러 번 칭찬받은 초밥은 대표 메뉴로 인증되어 가격과 주문률이 영구히 오릅니다. 호평이 폭발하면 한동안 손님이 몰리고 수익이 두 배가 됩니다. '손님 이야기'에서 단골과 대화해 특선이나 좋아하는 메뉴를 추천하면 호감도가 오르고 팁과 전용 주문을 받을 수 있으며, 지난 추천도 기억합니다."],
+    ["가게 확장, 상점, 외관", "후반 코인은 같은 가게의 6단계 확장에 쓸 수 있습니다. 가게 전체가 양옆과 아래로 넓어지고 벨트는 가운데 한 부분이 됩니다: 식사 공간, 왼쪽 음료 바, 오른쪽 사이드 코너, 창가 좌석, 룸 바와 주방 업그레이드, 플래그십 고급 인테리어(수익 +15%)가 이어진 하나의 가게. 스테이지 아래 구역 탭이나 좌우 화살표로 그 구역으로 이동하고 드래그로 둘러볼 수 있어요. 음료와 사이드를 나르고 손님을 챙기는 직원도 최대 3명 고용할 수 있습니다. 메뉴 '상점과 인테리어'에서는 코인과 이벤트 스시 코인으로 사장님·초밥·손님·고양이 손님·가게 외관을 바꾸고, 자기 가게 이름도 지을 수 있습니다(상단 바와 간판에 표시). '외관 공방'에서는 한 문장만 입력하면 전용 외관을 생성하는데, 같은 문장은 언제나 같은 외관이고 미리보기는 무료, 저장은 유료이며 장착하면 화면이 실제로 바뀝니다. 외관은 귀여움만 팔고 강함은 팔지 않습니다."],
     ["도감, 스테이지, 부스트", "재료는 총 20등급으로 계란말이부터 최고 등급까지 합쳐 나갑니다. 도감 세트(클래식 3종, 전설 3종 등)를 모으면 영구 수익 보너스가 있습니다. 스테이지는 수백 개가 이어지고 목표는 손님 서빙, 코인 벌기, 음료·사이드 판매, 별 5개 리뷰, 새 재료 만들기로 바뀝니다. 5스테이지마다 가게 부스트를 3개 중 1개 고를 수 있습니다(수익, 인내심, 신선도, 치명타율, 차 효과). 새 가게를 열면 초기화되고 다시 고를 수 있습니다."],
-    ["광고와 결제 안내", "현재 버전은 실제 돈을 받지 않습니다. 하루에 한 번 광고를 보면 그날 하루 자동 서빙과 자동 합성이 켜지고, 다음 날 다시 봐야 합니다. 자동 스테이션을 이미 샀다면 대신 속도가 두 배가 됩니다. 현재 광고는 게임 안의 모의 영상으로 무료입니다. 상점의 스타터 팩, 월정액 카드, 광고 제거도 게임 안 모의로 코인이나 토큰으로 작동해 실제 돈이 빠져나가지 않습니다. 가속권은 10분 동안 수익을 두 배로 하고, 오프라인 수익을 받을 때도 두 배로 만들 수 있습니다."],
+    ["광고와 결제 안내", "현재 버전은 실제 돈을 받지 않습니다. 하루에 한 번 광고를 보면 그날 하루 자동 서빙과 자동 합성이 켜지고, 다음 날 다시 봐야 합니다. 자동 스테이션을 이미 샀다면 대신 속도가 두 배가 됩니다. 현재 광고는 게임 안의 모의 영상으로 무료입니다. 상점의 스타터 팩, 월정액 카드, 광고 제거도 게임 안 모의로 코인이나 스시 코인으로 작동해 실제 돈이 빠져나가지 않습니다. 가속권은 10분 동안 수익을 두 배로 하고, 오프라인 수익을 받을 때도 두 배로 만들 수 있습니다."],
     ["새 가게로 다시 도전(선택)", "돈이 모이면 벨트 모양이 다른 지점(타원형, U자형, 육각형, 8자형)을 열 수 있습니다. 새 가게는 자발적인 재도전으로, 코인·스테이션·벨트 위 초밥·콤보는 작은 가게부터 다시 시작하지만 도감, 업적, 연 지점, 손님 이야기, 외관, 직원, 확장, 서빙 직원, 자동 스테이션은 유지되고 명성 별로 수익이 영구히 x1.6 됩니다. 열지 않고 이 가게를 계속 키워도 전혀 문제없습니다. 연 지점끼리 전환하면 벨트 모양만 바뀌고 아무것도 초기화되지 않습니다."],
     ["오프라인 수익, 저장, 설정", "자리를 비운 동안에도 가게는 영업하고, 다음에 열 때 최대 8시간분 수익을 받습니다. 진행도는 자동 저장되며, 메뉴의 저장 백업으로 백업 코드를 만들면 다른 기기나 웹 버전에 붙여 넣어 진행도를 옮길 수 있습니다. 언어(다섯 가지), 음악 곡, 효과음, 음량, 저성능 모드는 메뉴에서 바꿀 수 있고 설정은 기억됩니다. 화면은 드래그로 이동, 핀치나 더블탭으로 확대할 수 있고 모서리 버튼으로도 확대·축소할 수 있으며, 배율을 누르면 전체 보기로 돌아갑니다. 세로와 가로 모두 플레이할 수 있습니다."],
     ["초보자 팁", "먼저 화면 상단의 '다음 수' 안내를 따르세요. 빛나는 버튼이 지금 가장 가치 있는 조작입니다. 기다리는 손님의 주문을 먼저 만족시키고 콤보를 끊지 마세요. 초반 코인은 서빙과 합체에 쓰고, 벨트가 붐비기 시작하면 스테이션을 추가하세요. 스테이션은 손님 앞이나 긴 구간에 놓으면 효과적입니다. 매일 특선을 고르고 일일 임무와 점장 선물을 받으세요. 막히면 경영 임무의 다음 목표를 보세요. 보통 그게 가장 가성비 좋은 투자입니다."],
@@ -3659,12 +3659,12 @@ const STR_KO: Strings = {
   guestFirst: (name) => `새 손님 이야기: ${name}`,
   eventTitle: "시즌 이벤트",
   eventNow: (name) => `이번 달: ${name}`,
-  eventTokens: (n) => `이벤트 토큰 ${n}`,
-  eventTokenUnit: "토큰",
-  eventEndsNote: "이벤트는 매달 바뀝니다. 손님을 접대해 토큰을 모아 상점에서 한정 장식과 교환하세요.",
+  eventTokens: (n) => `이벤트 스시 코인 ${n}`,
+  eventTokenUnit: "스시 코인",
+  eventEndsNote: "이벤트는 매달 바뀝니다. 손님을 접대해 스시 코인을 모아 상점에서 한정 장식과 교환하세요.",
   eventGoShop: "상점에서 교환하기",
   shopTitle: "상점과 장식",
-  shopIntro: "외형은 귀여움만, 강함은 팔지 않습니다. 코인과 이벤트 토큰으로 사장님·초밥·손님 스타일과 장식을 교환하고 가게 이름도 지을 수 있어요.",
+  shopIntro: "외형은 귀여움만, 강함은 팔지 않습니다. 코인과 이벤트 스시 코인으로 사장님·초밥·손님 스타일과 장식을 교환하고 가게 이름도 지을 수 있어요.",
   giftTitle: "매일 점장 선물",
   giftDesc: (n) => `${n} 코인 무료, 하루 한 번`,
   giftClaim: "무료로 받기",
@@ -3673,7 +3673,7 @@ const STR_KO: Strings = {
   boostDesc: "사용하면 10분간 전체 수익 x2. 오프라인 수익을 두 배로 받을 때도 쓸 수 있습니다.",
   boostUse: (n) => `가속권 사용 (보유 ${n})`,
   boostActive: (min) => `수익 x2, ${min}분 남음`,
-  boostBuy: (n) => `토큰 ${n}개와 교환`,
+  boostBuy: (n) => `스시 코인 ${n}개와 교환`,
   boostStarted: "가속 시작! 10분간 수익 x2",
   tickets: (n) => `가속권 x${n}`,
   cosmeticTitle: "가게 장식",
@@ -3689,7 +3689,7 @@ const STR_KO: Strings = {
   shopNameSave: "이름 저장",
   shopNameSaved: "가게 이름이 바뀌었어요",
   buyCoins: (n) => `${n} 코인`,
-  buyTokens: (n) => `토큰 ${n}개`,
+  buyTokens: (n) => `스시 코인 ${n}개`,
   equip: "장착",
   equipped: "사용 중",
   owned: "보유 중",
@@ -3704,16 +3704,16 @@ const STR_KO: Strings = {
   prestigeFund: (n) => `개점 자금 +${n}`,
   switchNote: "연 지점 사이 전환은 벨트 모양만 바뀌고 초기화되지 않습니다.",
   wipeTitle: "전부 지우고 처음부터",
-  wipeDesc: "기존 세이브가 모두 삭제되었습니다: 코인·스테이션·초밥·도감·업적·연 지점·명성 별·토큰·장식이 모두 0으로 돌아가고, 언어 설정만 유지됩니다. 본점에서 다시 시작하며, 새 지점을 열 때는 환생 규칙으로 코인과 스테이션이 초기화됩니다.",
+  wipeDesc: "기존 세이브가 모두 삭제되었습니다: 코인·스테이션·초밥·도감·업적·연 지점·명성 별·스시 코인·장식이 모두 0으로 돌아가고, 언어 설정만 유지됩니다. 본점에서 다시 시작하며, 새 지점을 열 때는 환생 규칙으로 코인과 스테이션이 초기화됩니다.",
   wipeOk: "알겠어요, 영업 시작",
   offlineDouble: (n) => `가속권으로 ${n} 두 배 받기`,
   offlineNoTicket: "가속권이 없습니다 (일일 임무로 획득)",
-  tokenLabel: (n) => `이벤트 토큰 ${n}`,
+  tokenLabel: (n) => `이벤트 스시 코인 ${n}`,
   statPrestige: "명성 별",
   helpExtra: [
     "새 지점은 환생제입니다. 코인·스테이션·벨트 초밥은 초기화되고 도감·업적·연 지점은 남으며, 명성 별로 수익이 영구 x1.6 됩니다. 모든 지점이 열리면 본점에서 재환생할 수 있습니다.",
     "일일 임무는 매일 초기화되고 긴급 주문은 갑자기 나타납니다. 미식 평론가와 단골을 잘 접대하면 손님 이야기와 추가 팁이 열립니다.",
-    "시즌 이벤트는 매달 바뀝니다. 접대로 토큰을 모아 장식·접시·고양이 모습과 교환하세요. 가속권은 10분간 수익 x2, 오프라인 수익 두 배 받기에도 씁니다.",
+    "시즌 이벤트는 매달 바뀝니다. 접대로 스시 코인을 모아 장식·접시·고양이 모습과 교환하세요. 가속권은 10분간 수익 x2, 오프라인 수익 두 배 받기에도 씁니다.",
   ],
   packTitle: "패키지와 월정액 카드",
   starterPack: "스타터 패키지",
@@ -3721,7 +3721,7 @@ const STR_KO: Strings = {
   starterClaim: "스타터 패키지 받기",
   monthCard: "점장 월정액 카드",
   monthDesc: "30일간 매일 추가 코인을 받을 수 있습니다.",
-  monthBuy: (n) => `토큰 ${n}개로 활성화`,
+  monthBuy: (n) => `스시 코인 ${n}개로 활성화`,
   monthClaimDaily: (n) => `오늘의 ${n} 코인 받기`,
   monthActive: (days) => `월정액 카드 적용 중, ${days}일 남음`,
   monthClaimedToday: "오늘 이미 받음",
@@ -3792,7 +3792,7 @@ const STR_KO: Strings = {
   chatLocked: "먼저 한 번 대접한 뒤 대화하세요",
   genBtn: "외관 공방",
   genTitle: "외관 공방",
-  genIntro: "한 문장을 입력하면 키워드 분석과 고정 시드로 외관을 생성합니다. 같은 문장은 언제나 같은 외관. 미리보기는 무료, 저장할 때 코인이나 토큰이 듭니다.",
+  genIntro: "한 문장을 입력하면 키워드 분석과 고정 시드로 외관을 생성합니다. 같은 문장은 언제나 같은 외관. 미리보기는 무료, 저장할 때 코인이나 스시 코인이 듭니다.",
   genPromptLabel: "원하는 외관을 한 문장으로",
   genPromptPlaceholder: "예: 벚꽃 축제 고양이귀 사장님",
   genExamples: "이렇게 해보기",
@@ -3801,7 +3801,7 @@ const STR_KO: Strings = {
   genDetected: "분석 결과",
   genNameLabel: "이름 짓기",
   genNamePlaceholder: "외관 이름 (최대 16자)",
-  genSaveTokens: (n: number) => `토큰 ${n}개로 저장하고 장착`,
+  genSaveTokens: (n: number) => `스시 코인 ${n}개로 저장하고 장착`,
   genSaveCoins: (n: string) => `코인 ${n}개로 저장하고 장착`,
   genAlreadyOwned: "이미 컬렉션에 있어요. 바로 장착",
   genSaved: (name: string) => `"${name}" 저장하고 장착했습니다`,
@@ -3817,18 +3817,18 @@ const STR_KO: Strings = {
   genCount: (n: number) => `내 생성 ${n}개`,
   genFull: "컬렉션이 가득 찼습니다. 먼저 하나 삭제하세요",
   helpSocial: "리뷰와 단골 대화: 손님은 대기·신선도·특선·서비스를 바탕으로 리뷰를 남기고, 평균 별점이 수익과 인내심에 영향을 줍니다(메뉴 '손님 리뷰 벽'). '손님 이야기'에서 단골과 대화해 특선이나 좋아하는 메뉴를 추천하면 호감도가 오르고 팁과 전용 주문을 받습니다. 지난 추천도 기억합니다. 리뷰 벽에서는 리뷰 임무, 답글로 낮은 별점 만회, 포인트 교환도 가능해요. 입소문 등급이 오르면 수익과 VIP·평론가 방문이 늘고, 별점이 떨어지면 강등돼요. 호평이 폭발하면 한동안 손님이 몰리고 수익이 두 배가 되며, 칭찬받은 초밥은 대표 메뉴로 가격과 주문률이 영구히 올라요.",
-  helpAtelier: "외관 공방: '벚꽃 축제 고양이귀 사장님' 같은 한 문장으로 키워드와 시드를 이용해 사장님·초밥·손님·가게 외관을 생성합니다. 같은 문장은 언제나 같은 외관. 미리보기 무료, 저장은 토큰이나 코인, 장착하면 화면이 실제로 바뀝니다.",
+  helpAtelier: "외관 공방: '벚꽃 축제 고양이귀 사장님' 같은 한 문장으로 키워드와 시드를 이용해 사장님·초밥·손님·가게 외관을 생성합니다. 같은 문장은 언제나 같은 외관. 미리보기 무료, 저장은 스시 코인이나 코인, 장착하면 화면이 실제로 바뀝니다.",
   repLevelTitle: "입소문 등급",
   repNext: (count, avg, name) => `다음 등급 「${name}」: 누적 ${count}개・평균 ★${avg}`,
   repMaxLevel: "최고 입소문 등급입니다. 별점을 지켜내세요",
   repVipCritic: (vip, critic) => `VIP 방문 +${vip}%・평론가 방문 +${critic}%`,
   repPoints: (n) => `입소문 포인트 ${n}`,
-  repPointsDesc: "좋은 리뷰로 포인트 획득: 별5 +3, 별4 +2, 별3 +1, 평론가 호평은 두 배. 토큰·가속권·공방 무료 생성으로 바꿀 수 있어요.",
-  exchangeTokens: (pts, tok) => `${pts}점 → 토큰 ${tok}개`,
+  repPointsDesc: "좋은 리뷰로 포인트 획득: 별5 +3, 별4 +2, 별3 +1, 평론가 호평은 두 배. 스시 코인·가속권·공방 무료 생성으로 바꿀 수 있어요.",
+  exchangeTokens: (pts, tok) => `${pts}점 → 스시 코인 ${tok}개`,
   exchangeBoost: (pts) => `${pts}점 → 가속권`,
   exchangeGen: (pts) => `${pts}점 → 무료 생성`,
   pointsNotEnough: (n) => `포인트가 부족해요 (${n}점 필요)`,
-  exchangeDoneTokens: (n) => `교환 성공: 토큰 +${n}`,
+  exchangeDoneTokens: (n) => `교환 성공: 스시 코인 +${n}`,
   exchangeDoneBoost: "교환 성공: 가속권 +1",
   exchangeDoneGen: "교환 성공: 공방 무료 생성 +1",
   reviewQuestsTitle: "리뷰 임무",
@@ -3838,7 +3838,7 @@ const STR_KO: Strings = {
   questClaim: "받기",
   questClaimed: "받음",
   questReward: (coins, tokens) =>
-    tokens > 0 ? `보상 ${coins}코인 + 토큰 ${tokens}개` : `보상 ${coins}코인`,
+    tokens > 0 ? `보상 ${coins}코인 + 스시 코인 ${tokens}개` : `보상 ${coins}코인`,
   questFailed: "오늘 낮은 리뷰가 나왔어요. 내일 다시 도전하세요",
   replyApology: "사과와 보상",
   replyThanks: "감사 답글",
@@ -3855,7 +3855,7 @@ const STR_KO: Strings = {
   viralDesc: (sec, need) =>
     `호평 리뷰가 퍼졌어요: ${sec}초 동안 손님이 몰리고 수익 x2, 대신 인내심은 짧아져요. ${need}명을 접대하고 떠나는 손님을 2명 이하로 막으면 큰 보상, 실패하면 별점이 떨어져요.`,
   viralStart: "리뷰 폭발! 손님 몰림, 수익 x2",
-  viralWin: (coins, tokens) => `폭발을 버텨냈어요! 보상 ${coins}코인 + 토큰 ${tokens}개`,
+  viralWin: (coins, tokens) => `폭발을 버텨냈어요! 보상 ${coins}코인 + 스시 코인 ${tokens}개`,
   viralFail: "폭발을 버티지 못해 별점이 떨어졌어요",
   viralBadge: "폭발",
   signatureTitle: "대표 메뉴 인증",
@@ -3886,7 +3886,7 @@ const STR_KO: Strings = {
   claimAllTitle: "한 번에 받기 결과",
   claimAllEmpty: "지금 받을 보상이 없어요",
   claimTotal: (coins, tokens, tickets) =>
-    `합계 +${coins}코인${tokens > 0 ? ` · +${tokens} 토큰` : ""}${tickets > 0 ? ` · +${tickets} 가속권` : ""}`,
+    `합계 +${coins}코인${tokens > 0 ? ` · +${tokens} 스시 코인` : ""}${tickets > 0 ? ` · +${tickets} 가속권` : ""}`,
   buffTitle: (stage) => `${stage}스테이지 보상: 3개 중 1개 부스트`,
   buffDesc: "이 가게의 영구 부스트를 고르세요(새 가게를 열면 초기화, 5스테이지마다 다시 선택). 결제·뽑기 없음.",
   buffEarn: "수익 +8%",
@@ -4076,7 +4076,7 @@ const VIRAL_SECONDS = 90; // 爆紅持續秒數
 const VIRAL_NEED_SERVED = 8; // 爆紅期間要服務滿的人數
 const VIRAL_MAX_LEFT = 2; // 爆紅期間最多容忍離開人數
 const VIRAL_COOLDOWN_MS = 10 * 60 * 1000;
-/* 口碑點數兌換：代幣 / 加速券 / 工坊免費生成 */
+/* 口碑點數兌換：壽司幣 / 加速券 / 工坊免費生成 */
 const POINT_COST_TOKENS = 10;
 const POINT_GAIN_TOKENS = 5;
 const POINT_COST_BOOST = 15;
@@ -4934,7 +4934,7 @@ interface Game {
     cats: number; high: number; combo: number; claimed: string[];
   };
   tasksClaimedTotal: number;
-  tokens: number; // 活動代幣
+  tokens: number; // 活動壽司幣
   tokensEarned: number;
   guests: Record<string, number>; // 客人故事 id -> 來訪次數
   cosmeticsOwned: string[];
@@ -5061,7 +5061,7 @@ interface Achievement {
   names: LText;
   descs: LText;
   reward: number;
-  tokens?: number; // 額外代幣獎勵（評語成就用）
+  tokens?: number; // 額外壽司幣獎勵（評語成就用）
   progress: (g: Game) => [number, number];
 }
 const ACHIEVEMENTS: Achievement[] = [
@@ -5566,7 +5566,7 @@ function sanitizeReview(raw: unknown): Review | null {
     staffLv: Math.max(0, Math.floor(num(r.staffLv, 0))),
     branch: Math.min(BRANCHES.length - 1, Math.max(0, Math.floor(num(r.branch, 0)))),
     prestige: Math.max(0, Math.floor(num(r.prestige, 0))),
-    shopName: typeof r.shopName === "string" ? r.shopName.slice(0, 24) : "",
+    shopName: typeof r.shopName === "string" && r.shopName !== '\u84dd\u5e18\u5bff\u53f8' && r.shopName !== '\u85cd\u7c3e\u58fd\u53f8' ? r.shopName.slice(0, 24) : "",
     specials: Array.isArray(r.specials)
       ? r.specials.filter((t) => Number.isInteger(t) && t >= 1 && t <= MAX_TIER).slice(0, 3)
       : [],
@@ -5791,6 +5791,7 @@ function deserialize(raw: string): Game | null {
       }
     }
     g.shopName = typeof d.shopName === "string" ? d.shopName.slice(0, 12) : "";
+    if (g.shopName === '\u84dd\u5e18\u5bff\u53f8' || g.shopName === '\u85cd\u7c3e\u58fd\u53f8') g.shopName = ""; // 舊預設店名遷移為新預設，自取店名不動
     g.boostUntilTs = Math.max(0, d.boostUntilTs ?? 0);
     g.boostTickets = Math.max(0, Math.floor(d.boostTickets ?? 0));
     g.giftDate = typeof d.giftDate === "string" ? d.giftDate : "";
@@ -6191,7 +6192,7 @@ const freshFactor = (g: Game, fresh: number) => {
 const comboMult = (g: Game) => 1 + Math.min(g.combo, 20) * 0.08;
 
 /* 開新店 = 轉生：金幣/站點/壽司/連擊重算，保留圖鑑、成就、已開分店、
-   客人故事、外觀與代幣，聲望星 +1（收益永久 x1.6）。
+   客人故事、外觀與壽司幣，聲望星 +1（收益永久 x1.6）。
    超過開店費的金幣有 2% 轉成開店基金（上限 5000），多存一點不全浪費。 */
 const prestigeAgainCost = (g: Game) =>
   Math.round(1_000_000 * Math.pow(4, Math.max(0, g.prestige - (BRANCHES.length - 1))));
@@ -8625,7 +8626,7 @@ function tickGame(g: Game, dt: number) {
         playSfx("pop");
         addPopup(g, p.x, p.y - 15, S().addonPopup(name, fmt(amt)), "#e0aa6e");
       }
-      // 活動代幣：每位客人 1 枚，稀有客人更多，星空祭有機會雙倍
+      // 活動壽司幣：每位客人 1 枚，稀有客人更多，星空祭有機會雙倍
       let tokenGain = c.kind === "critic" ? 3 : c.kind === "regular" ? 2 : 1;
       if (currentEvent().id === "star" && Math.random() < 0.35) tokenGain *= 2;
       g.tokens += tokenGain;
@@ -10059,14 +10060,14 @@ function GameApp() {
     bump();
   }
 
-  function doExchangePoints(kind: "tokens" | "boost" | "gen") {
+  function doExchangePoints(kind: "sushi coins" | "boost" | "gen") {
     const cost =
-      kind === "tokens" ? POINT_COST_TOKENS
+      kind === "sushi coins" ? POINT_COST_TOKENS
       : kind === "boost" ? POINT_COST_BOOST
       : POINT_COST_GEN;
     if (g.rep.points < cost) return errToast(S().pointsNotEnough(cost));
     g.rep.points -= cost;
-    if (kind === "tokens") {
+    if (kind === "sushi coins") {
       g.tokens += POINT_GAIN_TOKENS;
       g.tokensEarned += POINT_GAIN_TOKENS;
       showToast(S().exchangeDoneTokens(POINT_GAIN_TOKENS));
@@ -10343,7 +10344,7 @@ function GameApp() {
     bump();
   }
 
-  function doGenerateLook(pay: "tokens" | "coins" | "free") {
+  function doGenerateLook(pay: "sushi coins" | "coins" | "free") {
     if (!genPreview) return errToast(S().genPromptEmpty);
     if (genPreviewOwned) {
       doEquipGen(genPreviewOwned);
@@ -10353,7 +10354,7 @@ function GameApp() {
     if (pay === "free") {
       if (g.rep.freeGen <= 0) return errToast(S().genFreeHint);
       g.rep.freeGen -= 1;
-    } else if (pay === "tokens") {
+    } else if (pay === "sushi coins") {
       if (g.tokens < GEN_COST_TOKENS) {
         return errToast(S().notEnough(`${GEN_COST_TOKENS} ${S().eventTokenUnit}`));
       }
@@ -14313,10 +14314,10 @@ function GameApp() {
                     <div className="mt-2 grid grid-cols-3 gap-1.5">
                       {(
                         [
-                          ["tokens", t.exchangeTokens(POINT_COST_TOKENS, POINT_GAIN_TOKENS), POINT_COST_TOKENS],
+                          ["sushi coins", t.exchangeTokens(POINT_COST_TOKENS, POINT_GAIN_TOKENS), POINT_COST_TOKENS],
                           ["boost", t.exchangeBoost(POINT_COST_BOOST), POINT_COST_BOOST],
                           ["gen", t.exchangeGen(POINT_COST_GEN), POINT_COST_GEN],
-                        ] as ["tokens" | "boost" | "gen", string, number][]
+                        ] as ["sushi coins" | "boost" | "gen", string, number][]
                       ).map(([kind, label, cost]) => (
                         <button
                           key={kind}
@@ -14774,7 +14775,7 @@ function GameApp() {
                       <button
                         type="button"
                         aria-label={t.genAlreadyOwned}
-                        onClick={() => doGenerateLook("tokens")}
+                        onClick={() => doGenerateLook("sushi coins")}
                         className="chunky mt-3 w-full rounded-full bg-gradient-to-b from-[#2fae9c] to-[#1e7d6f] py-2.5 font-black text-white"
                       >
                         {t.genAlreadyOwned}
@@ -14795,7 +14796,7 @@ function GameApp() {
                         <button
                           type="button"
                           aria-label={t.genSaveTokens(GEN_COST_TOKENS)}
-                          onClick={() => doGenerateLook("tokens")}
+                          onClick={() => doGenerateLook("sushi coins")}
                           className={`chunky rounded-full py-2.5 text-sm font-black ${
                             g.tokens >= GEN_COST_TOKENS
                               ? "bg-gradient-to-b from-[#ffd97a] to-[#f0b84a] text-[#4a3419]"

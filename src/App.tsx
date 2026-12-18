@@ -979,7 +979,7 @@ const STR_ZH_TW = {
   stageGoalMerge: (n: number, tier: number) => `做出 ${n} 貫 ${tier} 級以上菜品`,
   stageReward: (n: string) => `獎勵 ${n} 金幣`,
   stageDone: (n: number, amt: string, tier: number, name: string) => `第 ${n} 關完成！+${amt} 金幣，下一關從 ${tier} 級菜 ${name} 開始`,
-  stageIntro: "一關一關升級：第 1 關從 1 級菜開始，第 2 關 2 級菜開始，升一關起始菜就升一級，一路打到 99 級。",
+  stageIntro: "一關一關升級：第 1 關客人點 1~5 級菜（30/30/20/10/10%），第 2 關點 2~6 級，不再點 1 級。先做 50 關一個階段，之後繼續。第 5 關起客人可能要兩種菜，第 10 關起要飲料、開啟擴店。",
   sfxLabel: "音效",
   volumeLabel: "音量",
   soundOn: "開",
@@ -1628,7 +1628,7 @@ const STR_ZH_CN: Strings = {
   stageGoalMerge: (n, tier) => `做出 ${n} 贯 ${tier} 级以上菜品`,
   stageReward: (n) => `奖励 ${n} 金币`,
   stageDone: (n, amt, tier, name) => `第 ${n} 关完成！+${amt} 金币，下一关从 ${tier} 级菜 ${name} 开始`,
-  stageIntro: "一关一关升级：第 1 关从 1 级菜开始，第 2 关 2 级菜开始，升一关起始菜就升一级，一路打到 99 级。",
+  stageIntro: "一关一关升级：第 1 关客人点 1~5 级菜（30/30/20/10/10%），第 2 关点 2~6 级，不再点 1 级。先做 50 关一个阶段，之后继续。第 5 关起客人可能要两种菜，第 10 关起要饮料、开启扩店。",
   sfxLabel: "音效",
   volumeLabel: "音量",
   soundOn: "开",
@@ -2264,7 +2264,7 @@ const STR_EN: Strings = {
   stageGoalMerge: (n, tier) => `Make ${n} tier-${tier}+ sushi`,
   stageReward: (n) => `Reward ${n} coins`,
   stageDone: (n, amt, tier, name) => `Stage ${n} clear! +${amt} coins, next stage starts at tier ${tier} ${name}`,
-  stageIntro: "Stage by stage: stage 1 starts with tier-1 dishes, stage 2 with tier-2, each stage raises the starting dish by one tier, up to 99.",
+  stageIntro: "Stage by stage: stage 1 guests order tier 1-5 (30/30/20/10/10%), stage 2 orders 2-6. First phase is 50 stages, then it continues. From stage 5 guests may want two dishes; from stage 10 they want drinks and expansion opens.",
   sfxLabel: "Sound effects",
   volumeLabel: "Volume",
   soundOn: "On",
@@ -2901,7 +2901,7 @@ const STR_JA: Strings = {
   stageGoalMerge: (n, tier) => `${tier}ランク以上の寿司を${n}貫作る`,
   stageReward: (n) => `報酬 ${n}コイン`,
   stageDone: (n, amt, tier, name) => `第${n}ステージ完了！+${amt}、次は${tier}ランク ${name} から`,
-  stageIntro: "ステージ1は1ランクの料理から、ステージ2は2ランクから。1ステージ上がるごとに開始ランクも1つ上がり、99まで続きます。",
+  stageIntro: "ステージ1は1〜5ランク（30/30/20/10/10%）、ステージ2は2〜6ランクを注文。まず50ステージが1区切り、その後も続きます。5から2品、10から飲み物と拡張が始まります。",
   sfxLabel: "効果音",
   volumeLabel: "音量",
   soundOn: "オン",
@@ -3538,7 +3538,7 @@ const STR_KO: Strings = {
   stageGoalMerge: (n, tier) => `${tier}등급 이상 초밥 ${n}개 만들기`,
   stageReward: (n) => `보상 ${n}코인`,
   stageDone: (n, amt, tier, name) => `${n}단계 완료! +${amt}, 다음은 ${tier}등급 ${name}부터`,
-  stageIntro: "1단계는 1등급 요리부터, 2단계는 2등급부터. 단계가 오를 때마다 시작 등급도 1씩 올라 99까지 이어집니다.",
+  stageIntro: "1단계는 1~5등급(30/30/20/10/10%), 2단계는 2~6등급을 주문해요. 먼저 50단계가 한 구간, 이후 계속돼요. 5단계부터 두 가지, 10단계부터 음료와 확장이 열려요.",
   sfxLabel: "효과음",
   volumeLabel: "음량",
   soundOn: "켜기",
@@ -5018,6 +5018,9 @@ interface Customer {
   seat: number;
   kind: CustomerKind;
   order: number;
+  order2?: number; // 第5關起第二種菜品
+  wantsDrink?: boolean; // 第10關起要飲料
+  dualDone?: boolean;
   patience: number;
   maxPatience: number;
   state: "waiting" | "eating" | "leaving";
@@ -6135,7 +6138,7 @@ const fmt = (n: number): string => {
 const addCost = (g: Game) =>
   Math.round(30 * Math.pow(1.38, Math.max(0, g.sushi.length - 4)));
 const mergePair = (g: Game): { tier: number; a: Sushi; b: Sushi } | null => {
-  for (let tier = 1; tier < MAX_TIER && tier <= stageTier(g); tier++) {
+  for (let tier = 1; tier < MAX_TIER && tier <= stageTier(g) + 3; tier++) {
     const same = g.sushi.filter((s) => s.tier === tier && !s.golden);
     if (same.length >= 2) return { tier, a: same[0] as Sushi, b: same[1] as Sushi };
   }
@@ -6148,7 +6151,17 @@ const unlockedTierCount = (g: Game) =>
   TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length;
 /* 關卡綁定菜品等級：第N關起始菜品=N級，99級封頂後關卡繼續 */
 const stageTier = (g: Game) => Math.min(MAX_TIER, Math.max(1, g.stage.level));
-const spawnTierCap = (g: Game) => Math.min(MAX_TIER, stageTier(g) + 2);
+const spawnTierCap = (g: Game) => Math.min(MAX_TIER, stageTier(g) + 4);
+/* 老闆娘分布：第N關需求N~N+4級，30/30/20/10/10；貴客/美食家偏高但不超N+4 */
+const stageWeights = (kind?: string) =>
+  kind === "critic" ? [10, 20, 25, 20, 25] : kind === "vip" || kind === "regular" ? [20, 25, 25, 15, 15] : [30, 30, 20, 10, 10];
+const rollStageTier = (g: Game, kind?: string) => {
+  const w = stageWeights(kind);
+  let roll = Math.random() * 100;
+  for (let i = 0; i < 5; i++) { if (roll < (w[i] as number)) return Math.min(MAX_TIER, stageTier(g) + i); roll -= w[i] as number; }
+  return Math.min(MAX_TIER, stageTier(g) + 4);
+};
+const expansionUnlocked = (g: Game) => g.stage.level >= 10 || g.expand.level > 0;
 const spawnLuck = (g: Game) =>
   Math.min(0.62, 0.42 + g.maxBranch * 0.02 + g.prestige * 0.015 + unlockedTierCount(g) * 0.008 + g.staff.server * 0.01 + (g.expand.level >= 5 ? 0.04 : 0));
 /* 出餐保底：隨上限往上爬（上限的40%+開新店），後期不用永遠從1級開始合 */
@@ -6158,32 +6171,20 @@ function rollSpawn(g: Game, luckBonus = 0): { tier: number; crit: number } {
   const floor = spawnTierFloor(g);
   // 低級食材保底出現：保底提升後玉子燒等低級也要做得出來（12%出保底以下，優先補圖鑑/客人等待）
   if (floor > 1 && Math.random() < 0.12) {
-    const waiting = g.customers.filter((c) => c.state === "waiting" && c.order < floor && !g.sushi.some((x) => x.tier === c.order)).map((c) => c.order);
+    const waiting = g.customers.filter((c) => c.state === "waiting").flatMap((c) => [c.order, c.order2]).filter((t): t is number => t !== undefined && t < floor && !g.sushi.some((x) => x.tier === t));
     if (waiting.length && Math.random() < 0.7) return { tier: waiting[Math.floor(Math.random() * waiting.length)] as number, crit: 0 };
     const missing: number[] = [];
     for (let t = 1; t < floor; t++) if (!g.collection[t]) missing.push(t);
     if (missing.length && Math.random() < 0.7) return { tier: missing[Math.floor(Math.random() * missing.length)] as number, crit: 0 };
     return { tier: 1 + Math.floor(Math.pow(Math.random(), 1.4) * (floor - 1)), crit: 0 };
   }
-  const r = Math.max(0.3, Math.min(0.62, spawnLuck(g) + luckBonus));
-  let roll = Math.random();
-  let w = 1 - r;
-  let tier = cap;
-  for (let t = floor; t < cap; t++) {
-    if (roll < w) { tier = t; break; }
-    roll -= w;
-    w *= r;
-  }
-  // 出餐暴擊：3% +3級、0.8% +6級、0.2% 跳到訂單上限附近；不超已解鎖圖鑑+3級
+  let tier = rollStageTier(g);
   let crit = 0;
-  const highestMade = TIERS.reduce((m, _, i) => ((g.collection[i + 1] ?? 0) > 0 ? i + 1 : m), 1);
-  const hardCap = Math.min(MAX_TIER, Math.max(cap, Math.min(stageTier(g) + 5, orderTierCap(g) + 2)));
+  const hardCap = Math.min(MAX_TIER, stageTier(g) + 5);
   if (hardCap > tier) {
     const cr = Math.random();
-    if (cr < 0.001) { tier = Math.min(hardCap, Math.max(tier + 6, orderTierCap(g))); crit = 99; }
-    else if (cr < 0.005) { tier = Math.min(hardCap, tier + 6); crit = 6; }
-    else if (cr < 0.02) { tier = Math.min(hardCap, tier + 3); crit = 3; }
-    if (crit && tier <= floor) crit = 0;
+    if (cr < 0.004) { tier = Math.min(hardCap, tier + 2); crit = 2; }
+    else if (cr < 0.02) { tier = Math.min(hardCap, tier + 1); crit = 1; }
   }
   return { tier, crit };
 }
@@ -8196,25 +8197,18 @@ function chatGreeting(g: Game, guest: GuestDef): string {
 }
 
 
-/* 訂單以本關起始菜品為中心上下浮動（N-1到N+2級），貴客/熟客偏高、美食家再高一點 */
-const orderFloorTier = (g: Game) => Math.max(1, stageTier(g) - 1);
+/* 訂單：第N關點N~N+4級，30/30/20/10/10，低於N級不再出現 */
+const orderFloorTier = (g: Game) => stageTier(g);
 function orderTierCap(g: Game, kind?: CustomerKind): number {
-  let cap = stageTier(g) + 2;
-  if (kind === "vip" || kind === "regular") cap += 1;
-  else if (kind === "critic") cap += 2;
-  return Math.min(MAX_TIER, cap);
+  return Math.min(MAX_TIER, stageTier(g) + 4);
 }
 function centeredOrderTier(g: Game, kind?: CustomerKind): number {
-  const offsets = [-1, 0, 1, 1, 2];
-  let t = stageTier(g) + (offsets[Math.floor(Math.random() * offsets.length)] as number);
-  if (kind === "vip" || kind === "regular") t += Math.random() < 0.5 ? 1 : 0;
-  else if (kind === "critic") t += 1 + (Math.random() < 0.5 ? 1 : 0);
-  return Math.max(orderFloorTier(g), Math.min(orderTierCap(g, kind), t));
+  return rollStageTier(g, kind);
 }
 const recommendedSpecials = (g: Game): number[] => {
   const base = stageTier(g);
   const picks: number[] = [];
-  for (const t of [base, base + 1, base + 2, base - 1, base - 2]) {
+  for (const t of [base, base + 2, base + 4, base + 1, base + 3]) {
     const tier = Math.max(1, Math.min(MAX_TIER, t));
     if (picks.length < 3 && !picks.includes(tier)) picks.push(tier);
   }
@@ -8250,38 +8244,32 @@ function spawnCustomer(g: Game) {
     kind = "regular";
     guestId = pick.id;
   }
-  // 點餐：以本關菜品為中心，多半點帶上有的，特餐就是主推的普通菜
-  let order: number;
+  // 點餐：第N關點N~N+4級（30/30/20/10/10），特餐在本關範圍內主推
   const floorTier = orderFloorTier(g);
   const capTier = orderTierCap(g, kind);
+  let order = centeredOrderTier(g, kind);
   const specialCandidates =
     kind === "normal" || kind === "cat" || kind === "vip"
       ? g.specials.tiers.filter(
           (tier) => isSpecial(g, tier) && tier >= floorTier && tier <= capTier && g.sushi.some((x) => x.tier === tier),
         )
       : [];
-  const signatureCandidates =
-    kind === "normal" || kind === "cat" || kind === "vip"
-      ? g.rep.signature.filter((tier) => tier >= floorTier && tier <= capTier && g.sushi.some((x) => x.tier === tier))
-      : [];
-  const beltPicks = g.sushi.filter((x) => x.tier >= floorTier && x.tier <= capTier + 1);
-  if (specialCandidates.length > 0 && Math.random() < SPECIAL_ORDER_CHANCE) {
+  if (specialCandidates.length > 0 && Math.random() < SPECIAL_ORDER_CHANCE * 0.5) {
     order = specialCandidates[Math.floor(Math.random() * specialCandidates.length)] as number;
-  } else if (signatureCandidates.length > 0 && Math.random() < SIGNATURE_ORDER_CHANCE) {
-    order = signatureCandidates[Math.floor(Math.random() * signatureCandidates.length)] as number;
   } else if (kind === "regular" && guestId) {
     const fav = (guestDef(guestId) as GuestDef).favorite;
-    order = fav >= floorTier && fav <= capTier && Math.random() < 0.45
-      ? fav
-      : beltPicks.length > 0 && Math.random() < 0.85
-        ? (beltPicks[Math.floor(Math.random() * beltPicks.length)] as Sushi).tier
-        : centeredOrderTier(g, kind);
-  } else if (beltPicks.length > 0 && Math.random() < 0.85) {
-    order = (beltPicks[Math.floor(Math.random() * beltPicks.length)] as Sushi).tier;
-  } else {
-    order = centeredOrderTier(g, kind);
+    if (fav >= floorTier && fav <= capTier && Math.random() < 0.45) order = fav;
   }
-  order = Math.max(floorTier, Math.min(capTier + 1, order));
+  order = Math.max(floorTier, Math.min(capTier, order));
+  // 第5關起可能要兩種菜品；第10關起可能既要壽司又要飲料
+  let order2: number | undefined;
+  if (g.stage.level >= 5 && Math.random() < 0.35) {
+    for (let tries = 0; tries < 6 && order2 === undefined; tries++) {
+      const t2 = centeredOrderTier(g, kind);
+      if (t2 !== order) order2 = t2;
+    }
+  }
+  const wantsDrink = g.stage.level >= 10 && Math.random() < 0.45;
   // 耐心跟著輸送帶一圈的時間走：帶上有他要的，至少等得到繞過來；
   // 點到帶上沒有的（要你現做），客人願意多等一圈多，不會壽司還沒做好就走
   const lapSeconds = BELTS[(BRANCHES[g.branch] as BranchDef).shape].length / BELT_SPEED;
@@ -8294,7 +8282,7 @@ function spawnCustomer(g: Game) {
       reviewPatienceMult(g) * (viralActive(g) ? 0.8 : 1),
   );
   g.customers.push({
-    id: g.nextId++, seat, kind, order,
+    id: g.nextId++, seat, kind, order, order2, wantsDrink,
     patience, maxPatience: patience,
     state: "waiting", stateTimer: 0,
     hue: Math.floor(Math.random() * 24),
@@ -8595,7 +8583,14 @@ function tickGame(g: Game, dt: number) {
           return true;
         });
         if (refund > 0) earn(g, refund);
-        for (const c of g.customers) c.order = Math.max(keepFloor, Math.min(orderTierCap(g, c.kind) + 1, c.order));
+        for (const c of g.customers) {
+          c.order = Math.max(keepFloor, Math.min(orderTierCap(g, c.kind), c.order));
+          if (c.order2 !== undefined) {
+            c.order2 = Math.max(keepFloor, Math.min(orderTierCap(g, c.kind), c.order2));
+            if (c.order2 === c.order) c.order2 = undefined;
+          }
+          if (g.stage.level >= 10 && c.wantsDrink === undefined) c.wantsDrink = Math.random() < 0.45;
+        }
         if (g.specials.tiers.some((t) => t < keepFloor || t > orderTierCap(g)))
           g.specials = { date: todayKey(), tiers: recommendedSpecials(g) };
       }
@@ -8609,7 +8604,7 @@ function tickGame(g: Game, dt: number) {
     if (g.goldTimer <= 0) {
       if (g.sushi.length < MAX_SUSHI) {
         const maxTierOnBelt = Math.max(1, ...g.sushi.map((x) => x.tier));
-        const tier = Math.min(MAX_TIER, stageTier(g) + 2 + Math.floor(Math.random() * 3));
+        const tier = rollStageTier(g);
         g.sushi.push({
           id: g.nextId++, tier, t: Math.random(), fresh: 100,
           boostUntil: 0, boostMult: 1, bornAt: g.time,
@@ -8790,21 +8785,30 @@ function tickGame(g: Game, dt: number) {
 
     // 客人吃壽司
     for (const c of g.customers) {
-      if (c.state !== "waiting" || c.order !== s.tier) continue;
+      if (c.state !== "waiting" || (c.order !== s.tier && c.order2 !== s.tier)) continue;
       // 金盤保護期內客人不能吃，先給玩家點的機會
       if (s.golden && g.time < (s.goldenSafeUntil ?? 0)) continue;
       if (!crossed(prev, next, seatT[c.seat] as number)) continue;
       eaten.add(s.id);
-      c.state = "eating";
-      c.stateTimer = 1.1;
+      const dualPartial = c.order2 !== undefined;
+      if (dualPartial) {
+        const remain = s.tier === c.order ? (c.order2 as number) : c.order;
+        c.order = remain;
+        c.order2 = undefined;
+        c.dualDone = true;
+        c.patience = Math.min(c.maxPatience, c.patience + c.maxPatience * 0.4);
+      } else {
+        c.state = "eating";
+        c.stateTimer = 1.1;
+      }
       g.combo += 1;
       g.comboTimer = currentEvent().id === "onsen" ? 22 : 14;
       g.bestCombo = Math.max(g.bestCombo, g.combo);
-      g.served += 1;
+      if (!dualPartial) g.served += 1;
       recordFirstEvent("first_serve");
-      g.daily.served += 1;
+      if (!dualPartial) g.daily.served += 1;
       g.daily.combo = Math.max(g.daily.combo, g.combo);
-      if (c.kind === "cat") g.daily.cats += 1;
+      if (!dualPartial && c.kind === "cat") g.daily.cats += 1;
       if (s.tier >= 4) g.daily.high += 1;
       const typeMult =
         c.kind === "critic" ? 4
@@ -8820,7 +8824,7 @@ function tickGame(g: Game, dt: number) {
         : 1;
       const goldMult = s.golden ? 3 : 1;
       const amount =
-        tierDef(s.tier).value * 7 * freshFactor(g, s.fresh) * comboMult(g) * mult * typeMult * autumnMult * specialMult * signatureMult * goldMult;
+        tierDef(s.tier).value * 7 * freshFactor(g, s.fresh) * comboMult(g) * mult * typeMult * autumnMult * specialMult * signatureMult * goldMult * (c.dualDone && !dualPartial ? 1.3 : 1);
       earn(g, amount);
       playSfx(s.golden ? "golden" : c.kind === "cat" ? "cat" : "eat", g.combo);
       const p = seatPos[c.seat] as Pt;
@@ -8833,7 +8837,7 @@ function tickGame(g: Game, dt: number) {
         s.golden ? "#c98a1b" : "#ff7a59", true,
       );
       // 擴建加點：飲料吧/小菜區，服務員越多越常加點
-      if (g.expand.level >= 2 && Math.random() < 0.35 + g.expand.waiters * 0.08) {
+      if (!dualPartial && g.expand.level >= 2 && Math.random() < (c.wantsDrink ? 0.9 : 0.35 + g.expand.waiters * 0.08)) {
         const name = S().drinkNames[Math.floor(Math.random() * S().drinkNames.length)] as string;
         const amt = (30 + s.tier * 18) * mult * (1 + 0.15 * (g.expand.waiterLv - 1));
         earn(g, amt);
@@ -8841,7 +8845,7 @@ function tickGame(g: Game, dt: number) {
         playSfx("tea");
         addPopup(g, p.x, p.y - 12, S().addonPopup(name, fmt(amt)), "#7fae4c");
       }
-      if (g.expand.level >= 3 && Math.random() < 0.3 + g.expand.waiters * 0.08) {
+      if (!dualPartial && g.expand.level >= 3 && Math.random() < 0.3 + g.expand.waiters * 0.08) {
         const name = S().sideNames[Math.floor(Math.random() * S().sideNames.length)] as string;
         const amt = (60 + s.tier * 30) * mult * (1 + 0.15 * (g.expand.waiterLv - 1));
         earn(g, amt);
@@ -8850,7 +8854,7 @@ function tickGame(g: Game, dt: number) {
         addPopup(g, p.x, p.y - 15, S().addonPopup(name, fmt(amt)), "#e0aa6e");
       }
       // 活動壽司幣：每位客人 1 枚，稀有客人更多，星空祭有機會雙倍
-      let tokenGain = c.kind === "critic" ? 3 : c.kind === "regular" ? 2 : 1;
+      let tokenGain = dualPartial ? 0 : c.kind === "critic" ? 3 : c.kind === "regular" ? 2 : 1;
       if (currentEvent().id === "star" && Math.random() < 0.35) tokenGain *= 2;
       g.tokens += tokenGain;
       g.tokensEarned += tokenGain;
@@ -8870,7 +8874,7 @@ function tickGame(g: Game, dt: number) {
         );
       }
       // 點評先算好（等待／新鮮度／特餐／連擊都是這一刻的數據），吃完再貼牆
-      if (shouldReview(g, c, "ate")) {
+      if (!dualPartial && shouldReview(g, c, "ate")) {
         c.pendingReview = buildReview(g, c, "ate", {
           fresh: s.fresh,
           special: specialMult > 1,
@@ -10161,6 +10165,7 @@ function GameApp() {
   }
 
   function doExpand() {
+    if (!expansionUnlocked(g)) return errToast(S().stageIntro);
     const cost = expandCost(g);
     if (cost === null) return;
     if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
@@ -10177,6 +10182,7 @@ function GameApp() {
   }
 
   function doHireWaiter() {
+    if (!expansionUnlocked(g) || g.expand.level < 3) return errToast(S().stageIntro);
     if (g.expand.waiters >= 3) return;
     const cost = waiterHireCost(g);
     if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
@@ -10498,6 +10504,7 @@ function GameApp() {
       const seated = g.customers.find((c) => c.guestId === guest.id && c.state === "waiting");
       if (seated) {
         seated.order = orderTierChat;
+        seated.order2 = undefined;
         seated.patience = Math.max(seated.patience, seated.maxPatience * 0.8);
         rewards.push(S().chatOrder(tierName(orderTierChat)));
       } else {
@@ -12050,21 +12057,34 @@ function GameApp() {
                   <button
                     key={c.id}
                     type="button"
-                    aria-label={t.orderAria(who, tierName(c.order))}
+                    aria-label={t.orderAria(who, tierName(c.order) + (c.order2 ? " + " + tierName(c.order2) : "") + (c.wantsDrink ? " + drink" : ""))}
                     onClick={() => {
                       setPathOrder({ tier: c.order, customerId: c.id });
                       setPanel("path");
                     }}
-                    style={{ left: `${pos.x}%`, top: `${pos.y}%`, width: "11.5%" }}
+                    style={{ left: `${pos.x}%`, top: `${pos.y}%`, width: c.order2 ? "17%" : "11.5%" }}
                     className={`absolute z-[15] -translate-x-1/2 -translate-y-1/2 ${impatient ? "wiggle" : ""}`}
                   >
                     <span
                       className="chunky relative block rounded-xl bg-[#fffdf6] px-0.5 pb-1 pt-0.5"
                       style={{ boxShadow: `0 0 0 2px ${ring}, 0 3px 0 rgba(5,9,20,0.55)` }}
                     >
-                      <svg viewBox="-5.7 -5.7 11.4 11.4" className="mx-auto block w-full" aria-hidden="true">
-                        <SushiShape tier={c.order} scale={0.95} />
-                      </svg>
+                      <span className="flex items-center justify-center">
+                        <svg viewBox="-5.7 -5.7 11.4 11.4" className={c.order2 ? "block w-1/2" : "mx-auto block w-full"} aria-hidden="true">
+                          <SushiShape tier={c.order} scale={0.95} />
+                        </svg>
+                        {c.order2 && (
+                          <>
+                            <span className="text-[10px] font-black text-[#c0392b]">+</span>
+                            <svg viewBox="-5.7 -5.7 11.4 11.4" className="block w-1/2" aria-hidden="true">
+                              <SushiShape tier={c.order2} scale={0.95} />
+                            </svg>
+                          </>
+                        )}
+                      </span>
+                      {c.wantsDrink && (
+                        <span className="mx-auto mb-0.5 block w-fit rounded-full bg-[#2a7fa8] px-1.5 text-[8px] font-black leading-3 text-white">+飲料</span>
+                      )}
                       <span className="mx-0.5 block h-[5px] overflow-hidden rounded-full bg-[#e0d3b4]">
                         <span
                           className="block h-full rounded-full"
@@ -12074,8 +12094,8 @@ function GameApp() {
                           }}
                         />
                       </span>
-                      <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#16213a] text-[9px] font-black text-white ring-1 ring-[#f0b84a]">
-                        {c.order}
+                      <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#16213a] px-0.5 text-[9px] font-black text-white ring-1 ring-[#f0b84a]">
+                        {c.order2 ? `${c.order}+${c.order2}` : c.order}
                       </span>
                       <span
                         aria-hidden="true"
@@ -13264,6 +13284,9 @@ function GameApp() {
             {panel === "expand" && (
               <div className="space-y-3 text-sm">
                 <p className="font-bold leading-relaxed text-[#c9d6f2]">{t.expandIntro}</p>
+                {!expansionUnlocked(g) && (
+                  <p className="rounded-2xl bg-[#24365e] px-3.5 py-3 font-black text-[#f0b84a] ring-1 ring-[#33477a]/60">{t.stageIntro}</p>
+                )}
                 <p className="font-black text-[#f0b84a]">{t.expandStage(g.expand.level)}</p>
                 <div className="rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
                   <p className="font-black text-[#3ec6a7]">{t.stageLevel(g.stage.level)}・{stageTier(g)} {tierName(stageTier(g))}</p>
@@ -13327,7 +13350,7 @@ function GameApp() {
                     <button
                       type="button"
                       aria-label={t.expandBuy(fmt(expandCost(g) as number))}
-                      disabled={g.coins < (expandCost(g) as number)}
+                      disabled={!expansionUnlocked(g) || g.coins < (expandCost(g) as number)}
                       onClick={doExpand}
                       className="chunky w-full rounded-2xl bg-[#e4572e] px-3.5 py-3 font-black text-white disabled:opacity-50"
                     >
@@ -13344,7 +13367,7 @@ function GameApp() {
                     <button
                       type="button"
                       aria-label={t.waiterHire(fmt(waiterHireCost(g)))}
-                      disabled={g.expand.waiters >= 3 || g.coins < waiterHireCost(g)}
+                      disabled={!expansionUnlocked(g) || g.expand.level < 3 || g.expand.waiters >= 3 || g.coins < waiterHireCost(g)}
                       onClick={doHireWaiter}
                       className="chunky flex-1 rounded-xl bg-[#2fae9c] px-3 py-2 font-black text-white disabled:opacity-50"
                     >

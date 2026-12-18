@@ -6143,10 +6143,13 @@ const fmt = (n: number): string => {
 // 增設站點多一個觸發點、強化站點 效果立刻變強，沒有哪個是永遠最划算。
 const addCost = (g: Game) =>
   Math.round(30 * Math.pow(1.38, Math.max(0, g.sushi.length - 4)));
-const mergePair = (g: Game): { tier: number; a: Sushi; b: Sushi } | null => {
+/* 客人正在等的等級：自動/批量拼盤保留至少一貫，別把玉子燒一出來就合掉 */
+const waitingTiers = (g: Game) => new Set(g.customers.filter((c) => c.state === "waiting").flatMap((c) => [c.order, c.order2]).filter((t): t is number => t !== undefined));
+const mergePair = (g: Game, protect = false): { tier: number; a: Sushi; b: Sushi } | null => {
+  const waiting = protect ? waitingTiers(g) : null;
   for (let tier = 1; tier < MAX_TIER && tier <= stageTier(g) + 3; tier++) {
     const same = g.sushi.filter((s) => s.tier === tier && !s.golden);
-    if (same.length >= 2) return { tier, a: same[0] as Sushi, b: same[1] as Sushi };
+    if (same.length >= (waiting?.has(tier) ? 3 : 2)) return { tier, a: same[0] as Sushi, b: same[1] as Sushi };
   }
   return null;
 };
@@ -6816,11 +6819,12 @@ function batchPlan(g: Game, kind: BatchKind): BatchPlan {
     /* 模擬連續拼最低級一對（與拼盤按鈕一致），不含暴擊跳級 */
     const counts: Record<number, number> = {};
     for (const s of g.sushi) if (!s.golden) counts[s.tier] = (counts[s.tier] ?? 0) + 1;
+    const waiting = waitingTiers(g);
     let spent = 0;
     for (let i = 0; i < wanted; i++) {
       let tier = 0;
       for (let t = 1; t < MAX_TIER; t++) {
-        if ((counts[t] ?? 0) >= 2) { tier = t; break; }
+        if ((counts[t] ?? 0) >= (waiting.has(t) ? 3 : 2)) { tier = t; break; }
       }
       if (!tier) break;
       const cost = mergeCost(tier);
@@ -8472,7 +8476,7 @@ function tickGame(g: Game, dt: number) {
   if (mergerLv > 0) {
     g.staffTimers.merger -= dt;
     if (g.staffTimers.merger <= 0) {
-      const pair = mergePair(g);
+      const pair = mergePair(g, true);
       if (pair) {
         g.sushi = g.sushi.filter((x) => x.id !== pair.b.id);
         pair.a.tier = Math.min(MAX_TIER, pair.a.tier + (Math.random() < critChance(g) ? 2 : 1));
@@ -8537,10 +8541,11 @@ function tickGame(g: Game, dt: number) {
           ...g.specials.tiers,
           ...g.rep.signature,
         ]);
+        const waiting = waitingTiers(g);
         let best: { tier: number; a: Sushi; b: Sushi } | null = null;
         for (let tier = 1; tier < MAX_TIER; tier++) {
           const same = g.sushi.filter((x) => x.tier === tier && !x.golden);
-          if (same.length >= 2) {
+          if (same.length >= (waiting.has(tier) ? 3 : 2)) {
             const cand = { tier, a: same[0] as Sushi, b: same[1] as Sushi };
             if (wanted.has(tier + 1)) { best = cand; break; }
             if (!best) best = cand;
@@ -8772,9 +8777,10 @@ function tickGame(g: Game, dt: number) {
           g.time >= gate.cooldownUntil &&
           Math.random() < Math.min(0.75, 0.2 + 0.08 * gate.level)
         ) {
-          const partner = g.sushi.find(
+          const sameTierLeft = g.sushi.filter((o) => o.tier === s.tier && !o.golden && !eaten.has(o.id) && !mergedAway.has(o.id)).length;
+          const partner = sameTierLeft >= (waitingTiers(g).has(s.tier) ? 3 : 2) ? g.sushi.find(
             (o) => o.id !== s.id && o.tier === s.tier && !o.golden && !eaten.has(o.id) && !mergedAway.has(o.id),
-          );
+          ) : undefined;
           if (partner) {
             mergedAway.add(partner.id);
             g.daily.merges += 1;
@@ -10847,8 +10853,8 @@ function GameApp() {
   }
 
   /* 拼盤一次（單次與批量共用）：回傳實際花費，失敗回 null */
-  function mergeOne(): number | null {
-    const current = mergePair(g);
+  function mergeOne(protect = false): number | null {
+    const current = mergePair(g, protect);
     if (!current) return null;
     const cost = mergeCost(current.tier);
     if (g.coins < cost) return null;
@@ -11132,9 +11138,9 @@ function GameApp() {
     } else if (batchKind === "merge") {
       for (let i = 0; i < plan.count; i++) {
         /* 暴擊跳級可能讓後續拼盤變貴：不超過預覽總價就停，不多扣 */
-        const next = mergePair(g);
+        const next = mergePair(g, true);
         if (!next || spent + mergeCost(next.tier) > plan.totalCost) break;
-        const cost = mergeOne();
+        const cost = mergeOne(true);
         if (cost === null) break;
         spent += cost;
         done += 1;

@@ -98,6 +98,85 @@ const TIERS: TierDef[] = [
   { names: { "zh-TW": "金箔魚子醬", "zh-CN": "金箔鱼子酱", en: "Gold Caviar", ja: "金箔キャビア", ko: "금박 캐비아" }, topping: "#2b2b3a", topping2: "#17171f", accent: "#f0b84a", value: 9500000 },
   { names: { "zh-TW": "龍蝦刺身", "zh-CN": "龙虾刺身", en: "Lobster Sashimi", ja: "伊勢海老", ko: "랍스터 사시미" }, topping: "#ffb59a", topping2: "#ff8a5c", accent: "#b23c1a", value: 22000000 },
   { names: { "zh-TW": "傳說龍宮宴", "zh-CN": "传说龙宫宴", en: "Dragon Palace Feast", ja: "竜宮の宴", ko: "용궁 연회" }, topping: "#ffe3ec", topping2: "#c9a227", accent: "#3ec6a7", value: 52000000 },
+  { names: { "zh-TW": "深海金目鯛", "zh-CN": "深海金目鲷", en: "Deep Kinmedai", ja: "深海金目鯛", ko: "Deep Kinmedai" }, topping: "#e46958", topping2: "#efa89f", accent: "#11bdd4", value: 98800000 },
+  { names: { "zh-TW": "紅喉", "zh-CN": "喉黑鱼", en: "Nodoguro", ja: "紅喉", ko: "Nodoguro" }, topping: "#5870e4", topping2: "#9facef", accent: "#d4b311", value: 187720000 },
+  { names: { "zh-TW": "章紅", "zh-CN": "章红鱼", en: "Amberjack", ja: "章紅", ko: "Amberjack" }, topping: "#99e458", topping2: "#c4ef9f", accent: "#7a11d4", value: 356668000 },
+  { names: { "zh-TW": "石鯛", "zh-CN": "石鲷", en: "Striped Beakfish", ja: "石鯛", ko: "Striped Beakfish" }, topping: "#e458c2", topping2: "#ef9fdc", accent: "#11d441", value: 677669000 },
+  { names: { "zh-TW": "白星笛鯛", "zh-CN": "白星笛鲷", en: "White-spotted Snapper", ja: "白星笛鯛", ko: "White-spotted Snapper" }, topping: "#58e4dd", topping2: "#9fefeb", accent: "#d4111b", value: 1287571000 },
+  { names: { "zh-TW": "藍鰭鮪魚腹", "zh-CN": "蓝鳍金枪鱼腩", en: "Bluefin Belly", ja: "藍鰭鮪魚腹", ko: "Bluefin Belly" }, topping: "#e4b458", topping2: "#efd49f", accent: "#1154d4", value: 2446385000 },
+  { names: { "zh-TW": "雪蟹", "zh-CN": "雪蟹", en: "Snow Crab", ja: "雪蟹", ko: "Snow Crab" }, topping: "#8c58e4", topping2: "#bc9fef", accent: "#8cd411", value: 4648132000 },
+  { names: { "zh-TW": "毛蟹", "zh-CN": "毛蟹", en: "Hairy Crab", ja: "毛蟹", ko: "Hairy Crab" }, topping: "#58e463", topping2: "#9fefa5", accent: "#d411c5", value: 8831451000 },
+  { names: { "zh-TW": "花咲蟹", "zh-CN": "花咲蟹", en: "Hanasaki Crab", ja: "花咲蟹", ko: "Hanasaki Crab" }, topping: "#e45876", topping2: "#ef9fb0", accent: "#11d4aa", value: 16779757000 },
+  { names: { "zh-TW": "松葉蟹", "zh-CN": "松叶蟹", en: "Matsuba Crab", ja: "松葉蟹", ko: "Matsuba Crab" }, topping: "#589fe4", topping2: "#9fc8ef", accent: "#d47111", value: 31881538000 },
+  { names: { "zh-TW": "越前蟹", "zh-CN": "越前蟹", en: "Echizen Crab", ja: "越前蟹", ko: "Echizen Crab" }, topping: "#c8e458", topping2: "#dfef9f", accent: "#3811d4", value: 52604538000 },
+  { names: { "zh-TW": "紅魽", "zh-CN": "间八鱼", en: "Kanpachi", ja: "紅魽", ko: "Kanpachi" }, topping: "#d758e4", topping2: "#e89fef", accent: "#23d411", value: 86797488000 },
+  { names: { "zh-TW": "寒鰤", "zh-CN": "寒鰤", en: "Winter Yellowtail", ja: "寒鰤", ko: "Winter Yellowtail" }, topping: "#58e4ae", topping2: "#9fefd0", accent: "#d4115c", value: 143215855000 },
+  { names: { "zh-TW": "天然真鯛", "zh-CN": "天然真鲷", en: "Wild Sea Bream", ja: "天然真鯛", ko: "Wild Sea Bream" }, topping: "#e48658", topping2: "#efb99f", accent: "#1195d4", value: 236306161000 },
+  { names: { "zh-TW": "櫻鯛", "zh-CN": "樱鲷", en: "Sakura Bream", ja: "櫻鯛", ko: "Sakura Bream" }, topping: "#5d58e4", topping2: "#a19fef", accent: "#ced411", value: 389905166000 },
+  { names: { "zh-TW": "金目鯛王", "zh-CN": "金目鲷王", en: "Kinmedai King", ja: "金目鯛王", ko: "Kinmedai King" }, topping: "#7de458", topping2: "#b4ef9f", accent: "#a211d4", value: 643343524000 },
+  { names: { "zh-TW": "深海紅寶石魚", "zh-CN": "深海红宝石鱼", en: "Deep Ruby Fish", ja: "深海紅寶石魚", ko: "Deep Ruby Fish" }, topping: "#e458a5", topping2: "#ef9fcb", accent: "#11d469", value: 1061516815000 },
+  { names: { "zh-TW": "月光鯛", "zh-CN": "月光鲷", en: "Moonlight Bream", ja: "月光鯛", ko: "Moonlight Bream" }, topping: "#58cee4", topping2: "#9fe3ef", accent: "#d43011", value: 1751502745000 },
+  { names: { "zh-TW": "極光鮭魚", "zh-CN": "极光三文鱼", en: "Aurora Salmon", ja: "極光鮭魚", ko: "Aurora Salmon" }, topping: "#e4d158", topping2: "#efe49f", accent: "#112cd4", value: 2889979529000 },
+  { names: { "zh-TW": "冰海帝王鮭", "zh-CN": "冰海帝王鲑", en: "Ice Sea King Salmon", ja: "冰海帝王鮭", ko: "Ice Sea King Salmon" }, topping: "#a858e4", topping2: "#cd9fef", accent: "#65d411", value: 4768466223000 },
+  { names: { "zh-TW": "黑鑽魚子醬", "zh-CN": "黑钻鱼子酱", en: "Black Diamond Caviar", ja: "黑鑽魚子醬", ko: "Black Diamond Caviar" }, topping: "#58e47f", topping2: "#9fefb5", accent: "#d4119e", value: 7867969268000 },
+  { names: { "zh-TW": "白金海膽", "zh-CN": "白金海胆", en: "Platinum Uni", ja: "白金海膽", ko: "Platinum Uni" }, topping: "#e4585a", topping2: "#ef9f9f", accent: "#11d4d2", value: 12982149292000 },
+  { names: { "zh-TW": "玫瑰金大腹", "zh-CN": "玫瑰金大腹", en: "Rose Gold Otoro", ja: "玫瑰金大腹", ko: "Rose Gold Otoro" }, topping: "#5883e4", topping2: "#9fb7ef", accent: "#d49911", value: 21420546332000 },
+  { names: { "zh-TW": "翡翠鮑魚", "zh-CN": "翡翠鲍鱼", en: "Jade Abalone", ja: "翡翠鮑魚", ko: "Jade Abalone" }, topping: "#abe458", topping2: "#cfef9f", accent: "#6011d4", value: 35343901448000 },
+  { names: { "zh-TW": "紅寶石龍蝦", "zh-CN": "红宝石龙虾", en: "Ruby Lobster", ja: "紅寶石龍蝦", ko: "Ruby Lobster" }, topping: "#e458d4", topping2: "#ef9fe6", accent: "#11d427", value: 58317437389000 },
+  { names: { "zh-TW": "藍寶石蟹", "zh-CN": "蓝宝石蟹", en: "Sapphire Crab", ja: "藍寶石蟹", ko: "Sapphire Crab" }, topping: "#58e4cb", topping2: "#9fefe1", accent: "#d41134", value: 84560284214000 },
+  { names: { "zh-TW": "紫水晶海膽", "zh-CN": "紫水晶海胆", en: "Amethyst Uni", ja: "紫水晶海膽", ko: "Amethyst Uni" }, topping: "#e4a258", topping2: "#efc99f", accent: "#116dd4", value: 122612412110000 },
+  { names: { "zh-TW": "珍珠干貝", "zh-CN": "珍珠干贝", en: "Pearl Scallop", ja: "珍珠干貝", ko: "Pearl Scallop" }, topping: "#7958e4", topping2: "#b29fef", accent: "#a6d411", value: 177787997560000 },
+  { names: { "zh-TW": "黃金帝王蟹", "zh-CN": "黄金帝王蟹", en: "Golden King Crab", ja: "黃金帝王蟹", ko: "Golden King Crab" }, topping: "#60e458", topping2: "#a3ef9f", accent: "#c911d4", value: 257792596462000 },
+  { names: { "zh-TW": "鑽石龍宮宴", "zh-CN": "钻石龙宫宴", en: "Diamond Dragon Feast", ja: "鑽石龍宮宴", ko: "Diamond Dragon Feast" }, topping: "#ee4f86", topping2: "#f599b9", accent: "#7bf4ca", value: 373799264870000 },
+  { names: { "zh-TW": "人魚之淚", "zh-CN": "人鱼之泪", en: "Mermaid Tear", ja: "人魚之淚", ko: "Mermaid Tear" }, topping: "#4fb4ee", topping2: "#99d4f5", accent: "#f4a77b", value: 542008934062000 },
+  { names: { "zh-TW": "海神三叉戟", "zh-CN": "海神三叉戟", en: "Poseidon Trident", ja: "海神三叉戟", ko: "Poseidon Trident" }, topping: "#e3ee4f", topping2: "#eff599", accent: "#837bf4", value: 785912954390000 },
+  { names: { "zh-TW": "龍王逆鱗", "zh-CN": "龙王逆鳞", en: "Dragon Reverse Scale", ja: "龍王逆鱗", ko: "Dragon Reverse Scale" }, topping: "#ca4fee", topping2: "#e099f5", accent: "#96f47b", value: 1139573783866000 },
+  { names: { "zh-TW": "鳳凰羽翼捲", "zh-CN": "凤凰羽翼卷", en: "Phoenix Wing Roll", ja: "鳳凰羽翼捲", ko: "Phoenix Wing Roll" }, topping: "#4fee9c", topping2: "#99f5c5", accent: "#f47bba", value: 1652381986606000 },
+  { names: { "zh-TW": "麒麟祥雲捲", "zh-CN": "麒麟祥云卷", en: "Qilin Cloud Roll", ja: "麒麟祥雲捲", ko: "Qilin Cloud Roll" }, topping: "#ee6d4f", topping2: "#f5ab99", accent: "#7bddf4", value: 2395953880579000 },
+  { names: { "zh-TW": "玄武鎮海捲", "zh-CN": "玄武镇海卷", en: "Xuanwu Sea Roll", ja: "玄武鎮海捲", ko: "Xuanwu Sea Roll" }, topping: "#4f5fee", topping2: "#99a2f5", accent: "#f4e87b", value: 3474133126840000 },
+  { names: { "zh-TW": "白虎嘯天捲", "zh-CN": "白虎啸天卷", en: "White Tiger Roll", ja: "白虎嘯天捲", ko: "White Tiger Roll" }, topping: "#8dee4f", topping2: "#bdf599", accent: "#c57bf4", value: 5037493033918000 },
+  { names: { "zh-TW": "朱雀焚天捲", "zh-CN": "朱雀焚天卷", en: "Vermilion Bird Roll", ja: "朱雀焚天捲", ko: "Vermilion Bird Roll" }, topping: "#ee4fbb", topping2: "#f599d8", accent: "#7bf4a1", value: 7304364899181000 },
+  { names: { "zh-TW": "青龍出海捲", "zh-CN": "青龙出海卷", en: "Azure Dragon Roll", ja: "青龍出海捲", ko: "Azure Dragon Roll" }, topping: "#4feaee", topping2: "#99f3f5", accent: "#f47e7b", value: 10591329103812000 },
+  { names: { "zh-TW": "四象歸元宴", "zh-CN": "四象归元宴", en: "Four Symbols Feast", ja: "四象歸元宴", ko: "Four Symbols Feast" }, topping: "#eec34f", topping2: "#f5dc99", accent: "#7b9bf4", value: 15357427200527000 },
+  { names: { "zh-TW": "流星鯛", "zh-CN": "流星鲷", en: "Meteor Bream", ja: "流星鯛", ko: "Meteor Bream" }, topping: "#954fee", topping2: "#c199f5", accent: "#bff47b", value: 22268269440764000 },
+  { names: { "zh-TW": "彗星龍蝦", "zh-CN": "彗星龙虾", en: "Comet Lobster", ja: "彗星龍蝦", ko: "Comet Lobster" }, topping: "#4fee66", topping2: "#99f5a7", accent: "#f47be2", value: 32288990689108000 },
+  { names: { "zh-TW": "銀河海膽", "zh-CN": "银河海胆", en: "Galaxy Uni", ja: "銀河海膽", ko: "Galaxy Uni" }, topping: "#ee4f66", topping2: "#f599a6", accent: "#7bf4e3", value: 46819036499207000 },
+  { names: { "zh-TW": "星雲大腹", "zh-CN": "星云大腹", en: "Nebula Otoro", ja: "星雲大腹", ko: "Nebula Otoro" }, topping: "#4f94ee", topping2: "#99c1f5", accent: "#f4bf7b", value: 67887602923850000 },
+  { names: { "zh-TW": "黑洞魚子醬", "zh-CN": "黑洞鱼子酱", en: "Black Hole Caviar", ja: "黑洞魚子醬", ko: "Black Hole Caviar" }, topping: "#c2ee4f", topping2: "#dcf599", accent: "#9c7bf4", value: 98437024239582000 },
+  { names: { "zh-TW": "超新星干貝", "zh-CN": "超新星干贝", en: "Supernova Scallop", ja: "超新星干貝", ko: "Supernova Scallop" }, topping: "#ea4fee", topping2: "#f399f5", accent: "#7df47b", value: 129936871996248000 },
+  { names: { "zh-TW": "月球背面鯛", "zh-CN": "月球背面鲷", en: "Far Side Bream", ja: "月球背面鯛", ko: "Far Side Bream" }, topping: "#4feebc", topping2: "#99f5d8", accent: "#f47ba1", value: 171516671035047000 },
+  { names: { "zh-TW": "火星紅寶石蟹", "zh-CN": "火星红宝石蟹", en: "Mars Ruby Crab", ja: "火星紅寶石蟹", ko: "Mars Ruby Crab" }, topping: "#ee8e4f", topping2: "#f5bd99", accent: "#7bc4f4", value: 226402005766262000 },
+  { names: { "zh-TW": "木星風暴捲", "zh-CN": "木星风暴卷", en: "Jupiter Storm Roll", ja: "木星風暴捲", ko: "Jupiter Storm Roll" }, topping: "#5f4fee", topping2: "#a299f5", accent: "#e8f47b", value: 298850647611466000 },
+  { names: { "zh-TW": "土星光環宴", "zh-CN": "土星光环宴", en: "Saturn Ring Feast", ja: "土星光環宴", ko: "Saturn Ring Feast" }, topping: "#5dec3c", topping2: "#9bf386", accent: "#dd7bf4", value: 394482854847135000 },
+  { names: { "zh-TW": "春櫻鯛", "zh-CN": "春樱鲷", en: "Spring Sakura Bream", ja: "春櫻鯛", ko: "Spring Sakura Bream" }, topping: "#ec3c90", topping2: "#f386bb", accent: "#7bf4ba", value: 520717368398218000 },
+  { names: { "zh-TW": "夏浪龍蝦", "zh-CN": "夏浪龙虾", en: "Summer Wave Lobster", ja: "夏浪龍蝦", ko: "Summer Wave Lobster" }, topping: "#3cc4ec", topping2: "#86daf3", accent: "#f4977b", value: 687346926285648000 },
+  { names: { "zh-TW": "秋楓蟹", "zh-CN": "秋枫蟹", en: "Autumn Maple Crab", ja: "秋楓蟹", ko: "Autumn Maple Crab" }, topping: "#ece03c", topping2: "#f3ec86", accent: "#7b83f4", value: 907297942697055000 },
+  { names: { "zh-TW": "冬雪海膽", "zh-CN": "冬雪海胆", en: "Winter Snow Uni", ja: "冬雪海膽", ko: "Winter Snow Uni" }, topping: "#ad3cec", topping2: "#cc86f3", accent: "#a6f47b", value: 1197633284360113000 },
+  { names: { "zh-TW": "四季輪迴宴", "zh-CN": "四季轮回宴", en: "Four Seasons Feast", ja: "四季輪迴宴", ko: "Four Seasons Feast" }, topping: "#3cec7a", topping2: "#86f3ad", accent: "#f47bca", value: 1580875935355349000 },
+  { names: { "zh-TW": "桃花源鯛", "zh-CN": "桃花源鲷", en: "Peach Blossom Bream", ja: "桃花源鯛", ko: "Peach Blossom Bream" }, topping: "#ec473c", topping2: "#f38d86", accent: "#7bedf4", value: 2086756234669061000 },
+  { names: { "zh-TW": "蓬萊仙島捲", "zh-CN": "蓬莱仙岛卷", en: "Penglai Roll", ja: "蓬萊仙島捲", ko: "Penglai Roll" }, topping: "#3c65ec", topping2: "#86a0f3", accent: "#f4d87b", value: 2754518229763160000 },
+  { names: { "zh-TW": "瑤池蟠桃捲", "zh-CN": "瑶池蟠桃卷", en: "Immortality Peach Roll", ja: "瑤池蟠桃捲", ko: "Immortality Peach Roll" }, topping: "#98ec3c", topping2: "#bff386", accent: "#b57bf4", value: 3635964063287372000 },
+  { names: { "zh-TW": "天宮御膳捲", "zh-CN": "天宫御膳卷", en: "Heavenly Banquet Roll", ja: "天宮御膳捲", ko: "Heavenly Banquet Roll" }, topping: "#ec3ccb", topping2: "#f386df", accent: "#7bf491", value: 4799472563539331000 },
+  { names: { "zh-TW": "玉皇大帝宴", "zh-CN": "玉皇大帝宴", en: "Jade Emperor Feast", ja: "玉皇大帝宴", ko: "Jade Emperor Feast" }, topping: "#3cecd9", topping2: "#86f3e7", accent: "#f47b88", value: 6335303783871917000 },
+  { names: { "zh-TW": "王母娘娘宴", "zh-CN": "王母娘娘宴", en: "Queen Mother Feast", ja: "王母娘娘宴", ko: "Queen Mother Feast" }, topping: "#eca53c", topping2: "#f3c886", accent: "#7babf4", value: 8362600994710930000 },
+  { names: { "zh-TW": "八仙過海宴", "zh-CN": "八仙过海宴", en: "Eight Immortals Feast", ja: "八仙過海宴", ko: "Eight Immortals Feast" }, topping: "#723cec", topping2: "#a886f3", accent: "#cff47b", value: 11038633313018430000 },
+  { names: { "zh-TW": "嫦娥奔月捲", "zh-CN": "嫦娥奔月卷", en: "Chang'e Moon Roll", ja: "嫦娥奔月捲", ko: "Chang'e Moon Roll" }, topping: "#3cec3f", topping2: "#86f388", accent: "#f47bf2", value: 14570995973184328000 },
+  { names: { "zh-TW": "夸父追日捲", "zh-CN": "夸父追日卷", en: "Kuafu Sun Roll", ja: "夸父追日捲", ko: "Kuafu Sun Roll" }, topping: "#ec3c6d", topping2: "#f386a4", accent: "#7bf4d3", value: 19233714684603316000 },
+  { names: { "zh-TW": "女媧補天捲", "zh-CN": "女娲补天卷", en: "Nuwa Sky Roll", ja: "女媧補天捲", ko: "Nuwa Sky Roll" }, topping: "#3ca0ec", topping2: "#86c4f3", accent: "#f4af7b", value: 25388503383676376000 },
+  { names: { "zh-TW": "盤古開天捲", "zh-CN": "盘古开天卷", en: "Pangu Creation Roll", ja: "盤古開天捲", ko: "Pangu Creation Roll" }, topping: "#d3ec3c", topping2: "#e4f386", accent: "#8c7bf4", value: 30973974128085176000 },
+  { names: { "zh-TW": "混沌初開宴", "zh-CN": "混沌初开宴", en: "Chaos Feast", ja: "混沌初開宴", ko: "Chaos Feast" }, topping: "#d13cec", topping2: "#e386f3", accent: "#8df47b", value: 37788248436263912000 },
+  { names: { "zh-TW": "鴻蒙紫氣捲", "zh-CN": "鸿蒙紫气卷", en: "Primordial Qi Roll", ja: "鴻蒙紫氣捲", ko: "Primordial Qi Roll" }, topping: "#3cec9e", topping2: "#86f3c3", accent: "#f47bb1", value: 46101663092241976000 },
+  { names: { "zh-TW": "天道輪迴宴", "zh-CN": "天道轮回宴", en: "Heavenly Cycle Feast", ja: "天道輪迴宴", ko: "Heavenly Cycle Feast" }, topping: "#ec6a3c", topping2: "#f3a386", accent: "#7bd4f4", value: 56244028972535208000 },
+  { names: { "zh-TW": "宇宙大爆炸捲", "zh-CN": "宇宙大爆炸卷", en: "Big Bang Roll", ja: "宇宙大爆炸捲", ko: "Big Bang Roll" }, topping: "#3c41ec", topping2: "#8689f3", accent: "#f4f17b", value: 68617715346492960000 },
+  { names: { "zh-TW": "暗物質海膽", "zh-CN": "暗物质海胆", en: "Dark Matter Uni", ja: "暗物質海膽", ko: "Dark Matter Uni" }, topping: "#74ec3c", topping2: "#a9f386", accent: "#cd7bf4", value: 83713612722721408000 },
+  { names: { "zh-TW": "反物質龍蝦", "zh-CN": "反物质龙虾", en: "Antimatter Lobster", ja: "反物質龍蝦", ko: "Antimatter Lobster" }, topping: "#ec3ca8", topping2: "#f386c9", accent: "#7bf4aa", value: 102130607521720112000 },
+  { names: { "zh-TW": "時空裂縫鯛", "zh-CN": "时空裂缝鲷", en: "Spacetime Bream", ja: "時空裂縫鯛", ko: "Spacetime Bream" }, topping: "#3cdbec", topping2: "#86e9f3", accent: "#f4877b", value: 124599341176498528000 },
+  { names: { "zh-TW": "平行宇宙宴", "zh-CN": "平行宇宙宴", en: "Parallel Universe Feast", ja: "平行宇宙宴", ko: "Parallel Universe Feast" }, topping: "#ecc93c", topping2: "#f3de86", accent: "#7b93f4", value: 152011196235328192000 },
+  { names: { "zh-TW": "維度之門捲", "zh-CN": "维度之门卷", en: "Dimension Gate Roll", ja: "維度之門捲", ko: "Dimension Gate Roll" }, topping: "#963cec", topping2: "#be86f3", accent: "#b6f47b", value: 185453659407100384000 },
+  { names: { "zh-TW": "永恆之心捲", "zh-CN": "永恒之心卷", en: "Eternal Heart Roll", ja: "永恆之心捲", ko: "Eternal Heart Roll" }, topping: "#3cec63", topping2: "#86f39e", accent: "#f47bda", value: 226253464476662464000 },
+  { names: { "zh-TW": "創世神之手捲", "zh-CN": "创世神之手卷", en: "Creator Hand Roll", ja: "創世神之手捲", ko: "Creator Hand Roll" }, topping: "#ec3c49", topping2: "#f3868e", accent: "#7bf4ec", value: 276029226661528192000 },
+  { names: { "zh-TW": "萬物歸一宴", "zh-CN": "万物归一宴", en: "All Things One Feast", ja: "萬物歸一宴", ko: "All Things One Feast" }, topping: "#3c7cec", topping2: "#86aef3", accent: "#f4c87b", value: 336755656527064384000 },
+  { names: { "zh-TW": "壽司疊疊疊・終焉", "zh-CN": "寿司叠叠叠・终焉", en: "Sushi Stack Finale", ja: "壽司疊疊疊・終焉", ko: "Sushi Stack Finale" }, topping: "#afec3c", topping2: "#cef386", accent: "#a57bf4", value: 410841900963018560000 },
 ];
 const MAX_TIER = TIERS.length;
 const tierDef = (tier: number): TierDef =>
@@ -237,6 +316,11 @@ const SETS: { names: LText; tiers: number[]; bonus: number }[] = [
   { names: { "zh-TW": "奢華三貫", "zh-CN": "奢华三贯", en: "Luxury Trio", ja: "贅沢三貫", ko: "럭셔리 3종" }, tiers: [13, 14, 15], bonus: 0.7 },
   { names: { "zh-TW": "龍宮三貫", "zh-CN": "龙宫三贯", en: "Dragon Trio", ja: "竜宮三貫", ko: "용궁 3종" }, tiers: [16, 17, 18], bonus: 0.9 },
   { names: { "zh-TW": "終極雙貫", "zh-CN": "终极双贯", en: "Ultimate Duo", ja: "究極二貫", ko: "궁극의 2종" }, tiers: [19, 20], bonus: 1.2 },
+  { names: { "zh-TW": "深海三貫", "zh-CN": "深海三贯", en: "Deep Sea Trio", ja: "深海三貫", ko: "심해 3종" }, tiers: [21, 28, 30], bonus: 1.4 },
+  { names: { "zh-TW": "寶石三貫", "zh-CN": "宝石三贯", en: "Gem Trio", ja: "宝石三貫", ko: "보석 3종" }, tiers: [41, 45, 50], bonus: 1.7 },
+  { names: { "zh-TW": "神話三貫", "zh-CN": "神话三贯", en: "Myth Trio", ja: "神話三貫", ko: "신화 3종" }, tiers: [53, 60, 70], bonus: 2.0 },
+  { names: { "zh-TW": "天宮三貫", "zh-CN": "天宫三贯", en: "Heaven Trio", ja: "天宮三貫", ko: "천궁 3종" }, tiers: [79, 82, 89], bonus: 2.4 },
+  { names: { "zh-TW": "終焉三貫", "zh-CN": "终焉三贯", en: "Finale Trio", ja: "終焉三貫", ko: "종언 3종" }, tiers: [97, 98, 99], bonus: 3.0 },
 ];
 const setName = (idx: number) => lt((SETS[idx] as (typeof SETS)[number]).names);
 
@@ -881,7 +965,7 @@ const STR_ZH_TW = {
   stageGoalMerge: (n: number) => `做出 ${n} 貫新食材（圖鑑累計）`,
   stageReward: (n: string) => `獎勵 ${n} 金幣`,
   stageDone: (n: number, amt: string) => `第 ${n} 關完成！+${amt} 金幣`,
-  stageIntro: "關卡一關接一關，幾百關玩不完：目標輪換、獎勵越來越大，食材也一直升級到 20 級，之後靠店鋪等級與口碑繼續成長。",
+  stageIntro: "關卡一關接一關，幾百關玩不完：目標輪換、獎勵越來越大，食材也一直升級到 99 級，之後靠店鋪等級與口碑繼續成長。",
   sfxLabel: "音效",
   volumeLabel: "音量",
   soundOn: "開",
@@ -912,7 +996,7 @@ const STR_ZH_TW = {
   coinLabel: (n: string) => `金幣 ${n}`,
   coinSymbol: "幣",
   combo: (n: number, m: string) => `連擊 x${n}（收益 x${m}）`,
-  collectionBtn: (n: number) => `圖鑑 ${n}/12`,
+  collectionBtn: (n: number) => `圖鑑 ${n}/99`,
   branchBtn: "分店",
 
   langBtn: "語言",
@@ -1021,7 +1105,7 @@ const STR_ZH_TW = {
   claim: "領取",
   claimAria: "領取離線收益",
   closePanel: "關閉面板",
-  collectionTitle: (n: number) => `壽司圖鑑 ${n}/12`,
+  collectionTitle: (n: number) => `壽司圖鑑 ${n}/99`,
   branchTitle: "分店與輸送帶",
   gateTypeTitle: "選一種站點",
   helpTitle: "遊戲說明",
@@ -1039,7 +1123,7 @@ const STR_ZH_TW = {
     ["任務、成就和領獎", "經營任務鏈有 12 步，照著做就懂遊戲節奏，完成領金幣。每日任務每天 3 個、午夜重置，全部領完再送一張加速券。成就達成里程碑領金幣，進度一直累積。選單頂部有「一鍵領取」，把所有能領的獎勵一次領完；紅點數字就是待領的數量。"],
     ["客人點評、口碑和熟客聊天", "客人吃完或等太久離開後會留下點評，星等看等待時間、新鮮度、特餐和服務；平均星等影響收益和客人耐心。選單「客人點評牆」可以接評語任務、回覆低星評語挽回星等、累積口碑點數換壽司幣、加速券和免費生成外觀；口碑等級越高，收益越高、VIP 和評論家越常來，星等掉太多會降級。好評多次提到的壽司會認證成招牌菜，售價和點餐率永久提升；好評偶爾爆紅，限時客流暴增、收益加倍。在「客人故事」點熟客聊天，推薦特餐或他的最愛能提升好感、拿到小費，還可能接到專屬訂單，他會記得你上次推薦什麼。"],
     ["擴建這間店、商城和外觀", "後期金幣可以花在同一間店的六階擴建：整間店往兩側和下方長大，軌道只是中央一塊，逐階長出用餐區、左側飲料吧、右側小菜區、臨窗座位、包間吧台與旗艦裝潢（全店收益 +15%），連成一整間店；點舞台下方的區域標籤或左右箭頭，畫面會滑到那一區，也可以拖曳逛完整間店。還能雇最多 3 位服務員送飲料小菜、招呼客人。選單「商店與裝潢」用金幣和活動壽司幣換老闆、壽司、客人、貓客人和店面外觀，也能取自己的店名，會顯示在頂欄和招牌上。「外觀工坊」輸入一句描述就能生成專屬外觀，同一句永遠同一款，預覽免費、保存才收費，裝備後畫面真的會變。外觀只賣可愛、不賣強度。"],
-    ["圖鑑、關卡和增益", "食材共 20 級，從玉子燒一路拼到最高級；圖鑑集滿套裝（例如經典三貫、傳說三貫）有永久收益加成。關卡一關接一關、幾百關玩不完，目標輪換：服務客人、賺金幣、賣飲料小菜、拿五星好評、做出新食材。每過 5 關可以三選一本店增益（收益、耐心、新鮮度、暴擊率、茶水效果），開新店時重置、之後再重新選。"],
+    ["圖鑑、關卡和增益", "食材共 99 級，從玉子燒一路拼到最高級；圖鑑集滿套裝（例如經典三貫、傳說三貫）有永久收益加成。關卡一關接一關、幾百關玩不完，目標輪換：服務客人、賺金幣、賣飲料小菜、拿五星好評、做出新食材。每過 5 關可以三選一本店增益（收益、耐心、新鮮度、暴擊率、茶水效果），開新店時重置、之後再重新選。"],
     ["廣告和付費說明", "目前版本不收真錢。每天看一次廣告，當天全天自動出餐加自動合成，第二天要重新看一次；已經買了自動站的話，看廣告改成速度加倍。現在的廣告是遊戲內模擬短片，不用付錢。商店裡的新手禮包、店長月卡、去廣告也都是遊戲內模擬，用金幣或壽司幣運作，不會扣真錢。加速券讓 10 分鐘收益 x2，也能讓離線收益翻倍領。"],
     ["開新店重新挑戰（可選）", "存夠錢可以開分店，輸送帶形狀會變（橢圓、U 型、六邊形、8 字型）。開新店是自願的重新挑戰：金幣、站點、帶上壽司和連擊重新算，從小店做起；圖鑑、成就、已開分店、客人故事、外觀、員工、擴建、服務員和自動站都保留，還多 1 顆聲望星，全店收益永久 x1.6。不想開也可以，繼續把這間店做大完全沒問題。切換已開的分店只是換輸送帶形狀，不會重置。"],
     ["離線收益、存檔和設定", "離線時店裡照常營業，下次開啟時領收益，最多計算 8 小時。進度自動存檔；選單裡的存檔備份可以產生備份碼，換裝置或搬到網站版時貼上就能帶走進度。語言（五種）、音樂曲目、音效、音量、低效能模式都在選單裡調整，設定會記住。畫面可以拖曳移動、雙指或雙點縮放，右下角按鈕能放大縮小，點倍率回到全景；直式橫式都能玩。"],
@@ -1522,7 +1606,7 @@ const STR_ZH_CN: Strings = {
   stageGoalMerge: (n) => `做出 ${n} 贯食材（图鉴累计）`,
   stageReward: (n) => `奖励 ${n} 金币`,
   stageDone: (n, amt) => `第 ${n} 关完成！+${amt} 金币`,
-  stageIntro: "关卡一关接一关，几百关玩不完：目标轮换、奖励越来越大，食材也一直升级到 20 级，之后靠店铺等级与口碑继续成长。",
+  stageIntro: "关卡一关接一关，几百关玩不完：目标轮换、奖励越来越大，食材也一直升级到 99 级，之后靠店铺等级与口碑继续成长。",
   sfxLabel: "音效",
   volumeLabel: "音量",
   soundOn: "开",
@@ -1553,7 +1637,7 @@ const STR_ZH_CN: Strings = {
   coinLabel: (n) => `金币 ${n}`,
   coinSymbol: "币",
   combo: (n, m) => `连击 x${n}（收益 x${m}）`,
-  collectionBtn: (n) => `图鉴 ${n}/12`,
+  collectionBtn: (n) => `图鉴 ${n}/99`,
   langBtn: "语言",
   langDesc: "选择界面语言，进度不受影响。",
   achievementsBtn: (n, total) => `成就 ${n}/${total}`,
@@ -1660,7 +1744,7 @@ const STR_ZH_CN: Strings = {
     ["任务、成就和领奖", "经营任务链有 12 步，照着做就懂游戏节奏，完成领金币。每日任务每天 3 个、午夜重置，全部领完再送一张加速券。成就达成里程碑领金币，进度一直积累。菜单顶部有「一键领取」，把所有能领的奖励一次领完；红点数字就是待领的数量。"],
     ["客人点评、口碑和熟客聊天", "客人吃完或等太久离开后会留下点评，星等看等待时间、新鲜度、特餐和服务；平均星等影响收益和客人耐心。菜单「客人点评墙」可以接评语任务、回复低星评语挽回星等、积累口碑点数换寿司币、加速券和免费生成外观；口碑等级越高，收益越高、VIP 和评论家越常来，星等掉太多会降级。好评多次提到的寿司会认证成招牌菜，售价和点餐率永久提升；好评偶尔爆红，限时客流暴增、收益加倍。在「客人故事」点熟客聊天，推荐特餐或他的最爱能提升好感、拿到小费，还可能接到专属订单，他会记得你上次推荐什么。"],
     ["扩建这家店、商城和外观", "后期金币可以花在同一家店的六阶扩建：整家店往两侧和下方长大，轨道只是中央一块，逐级长出用餐区、左侧饮料吧、右侧小菜区、临窗座位、包间吧台和旗舰店装潢（全店收益 +15%），连成一整家店；点舞台下方的区域标签或左右箭头，画面会滑到那一区，也可以拖动逛完整家店。还能雇最多 3 位服务员送饮料小菜、招呼客人。菜单「商店与装潢」用金币和活动寿司币换老板、寿司、客人、猫客人和店面外观，也能取自己的店名，会显示在顶栏和招牌上。「外观工坊」输入一句话就能生成专属外观，同一句话永远同一款，预览免费、保存才收费，装备后画面真的会变。外观只卖可爱、不卖强度。"],
-    ["图鉴、关卡和增益", "食材共 20 级，从玉子烧一路拼到最高级；图鉴集满套装（比如经典三贯、传说三贯）有永久收益加成。关卡一关接一关、几百关玩不完，目标轮换：服务客人、赚金币、卖饮料小菜、拿五星好评、做出新食材。每过 5 关可以三选一本店增益（收益、耐心、新鲜度、暴击率、茶水效果），开新店时重置、之后再重新选。"],
+    ["图鉴、关卡和增益", "食材共 99 级，从玉子烧一路拼到最高级；图鉴集满套装（比如经典三贯、传说三贯）有永久收益加成。关卡一关接一关、几百关玩不完，目标轮换：服务客人、赚金币、卖饮料小菜、拿五星好评、做出新食材。每过 5 关可以三选一本店增益（收益、耐心、新鲜度、暴击率、茶水效果），开新店时重置、之后再重新选。"],
     ["广告和付费说明", "目前版本不收真钱。每天看一次广告，当天全天自动出餐加自动合成，第二天要重新看一次；已经买了自动站的话，看广告改成速度加倍。现在的广告是游戏内模拟短片，不用付钱。商店里的新手礼包、店长月卡、去广告也都是游戏内模拟，用金币或寿司币运作，不会扣真钱。加速券让 10 分钟收益 x2，也能让离线收益翻倍领。"],
     ["开新店重新挑战（可选）", "存够钱可以开分店，输送带形状会变（椭圆、U 型、六边形、8 字型）。开新店是自愿的重新挑战：金币、站点、带上寿司和连击重新算，从小店做起；图鉴、成就、已开分店、客人故事、外观、员工、扩建、服务员和自动站都保留，还多 1 颗声望星，全店收益永久 x1.6。不想开也可以，继续把这家店做大完全没问题。切换已开的分店只是换输送带形状，不会重置。"],
     ["离线收益、存档和设置", "离线时店里照常营业（挂机收益），下次打开就能领，最多计算 8 小时。进度自动存档；菜单里的存档备份可以生成备份码，换设备或搬到网站版时粘贴就能带走进度。语言（五种）、音乐曲目、音效、音量、低性能模式都在菜单里调整，设置会记住。画面可以拖动移动、双指或双击缩放，右下角按钮能放大缩小，点倍率回到全景；竖屏横屏都能玩。"],
@@ -1680,7 +1764,7 @@ const STR_ZH_CN: Strings = {
   whoGuest: "客人",
   unknownTier: "？？？",
   achProgress: (cur, target) => `${cur} / ${target}`,
-  collectionTitle: (n) => `寿司图鉴 ${n}/12`,
+  collectionTitle: (n) => `寿司图鉴 ${n}/99`,
   branchTitle: "分店与输送带",
   gateTypeTitle: "选一种站点",
   achievementsTitle: "成就",
@@ -2150,7 +2234,7 @@ const STR_EN: Strings = {
   stageGoalMerge: (n) => `Make ${n} sushi (collection total)`,
   stageReward: (n) => `Reward ${n} coins`,
   stageDone: (n, amt) => `Stage ${n} clear! +${amt} coins`,
-  stageIntro: "Stages keep coming for hundreds of levels: rotating goals, growing rewards, ingredients up to tier 20, then shop level and reputation keep growing.",
+  stageIntro: "Stages keep coming for hundreds of levels: rotating goals, growing rewards, ingredients up to tier 99, then shop level and reputation keep growing.",
   sfxLabel: "Sound effects",
   volumeLabel: "Volume",
   soundOn: "On",
@@ -2181,7 +2265,7 @@ const STR_EN: Strings = {
   coinLabel: (n) => `${n} coins`,
   coinSymbol: "$",
   combo: (n, m) => `Combo x${n} (earnings x${m})`,
-  collectionBtn: (n) => `Dex ${n}/12`,
+  collectionBtn: (n) => `Dex ${n}/99`,
   branchBtn: "Shops",
 
   langBtn: "Language",
@@ -2287,7 +2371,7 @@ const STR_EN: Strings = {
   claim: "Claim",
   claimAria: "Claim offline earnings",
   closePanel: "Close panel",
-  collectionTitle: (n) => `Sushi Dex ${n}/12`,
+  collectionTitle: (n) => `Sushi Dex ${n}/99`,
   branchTitle: "Shops & Belts",
   gateTypeTitle: "Choose a station",
   helpTitle: "Game Guide",
@@ -2305,7 +2389,7 @@ const STR_EN: Strings = {
     ["Quests, achievements and claiming", "The 12-step management quest chain teaches the game's rhythm and pays coins as you go. Daily tasks give 3 goals a day, reset at midnight, and award a boost ticket when all are claimed. Achievements pay coins at milestones and keep accumulating. The Claim All button at the top of the menu collects every ready reward at once; the red badge shows how many are waiting."],
     ["Reviews, reputation and regulars", "Guests leave reviews after eating or leaving, based on wait time, freshness, specials and service; your average stars affect earnings and guest patience. On the Review Wall you can take review quests, reply to low-star reviews to win stars back, and spend reputation points on sushi coins, boost tickets and free atelier looks. Higher reputation levels raise earnings and bring more VIPs and critics; dropping stars demotes you. Sushi praised again and again becomes a signature dish with permanently higher price and order rate, and a glowing review may go viral for a timed crowd rush at double earnings. In Guest Stories, chat with regulars: recommending a special or their favorite raises affinity, earns tips and may bring an exclusive order — and they remember what you recommended last time."],
     ["Expanding this shop, the store and looks", "Late-game coins expand this same shop in six stages: the whole shop grows sideways and downward with the belt as just the middle piece — dining area, drink bar on the left, side dishes on the right, window seats, booths with a bar and a kitchen upgrade, then flagship decor (+15% earnings), all connected as one shop. Tap a zone tab or the arrows under the stage to slide to that area, or drag to wander the whole shop. Plus up to 3 waiters who serve drinks and sides and look after guests. In Menu → Shop & Decor, spend coins and event sushi coins on boss, sushi, guest, cat and shop looks, and set your own shop name, shown in the top bar and on the sign. The Look Atelier generates a custom look from one sentence you type — the same sentence always makes the same look, preview is free, saving costs coins or sushi coins, and equipping really changes the scene. Looks are cosmetic only, never power."],
-    ["Collection, stages and buffs", "There are 20 ingredient tiers, from Tamago all the way to the top. Completing collection sets (such as the Classic Trio or Legendary Trio) grants permanent earnings bonuses. Stages run one after another for hundreds of levels, rotating goals: serve guests, earn coins, sell drinks and sides, earn five-star reviews, and make new ingredients. Every 5 stages you pick 1 of 3 shop buffs (earnings, patience, freshness, crit rate, tea effect); they reset when you open a new shop and can be picked again."],
+    ["Collection, stages and buffs", "There are 99 ingredient tiers, from Tamago all the way to the top. Completing collection sets (such as the Classic Trio or Legendary Trio) grants permanent earnings bonuses. Stages run one after another for hundreds of levels, rotating goals: serve guests, earn coins, sell drinks and sides, earn five-star reviews, and make new ingredients. Every 5 stages you pick 1 of 3 shop buffs (earnings, patience, freshness, crit rate, tea effect); they reset when you open a new shop and can be picked again."],
     ["Ads and payments", "This version charges no real money. Watch one ad a day for all-day auto-serve plus auto-merge; the next day you watch again. If you already own the auto stations, the ad doubles their speed instead. The current ads are simulated clips inside the game and cost nothing. The starter pack, monthly card and ad-free option in the shop are also in-game simulations that run on coins or sushi coins — no real money is ever charged. A boost ticket doubles earnings for 10 minutes and can double your offline earnings when you claim them."],
     ["Opening a new shop (optional)", "Save enough to open branch shops with different belt shapes (oval, U shape, hexagon, figure-8). Opening a new shop is a voluntary fresh challenge: coins, stations, belt sushi and combo start over from a small shop, while your collection, achievements, opened shops, guest stories, looks, staff, expansion, waiters and auto stations all stay — plus a prestige star that permanently multiplies earnings by 1.6. You never have to: growing this shop instead is completely fine. Switching between opened shops only changes the belt shape and resets nothing."],
     ["Offline earnings, saves and settings", "The shop keeps running while you're away; claim the earnings next time you open the game, counted for up to 8 hours. Progress saves automatically, and the save backup in the menu creates a backup code you can paste on another device or the web version to carry your progress over. Language (five options), music track, sound effects, volume and low-performance mode are all in the menu and are remembered. Drag to pan the view, pinch or double-tap to zoom, use the corner buttons to zoom in and out, and tap the zoom level to fit the whole board. Portrait and landscape both work."],
@@ -2779,7 +2863,7 @@ const STR_JA: Strings = {
   stageGoalMerge: (n) => `寿司を${n}貫作る（図鑑累計）`,
   stageReward: (n) => `報酬 ${n}コイン`,
   stageDone: (n, amt) => `第${n}ステージ完了！+${amt}`,
-  stageIntro: "ステージは何百も続きます。目標は回転し報酬は増え、食材は20ランクまで。",
+  stageIntro: "ステージは何百も続きます。目標は回転し報酬は増え、食材は99ランクまで。",
   sfxLabel: "効果音",
   volumeLabel: "音量",
   soundOn: "オン",
@@ -2810,7 +2894,7 @@ const STR_JA: Strings = {
   coinLabel: (n) => `コイン ${n}`,
   coinSymbol: "円",
   combo: (n, m) => `コンボ x${n}（収益 x${m}）`,
-  collectionBtn: (n) => `図鑑 ${n}/12`,
+  collectionBtn: (n) => `図鑑 ${n}/99`,
   branchBtn: "店舗",
 
   langBtn: "言語",
@@ -2916,7 +3000,7 @@ const STR_JA: Strings = {
   claim: "受け取る",
   claimAria: "オフライン収益を受け取る",
   closePanel: "パネルを閉じる",
-  collectionTitle: (n) => `寿司図鑑 ${n}/12`,
+  collectionTitle: (n) => `寿司図鑑 ${n}/99`,
   branchTitle: "店舗とベルト",
   gateTypeTitle: "駅の種類を選択",
   helpTitle: "ゲーム説明",
@@ -2934,7 +3018,7 @@ const STR_JA: Strings = {
     ["任務、実績、受け取り", "経営任務は12ステップあり、順に進めるとゲームのリズムが分かり、コインももらえます。デイリー任務は毎日3つで深夜にリセットされ、全て受け取ると加速券がもらえます。実績はマイルストーンごとにコインがもらえ、進捗は累積します。メニュー上部の「一括受け取り」で受け取れる報酬をまとめて回収でき、赤い数字が待機中の数です。"],
     ["口コミ、評判、常連トーク", "客は食べた後や待ちきれず帰った後に口コミを残します。星は待ち時間、鮮度、おすすめ、接客で決まり、平均星が収益と客の忍耐に影響します。メニュー「口コミ掲示板」では口コミ任務、低い星への返信での挽回、評判ポイントと寿司コイン・加速券・無料の見た目生成との交換ができます。評判レベルが上がると収益が増え、VIPと評論家が来やすくなり、星が下がりすぎると降格します。何度も褒められた寿司は看板メニューに認定され、売値と注文率が永久に上がります。高評価がバズると限時で客が殺到し収益が2倍になります。「客の物語」で常連と話し、おすすめや好物を勧めると好感度が上がり、チップや特別注文がもらえます。前回のおすすめも覚えています。"],
     ["店舗拡張、ショップ、見た目", "後半のコインは同じ店の6段階拡張に使えます。店全体が左右と下に広がりベルトは中央の一部に：客席、左のドリンクバー、右の小鉢、窓際席、個室カウンターと厨房強化、旗艦店の豪華内装（収益+15%）がつながった一つの店になります。ステージ下のエリアタブや左右の矢印でそのエリアへスライドし、ドラッグで店内を巡れます。飲み物や小鉢を運び客の世話をする店員も最大3人雇えます。メニュー「ショップと内装」ではコインとイベント寿司コインで店主・寿司・客・猫客・店内の見た目を交換でき、自分の店名も付けられます（上部バーと看板に表示）。「見た目工房」では一文入力するだけで専用の見た目を生成でき、同じ文はいつも同じ見た目、プレビュー無料、保存は有料、装備すると画面が本当に変わります。見た目は可愛さだけで、強さは売りません。"],
-    ["図鑑、ステージ、バフ", "食材は全20ランクで、玉子から最高ランクまで合体していきます。図鑑のセット（定番三貫、伝説三貫など）を揃えると永久の収益ボーナスがあります。ステージは何百も続き、目標は客の接客、コイン稼ぎ、飲み物・小鉢の販売、星5口コミ、新食材作りと入れ替わります。5ステージごとに店のバフを3つから1つ選べます（収益、忍耐、鮮度、クリティカル率、お茶効果）。新店舗ではリセットされ、また選び直せます。"],
+    ["図鑑、ステージ、バフ", "食材は全99ランクで、玉子から最高ランクまで合体していきます。図鑑のセット（定番三貫、伝説三貫など）を揃えると永久の収益ボーナスがあります。ステージは何百も続き、目標は客の接客、コイン稼ぎ、飲み物・小鉢の販売、星5口コミ、新食材作りと入れ替わります。5ステージごとに店のバフを3つから1つ選べます（収益、忍耐、鮮度、クリティカル率、お茶効果）。新店舗ではリセットされ、また選び直せます。"],
     ["広告と課金について", "現在のバージョンでは本物のお金はかかりません。広告を1日1回見ると、その日ずっと自動配膳と自動合成が有効になり、翌日また見る必要があります。自動ステーションを購入済みの場合は、代わりに速度が2倍になります。現在の広告はゲーム内の模擬短編で無料です。ショップのスターターパック、月額カード、広告なしもゲーム内の模擬で、コインや寿司コインで動くため本物のお金が引かれることはありません。加速券は10分間収益2倍で、オフライン収益の受け取りも2倍にできます。"],
     ["新店舗で再挑戦（任意）", "お金が貯まるとベルトの形が違う分店（楕円、U字、六角形、8字型）を開けます。新店舗は任意の再挑戦で、コイン、ステーション、ベルトの寿司、コンボは小さな店からやり直しになりますが、図鑑、実績、開いた店舗、客の物語、見た目、スタッフ、拡張、店員、自動ステーションは保持され、名声の星で収益が永久にx1.6になります。開かずにこの店を大きくし続けても全く問題ありません。開いた店舗同士の切り替えはベルトの形が変わるだけで、何もリセットされません。"],
     ["オフライン収益、セーブ、設定", "離れている間も店は営業し、次に開いたときに最大8時間分の収益を受け取れます。進捗は自動保存され、メニューのセーブバックアップでバックアップコードを作れば、別の端末やWeb版に貼って進捗を持ち運べます。言語（5種類）、音楽の曲、効果音、音量、低パフォーマンスモードはメニューで変更でき、設定は記憶されます。画面はドラッグで移動、ピンチやダブルタップで拡大でき、隅のボタンでも拡大縮小でき、倍率をタップすると全体表示に戻ります。縦でも横でも遊べます。"],
@@ -3408,7 +3492,7 @@ const STR_KO: Strings = {
   stageGoalMerge: (n) => `초밥 ${n}개 만들기(도감 누적)`,
   stageReward: (n) => `보상 ${n}코인`,
   stageDone: (n, amt) => `${n}단계 완료! +${amt}`,
-  stageIntro: "스테이지는 수백 단계까지 이어집니다. 목표가 바뀌고 보상이 커지며 재료는 20등급까지.",
+  stageIntro: "스테이지는 수백 단계까지 이어집니다. 목표가 바뀌고 보상이 커지며 재료는 99등급까지.",
   sfxLabel: "효과음",
   volumeLabel: "음량",
   soundOn: "켜기",
@@ -3439,7 +3523,7 @@ const STR_KO: Strings = {
   coinLabel: (n) => `코인 ${n}`,
   coinSymbol: "원",
   combo: (n, m) => `콤보 x${n} (수익 x${m})`,
-  collectionBtn: (n) => `도감 ${n}/12`,
+  collectionBtn: (n) => `도감 ${n}/99`,
   branchBtn: "지점",
 
   langBtn: "언어",
@@ -3545,7 +3629,7 @@ const STR_KO: Strings = {
   claim: "받기",
   claimAria: "오프라인 수익 받기",
   closePanel: "패널 닫기",
-  collectionTitle: (n) => `초밥 도감 ${n}/12`,
+  collectionTitle: (n) => `초밥 도감 ${n}/99`,
   branchTitle: "지점과 벨트",
   gateTypeTitle: "스테이션 종류 선택",
   helpTitle: "게임 설명",
@@ -3563,7 +3647,7 @@ const STR_KO: Strings = {
     ["임무, 업적, 보상 받기", "경영 임무는 12단계로, 순서대로 하면 게임 흐름을 익히고 코인도 받습니다. 일일 임무는 매일 3개, 자정에 초기화되며 모두 받으면 가속권을 줍니다. 업적은 이정표마다 코인을 주고 진행도가 계속 쌓입니다. 메뉴 상단의 '한 번에 받기'로 받을 수 있는 보상을 한꺼번에 회수할 수 있고, 빨간 숫자가 대기 중인 개수입니다."],
     ["손님 리뷰, 입소문, 단골 대화", "손님은 먹은 뒤나 너무 기다려 떠난 뒤 리뷰를 남깁니다. 별점은 대기 시간, 신선도, 특선, 서비스로 정해지고 평균 별점이 수익과 손님 인내심에 영향을 줍니다. 메뉴 '손님 리뷰 벽'에서는 리뷰 임무, 낮은 별점에 답글로 만회하기, 입소문 포인트를 스시 코인·가속권·무료 외관 생성으로 바꾸기가 가능합니다. 입소문 등급이 오르면 수익이 늘고 VIP와 평론가가 자주 오며, 별점이 너무 떨어지면 강등됩니다. 여러 번 칭찬받은 초밥은 대표 메뉴로 인증되어 가격과 주문률이 영구히 오릅니다. 호평이 폭발하면 한동안 손님이 몰리고 수익이 두 배가 됩니다. '손님 이야기'에서 단골과 대화해 특선이나 좋아하는 메뉴를 추천하면 호감도가 오르고 팁과 전용 주문을 받을 수 있으며, 지난 추천도 기억합니다."],
     ["가게 확장, 상점, 외관", "후반 코인은 같은 가게의 6단계 확장에 쓸 수 있습니다. 가게 전체가 양옆과 아래로 넓어지고 벨트는 가운데 한 부분이 됩니다: 식사 공간, 왼쪽 음료 바, 오른쪽 사이드 코너, 창가 좌석, 룸 바와 주방 업그레이드, 플래그십 고급 인테리어(수익 +15%)가 이어진 하나의 가게. 스테이지 아래 구역 탭이나 좌우 화살표로 그 구역으로 이동하고 드래그로 둘러볼 수 있어요. 음료와 사이드를 나르고 손님을 챙기는 직원도 최대 3명 고용할 수 있습니다. 메뉴 '상점과 인테리어'에서는 코인과 이벤트 스시 코인으로 사장님·초밥·손님·고양이 손님·가게 외관을 바꾸고, 자기 가게 이름도 지을 수 있습니다(상단 바와 간판에 표시). '외관 공방'에서는 한 문장만 입력하면 전용 외관을 생성하는데, 같은 문장은 언제나 같은 외관이고 미리보기는 무료, 저장은 유료이며 장착하면 화면이 실제로 바뀝니다. 외관은 귀여움만 팔고 강함은 팔지 않습니다."],
-    ["도감, 스테이지, 부스트", "재료는 총 20등급으로 계란말이부터 최고 등급까지 합쳐 나갑니다. 도감 세트(클래식 3종, 전설 3종 등)를 모으면 영구 수익 보너스가 있습니다. 스테이지는 수백 개가 이어지고 목표는 손님 서빙, 코인 벌기, 음료·사이드 판매, 별 5개 리뷰, 새 재료 만들기로 바뀝니다. 5스테이지마다 가게 부스트를 3개 중 1개 고를 수 있습니다(수익, 인내심, 신선도, 치명타율, 차 효과). 새 가게를 열면 초기화되고 다시 고를 수 있습니다."],
+    ["도감, 스테이지, 부스트", "재료는 총 99등급으로 계란말이부터 최고 등급까지 합쳐 나갑니다. 도감 세트(클래식 3종, 전설 3종 등)를 모으면 영구 수익 보너스가 있습니다. 스테이지는 수백 개가 이어지고 목표는 손님 서빙, 코인 벌기, 음료·사이드 판매, 별 5개 리뷰, 새 재료 만들기로 바뀝니다. 5스테이지마다 가게 부스트를 3개 중 1개 고를 수 있습니다(수익, 인내심, 신선도, 치명타율, 차 효과). 새 가게를 열면 초기화되고 다시 고를 수 있습니다."],
     ["광고와 결제 안내", "현재 버전은 실제 돈을 받지 않습니다. 하루에 한 번 광고를 보면 그날 하루 자동 서빙과 자동 합성이 켜지고, 다음 날 다시 봐야 합니다. 자동 스테이션을 이미 샀다면 대신 속도가 두 배가 됩니다. 현재 광고는 게임 안의 모의 영상으로 무료입니다. 상점의 스타터 팩, 월정액 카드, 광고 제거도 게임 안 모의로 코인이나 스시 코인으로 작동해 실제 돈이 빠져나가지 않습니다. 가속권은 10분 동안 수익을 두 배로 하고, 오프라인 수익을 받을 때도 두 배로 만들 수 있습니다."],
     ["새 가게로 다시 도전(선택)", "돈이 모이면 벨트 모양이 다른 지점(타원형, U자형, 육각형, 8자형)을 열 수 있습니다. 새 가게는 자발적인 재도전으로, 코인·스테이션·벨트 위 초밥·콤보는 작은 가게부터 다시 시작하지만 도감, 업적, 연 지점, 손님 이야기, 외관, 직원, 확장, 서빙 직원, 자동 스테이션은 유지되고 명성 별로 수익이 영구히 x1.6 됩니다. 열지 않고 이 가게를 계속 키워도 전혀 문제없습니다. 연 지점끼리 전환하면 벨트 모양만 바뀌고 아무것도 초기화되지 않습니다."],
     ["오프라인 수익, 저장, 설정", "자리를 비운 동안에도 가게는 영업하고, 다음에 열 때 최대 8시간분 수익을 받습니다. 진행도는 자동 저장되며, 메뉴의 저장 백업으로 백업 코드를 만들면 다른 기기나 웹 버전에 붙여 넣어 진행도를 옮길 수 있습니다. 언어(다섯 가지), 음악 곡, 효과음, 음량, 저성능 모드는 메뉴에서 바꿀 수 있고 설정은 기억됩니다. 화면은 드래그로 이동, 핀치나 더블탭으로 확대할 수 있고 모서리 버튼으로도 확대·축소할 수 있으며, 배율을 누르면 전체 보기로 돌아갑니다. 세로와 가로 모두 플레이할 수 있습니다."],
@@ -5983,7 +6067,11 @@ const fmt = (n: number): string => {
   if (v < 1000) return String(v);
   if (v < 1_000_000) return `${(v / 1000).toFixed(v < 10_000 ? 1 : 0)}k`;
   if (v < 1_000_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
-  return `${(v / 1_000_000_000).toFixed(1)}B`;
+  if (v < 1e12) return `${(v / 1e9).toFixed(1)}B`;
+  if (v < 1e15) return `${(v / 1e12).toFixed(1)}T`;
+  if (v < 1e18) return `${(v / 1e15).toFixed(1)}Qa`;
+  if (v < 1e21) return `${(v / 1e18).toFixed(1)}Qi`;
+  return `${(v / 1e21).toFixed(1)}Sx`;
 };
 
 // 四個按鈕的成本刻意拉近回本速度：加壽司補貨快、合成解鎖新售價、
@@ -5997,7 +6085,7 @@ const mergePair = (g: Game): { tier: number; a: Sushi; b: Sushi } | null => {
   }
   return null;
 };
-const mergeCost = (tier: number) => Math.round(18 * Math.pow(1.9, tier - 1));
+const mergeCost = (tier: number) => tier <= 20 ? Math.round(18 * Math.pow(1.9, tier - 1)) : Math.round(tierDef(tier).value * 0.02);
 /* 出餐隨機食材：進度越後（分店/聲望/圖鑑/阿福）機率與上限越高；
    高級食材另收食材費，期望值不讓刷出餐取代經營與合成 */
 const unlockedTierCount = (g: Game) =>
@@ -6005,7 +6093,7 @@ const unlockedTierCount = (g: Game) =>
 const spawnTierCap = (g: Game) =>
   Math.min(
     MAX_TIER,
-    6 + g.maxBranch * 2 + g.prestige + Math.floor(Math.max(0, unlockedTierCount(g) - 1) / 2) + g.staff.server,
+    6 + g.maxBranch * 2 + g.prestige + Math.max(0, unlockedTierCount(g) - 1) + g.staff.server,
   );
 const spawnLuck = (g: Game) =>
   Math.min(0.62, 0.42 + g.maxBranch * 0.02 + g.prestige * 0.015 + unlockedTierCount(g) * 0.008 + g.staff.server * 0.01 + (g.expand.level >= 5 ? 0.04 : 0));
@@ -6024,7 +6112,7 @@ function rollSpawnTier(g: Game, luckBonus = 0): number {
 const spawnFee = (tier: number) =>
   tier >= 4 ? Math.round(tierDef(tier).value * 0.35) : 0;
 /* 直接進貨：比合成省時間、比隨機貴，價格隨等級指數成長 */
-const buyCost = (tier: number) => Math.round(90 * Math.pow(2.05, tier - 1));
+const buyCost = (tier: number) => tier <= 20 ? Math.round(90 * Math.pow(2.05, tier - 1)) : Math.round(tierDef(tier).value * 1.5);
 /* 自動化：服務 100 位（或分店/聲望）解鎖永久版；廣告給 10 分鐘限時版，
    已解鎖時廣告改為速度加倍。轉生保留解鎖與等級。 */
 const AUTO_SPAWN_UNLOCK_SERVED = 150;
@@ -6928,14 +7016,14 @@ function SushiShape({
     : genLook ? genLook.palette.primary
     : plateId === "plate-sakura" ? "#f2c4ce"
     : plateId === "plate-gold" ? "#e8c85a"
-    : PLATE_COLORS[Math.min(MAX_TIER, Math.max(1, tier)) - 1] ?? "#e8e2d4";
+    : PLATE_COLORS[(Math.max(1, tier) - 1) % PLATE_COLORS.length] ?? "#e8e2d4";
   const plateDark = golden
     ? "#b97f14"
     : genLook ? genLook.palette.dark
     : plateId === "plate-sakura" ? "#d99aab"
     : plateId === "plate-gold" ? "#b8912a"
-    : PLATE_DARK[Math.min(MAX_TIER, Math.max(1, tier)) - 1] ?? "#c9bfa6";
-  const sc = scale * (1 + (tier - 1) * 0.03);
+    : PLATE_DARK[(Math.max(1, tier) - 1) % PLATE_DARK.length] ?? "#c9bfa6";
+  const sc = scale * (1 + Math.min(tier - 1, 19) * 0.03 + Math.max(0, tier - 20) * 0.002);
   const clipId = `sushi-clip-${tier}`;
   return (
     <g transform={`scale(${sc})`} opacity={1 - dull * 0.45}>
@@ -6944,6 +7032,11 @@ function SushiShape({
           <rect x="-3.35" y="-1.8" width="6.7" height="3.3" rx="1.65" />
         </clipPath>
       </defs>
+      {/* 21 級以上：光暈/光環/星芒隨等級增強 */}
+      {tier >= 21 && <circle cx="0" cy="0" r="5.7" fill={def.accent} opacity={0.14 + Math.min(0.2, (tier - 20) / 400)} />}
+      {tier >= 41 && <circle cx="0" cy="0" r="5.45" fill="none" stroke={def.accent} strokeWidth="0.32" opacity="0.8" />}
+      {tier >= 61 && <ellipse cx="0" cy="-4.6" rx="2.6" ry="0.8" fill="none" stroke="rgba(255,255,255,0.8)" strokeWidth="0.3" transform="rotate(-14)" />}
+      {tier >= 81 && <path d="M-2,-4.2 L-1.2,-5.9 L0,-4.5 L1.2,-5.9 L2,-4.2 Z" fill="#ffd700" stroke="#c98a1b" strokeWidth="0.18" />}
       {/* 盤子（俯視）：影子、盤緣、點紋、內圈、光澤 */}
       <ellipse cx="0" cy="0.55" rx="5.05" ry="4.85" fill="rgba(0,0,0,0.38)" />
       <circle cx="0" cy="0" r="5" fill={plateDark} />
@@ -8025,6 +8118,14 @@ const ORDER_TIER_STEPS: [number, number][] = [
 function orderTierCap(g: Game, kind?: CustomerKind): number {
   let cap = 3;
   for (const [served, tier] of ORDER_TIER_STEPS) if (g.served >= served) cap = tier;
+  // 21-99 級：服務人數門檻平滑外推（21 級約 5500 位，99 級約 50 萬位）
+  for (let tier = 21; tier <= MAX_TIER; tier++) {
+    const d = tier - 20;
+    if (g.served >= 4000 + d * 1500 + d * d * 60) cap = Math.max(cap, tier);
+  }
+  // 已做出的最高級食材客人至少點得到，合成的高級壽司賣得掉
+  const highestMade = TIERS.reduce((m, _, i) => ((g.collection[i + 1] ?? 0) > 0 ? i + 1 : m), 1);
+  cap = Math.max(cap, highestMade);
   cap += Math.min(2, Math.floor(Math.max(0, g.stage.level - 1) / 10));
   cap += Math.min(4, g.prestige * 2);
   if (g.served >= 35) {
@@ -13283,7 +13384,7 @@ function GameApp() {
                     return (
                       <div
                         key={tier}
-                        className={`rounded-2xl p-2 text-center ${unlocked ? "bg-[#2a3c66]" : "bg-[#33477a] opacity-60"}`}
+                        className={`rounded-2xl p-2 text-center [content-visibility:auto] ${unlocked ? "bg-[#2a3c66]" : "bg-[#33477a] opacity-60"}`}
                       >
                         <svg viewBox="-8 -8 16 16" className="mx-auto h-14 w-14" aria-hidden="true">
                           <SushiShape tier={tier} dull={unlocked ? 0 : 0.85} />

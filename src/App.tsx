@@ -11873,8 +11873,8 @@ function GameApp() {
                     <SushiShape tier={s.tier} dull={1 - s.fresh / 100} golden={!!s.golden} />
                     {!s.golden && g.rep.signature.includes(s.tier) && (
                       <g>
-                        <circle cx="4.3" cy="-4.3" r="1.9" fill="#c98a1b" stroke="#ffd97a" strokeWidth="0.35" />
-                        <text x="4.3" y="-3.55" textAnchor="middle" fontSize={t.signatureTag.length > 1 ? 1.5 : 2.3} fontWeight="900" fill="#fff">
+                        <circle cx="-4.3" cy="-4.3" r="1.9" fill="#c98a1b" stroke="#ffd97a" strokeWidth="0.35" />
+                        <text x="-4.3" y="-3.55" textAnchor="middle" fontSize={t.signatureTag.length > 1 ? 1.5 : 2.3} fontWeight="900" fill="#fff">
                           {t.signatureTag}
                         </text>
                       </g>

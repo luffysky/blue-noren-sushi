@@ -58,12 +58,31 @@ const LANGS: { id: Lang; label: string; short: string }[] = [
 const isLang = (v: unknown): v is Lang =>
   v === "zh-TW" || v === "zh-CN" || v === "en" || v === "ja" || v === "ko";
 /* 目前語言（引擎的浮字/建議也讀它）；React state 同步更新並存檔 */
-let LANG: Lang = "zh-CN";
+/* 預設語言：已存設定優先，其次依瀏覽器語言判斷（繁體中文地區優先 zh-TW），
+   都判斷不出來就用 zh-TW */
+const detectBrowserLang = (): Lang => {
+  try {
+    const tags = (navigator.languages?.length ? navigator.languages : [navigator.language])
+      .filter(Boolean)
+      .map((x) => x.toLowerCase());
+    for (const tag of tags) {
+      if (tag.startsWith("zh-tw") || tag.startsWith("zh-hk") || tag.startsWith("zh-mo") || tag.includes("hant")) return "zh-TW";
+      if (tag.startsWith("zh")) return "zh-CN";
+      if (tag.startsWith("ja")) return "ja";
+      if (tag.startsWith("ko")) return "ko";
+      if (tag.startsWith("en")) return "en";
+    }
+  } catch {
+    /* 沒有 navigator（非瀏覽器環境）就用預設 */
+  }
+  return "zh-TW";
+};
+let LANG: Lang = detectBrowserLang();
 try {
   const stored = platform.storage.get("ao-noren-lang");
   if (isLang(stored)) LANG = stored;
 } catch {
-  /* 存取不到就用預設 */
+  /* 存取不到就用瀏覽器判斷的預設 */
 }
 type LText = Record<Lang, string>;
 const lt = (t: LText) => t[LANG];
@@ -833,6 +852,7 @@ let GEN_LOOKS: Partial<Record<GenSlot, GeneratedLook>> = {};
    一人一次送一份；人數 = 同時送餐人數，升級 = 走更快。
    出餐/合成靠自動站點、耐心靠茶水站，不再有第二套員工加成。 */
 const WAITER_MAX = 3;
+const GATE_MAX_LV = 30; // 站點等級上限（升級與存檔 normalize 共用）
 const WAITER_MAX_LV = 10;
 /* 走速（100x100 競技場單位/秒）：Lv.1 慢慢走，Lv.10 明顯小跑。
    典型來回約 60 單位 + 取餐/交餐停頓，Lv.1 一趟約 7.8 秒、Lv.10 約 4.4 秒。 */
@@ -969,7 +989,7 @@ const STR_ZH_TW = {
   expandBuy: (cost: string) => `擴建 ${cost}`,
   expandMax: "已擴建到最豪華",
   expandNeed: (n: string) => `還差 ${n} 金幣`,
-  expandNames: ["加寬軌道座位：軌道變寬、座位變多（座位+2、帶上+4）", "飲料上軌道：出餐會出飲料，客人會點，可雇服務員從茶水間送餐（12 種飲料進圖鑑）", "小菜上軌道：出餐會出小菜，服務員也會送小菜（12 種小菜進圖鑑）", "軌道旁座位：VIP/評論家更常來", "軌道裝飾升級：出餐更易高級、合成暴擊率升", "旗艦裝潢：整條軌道升級（全店收益 +15%）"],
+  expandNames: ["加寬軌道座位：軌道變寬、同時等候客人上限提高（最多 6 位，帶上+4）", "飲料上軌道：出餐會出飲料，客人會點，可雇服務員從茶水間送餐（12 種飲料進圖鑑）", "小菜上軌道：出餐會出小菜，服務員也會送小菜（12 種小菜進圖鑑）", "軌道旁座位：VIP/評論家更常來", "軌道裝飾升級：合成暴擊率 12% → 18%", "旗艦裝潢：整條軌道升級（全店收益 +15%）"],
   waiterTitle: "服務員",
   waiterDesc: (n: number, lv: number, sec: number) => `服務員 ${n}/3 位・Lv.${lv}：服務員從茶水間把飲料小菜遞給客人，人越多送得越快。升級走更快，一趟約 ${sec} 秒。`,
   waiterHire: (cost: string) => `雇服務員 ${cost}`,
@@ -989,7 +1009,7 @@ const STR_ZH_TW = {
   stageGoalMerge: (n: number, tier: number) => `做出 ${n} 貫 ${tier} 級以上菜品`,
   stageReward: (n: string) => `獎勵 ${n} 金幣`,
   stageDone: (n: number, amt: string, tier: number, name: string) => `第 ${n} 關完成！+${amt} 金幣，下一關從 ${tier} 級菜 ${name} 開始`,
-  stageIntro: "升關雙條件：①服務本關指定人數的客人 ②付升關費，兩個都達成才能升；沒有失敗、沒有倒計時，錢不夠就留在本關繼續賺。本關小任務只給獎勵、不擋升關。第 1 關客人點 1~5 級菜（30/30/20/10/10%），第 2 關點 2~6 級，依此類推；這一版先開放 50 關。第 5 關起客人可能要兩種菜，第 10 關起要飲料、開啟擴店。菜品 1~3 級免費，4 級以上在圖鑑花金幣逐級解鎖。客人只點菜單上上架的菜，預設自動上架本關 5 級＋1 種飲料。",
+  stageIntro: "升關雙條件：①服務本關指定人數的客人 ②付升關費，兩個都達成才能升；沒有失敗、沒有倒計時，錢不夠就留在本關繼續賺。本關小任務只給獎勵、不擋升關。第 1 關客人點 1~5 級菜（30/30/20/10/10%），第 2 關點 2~6 級，依此類推；這一版先開放 50 關。第 5 關起客人可能要兩種菜，第 10 關起要飲料、開啟擴店。菜品 1~3 級免費，4 級以上在圖鑑花金幣逐級解鎖。客人只點菜單上上架的菜，預設自動上架本關 5 級壽司，飲料小菜第 10 關擴建後才上架。",
   sfxLabel: "音效",
   volumeLabel: "音量",
   soundOn: "開",
@@ -1126,7 +1146,7 @@ const STR_ZH_TW = {
   stageUpBtn: (next: number, cost: string) => `升到第 ${next} 關・${cost}`,
   stageUpShort: (short: string) => `升關還差 ${short}`,
   menuListBtn: "菜單上架",
-  menuIntro: "店家自己選上架哪些菜：預設 6 格，花金幣買格最多 12 格。出餐只出上架菜、客人只點上架菜、服務員只送上架飲料小菜、特餐只能選上架菜，合成也只在上架菜之間（產出沒上架就不合、不吞菜）。預設自動上架本關 5 級壽司＋1 種飲料，新手不用選；自己改過升關會保留，想跟換按一鍵上架本關菜。",
+  menuIntro: "店家自己選上架哪些菜：預設 6 格，花金幣買格最多 12 格。出餐只出上架菜、客人只點上架菜、服務員只送上架飲料小菜、特餐只能選上架菜，合成也只在上架菜之間（產出沒上架就不合、不吞菜）。預設自動上架本關 5 級壽司，飲料小菜第 10 關擴建後才上架，新手不用選；自己改過升關會保留，想跟換按一鍵上架本關菜。",
   menuSlots: (x: number, y: number) => `上架 ${x}/${y} 格`,
   menuBuySlot: (cost: string) => `買一格 ${cost}`,
   menuSlotMax: "菜單格已滿（12 格）",
@@ -1155,6 +1175,7 @@ const STR_ZH_TW = {
   recStageSave: (short: string) => `服務達標！再賺 ${short} 就能付升關費`,
   recUnlockDish: (name: string, cost: string) => `去圖鑑花 ${cost} 解鎖 ${name}，就能拼盤了`,
   waiterIdle: "擴建 Lv2 解鎖飲料後，就能雇服務員從茶水間送餐",
+  addonLocked: "飲料要第 10 關＋擴建 Lv2、小菜要第 10 關＋擴建 Lv3 才開放",
   sideDexTitle: (n: number) => `小菜圖鑑 ${n}/12`,
   dishPrice: (lv: number, price: string) => `Lv.${lv}・售價 ${price}`,
   dishMade: (n: number) => `・做出 ${n} 份`,
@@ -1175,7 +1196,7 @@ const STR_ZH_TW = {
     ["任務、成就和領獎", "經營任務鏈有 12 步，照著做就懂遊戲節奏，完成領金幣。每日任務每天 3 個、午夜重置，全部領完再送一張加速券。成就達成里程碑領金幣，進度一直累積。選單頂部有「一鍵領取」，把所有能領的獎勵一次領完；紅點數字就是待領的數量。"],
     ["客人點評、口碑和熟客聊天", "客人吃完或等太久離開後會留下點評，星等看等待時間、新鮮度、特餐和服務；平均星等影響收益和客人耐心。選單「客人點評牆」可以接評語任務、回覆低星評語挽回星等、累積口碑點數換壽司幣、加速券和免費生成外觀；口碑等級越高，收益越高、VIP 和評論家越常來，星等掉太多會降級。好評多次提到的壽司會認證成招牌菜，售價和點餐率永久提升；好評偶爾爆紅，限時客流暴增、收益加倍。在「客人故事」點熟客聊天，推薦特餐或他的最愛能提升好感、拿到小費，還可能接到專屬訂單，他會記得你上次推薦什麼。"],
     ["軌道擴建、商城和外觀", "後期金幣可以花在軌道的六階擴建：就一條軌道一屏，不開新頁面——加寬軌道座位、飲料上軌道、小菜上軌道、軌道旁座位、裝飾升級、旗艦裝潢（全店收益 +15%）。飲料小菜是正式菜品：出餐會出、客人會點、兩份同種同級能拼高一級、進圖鑑還能進貨。還能雇最多 3 位服務員，從內圈中央的茶水間把飲料小菜遞給客人。選單「商店與裝潢」用金幣和活動壽司幣換老闆、壽司、客人、貓客人和店面外觀，也能取自己的店名，會顯示在頂欄和招牌上。「外觀工坊」輸入一句描述就能生成專屬外觀，同一句永遠同一款，預覽免費、保存才收費，裝備後畫面真的會變。外觀只賣可愛、不賣強度。"],
-    ["圖鑑、關卡和增益", "食材共 99 級，從玉子燒一路拼到最高級；圖鑑集滿套裝（例如經典三貫、傳說三貫）有永久收益加成。關卡一關接一關、幾百關玩不完，升關雙條件：服務指定人數＋付升關費，沒有失敗倒計時；原輪換目標變成本關小任務，只給獎勵不擋升關。菜單上架位預設 6 格、花金幣買到 12 格，客人只點上架菜、出餐只出上架菜、合成只在上架菜之間。每過 5 關可以三選一本店增益（收益、耐心、新鮮度、暴擊率、茶水效果），開新店時重置、之後再重新選。"],
+    ["圖鑑、關卡和增益", "食材共 99 級，從玉子燒一路拼到最高級；圖鑑集滿套裝（例如經典三貫、傳說三貫）有永久收益加成。關卡一關接一關、本版先封頂 50 關，升關雙條件：服務指定人數＋付升關費，沒有失敗倒計時；原輪換目標變成本關小任務，只給獎勵不擋升關。菜單上架位預設 6 格、花金幣買到 12 格，客人只點上架菜、出餐只出上架菜、合成只在上架菜之間。每過 5 關可以三選一本店增益（收益、耐心、新鮮度、暴擊率、茶水效果），開新店時重置、之後再重新選。"],
     ["廣告和付費說明", "目前版本不收真錢。每天看一次廣告，當天全天自動出餐加自動合成，第二天要重新看一次；已經買了自動站的話，看廣告改成速度加倍。現在的廣告是遊戲內模擬短片，不用付錢。商店裡的新手禮包、店長月卡、去廣告也都是遊戲內模擬，用金幣或壽司幣運作，不會扣真錢。加速券讓 10 分鐘收益 x2，也能讓離線收益翻倍領。"],
     ["開新店重新挑戰（可選）", "存夠錢可以開分店，輸送帶形狀會變（橢圓、U 型、六邊形、8 字型）。開新店是自願的重新挑戰：金幣、站點、帶上壽司和連擊重新算，從小店做起；圖鑑、成就、已開分店、客人故事、外觀、擴建、服務員和自動站都保留，還多 1 顆聲望星，全店收益永久 x1.6。不想開也可以，繼續把這間店做大完全沒問題。切換已開的分店只是換輸送帶形狀，不會重置。"],
     ["離線收益、存檔和設定", "離線時店裡照常營業，下次開啟時領收益，最多計算 8 小時。進度自動存檔；選單裡的存檔備份可以產生備份碼，換裝置或搬到網站版時貼上就能帶走進度。語言（五種）、音樂曲目、音效、音量、低效能模式都在選單裡調整，設定會記住。整條軌道固定一屏看完，不用拖曳縮放；直式橫式都能玩。"],
@@ -1631,7 +1652,7 @@ const STR_ZH_CN: Strings = {
   expandBuy: (cost) => `扩建 ${cost}`,
   expandMax: "已扩建到最豪华",
   expandNeed: (n) => `还差 ${n} 金币`,
-  expandNames: ["加宽轨道座位：轨道变宽、座位变多（座位+2、带上+4）", "饮料上轨道：出餐会出饮料，客人会点，可雇服务员从茶水间送餐（12 种饮料进图鉴）", "小菜上轨道：出餐会出小菜，服务员也会送小菜（12 种小菜进图鉴）", "轨道旁座位：VIP/评论家更常来", "轨道装饰升级：出餐更容易出高级、合成暴击率提升", "旗舰店装潢：整条轨道升级（全店收益 +15%）"],
+  expandNames: ["加宽轨道座位：轨道变宽、同时等候客人上限提高（最多 6 位，带上+4）", "饮料上轨道：出餐会出饮料，客人会点，可雇服务员从茶水间送餐（12 种饮料进图鉴）", "小菜上轨道：出餐会出小菜，服务员也会送小菜（12 种小菜进图鉴）", "轨道旁座位：VIP/评论家更常来", "轨道装饰升级：合成暴击率 12% → 18%", "旗舰店装潢：整条轨道升级（全店收益 +15%）"],
   waiterTitle: "服务员",
   waiterDesc: (n, lv, sec) => `服务员 ${n}/3 位・Lv.${lv}：服务员从茶水间把饮料小菜递给客人，人越多送得越快。升级走更快，一趟约 ${sec} 秒。`,
   waiterHire: (cost) => `雇服务员 ${cost}`,
@@ -1651,7 +1672,7 @@ const STR_ZH_CN: Strings = {
   stageGoalMerge: (n, tier) => `做出 ${n} 贯 ${tier} 级以上菜品`,
   stageReward: (n) => `奖励 ${n} 金币`,
   stageDone: (n, amt, tier, name) => `第 ${n} 关完成！+${amt} 金币，下一关从 ${tier} 级菜 ${name} 开始`,
-  stageIntro: "升关双条件：①服务本关指定人数的客人 ②付升关费，两个都达成才能升；没有失败、没有倒计时，钱不够就留在本关继续赚。本关小任务只给奖励、不挡升关。第 1 关客人点 1~5 级菜（30/30/20/10/10%），第 2 关点 2~6 级，依此类推；这一版先开放 50 关。第 5 关起客人可能要两种菜，第 10 关起要饮料、开启扩店。菜品 1~3 级免费，4 级以上在图鉴花金币逐级解锁。客人只点菜单上上架的菜，默认自动上架本关 5 级＋1 种饮料。",
+  stageIntro: "升关双条件：①服务本关指定人数的客人 ②付升关费，两个都达成才能升；没有失败、没有倒计时，钱不够就留在本关继续赚。本关小任务只给奖励、不挡升关。第 1 关客人点 1~5 级菜（30/30/20/10/10%），第 2 关点 2~6 级，依此类推；这一版先开放 50 关。第 5 关起客人可能要两种菜，第 10 关起要饮料、开启扩店。菜品 1~3 级免费，4 级以上在图鉴花金币逐级解锁。客人只点菜单上上架的菜，默认自动上架本关 5 级寿司，饮料小菜第 10 关扩建后才上架。",
   sfxLabel: "音效",
   volumeLabel: "音量",
   soundOn: "开",
@@ -1776,7 +1797,7 @@ const STR_ZH_CN: Strings = {
     ["任务、成就和领奖", "经营任务链有 12 步，照着做就懂游戏节奏，完成领金币。每日任务每天 3 个、午夜重置，全部领完再送一张加速券。成就达成里程碑领金币，进度一直积累。菜单顶部有「一键领取」，把所有能领的奖励一次领完；红点数字就是待领的数量。"],
     ["客人点评、口碑和熟客聊天", "客人吃完或等太久离开后会留下点评，星等看等待时间、新鲜度、特餐和服务；平均星等影响收益和客人耐心。菜单「客人点评墙」可以接评语任务、回复低星评语挽回星等、积累口碑点数换寿司币、加速券和免费生成外观；口碑等级越高，收益越高、VIP 和评论家越常来，星等掉太多会降级。好评多次提到的寿司会认证成招牌菜，售价和点餐率永久提升；好评偶尔爆红，限时客流暴增、收益加倍。在「客人故事」点熟客聊天，推荐特餐或他的最爱能提升好感、拿到小费，还可能接到专属订单，他会记得你上次推荐什么。"],
     ["轨道扩建、商城和外观", "后期金币可以花在轨道的六阶扩建：就一条轨道一屏，不开新页面——加宽轨道座位、饮料上轨道、小菜上轨道、轨道旁座位、装饰升级、旗舰店装潢（全店收益 +15%）。饮料小菜是正式菜品：出餐会出、客人会点、两份同种同级能拼高一级、进图鉴还能进货。还能雇最多 3 位服务员，从内圈中央的茶水间把饮料小菜递给客人。菜单「商店与装潢」用金币和活动寿司币换老板、寿司、客人、猫客人和店面外观，也能取自己的店名，会显示在顶栏和招牌上。「外观工坊」输入一句话就能生成专属外观，同一句话永远同一款，预览免费、保存才收费，装备后画面真的会变。外观只卖可爱、不卖强度。"],
-    ["图鉴、关卡和增益", "食材共 99 级，从玉子烧一路拼到最高级；图鉴集满套装（比如经典三贯、传说三贯）有永久收益加成。关卡一关接一关、几百关玩不完，升关双条件：服务指定人数＋付升关费，没有失败倒计时；原轮换目标变成本关小任务，只给奖励不挡升关。菜单上架位默认 6 格、花金币买到 12 格，客人只点上架菜、出餐只出上架菜、合成只在上架菜之间。每过 5 关可以三选一本店增益（收益、耐心、新鲜度、暴击率、茶水效果），开新店时重置、之后再重新选。"],
+    ["图鉴、关卡和增益", "食材共 99 级，从玉子烧一路拼到最高级；图鉴集满套装（比如经典三贯、传说三贯）有永久收益加成。关卡一关接一关、本版先封顶 50 关，升关双条件：服务指定人数＋付升关费，没有失败倒计时；原轮换目标变成本关小任务，只给奖励不挡升关。菜单上架位默认 6 格、花金币买到 12 格，客人只点上架菜、出餐只出上架菜、合成只在上架菜之间。每过 5 关可以三选一本店增益（收益、耐心、新鲜度、暴击率、茶水效果），开新店时重置、之后再重新选。"],
     ["广告和付费说明", "目前版本不收真钱。每天看一次广告，当天全天自动出餐加自动合成，第二天要重新看一次；已经买了自动站的话，看广告改成速度加倍。现在的广告是游戏内模拟短片，不用付钱。商店里的新手礼包、店长月卡、去广告也都是游戏内模拟，用金币或寿司币运作，不会扣真钱。加速券让 10 分钟收益 x2，也能让离线收益翻倍领。"],
     ["开新店重新挑战（可选）", "存够钱可以开分店，输送带形状会变（椭圆、U 型、六边形、8 字型）。开新店是自愿的重新挑战：金币、站点、带上寿司和连击重新算，从小店做起；图鉴、成就、已开分店、客人故事、外观、扩建、服务员和自动站都保留，还多 1 颗声望星，全店收益永久 x1.6。不想开也可以，继续把这家店做大完全没问题。切换已开的分店只是换输送带形状，不会重置。"],
     ["离线收益、存档和设置", "离线时店里照常营业（挂机收益），下次打开就能领，最多计算 8 小时。进度自动存档；菜单里的存档备份可以生成备份码，换设备或搬到网站版时粘贴就能带走进度。语言（五种）、音乐曲目、音效、音量、低性能模式都在菜单里调整，设置会记住。整条轨道固定一屏看完，不用拖动缩放；竖屏横屏都能玩。"],
@@ -1806,7 +1827,7 @@ const STR_ZH_CN: Strings = {
   stageUpBtn: (next, cost) => `升到第 ${next} 关・${cost}`,
   stageUpShort: (short) => `升关还差 ${short}`,
   menuListBtn: "菜单上架",
-  menuIntro: "店家自己选上架哪些菜：默认 6 格，花金币买格最多 12 格。出餐只出上架菜、客人只点上架菜、服务员只送上架饮料小菜、特餐只能选上架菜，合成也只在上架菜之间（产出没上架就不合、不吞菜）。默认自动上架本关 5 级寿司＋1 种饮料，新手不用选；自己改过升关会保留，想跟换按一键上架本关菜。",
+  menuIntro: "店家自己选上架哪些菜：默认 6 格，花金币买格最多 12 格。出餐只出上架菜、客人只点上架菜、服务员只送上架饮料小菜、特餐只能选上架菜，合成也只在上架菜之间（产出没上架就不合、不吞菜）。默认自动上架本关 5 级寿司，饮料小菜第 10 关扩建后才上架，新手不用选；自己改过升关会保留，想跟换按一键上架本关菜。",
   menuSlots: (x, y) => `上架 ${x}/${y} 格`,
   menuBuySlot: (cost) => `买一格 ${cost}`,
   menuSlotMax: "菜单格已满（12 格）",
@@ -1835,6 +1856,7 @@ const STR_ZH_CN: Strings = {
   recStageSave: (short) => `服务达标！再赚 ${short} 就能付升关费`,
   recUnlockDish: (name, cost) => `去图鉴花 ${cost} 解锁 ${name}，就能拼盘了`,
   waiterIdle: "扩建 Lv2 解锁饮料后，就能雇服务员从茶水间送餐",
+  addonLocked: "饮料要第 10 关＋扩建 Lv2、小菜要第 10 关＋扩建 Lv3 才开放",
   sideDexTitle: (n) => `小菜图鉴 ${n}/12`,
   dishPrice: (lv, price) => `Lv.${lv}・售价 ${price}`,
   dishMade: (n) => `・做出 ${n} 份`,
@@ -2280,7 +2302,7 @@ const STR_EN: Strings = {
   expandBuy: (cost) => `Expand ${cost}`,
   expandMax: "Fully expanded",
   expandNeed: (n) => `${n} more coins needed`,
-  expandNames: ["Wider belt & seats: belt widens, more seats (+2 seats, +4 belt)", "Drinks on the belt: serving can produce drinks guests order; hire waiters to deliver from the tea room (12 drinks in the dex)", "Sides on the belt: serving can produce sides; waiters deliver those too (12 sides in the dex)", "Seats beside the belt: more VIPs/critics", "Belt decor upgrade: luckier serves, more merge crits", "Flagship decor: whole belt upgraded (+15% earnings)"],
+  expandNames: ["Wider belt & seats: belt widens, more guests can wait at once (up to 6, +4 belt)", "Drinks on the belt: serving can produce drinks guests order; hire waiters to deliver from the tea room (12 drinks in the dex)", "Sides on the belt: serving can produce sides; waiters deliver those too (12 sides in the dex)", "Seats beside the belt: more VIPs/critics", "Belt decor upgrade: merge crit chance 12% → 18%", "Flagship decor: whole belt upgraded (+15% earnings)"],
   waiterTitle: "Waiters",
   waiterDesc: (n, lv, sec) => `${n}/3 waiters · Lv.${lv}: Waiters carry drinks and sides from the tea room to guests — more waiters, faster service. Upgrades walk faster; a round trip takes about ${sec}s.`,
   waiterHire: (cost) => `Hire waiter ${cost}`,
@@ -2300,7 +2322,7 @@ const STR_EN: Strings = {
   stageGoalMerge: (n, tier) => `Make ${n} tier-${tier}+ sushi`,
   stageReward: (n) => `Reward ${n} coins`,
   stageDone: (n, amt, tier, name) => `Stage ${n} clear! +${amt} coins, next stage starts at tier ${tier} ${name}`,
-  stageIntro: "Stage-up has two conditions: 1) serve the required number of guests this stage, 2) pay the stage-up fee. No failing, no timer — if you are short, stay and keep earning. The stage side quest only pays a reward and never blocks you. Stage 1 guests order tiers 1-5 (30/30/20/10/10%), stage 2 orders 2-6, and so on; this version opens 50 stages. From stage 5 guests may want two dishes; from stage 10 they want drinks and expansion opens. Tiers 1-3 are free; tier 4+ unlock with coins in the dex. Guests only order dishes listed on your menu (by default this stage's 5 tiers + 1 drink).",
+  stageIntro: "Stage-up has two conditions: 1) serve the required number of guests this stage, 2) pay the stage-up fee. No failing, no timer — if you are short, stay and keep earning. The stage side quest only pays a reward and never blocks you. Stage 1 guests order tiers 1-5 (30/30/20/10/10%), stage 2 orders 2-6, and so on; this version opens 50 stages. From stage 5 guests may want two dishes; from stage 10 they want drinks and expansion opens. Tiers 1-3 are free; tier 4+ unlock with coins in the dex. Guests only order dishes listed on your menu (by default this stage's 5 sushi tiers; drinks/sides join after stage-10 expansion).",
   sfxLabel: "Sound effects",
   volumeLabel: "Volume",
   soundOn: "On",
@@ -2434,7 +2456,7 @@ const STR_EN: Strings = {
   stageUpBtn: (next, cost) => `Stage ${next} · ${cost}`,
   stageUpShort: (short) => `${short} more to level up`,
   menuListBtn: "Menu",
-  menuIntro: "Choose which dishes your shop serves: 6 slots by default, buy more with coins up to 12. Serving only produces listed dishes, guests only order listed dishes, waiters only deliver listed drinks/sides, specials must be listed, and merging only happens between listed dishes (unlisted results never merge or eat your plates). By default this stage's 5 sushi tiers + 1 drink are listed for you; if you customize, stage-ups keep your picks — tap One-tap to follow the stage again.",
+  menuIntro: "Choose which dishes your shop serves: 6 slots by default, buy more with coins up to 12. Serving only produces listed dishes, guests only order listed dishes, waiters only deliver listed drinks/sides, specials must be listed, and merging only happens between listed dishes (unlisted results never merge or eat your plates). By default this stage's 5 sushi tiers are listed for you (drinks/sides join after stage-10 expansion); if you customize, stage-ups keep your picks — tap One-tap to follow the stage again.",
   menuSlots: (x, y) => `Listed ${x}/${y} slots`,
   menuBuySlot: (cost) => `Buy a slot ${cost}`,
   menuSlotMax: "Menu full (12 slots)",
@@ -2463,6 +2485,7 @@ const STR_EN: Strings = {
   recStageSave: (short) => `Guests served! Earn ${short} more for the stage-up fee`,
   recUnlockDish: (name, cost) => `Unlock ${name} for ${cost} in the dex to merge up`,
   waiterIdle: "Unlock drinks at expansion Lv2 to hire waiters who deliver from the tea room",
+  addonLocked: "Drinks open at stage 10 + expansion Lv2, sides at stage 10 + expansion Lv3",
   sideDexTitle: (n) => `Side Dex ${n}/12`,
   dishPrice: (lv, price) => `Lv.${lv} · sells for ${price}`,
   dishMade: (n) => ` · made ${n}`,
@@ -2930,7 +2953,7 @@ const STR_JA: Strings = {
   expandBuy: (cost) => `拡張 ${cost}`,
   expandMax: "最大まで拡張済み",
   expandNeed: (n) => `あと${n}コイン`,
-  expandNames: ["ベルトと席を広く：ベルトが広がり席が増える（席+2、ベルト+4）", "飲み物がベルトに：配膳で飲み物が出て客が注文。お茶処から運ぶ店員を雇える（飲み物12種が図鑑に）", "小鉢がベルトに：配膳で小鉢が出て、店員が小鉢も運ぶ（小鉢12種が図鑑に）", "ベルト脇の席：VIP/評論家増加", "ベルト内装アップグレード：高級が出やすく合成クリ率UP", "旗艦店の内装：ベルト全体アップグレード（収益+15%）"],
+  expandNames: ["ベルトと席を広く：ベルトが広がり、待てる客の上限が増える（最大6人、ベルト+4）", "飲み物がベルトに：配膳で飲み物が出て客が注文。お茶処から運ぶ店員を雇える（飲み物12種が図鑑に）", "小鉢がベルトに：配膳で小鉢が出て、店員が小鉢も運ぶ（小鉢12種が図鑑に）", "ベルト脇の席：VIP/評論家増加", "ベルト内装アップグレード：合成クリ率 12% → 18%", "旗艦店の内装：ベルト全体アップグレード（収益+15%）"],
   waiterTitle: "ホール店員",
   waiterDesc: (n, lv, sec) => `店員 ${n}/3人・Lv.${lv}：ホール店員がお茶処から飲み物と小鉢を客へ運びます。人数が多いほど速く届きます。強化で歩く速度が上がり、往復約${sec}秒です。`,
   waiterHire: (cost) => `店員を雇う ${cost}`,
@@ -3113,6 +3136,7 @@ const STR_JA: Strings = {
   recStageSave: (short) => `接客達成！あと ${short} 稼げば支払えます`,
   recUnlockDish: (name, cost) => `図鑑で ${cost} で ${name} を解放すれば合体できます`,
   waiterIdle: "拡張Lv2で飲み物を解放すると、お茶処から運ぶ店員を雇えます",
+  addonLocked: "飲み物はステージ10＋拡張Lv2、小鉢はステージ10＋拡張Lv3で開放",
   sideDexTitle: (n) => `小鉢図鑑 ${n}/12`,
   dishPrice: (lv, price) => `Lv.${lv}・売値 ${price}`,
   dishMade: (n) => `・${n} 個作成`,
@@ -3580,7 +3604,7 @@ const STR_KO: Strings = {
   expandBuy: (cost) => `확장 ${cost}`,
   expandMax: "최대 확장 완료",
   expandNeed: (n) => `${n}코인 더 필요`,
-  expandNames: ["벨트와 좌석 넓히기: 벨트가 넓어지고 좌석 증가(좌석+2, 벨트+4)", "음료가 벨트로: 서빙으로 음료가 나오고 손님이 주문. 찻집에서 배달할 직원 고용 가능(음료 12종 도감)", "사이드가 벨트로: 서빙으로 사이드가 나오고 직원이 사이드도 배달(사이드 12종 도감)", "벨트 옆 좌석: VIP/평론가 증가", "벨트 인테리어 업그레이드: 고급 확률·합성 크리 상승", "플래그십 인테리어: 벨트 전체 업그레이드(수익 +15%)"],
+  expandNames: ["벨트와 좌석 넓히기: 벨트가 넓어지고 대기 손님 상한 증가(최대 6명, 벨트+4)", "음료가 벨트로: 서빙으로 음료가 나오고 손님이 주문. 찻집에서 배달할 직원 고용 가능(음료 12종 도감)", "사이드가 벨트로: 서빙으로 사이드가 나오고 직원이 사이드도 배달(사이드 12종 도감)", "벨트 옆 좌석: VIP/평론가 증가", "벨트 인테리어 업그레이드: 합성 크리 확률 12% → 18%", "플래그십 인테리어: 벨트 전체 업그레이드(수익 +15%)"],
   waiterTitle: "서빙 직원",
   waiterDesc: (n, lv, sec) => `직원 ${n}/3명 · Lv.${lv}: 서빙 직원이 찻집에서 음료와 사이드를 손님에게 가져다줍니다. 인원이 많을수록 더 빨리 배달해요. 업그레이드하면 더 빨리 걷고, 왕복 약 ${sec}초 걸려요.`,
   waiterHire: (cost) => `직원 고용 ${cost}`,
@@ -3763,6 +3787,7 @@ const STR_KO: Strings = {
   recStageSave: (short) => `접대 달성! ${short} 더 벌면 단계 업 비용을 낼 수 있어요`,
   recUnlockDish: (name, cost) => `도감에서 ${cost}로 ${name} 해금하면 합체할 수 있어요`,
   waiterIdle: "확장 Lv2에서 음료를 해금하면 찻집에서 배달할 직원을 고용할 수 있어요",
+  addonLocked: "음료는 10단계+확장 Lv2, 사이드는 10단계+확장 Lv3에서 열려요",
   sideDexTitle: (n) => `사이드 도감 ${n}/12`,
   dishPrice: (lv, price) => `Lv.${lv} · 판매가 ${price}`,
   dishMade: (n) => ` · ${n}개 제작`,
@@ -5306,9 +5331,9 @@ const ACHIEVEMENTS: Achievement[] = [
   },
   {
     id: "dex-9", reward: 30000,
-    names: { "zh-TW": "全圖鑑制霸", "zh-CN": "全图鉴制霸", en: "Complete Dex", ja: "図鑑コンプリート", ko: "도감 완성" },
-    descs: { "zh-TW": "圖鑑解鎖 9 種壽司", "zh-CN": "图鉴解锁 9 种寿司", en: "Unlock 9 dex entries", ja: "図鑑を9種解放", ko: "도감 9종 해금" },
-    progress: (g) => [TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length, 9],
+    names: { "zh-TW": "圖鑑二十五種", "zh-CN": "图鉴二十五种", en: "Dex: 25 Tiers", ja: "図鑑25種", ko: "도감 25종" },
+    descs: { "zh-TW": "圖鑑集到 25 級壽司", "zh-CN": "图鉴集到 25 级寿司", en: "Collect 25 sushi tiers in the dex", ja: "図鑑に寿司25ランクを集める", ko: "도감에 초밥 25등급 모으기" },
+    progress: (g) => [Math.min(TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length, 25), 25],
   },
   {
     id: "branch-2", reward: 2500,
@@ -5348,9 +5373,9 @@ const ACHIEVEMENTS: Achievement[] = [
   },
   {
     id: "dex-12", reward: 150000,
-    names: { "zh-TW": "傳說制霸", "zh-CN": "传说制霸", en: "Legend Complete", ja: "伝説コンプリート", ko: "전설 완성" },
-    descs: { "zh-TW": "圖鑑解鎖全部 12 種壽司", "zh-CN": "图鉴解锁全部 12 种寿司", en: "Unlock all 12 dex entries", ja: "図鑑を全12種解放", ko: "도감 12종 모두 해금" },
-    progress: (g) => [TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length, 12],
+    names: { "zh-TW": "集滿 99 級", "zh-CN": "集满 99 级", en: "All 99 Tiers", ja: "全99ランク制覇", ko: "99등급 완성" },
+    descs: { "zh-TW": "圖鑑集滿全部 99 級壽司", "zh-CN": "图鉴集满全部 99 级寿司", en: "Collect all 99 sushi tiers in the dex", ja: "図鑑の全99ランクを集める", ko: "도감 초밥 99등급 모두 모으기" },
+    progress: (g) => [Math.min(TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length, 99), 99],
   },
   {
     id: "tea-1", reward: 6000,
@@ -5878,7 +5903,7 @@ function sanitizeRep(
     if (r.praiseByTier && typeof r.praiseByTier === "object") {
       for (const [k, v] of Object.entries(r.praiseByTier)) {
         const tier = Number(k);
-        if (tier >= 1 && tier <= MAX_TIER && typeof v === "number") {
+        if (tier >= 1 && tier <= MAX_TIER && typeof v === "number" && Number.isFinite(v)) {
           rep.praiseByTier[tier] = Math.max(0, Math.floor(v));
         }
       }
@@ -5891,8 +5916,8 @@ function sanitizeRep(
     // 爆紅進行中跨重開保留；已過期就默默結束（離線不懲罰），冷卻照算
     const now = Date.now();
     rep.viralCooldownUntilTs =
-      typeof r.viralCooldownUntilTs === "number" ? Math.max(0, r.viralCooldownUntilTs) : 0;
-    if (typeof r.viralUntilTs === "number" && r.viralUntilTs > now) {
+      typeof r.viralCooldownUntilTs === "number" && Number.isFinite(r.viralCooldownUntilTs) ? Math.max(0, r.viralCooldownUntilTs) : 0;
+    if (typeof r.viralUntilTs === "number" && Number.isFinite(r.viralUntilTs) && r.viralUntilTs > now) {
       rep.viralUntilTs = r.viralUntilTs;
       rep.viralServedStart = num(r.viralServedStart);
       rep.viralLeftStart = num(r.viralLeftStart);
@@ -5935,6 +5960,9 @@ function deserialize(raw: string): Game | null {
   try {
     const d = JSON.parse(raw) as Partial<SaveData>;
     if (typeof d.coins !== "number" || !Array.isArray(d.sushi)) return null;
+    /* 存檔數值一律過有限檢查：NaN/Infinity（壞檔或手改）退回預設，不讓經濟公式爆掉 */
+    const fin = (v: unknown, fallback: number) =>
+      typeof v === "number" && Number.isFinite(v) ? v : fallback;
     if (d.saveVersion !== SAVE_VERSION) {
       // 舊世代存檔：全部清掉重來，只保留語言設定
       const fresh = freshGame();
@@ -5948,23 +5976,23 @@ function deserialize(raw: string): Game | null {
       return fresh;
     }
     const g = freshGame();
-    g.coins = Math.max(0, d.coins);
-    g.totalEarned = Math.max(0, d.totalEarned ?? 0);
-    g.served = d.served ?? 0;
-    g.bestCombo = d.bestCombo ?? 0;
-    g.branch = Math.min(BRANCHES.length - 1, Math.max(0, d.branch ?? 0));
-    g.maxBranch = Math.min(BRANCHES.length - 1, Math.max(g.branch, d.maxBranch ?? 0));
-    g.rateEma = Math.max(0, d.rateEma ?? 0);
+    g.coins = Math.max(0, fin(d.coins, 0));
+    g.totalEarned = Math.max(0, fin(d.totalEarned, 0));
+    g.served = Math.max(0, Math.floor(fin(d.served, 0)));
+    g.bestCombo = Math.max(0, Math.floor(fin(d.bestCombo, 0)));
+    g.branch = Math.min(BRANCHES.length - 1, Math.max(0, Math.floor(fin(d.branch, 0))));
+    g.maxBranch = Math.min(BRANCHES.length - 1, Math.max(g.branch, Math.floor(fin(d.maxBranch, 0))));
+    g.rateEma = Math.max(0, fin(d.rateEma, 0));
     // 舊存檔沒有 spawned：已服務過客人就視為開局階段已過
-    g.spawned = d.spawned ?? (g.served > 0 ? 99 : 0);
+    g.spawned = Math.max(0, Math.floor(fin(d.spawned, g.served > 0 ? 99 : 0)));
     g.sushi = d.sushi.slice(0, MAX_SUSHI + 4).map((s) => ({
       id: g.nextId++,
       kind: s.kind === "drink" || s.kind === "side" ? s.kind : undefined,
       tier: s.kind === "drink" || s.kind === "side"
-        ? Math.min(DISH_MAX_LV, Math.max(1, Math.round(s.tier)))
-        : Math.min(MAX_TIER, Math.max(1, Math.round(s.tier))),
-      t: ((s.t % 1) + 1) % 1,
-      fresh: Math.min(100, Math.max(5, s.fresh)),
+        ? Math.min(DISH_MAX_LV, Math.max(1, Math.round(fin(s.tier, 1))))
+        : Math.min(MAX_TIER, Math.max(1, Math.round(fin(s.tier, 1)))),
+      t: ((fin(s.t, 0.1) % 1) + 1) % 1,
+      fresh: Math.min(100, Math.max(5, fin(s.fresh, 100))),
       boostUntil: 0,
       boostMult: 1,
       bornAt: 0,
@@ -5973,18 +6001,18 @@ function deserialize(raw: string): Game | null {
       g.sushi.push({ id: g.nextId++, tier: 1, t: 0.1, fresh: 100, boostUntil: 0, boostMult: 1, bornAt: 0 });
     }
     g.gates = (Array.isArray(d.gates) ? d.gates : [])
-      .filter((gt) => gt.slot >= 0 && gt.slot < 8 && GATE_TYPES.includes(gt.type))
+      .filter((gt) => Number.isInteger(gt.slot) && gt.slot >= 0 && gt.slot < 8 && GATE_TYPES.includes(gt.type))
       .slice(0, 8)
       .map((gt) => ({
         slot: gt.slot, type: gt.type,
-        level: Math.min(30, Math.max(1, Math.round(gt.level))),
+        level: Math.min(GATE_MAX_LV, Math.max(1, Math.round(fin(gt.level, 1)))),
         cooldownUntil: 0,
       }));
     g.collection = {};
     if (d.collection) {
       for (const [k, v] of Object.entries(d.collection)) {
         const tier = Number(k);
-        if (tier >= 1 && tier <= MAX_TIER && typeof v === "number") g.collection[tier] = v;
+        if (tier >= 1 && tier <= MAX_TIER && typeof v === "number" && Number.isFinite(v)) g.collection[tier] = Math.max(0, Math.floor(v));
       }
     }
     if (!g.collection[1]) g.collection[1] = 1;
@@ -5993,12 +6021,11 @@ function deserialize(raw: string): Game | null {
         const set = new Set<number>([1, 2, 3]);
         if (Array.isArray(raw)) {
           for (const v of raw) if (Number.isInteger(v) && v >= 1 && v <= max) set.add(v);
-        } else {
-          // 舊存檔沒有解鎖欄位：已收集過的等級視為已解鎖，不重收費
-          for (const k of Object.keys(collected)) {
-            const t = Number(k);
-            if (t >= 1 && t <= max && (collected[t] ?? 0) > 0) set.add(t);
-          }
+        }
+        // 已收集過的等級一律視為已解鎖（與存檔解鎖清單取聯集，不重鎖、不重收費）
+        for (const k of Object.keys(collected)) {
+          const t = Number(k);
+          if (t >= 1 && t <= max && (collected[t] ?? 0) > 0) set.add(t);
         }
         return [...set].sort((a, b) => a - b);
       };
@@ -6009,7 +6036,7 @@ function deserialize(raw: string): Game | null {
       if (src) {
         for (const [k, v] of Object.entries(src)) {
           const lv = Number(k);
-          if (lv >= 1 && lv <= DISH_MAX_LV && typeof v === "number") target[lv] = v;
+          if (lv >= 1 && lv <= DISH_MAX_LV && typeof v === "number" && Number.isFinite(v)) target[lv] = Math.max(0, Math.floor(v));
         }
       }
     }
@@ -6018,11 +6045,10 @@ function deserialize(raw: string): Game | null {
         const set = new Set<number>([1, 2, 3]);
         if (Array.isArray(raw)) {
           for (const v of raw) if (Number.isInteger(v) && v >= 1 && v <= DISH_MAX_LV) set.add(v);
-        } else {
-          for (const k of Object.keys(collected)) {
-            const t = Number(k);
-            if (t >= 1 && t <= DISH_MAX_LV && (collected[t] ?? 0) > 0) set.add(t);
-          }
+        }
+        for (const k of Object.keys(collected)) {
+          const t = Number(k);
+          if (t >= 1 && t <= DISH_MAX_LV && (collected[t] ?? 0) > 0) set.add(t);
         }
         return [...set].sort((a, b) => a - b);
       };
@@ -6033,23 +6059,23 @@ function deserialize(raw: string): Game | null {
       ? d.claimed.filter((id) => ACHIEVEMENTS.some((a) => a.id === id))
       : [];
     // 舊存檔沒有聲望：已開的分店數就是已轉生次數，倍率不變、進度不重置
-    g.prestige = Math.max(0, Math.floor(d.prestige ?? g.maxBranch));
+    g.prestige = Math.max(0, Math.floor(fin(d.prestige, g.maxBranch)));
     if (d.daily && d.daily.date === todayKey()) {
       g.daily = {
         date: d.daily.date,
-        served: d.daily.served ?? 0, earned: d.daily.earned ?? 0,
-        merges: d.daily.merges ?? 0, cats: d.daily.cats ?? 0,
-        high: d.daily.high ?? 0, combo: d.daily.combo ?? 0,
+        served: Math.max(0, fin(d.daily.served, 0)), earned: Math.max(0, fin(d.daily.earned, 0)),
+        merges: Math.max(0, fin(d.daily.merges, 0)), cats: Math.max(0, fin(d.daily.cats, 0)),
+        high: Math.max(0, fin(d.daily.high, 0)), combo: Math.max(0, fin(d.daily.combo, 0)),
         claimed: Array.isArray(d.daily.claimed) ? d.daily.claimed : [],
       };
     }
-    g.tasksClaimedTotal = Math.max(0, d.tasksClaimedTotal ?? 0);
-    g.tokens = Math.max(0, Math.floor(d.tokens ?? 0));
-    g.tokensEarned = Math.max(0, Math.floor(d.tokensEarned ?? 0));
+    g.tasksClaimedTotal = Math.max(0, Math.floor(fin(d.tasksClaimedTotal, 0)));
+    g.tokens = Math.max(0, Math.floor(fin(d.tokens, 0)));
+    g.tokensEarned = Math.max(0, Math.floor(fin(d.tokensEarned, 0)));
     g.guests = {};
     if (d.guests) {
       for (const [k, v] of Object.entries(d.guests)) {
-        if (guestDef(k) && typeof v === "number") g.guests[k] = v;
+        if (guestDef(k) && typeof v === "number" && Number.isFinite(v)) g.guests[k] = Math.max(0, Math.floor(v));
       }
     }
     g.cosmeticsOwned = Array.isArray(d.cosmeticsOwned)
@@ -6065,46 +6091,46 @@ function deserialize(raw: string): Game | null {
     }
     g.shopName = typeof d.shopName === "string" ? d.shopName.slice(0, 12) : "";
     if (g.shopName === '\u84dd\u5e18\u5bff\u53f8' || g.shopName === '\u85cd\u7c3e\u58fd\u53f8') g.shopName = ""; // 舊預設店名遷移為新預設，自取店名不動
-    g.boostUntilTs = Math.max(0, d.boostUntilTs ?? 0);
-    g.boostTickets = Math.max(0, Math.floor(d.boostTickets ?? 0));
+    g.boostUntilTs = Math.max(0, fin(d.boostUntilTs, 0));
+    g.boostTickets = Math.max(0, Math.floor(fin(d.boostTickets, 0)));
     g.giftDate = typeof d.giftDate === "string" ? d.giftDate : "";
     g.starterClaimed = d.starterClaimed === true;
-    g.monthCardUntilTs = Math.max(0, d.monthCardUntilTs ?? 0);
+    g.monthCardUntilTs = Math.max(0, fin(d.monthCardUntilTs, 0));
     g.monthClaimedDate = typeof d.monthClaimedDate === "string" ? d.monthClaimedDate : "";
     g.adFree = d.adFree === true;
-    g.adCooldownUntilTs = Math.max(0, d.adCooldownUntilTs ?? 0);
+    g.adCooldownUntilTs = Math.max(0, fin(d.adCooldownUntilTs, 0));
   if (d.auto && typeof d.auto === "object") {
     g.auto = {
       seen: d.auto.seen === true,
       spawnOn: d.auto.spawnOn === true,
       mergeOn: d.auto.mergeOn === true,
-      spawnLv: Math.min(10, Math.max(1, Math.floor(d.auto.spawnLv ?? 1))),
-      mergeLv: Math.min(10, Math.max(1, Math.floor(d.auto.mergeLv ?? 1))),
-      adUntilTs: Math.max(0, d.auto.adUntilTs ?? 0),
+      spawnLv: Math.min(10, Math.max(1, Math.floor(fin(d.auto.spawnLv, 1)))),
+      mergeLv: Math.min(10, Math.max(1, Math.floor(fin(d.auto.mergeLv, 1)))),
+      adUntilTs: Math.max(0, fin(d.auto.adUntilTs, 0)),
       adDate: typeof d.auto.adDate === "string" ? d.auto.adDate : "",
-      adCount: Math.max(0, Math.floor(d.auto.adCount ?? 0)),
+      adCount: Math.max(0, Math.floor(fin(d.auto.adCount, 0))),
       spawnOwned: d.auto.spawnOwned === true,
       mergeOwned: d.auto.mergeOwned === true,
     };
   }
   if (d.expand && typeof d.expand === "object") {
     g.expand = {
-      level: Math.min(6, Math.max(0, Math.floor(d.expand.level ?? 0))),
-      waiters: Math.min(3, Math.max(0, Math.floor(d.expand.waiters ?? 0))),
-      waiterLv: Math.min(10, Math.max(1, Math.floor(d.expand.waiterLv ?? 1))),
-      addons: Math.max(0, Math.floor(d.expand.addons ?? 0)),
+      level: Math.min(6, Math.max(0, Math.floor(fin(d.expand.level, 0)))),
+      waiters: Math.min(WAITER_MAX, Math.max(0, Math.floor(fin(d.expand.waiters, 0)))),
+      waiterLv: Math.min(WAITER_MAX_LV, Math.max(1, Math.floor(fin(d.expand.waiterLv, 1)))),
+      addons: Math.max(0, Math.floor(fin(d.expand.addons, 0))),
     };
   }
   let stageMigrated = false;
-  if (d.stage && typeof d.stage === "object" && (d.stage.level ?? 0) >= 1 && d.stage.v2) {
+  if (d.stage && typeof d.stage === "object" && fin(d.stage.level, 0) >= 1 && d.stage.v2) {
     g.stage = {
-      level: Math.max(1, Math.floor(d.stage.level ?? 1)),
-      served0: d.stage.served0 ?? g.served,
-      earned0: d.stage.earned0 ?? g.totalEarned,
-      addons0: d.stage.addons0 ?? g.expand.addons,
-      five0: d.stage.five0 ?? 0,
-      made0: d.stage.made0 ?? madeTotal(g),
-      high0: d.stage.high0 ?? 0,
+      level: Math.max(1, Math.floor(fin(d.stage.level, 1))),
+      served0: Math.max(0, fin(d.stage.served0, g.served)),
+      earned0: Math.max(0, fin(d.stage.earned0, g.totalEarned)),
+      addons0: Math.max(0, fin(d.stage.addons0, g.expand.addons)),
+      five0: Math.max(0, fin(d.stage.five0, 0)),
+      made0: Math.max(0, fin(d.stage.made0, madeTotal(g))),
+      high0: Math.max(0, fin(d.stage.high0, 0)),
       v2: 1,
       cappedDone: d.stage.cappedDone ? 1 : 0,
       sideDone: d.stage.sideDone ? 1 : 0,
@@ -6114,12 +6140,12 @@ function deserialize(raw: string): Game | null {
        不從第1關重打，也不跳到沒做過的菜品（最高超前已解鎖2關） */
     const highest = TIERS.reduce((m, _, i) => ((g.collection[i + 1] ?? 0) > 0 ? i + 1 : m), 1);
     const byServed = 1 + Math.floor(Math.sqrt(g.served / 10));
-    const oldLevel = Math.max(1, Math.floor(d.stage?.level ?? 1));
+    const oldLevel = Math.max(1, Math.floor(fin(d.stage?.level, 1)));
     g.stage.level = Math.max(1, Math.min(STAGE_CAP, Math.max(highest, Math.min(Math.max(oldLevel, byServed), highest + 2)))); // 遷移封頂本版50關；v2舊存檔>50關保留不降級
     g.stage.v2 = 1;
     stageMigrated = true;
   }
-    g.cheers = Math.max(0, Math.floor(d.cheers ?? 0));
+    g.cheers = Math.max(0, Math.floor(fin(d.cheers, 0)));
     /* 舊員工換算（不懲罰）：總等級每 5 級換 1 位服務員（1~5 級=1 位、
        6~10 級=2 位、11~15 級=3 位）；已雇滿服務員時，溢出的每位
        換服務員 +3 級（滿級再溢出換金幣）。另外全額退回當初雇用/升級
@@ -6161,15 +6187,15 @@ function deserialize(raw: string): Game | null {
           .slice(0, SPECIAL_MAX),
       };
     }
-    g.specialsSold = Math.max(0, Math.floor(d.specialsSold ?? 0));
-    g.goldCaught = Math.max(0, Math.floor(d.goldCaught ?? 0));
+    g.specialsSold = Math.max(0, Math.floor(fin(d.specialsSold, 0)));
+    g.goldCaught = Math.max(0, Math.floor(fin(d.goldCaught, 0)));
     // 點評牆與熟客記憶（舊存檔沒有就從空開始）
     g.reviews = Array.isArray(d.reviews)
       ? d.reviews.map(sanitizeReview).filter((r): r is Review => r !== null).slice(0, 30)
       : [];
     g.reviewStats = {
-      count: Math.max(g.reviews.length, Math.floor(d.reviewStats?.count ?? 0)),
-      stars: Math.max(0, Math.floor(d.reviewStats?.stars ?? 0)),
+      count: Math.max(g.reviews.length, Math.floor(fin(d.reviewStats?.count, 0))),
+      stars: Math.max(0, Math.floor(fin(d.reviewStats?.stars, 0))),
     };
     if (g.reviewStats.stars === 0 && g.reviews.length > 0) {
       g.reviewStats.stars = g.reviews.reduce((sum, r) => sum + r.stars, 0);
@@ -6177,7 +6203,7 @@ function deserialize(raw: string): Game | null {
     }
     g.reviewsSeen = Math.min(
       g.reviewStats.count,
-      Math.max(0, Math.floor(d.reviewsSeen ?? 0)),
+      Math.max(0, Math.floor(fin(d.reviewsSeen, 0))),
     );
     g.regulars = {};
     if (d.regulars) {
@@ -6185,16 +6211,16 @@ function deserialize(raw: string): Game | null {
         if (!guestDef(k) || !v || typeof v !== "object") continue;
         const m = v as Partial<RegularMemory>;
         g.regulars[k] = {
-          affinity: Math.min(100, Math.max(0, Math.floor(m.affinity ?? 0))),
-          chats: Math.max(0, Math.floor(m.chats ?? 0)),
-          lastTier: Math.min(MAX_TIER, Math.max(0, Math.floor(m.lastTier ?? 0))),
-          recommendedTier: Math.min(MAX_TIER, Math.max(0, Math.floor(m.recommendedTier ?? 0))),
-          lastChatAt: Math.max(0, m.lastChatAt ?? 0),
-          tips: Math.max(0, Math.floor(m.tips ?? 0)),
+          affinity: Math.min(100, Math.max(0, Math.floor(fin(m.affinity, 0)))),
+          chats: Math.max(0, Math.floor(fin(m.chats, 0))),
+          lastTier: Math.min(MAX_TIER, Math.max(0, Math.floor(fin(m.lastTier, 0)))),
+          recommendedTier: Math.min(MAX_TIER, Math.max(0, Math.floor(fin(m.recommendedTier, 0)))),
+          lastChatAt: Math.max(0, fin(m.lastChatAt, 0)),
+          tips: Math.max(0, Math.floor(fin(m.tips, 0))),
         };
       }
     }
-    g.chatsTotal = Math.max(0, Math.floor(d.chatsTotal ?? 0));
+    g.chatsTotal = Math.max(0, Math.floor(fin(d.chatsTotal, 0)));
     g.rep = sanitizeRep(d.rep, g.reviews, g.reviewStats);
     // 外觀工坊收藏與裝備
     g.genLooks = Array.isArray(d.genLooks)
@@ -6212,7 +6238,7 @@ function deserialize(raw: string): Game | null {
         }
       }
     }
-    g.genCount = Math.max(g.genLooks.length, Math.floor(d.genCount ?? 0));
+    g.genCount = Math.max(g.genLooks.length, Math.floor(fin(d.genCount, 0)));
     if (d.guide && Array.isArray(d.guide.claimed)) {
       g.guide = {
         claimed: d.guide.claimed.filter((id) =>
@@ -6251,7 +6277,7 @@ function deserialize(raw: string): Game | null {
        有存檔就逐項驗證（已解鎖、去重、不超格數），壞掉自動補預設 */
     if (d.menu && typeof d.menu === "object") {
       g.menu = {
-        slots: Math.min(MENU_MAX_SLOTS, Math.max(MENU_BASE_SLOTS, Math.floor(d.menu.slots ?? MENU_BASE_SLOTS))),
+        slots: Math.min(MENU_MAX_SLOTS, Math.max(MENU_BASE_SLOTS, Math.floor(fin(d.menu.slots, MENU_BASE_SLOTS)))),
         items: Array.isArray(d.menu.items) ? d.menu.items.filter((x) => typeof x === "string").slice(0, MENU_MAX_SLOTS) : [],
         custom: d.menu.custom === true,
       };
@@ -6545,8 +6571,14 @@ const beltCap = (g: Game) => MAX_SUSHI + (g.expand.level >= 1 ? 4 : 0);
 /* 飲料/小菜經濟：售價錨定同關壽司——Lv.6 約等於本關壽司價值的 20%（飲料）/
    30%（小菜），等級每 +1 往上一階壽司價值靠。賣出公式跟壽司一樣 x7，
    所以一份典型 Lv.3~4 飲料約是主菜售價的一成多，不失衡也不變零頭。 */
+/* 飲料/小菜開放門檻（比照微信版）：第 10 關起，擴建 Lv2 飲料、Lv3 小菜。
+   未開放前不能解鎖/進貨/上架，預設菜單也不塞。 */
+const addonUnlocked = (g: Game, kind: DishKind) =>
+  kind === "sushi" || (g.stage.level >= 10 && g.expand.level >= (kind === "drink" ? 2 : 3));
+/* 等值錨定固定下限（第 10 關）：解鎖費/售價不隨目前關卡浮動到提前低價全解鎖，
+   第 10 關剛開放時 Lv.6 約等於本關壽司、Lv.12 約等於第 16 級壽司量級。 */
 const dishEquivTier = (g: Game, lv: number) =>
-  Math.min(MAX_TIER, Math.max(1, stageTier(g) + lv - 6));
+  Math.min(MAX_TIER, Math.max(1, Math.max(stageTier(g), 10) + lv - 6));
 const dishValue = (g: Game, kind: "drink" | "side", lv: number) =>
   tierDef(dishEquivTier(g, lv)).value * (kind === "drink" ? 0.2 : 0.3);
 const dishPrice = (g: Game, kind: "drink" | "side", lv: number) => dishValue(g, kind, lv) * 7;
@@ -6572,8 +6604,8 @@ function rollDishLv(cap: number = DISH_MAX_LV): number {
    偏向客人正在等的種類/等級。沒雇服務員時靠這條上軌道滿足客人，
    有服務員時則由茶水間直接遞送。帶上菜品太多就先出壽司不塞帶。 */
 function rollDishSpawn(g: Game): { kind: "drink" | "side"; lv: number } | null {
-  const canDrink = g.expand.level >= 2;
-  const canSide = g.expand.level >= 3;
+  const canDrink = addonUnlocked(g, "drink");
+  const canSide = addonUnlocked(g, "side");
   if (!canDrink && !canSide) return null;
   if (Math.random() >= 0.08) return null; // 出餐偶爾出飲料小菜（沒服務員時的軌道滿足路徑）
   const waiting: { kind: "drink" | "side"; lv: number }[] = [];
@@ -6632,7 +6664,7 @@ const nearestUnlockedDown = (g: Game, kind: DishKind, tier: number) => {
    花金幣買格（上限 12 格，價格遞增、跟關卡量級掛鉤）。
    出餐只出上架菜、客人只點上架菜、服務員只送上架飲料小菜、
    特餐只能選上架菜、合成只在上架菜之間（產出未上架就不合）。
-   預設自動上架「本關 5 級壽司 + 1 飲料」（未解鎖補其他已解鎖菜），
+   預設自動上架「本關 5 級壽司」（飲料小菜第 10 關擴建後才加入，未解鎖補其他已解鎖菜），
    新手不用選；玩家改過（custom）就保留，升關只提示不強換。 */
 const MENU_BASE_SLOTS = 6;
 const MENU_MAX_SLOTS = 12;
@@ -6675,7 +6707,7 @@ function defaultMenuItems(g: Game): string[] {
   for (const c of cand) {
     if (out.length >= g.menu.slots) break;
     const max = c.kind === "sushi" ? MAX_TIER : DISH_MAX_LV;
-    if (c.tier < 1 || c.tier > max || !isUnlocked(g, c.kind, c.tier)) continue;
+    if (c.tier < 1 || c.tier > max || !isUnlocked(g, c.kind, c.tier) || !addonUnlocked(g, c.kind)) continue;
     const key = menuKey(c.kind, c.tier);
     if (!out.includes(key)) out.push(key);
   }
@@ -6688,7 +6720,7 @@ function ensureMenu(g: Game) {
   const seen = new Set<string>();
   g.menu.items = g.menu.items.filter((key) => {
     const parsed = parseMenuKey(key);
-    if (!parsed || seen.has(key) || !isUnlocked(g, parsed.kind, parsed.tier)) return false;
+    if (!parsed || seen.has(key) || !isUnlocked(g, parsed.kind, parsed.tier) || !addonUnlocked(g, parsed.kind)) return false;
     seen.add(key);
     return true;
   }).slice(0, g.menu.slots);
@@ -6745,7 +6777,7 @@ function rollMenuDishLv(g: Game, kind: "drink" | "side", affordableOnly = false)
 
 /* 後期無盡進程：店鋪等級 = 分店+擴建+聲望+口碑，全開後仍有目標 */
 const shopLevel = (g: Game) => 1 + g.maxBranch * 2 + g.expand.level * 2 + g.prestige * 3 + repLevel(g);
-/* 關卡：幾百關無盡生成，目標輪換、難度獎勵平滑上升 */
+/* 關卡：本版封頂 50 關（STAGE_CAP），目標輪換、難度獎勵平滑上升 */
 const madeTotal = (g: Game) => Object.values(g.collection).reduce((a, b) => a + b, 0);
 const madeAtLeast = (g: Game, tier: number) =>
   Object.entries(g.collection).reduce((a, [k, v]) => a + (Number(k) >= tier ? v : 0), 0);
@@ -7475,7 +7507,7 @@ function batchPlan(g: Game, kind: BatchKind): BatchPlan {
       : undefined;
     if (gate) {
       let spent = 0;
-      for (let i = 0; i < wanted; i++) {
+      for (let i = 0; i < wanted && gate.level + i < GATE_MAX_LV; i++) {
         const cost = Math.round(80 * Math.pow(1.8, gate.level + i - 1));
         fullCost += cost;
         if (spent + cost <= g.coins) {
@@ -9070,9 +9102,13 @@ function spawnCustomer(g: Game) {
 function seatReturnCustomer(
   g: Game,
   kind: CustomerKind,
-  order: number,
+  orderIn: number,
   guestId?: string,
 ): boolean {
+  // 回來再吃的客人也只點上架且已解鎖的菜（最愛/舊評語菜沒上架就改點菜單菜）
+  const order = isOnMenu(g, "sushi", orderIn) && isUnlocked(g, "sushi", orderIn)
+    ? orderIn
+    : rollMenuTier(g, kind);
   const taken = new Set(g.customers.map((c) => c.seat));
   const freeSeat = [0, 1, 2, 3, 4, 5].find((seat) => !taken.has(seat));
   if (freeSeat === undefined) return false;
@@ -9128,7 +9164,12 @@ function settleAddon(
   g: Game, c: Customer, kind: "drink" | "side", lv: number,
   seat: Pt, mult: number, freshMult = 1, chargeCost = false,
 ) {
-  if (chargeCost) g.coins = Math.max(0, g.coins - spawnCostOf(g, kind, lv));
+  if (chargeCost) {
+    const cost = spawnCostOf(g, kind, lv);
+    if (g.coins < cost) return false; // 結算時錢不夠就取消這單，不 clamp 照收
+    g.coins -= cost;
+    recordDish(g, kind, lv, seat.x, seat.y); // 服務員送的成交才進圖鑑（取消不算）
+  }
   if (kind === "drink") c.drinkOrder = undefined;
   else c.sideOrder = undefined;
   c.patience = Math.min(c.maxPatience, c.patience + c.maxPatience * 0.25);
@@ -9147,6 +9188,7 @@ function settleAddon(
   g.expand.addons += 1;
   playSfx(kind === "drink" ? "tea" : "pop");
   addPopup(g, seat.x, seat.y - 12, S().addonPopup(dishName(kind, lv), fmt(amt)), kind === "drink" ? "#2a7fa8" : "#e0aa6e", true);
+  return true;
 }
 
 function moveWaiter(w: WaiterAgent, dt: number, speed: number): boolean {
@@ -9205,14 +9247,20 @@ function tickWaiters(
   );
   const orders: { c: Customer; kind: "drink" | "side"; lv: number }[] = [];
   const waiting = g.customers
-    .filter((c) => c.state === "waiting")
+    .filter((c) => c.state === "waiting" || c.state === "eating")
     .sort((a, b) => a.patience / a.maxPatience - b.patience / b.maxPatience);
   for (const c of waiting) {
-    if (g.expand.level >= 2 && c.drinkOrder !== undefined && isOnMenu(g, "drink", c.drinkOrder))
+    if (addonUnlocked(g, "drink") && c.drinkOrder !== undefined && isOnMenu(g, "drink", c.drinkOrder))
       orders.push({ c, kind: "drink", lv: c.drinkOrder });
-    if (g.expand.level >= 3 && c.sideOrder !== undefined && isOnMenu(g, "side", c.sideOrder))
+    if (addonUnlocked(g, "side") && c.sideOrder !== undefined && isOnMenu(g, "side", c.sideOrder))
       orders.push({ c, kind: "side", lv: c.sideOrder });
   }
+  /* 派單前先查餘額：扣掉已在途訂單預留的食材費，剩下的夠付才派新單 */
+  let availableCoins = g.coins - g.waiters.reduce(
+    (sum, w) => sum + (w.state !== "idle" && w.state !== "return" && w.kind && w.lv !== undefined
+      ? spawnCostOf(g, w.kind, w.lv) : 0),
+    0,
+  );
   g.waiters.forEach((w, idx) => {
     if (w.state !== "idle") return;
     const home = waiterHomePos(shape, idx);
@@ -9229,6 +9277,8 @@ function tickWaiters(
         beltEta = Math.min(beltEta, (delta * belt.length) / BELT_SPEED);
       }
       if (beltEta < waiterEta + 0.5) continue;
+      const orderCost = spawnCostOf(g, order.kind, order.lv);
+      if (availableCoins < orderCost) continue; // 錢不夠就不派單，客人等軌道或之後再送
       /* 正上方座位直線會穿過茶水間櫃檯，改走右側走道繞過去 */
       const via: Pt[] =
         target.y < tea.y - 10 && Math.abs(target.x - 50) < 12
@@ -9243,6 +9293,7 @@ function tickWaiters(
       w.path = [...via, target];
       w.returnPath = [...via].reverse().concat([home]);
       targeted.add(key);
+      availableCoins -= orderCost;
       break;
     }
   });
@@ -9257,7 +9308,6 @@ function tickWaiters(
           w.path = []; w.returnPath = [];
         } else {
           w.carrying = true;
-          recordDish(g, w.kind as "drink" | "side", w.lv as number, tea.x, tea.y);
           w.state = "deliver";
         }
       }
@@ -9272,10 +9322,9 @@ function tickWaiters(
       w.timer -= dt;
       if (w.timer <= 0) {
         const c = validTarget(w);
-        if (c && w.kind && w.lv !== undefined) {
-          settleAddon(g, c, w.kind, w.lv, seatPos[c.seat] as Pt, mult, 1, true);
-        }
-        startReturn(w, false);
+        const settled = !!(c && w.kind && w.lv !== undefined &&
+          settleAddon(g, c, w.kind, w.lv, seatPos[c.seat] as Pt, mult, 1, true));
+        startReturn(w, !settled); // 沒成交（客人走了/錢不夠取消）就端回茶水間
       }
     } else if (w.state === "return") {
       if (moveWaiter(w, dt, speed)) {
@@ -9369,9 +9418,9 @@ function tickGame(g: Game, dt: number) {
 
   // 客人生成：開局先來 3 位學基本循環，之後座位越空補越快
   g.spawnTimer -= dt;
-  const maxCustomers = viralActive(g)
+  const maxCustomers = Math.min(6, viralActive(g)
     ? 6 + (g.expand.level >= 1 ? 2 : 0)
-    : g.served < 5 ? 3 : 4 + Math.min(2, g.maxBranch) + (g.expand.level >= 1 ? 2 : 0);
+    : g.served < 5 ? 3 : 4 + Math.min(2, g.maxBranch) + (g.expand.level >= 1 ? 2 : 0));
   if (g.spawnTimer <= 0) {
     const waitingCount = g.customers.filter((c) => c.state === "waiting").length;
     if (waitingCount < maxCustomers) {
@@ -9380,18 +9429,16 @@ function tickGame(g: Game, dt: number) {
     g.spawnTimer = viralActive(g) ? 0.8 : waitingCount < 2 ? 1.2 : 2.6;
   }
 
-  // 廚師保底補貨（只算壽司，飲料小菜不算主菜）
-  if (g.sushi.filter((x) => !x.kind).length < 3) {
+  // 主廚保底免費補貨：只在真的買不起最便宜的上架菜、且帶上壽司全空時才觸發，
+  // 補最低級上架菜救急，不計圖鑑（不能靠保底刷菜/刷圖鑑）
+  if (g.coins < cheapestSpawnCost(g) && g.sushi.filter((x) => !x.kind).length === 0) {
     g.chefTimer -= dt;
     if (g.chefTimer <= 0) {
-      const chefTier = menuTiersOf(g, "sushi").sort(
-        (a, b) => Math.abs(a - stageTier(g)) - Math.abs(b - stageTier(g)),
-      )[0] ?? orderFloorTier(g);
+      const chefTier = menuTiersOf(g, "sushi")[0] ?? 1;
       g.sushi.push({
         id: g.nextId++, tier: chefTier, t: Math.random(), fresh: 100,
         boostUntil: 0, boostMult: 1, bornAt: g.time,
       });
-      g.collection[chefTier] = (g.collection[chefTier] ?? 0) + 1;
       addPopup(g, 50, 46, S().chefRestock, "#a3b3d6");
       g.chefTimer = 2.5;
     }
@@ -10050,6 +10097,7 @@ function GameApp() {
   const [saveCode, setSaveCode] = useState("");
   const [importArmed, setImportArmed] = useState(false);
   const [prestigeArmed, setPrestigeArmed] = useState<number | null>(null); // 待確認轉生的分店 idx（-1 = 聲望傳承）
+  const prestigeLockRef = useRef(0); // 轉生連點鎖：同一波連點只結算一次聲望
   const [adWaitSec, setAdWaitSec] = useState(0); // 模擬獎勵廣告倒數
   const [lang, setLangState] = useState<Lang>(LANG);
   const [lowPerf, setLowPerfState] = useState(LOW_PERF);
@@ -10508,6 +10556,7 @@ function GameApp() {
 
   /* 菜品解鎖：1-3 級免費，4 級以上在圖鑑花金幣逐級解鎖 */
   function doUnlock(kind: DishKind, tier: number) {
+    if (!addonUnlocked(g, kind)) return errToast(S().addonLocked);
     if (isUnlocked(g, kind, tier)) return;
     if (nextLockedTier(g, kind) !== tier) return errToast(S().unlockSequential);
     const cost = unlockCost(g, kind, tier);
@@ -10554,6 +10603,7 @@ function GameApp() {
   }
 
   function doUpgradeWaiter() {
+    if (g.expand.waiters <= 0) return errToast(S().waiterIdle); // 先雇用才能升級
     if (g.expand.waiterLv >= WAITER_MAX_LV) return;
     const cost = waiterUpgradeCost(g);
     if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
@@ -10828,7 +10878,7 @@ function GameApp() {
     let gain = 0;
     let replyPool: string[];
     if (cooling) {
-      gain = 1;
+      gain = 0; // 冷卻中只聊天：不給小費也不刷好感度
       replyPool = tpl.greetCooldown;
     } else if (choice === "special") {
       gain = favMatch ? 9 : 5;
@@ -10860,7 +10910,11 @@ function GameApp() {
       ((choice === "special" && (favMatch || mem.affinity >= 40)) ||
         (choice === "favorite" && mem.affinity >= 30));
     if (wantsOrder) {
-      const orderTierChat = Math.min(recommendTier, orderTierCap(g, "regular"));
+      const wantedTier = Math.min(recommendTier, orderTierCap(g, "regular"));
+      // 專屬訂單只點上架且已解鎖的菜，沒上架就改點菜單菜
+      const orderTierChat = isOnMenu(g, "sushi", wantedTier) && isUnlocked(g, "sushi", wantedTier)
+        ? wantedTier
+        : rollMenuTier(g, "regular");
       const seated = g.customers.find((c) => c.guestId === guest.id && c.state === "waiting");
       if (seated) {
         seated.order = orderTierChat;
@@ -11098,6 +11152,8 @@ function GameApp() {
         }
       }
     } else {
+      if (!addonUnlocked(g, kind)) return errToast(S().addonLocked);
+      if (!isUnlocked(g, kind, tier)) return errToast(S().unlockFirst(itemName(kind, tier)));
       if (g.menu.items.length >= g.menu.slots) return errToast(S().menuFull(g.menu.slots));
       g.menu.items = [...g.menu.items, key];
     }
@@ -11300,6 +11356,7 @@ function GameApp() {
   }
 
   function doBuyDish(kind: "drink" | "side", lv: number) {
+    if (!addonUnlocked(g, kind)) return errToast(S().addonLocked);
     if (!isUnlocked(g, kind, lv)) return errToast(S().unlockFirst(dishName(kind, lv)));
     if (!isOnMenu(g, kind, lv)) {
       showToast(S().menuMergeFirst(dishName(kind, lv)));
@@ -11354,6 +11411,7 @@ function GameApp() {
   }
 
   function doUpgradeGate(gate: Gate) {
+    if (gate.level >= GATE_MAX_LV) return; // 與存檔 normalize 上限一致
     const cost = upgradeCost(gate);
     if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
     g.coins -= cost;
@@ -11402,9 +11460,11 @@ function GameApp() {
         setPrestigeArmed(idx);
         return;
       }
+      if (Date.now() - prestigeLockRef.current < 1500) return;
+      prestigeLockRef.current = Date.now();
       setPrestigeArmed(null);
       playSfx("fanfare");
-    const fund = prestigeReset(g, idx, target.cost);
+      const fund = prestigeReset(g, idx, target.cost);
       showToast(
         `${S().opened(branchName(idx))} ${S().prestigeStars(g.prestige)}${fund > 0 ? ` ${S().prestigeFund(fmt(fund))}` : ""}`,
       );
@@ -11423,6 +11483,8 @@ function GameApp() {
       setPrestigeArmed(-1);
       return;
     }
+    if (Date.now() - prestigeLockRef.current < 1500) return;
+    prestigeLockRef.current = Date.now();
     setPrestigeArmed(null);
     playSfx("fanfare");
     const fund = prestigeReset(g, 0, cost);
@@ -11578,7 +11640,7 @@ function GameApp() {
         ? [...g.gates].sort((a, b) => upgradeCost(a) - upgradeCost(b))[0]
         : undefined;
       if (gate) {
-        for (let i = 0; i < plan.count; i++) {
+        for (let i = 0; i < plan.count && gate.level < GATE_MAX_LV; i++) {
           const cost = upgradeCost(gate);
           if (g.coins < cost) break;
           g.coins -= cost;
@@ -13766,7 +13828,7 @@ function GameApp() {
                     <button
                       type="button"
                       aria-label={t.waiterUpgrade(fmt(waiterUpgradeCost(g)))}
-                      disabled={g.expand.waiterLv >= WAITER_MAX_LV || g.coins < waiterUpgradeCost(g)}
+                      disabled={g.expand.waiters <= 0 || g.expand.waiterLv >= WAITER_MAX_LV || g.coins < waiterUpgradeCost(g)}
                       onClick={doUpgradeWaiter}
                       className="chunky flex-1 rounded-xl bg-[#8e6cc8] px-3 py-2 font-black text-white disabled:opacity-50"
                     >

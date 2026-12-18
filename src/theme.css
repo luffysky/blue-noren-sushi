@@ -191,27 +191,55 @@ body {
   box-shadow: none;
 }
 
-/* 店面擴建新區長出來：淡入 + 輕微上浮 */
-@keyframes shop-zone-in {
+/* 擴建裝飾出現：淡入 + 輕微上浮 */
+@keyframes shop-decor-in {
   from { opacity: 0; transform: translateY(2.5px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.shop-zone-in {
-  animation: shop-zone-in 0.7s ease-out;
-}
-
-/* 區域 Tab 列：可橫滑但不顯示捲軸 */
-.zone-tab-scroll {
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-.zone-tab-scroll::-webkit-scrollbar {
-  display: none;
+.shop-decor-in {
+  animation: shop-decor-in 0.7s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shop-zone-in { animation: none; }
+  .slot-pulse, .wiggle, .rec-glow, .noren-cloth, .lantern-sway, .gold-ring, .gold-bob { animation: none; }
+  .rec-glow { box-shadow: 0 0 0 2px #f0b84a, 0 3px 0 rgba(5, 9, 20, 0.55); }
+  .popup-float { animation-duration: 0.01s; }
 }
-.low-perf .shop-zone-in {
+
+/* CC0 粒子特效（Kenney Particle Pack）：大浮字背後閃光爆開 */
+@keyframes fx-burst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+  25% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5) rotate(40deg); }
+}
+.fx-burst {
+  animation: fx-burst 1.15s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-burst { animation: none; opacity: 0; }
+}
+
+/* 低效能模式：停掉裝飾動畫（浮字仍靠 JS 過期移除，不會卡在畫面） */
+.low-perf .noren-cloth,
+.low-perf .lantern-sway,
+.low-perf .wiggle,
+.low-perf .slot-pulse,
+.low-perf .gold-ring,
+.low-perf .gold-bob,
+.low-perf .fx-burst {
+  animation: none;
+}
+.low-perf .rec-glow {
+  animation: none;
+  box-shadow: 0 0 0 2px #f0b84a, 0 3px 0 rgba(5, 9, 20, 0.55);
+}
+.low-perf .chunky {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-decor-in { animation: none; }
+}
+.low-perf .shop-decor-in {
   animation: none;
 }

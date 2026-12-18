@@ -7584,12 +7584,59 @@ function CosmeticPreview({ c }: { c: CosmeticDef }) {
       </svg>
     );
   }
+  if (c.slot === "lantern") {
+    const sakura = c.id === "lantern-sakura";
+    return (
+      <svg viewBox="-8 -9 16 18" className="h-14 w-14" aria-hidden="true">
+        <circle cx="0" cy="0" r="7.6" fill={sakura ? "rgba(242,167,187,0.22)" : "rgba(183,154,224,0.22)"} />
+        <line x1="0" y1="-8.6" x2="0" y2="-5.6" stroke="#8a5a3b" strokeWidth="0.7" />
+        <ellipse cx="0" cy="0" rx="4.6" ry="5.8" fill={c.swatch} stroke={sakura ? "#c96a92" : "#6d4da8"} strokeWidth="0.45" />
+        <path d="M-4.1,-2.9 Q0,-1.4 4.1,-2.9 M-4.6,0 Q0,1.5 4.6,0 M-4.1,2.9 Q0,4.4 4.1,2.9"
+          stroke={sakura ? "#c96a92" : "#6d4da8"} strokeWidth="0.5" fill="none" opacity="0.75" />
+        {sakura ? (
+          <g transform="translate(0 0.4)">
+            {[0, 72, 144, 216, 288].map((deg) => (
+              <circle key={deg} cx={Math.cos((deg * Math.PI) / 180) * 1.35}
+                cy={Math.sin((deg * Math.PI) / 180) * 1.35} r="1.15" fill="#fff0f5" opacity="0.95" />
+            ))}
+            <circle cx="0" cy="0" r="0.85" fill="#f6c453" />
+          </g>
+        ) : (
+          <g fill="#fff7d6">
+            <path d="M0,-3.4 L0.75,-1.1 L3.1,-1.05 L1.25,0.35 L1.9,2.7 L0,1.35 L-1.9,2.7 L-1.25,0.35 L-3.1,-1.05 L-0.75,-1.1 Z" />
+            <circle cx="-3.1" cy="-4.3" r="0.5" /><circle cx="3.3" cy="3.9" r="0.45" /><circle cx="3.5" cy="-4.6" r="0.38" />
+          </g>
+        )}
+        <rect x="-1.7" y="-6.4" width="3.4" height="1.3" rx="0.45" fill="#8a5a3b" />
+        <rect x="-1.7" y="5.1" width="3.4" height="1.3" rx="0.45" fill="#8a5a3b" />
+        <path d="M0,6.4 v2 M-0.9,8.4 h1.8" stroke="#e4572e" strokeWidth="0.7" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  /* 櫃檯：迷你輸送帶場景（胡桃木紋 / 薄荷葉），不是色票 */
+  const mint = c.id === "belt-mint";
   return (
-    <span
-      className="block h-12 w-12 rounded-full ring-2 ring-white/40"
-      style={{ background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.75), ${c.swatch} 65%)` }}
-      aria-hidden="true"
-    />
+    <svg viewBox="0 0 40 40" className="h-14 w-14" aria-hidden="true">
+      <rect x="2" y="2" width="36" height="36" rx="5" fill="#141f3a" />
+      <rect x="5" y="13" width="30" height="15" rx="7.5" fill={mint ? "#1e7d6f" : "#4a2f1d"} />
+      <rect x="7.5" y="15.5" width="25" height="10" rx="5" fill={mint ? "#2fae9c" : "#6b4527"} />
+      <rect x="11" y="18.2" width="18" height="4.6" rx="2.3" fill="#27365c" />
+      {mint ? (
+        <g fill="#57cc99">
+          {([[9, 11.5], [31, 11.5], [9, 30], [31, 30]] as const).map(([lx, ly], i) => (
+            <path key={i} d={`M${lx},${ly} q3.2,-3.4 6,-3 q-0.4,3.4 -3.4,5 q-2,1 -2.6,-2 Z`}
+              transform={`rotate(${i % 2 ? 140 : 0} ${lx} ${ly})`} opacity="0.95" />
+          ))}
+        </g>
+      ) : (
+        <g stroke="rgba(224,170,110,0.65)" strokeWidth="0.8" fill="none" strokeLinecap="round">
+          <path d="M8,16.5 q6,-1.6 12,0 M20,25 q6,1.6 12,0 M9,27.5 q5,1.2 10,0" />
+        </g>
+      )}
+      <g transform="translate(20 20.5) scale(0.62)">
+        <SushiShape tier={3} gen={null} />
+      </g>
+    </svg>
   );
 }
 
@@ -11434,6 +11481,20 @@ function GameApp() {
                   <rect x="48.1" y="56" width="3.8" height="1.5" rx="0.5" fill="#8a5a3b" />
                   <path d="M50,57.5 v2.6 M48.9,60.1 h2.2" stroke="#e4572e" strokeWidth="0.8" strokeLinecap="round" />
                   <text x="50" y="52.1" textAnchor="middle" fontSize="4.8" fontWeight="900" fill={decorLook ? decorLook.palette.light : "#7a3b12"}>{shopDisplayName.slice(0, 1)}</text>
+                  {!decorLook && g.cosmeticsEquipped.lantern === "lantern-sakura" && (
+                    <g fill="#f7c3d4" opacity="0.95">
+                      {([[43.5, 44.5], [56.5, 45.5], [44.8, 55.5], [55.8, 54.8]] as const).map(([px, py], i) => (
+                        <ellipse key={i} cx={px} cy={py} rx="1.5" ry="0.9" transform={`rotate(${i * 40} ${px} ${py})`} />
+                      ))}
+                    </g>
+                  )}
+                  {!decorLook && g.cosmeticsEquipped.lantern === "lantern-star" && (
+                    <g fill="#fff7d6">
+                      {([[43.8, 45], [56.4, 44.6], [45, 55.6], [55.6, 55.2]] as const).map(([px, py], i) => (
+                        <path key={i} d={`M${px},${py - 1.5} L${px + 0.42},${py - 0.42} L${px + 1.5},${py} L${px + 0.42},${py + 0.42} L${px},${py + 1.5} L${px - 0.42},${py + 0.42} L${px - 1.5},${py} L${px - 0.42},${py - 0.42} Z`} />
+                      ))}
+                    </g>
+                  )}
                 </g>
                 </g>
               )}
@@ -11449,6 +11510,14 @@ function GameApp() {
                 strokeDasharray="0.7 3.6" strokeDashoffset={-(g.time * 7) % 4.3}
               />
               <path d={belt.path} fill="none" stroke="rgba(242,234,217,0.55)" strokeWidth="0.55" strokeLinejoin="round" />
+              {!decorLook && g.cosmeticsEquipped.belt === "belt-mint" && (
+                <path d={belt.path} fill="none" stroke="#57cc99" strokeWidth="1.15"
+                  strokeDasharray="0.1 4.6" strokeLinecap="round" opacity="0.9" />
+              )}
+              {!decorLook && g.cosmeticsEquipped.belt === "belt-walnut" && (
+                <path d={belt.path} fill="none" stroke="rgba(224,170,110,0.8)" strokeWidth="0.8"
+                  strokeDasharray="3.4 5.2" strokeLinecap="round" />
+              )}
               {/* 站點在軌道內圈：虛線連到軌道上的觸發點（壽司畫在上面，不擋畫面） */}
               {slots.map((slot, idx) => {
                 if (slot.center) return null;

@@ -971,7 +971,8 @@ const STR_ZH_TW = {
   expandDone: (name: string) => `擴建完成：${name}`,
   helpExpand: "店面擴建：整間店往兩側和下方長大，軌道只是中央一塊——用餐區、左側飲料吧、右側小菜區、臨窗座位、包間吧台、旗艦裝潢逐階出現，連成一整間店；點區域標籤或左右箭頭滑到那一區，也能拖曳逛店。還能雇服務員送飲料小菜；擴建與服務員開新店後保留。",
   stageTitle: "關卡",
-  stageLevel: (n: number) => `第 ${n} 關`,
+  stageLevel: (n: number) => `第 ${n}/50 關`,
+  stageCapDone: (amt: string) => `第 50 關完成！第一階段完成，後續關卡下個版本開放。先繼續賺金幣、集圖鑑吧 +${amt} 金幣`,
   stageGoalServe: (n: number) => `服務 ${n} 位客人`,
   stageGoalEarn: (n: string) => `賺 ${n} 金幣`,
   stageGoalAddon: (n: number) => `賣出 ${n} 份飲料/小菜`,
@@ -979,7 +980,7 @@ const STR_ZH_TW = {
   stageGoalMerge: (n: number, tier: number) => `做出 ${n} 貫 ${tier} 級以上菜品`,
   stageReward: (n: string) => `獎勵 ${n} 金幣`,
   stageDone: (n: number, amt: string, tier: number, name: string) => `第 ${n} 關完成！+${amt} 金幣，下一關從 ${tier} 級菜 ${name} 開始`,
-  stageIntro: "一關一關升級：第 1 關客人點 1~5 級菜（30/30/20/10/10%），第 2 關點 2~6 級，不再點 1 級。先做 50 關一個階段，之後繼續。第 5 關起客人可能要兩種菜，第 10 關起要飲料、開啟擴店。",
+  stageIntro: "一關一關升級：第 1 關客人點 1~5 級菜（30/30/20/10/10%），第 2 關點 2~6 級，不再點 1 級。這一版先開放第一階段 50 關，51~99 關下個版本開放，打完 50 關繼續賺金幣集圖鑑。第 5 關起客人可能要兩種菜，第 10 關起要飲料、開啟擴店。",
   sfxLabel: "音效",
   volumeLabel: "音量",
   soundOn: "開",
@@ -1620,7 +1621,8 @@ const STR_ZH_CN: Strings = {
   expandDone: (name) => `扩建完成：${name}`,
   helpExpand: "店面扩建：整家店往两侧和下方长大，轨道只是中央一块——用餐区、左侧饮料吧、右侧小菜区、临窗座位、包间吧台、旗舰店装潢逐级出现，连成一整家店；点区域标签或左右箭头滑到那一区，也能拖动逛店。还能雇服务员送饮料小菜；扩建与服务员开新店后保留。",
   stageTitle: "关卡",
-  stageLevel: (n) => `第 ${n} 关`,
+  stageLevel: (n) => `第 ${n}/50 关`,
+  stageCapDone: (amt) => `第 50 关完成！第一阶段完成，后续关卡下个版本开放。先继续赚钱、集图鉴吧 +${amt} 金币`,
   stageGoalServe: (n) => `服务 ${n} 位客人`,
   stageGoalEarn: (n) => `赚 ${n} 金币`,
   stageGoalAddon: (n) => `卖出 ${n} 份饮料/小菜`,
@@ -1628,7 +1630,7 @@ const STR_ZH_CN: Strings = {
   stageGoalMerge: (n, tier) => `做出 ${n} 贯 ${tier} 级以上菜品`,
   stageReward: (n) => `奖励 ${n} 金币`,
   stageDone: (n, amt, tier, name) => `第 ${n} 关完成！+${amt} 金币，下一关从 ${tier} 级菜 ${name} 开始`,
-  stageIntro: "一关一关升级：第 1 关客人点 1~5 级菜（30/30/20/10/10%），第 2 关点 2~6 级，不再点 1 级。先做 50 关一个阶段，之后继续。第 5 关起客人可能要两种菜，第 10 关起要饮料、开启扩店。",
+  stageIntro: "一关一关升级：第 1 关客人点 1~5 级菜（30/30/20/10/10%），第 2 关点 2~6 级，不再点 1 级。这一版先开放第一阶段 50 关，51~99 关下个版本开放，打完 50 关继续赚钱集图鉴。第 5 关起客人可能要两种菜，第 10 关起要饮料、开启扩店。",
   sfxLabel: "音效",
   volumeLabel: "音量",
   soundOn: "开",
@@ -2256,7 +2258,8 @@ const STR_EN: Strings = {
   expandDone: (name) => `Expansion complete: ${name}`,
   helpExpand: "Expansion: the whole shop grows sideways and downward around the belt — dining area, drink bar left, sides right, window seats, booths, flagship decor. Tap zone tabs or arrows to slide there, or drag to wander. Waiters included; kept after prestige.",
   stageTitle: "Stages",
-  stageLevel: (n) => `Stage ${n}`,
+  stageLevel: (n) => `Stage ${n}/50`,
+  stageCapDone: (amt) => `Stage 50 clear! Phase 1 complete — later stages open in the next version. Keep earning and collecting +${amt} coins`,
   stageGoalServe: (n) => `Serve ${n} guests`,
   stageGoalEarn: (n) => `Earn ${n} coins`,
   stageGoalAddon: (n) => `Sell ${n} drinks/sides`,
@@ -2264,7 +2267,7 @@ const STR_EN: Strings = {
   stageGoalMerge: (n, tier) => `Make ${n} tier-${tier}+ sushi`,
   stageReward: (n) => `Reward ${n} coins`,
   stageDone: (n, amt, tier, name) => `Stage ${n} clear! +${amt} coins, next stage starts at tier ${tier} ${name}`,
-  stageIntro: "Stage by stage: stage 1 guests order tier 1-5 (30/30/20/10/10%), stage 2 orders 2-6. First phase is 50 stages, then it continues. From stage 5 guests may want two dishes; from stage 10 they want drinks and expansion opens.",
+  stageIntro: "Stage by stage: stage 1 guests order tier 1-5 (30/30/20/10/10%), stage 2 orders 2-6. This version opens phase 1 (50 stages); stages 51-99 open in the next version. From stage 5 guests may want two dishes; from stage 10 they want drinks and expansion opens.",
   sfxLabel: "Sound effects",
   volumeLabel: "Volume",
   soundOn: "On",
@@ -2893,7 +2896,8 @@ const STR_JA: Strings = {
   expandDone: (name) => `拡張完了：${name}`,
   helpExpand: "店舗拡張：店全体が左右と下に広がりベルトは中央の一部に。客席、左ドリンクバー、右小鉢、窓際席、個室、旗艦内装が順に出現。エリアタブや矢印でスライド、ドラッグで巡回。店員も雇えます。転生後も保持。",
   stageTitle: "ステージ",
-  stageLevel: (n) => `第${n}ステージ`,
+  stageLevel: (n) => `第${n}/50ステージ`,
+  stageCapDone: (amt) => `第50ステージ完了！第1区切り完了、続きは次バージョンで開放。稼いで図鑑を集めよう +${amt}コイン`,
   stageGoalServe: (n) => `客${n}人接客`,
   stageGoalEarn: (n) => `${n}コイン稼ぐ`,
   stageGoalAddon: (n) => `飲み物/小鉢を${n}個売る`,
@@ -2901,7 +2905,7 @@ const STR_JA: Strings = {
   stageGoalMerge: (n, tier) => `${tier}ランク以上の寿司を${n}貫作る`,
   stageReward: (n) => `報酬 ${n}コイン`,
   stageDone: (n, amt, tier, name) => `第${n}ステージ完了！+${amt}、次は${tier}ランク ${name} から`,
-  stageIntro: "ステージ1は1〜5ランク（30/30/20/10/10%）、ステージ2は2〜6ランクを注文。まず50ステージが1区切り、その後も続きます。5から2品、10から飲み物と拡張が始まります。",
+  stageIntro: "ステージ1は1〜5ランク（30/30/20/10/10%）、ステージ2は2〜6ランクを注文。このバージョンは第1区切り50ステージまで。51〜99は次バージョンで開放。5から2品、10から飲み物と拡張が始まります。",
   sfxLabel: "効果音",
   volumeLabel: "音量",
   soundOn: "オン",
@@ -3530,7 +3534,8 @@ const STR_KO: Strings = {
   expandDone: (name) => `확장 완료: ${name}`,
   helpExpand: "가게 확장: 가게 전체가 양옆과 아래로 넓어지고 벨트는 가운데 한 부분. 식사 공간, 왼쪽 음료 바, 오른쪽 사이드, 창가 좌석, 룸, 플래그십 인테리어가 차례로 생깁니다. 구역 탭이나 화살표로 이동, 드래그로 둘러보기. 직원 고용 가능, 전생 후 유지.",
   stageTitle: "스테이지",
-  stageLevel: (n) => `${n}단계`,
+  stageLevel: (n) => `${n}/50단계`,
+  stageCapDone: (amt) => `50단계 완료! 1구간 완료, 이후 단계는 다음 버전에서 열려요. 계속 벌고 도감을 모아보세요 +${amt}코인`,
   stageGoalServe: (n) => `손님 ${n}명 서빙`,
   stageGoalEarn: (n) => `${n}코인 벌기`,
   stageGoalAddon: (n) => `음료/사이드 ${n}개 판매`,
@@ -3538,7 +3543,7 @@ const STR_KO: Strings = {
   stageGoalMerge: (n, tier) => `${tier}등급 이상 초밥 ${n}개 만들기`,
   stageReward: (n) => `보상 ${n}코인`,
   stageDone: (n, amt, tier, name) => `${n}단계 완료! +${amt}, 다음은 ${tier}등급 ${name}부터`,
-  stageIntro: "1단계는 1~5등급(30/30/20/10/10%), 2단계는 2~6등급을 주문해요. 먼저 50단계가 한 구간, 이후 계속돼요. 5단계부터 두 가지, 10단계부터 음료와 확장이 열려요.",
+  stageIntro: "1단계는 1~5등급(30/30/20/10/10%), 2단계는 2~6등급을 주문해요. 이번 버전은 1구간 50단계까지, 51~99단계는 다음 버전에서 열려요. 5단계부터 두 가지, 10단계부터 음료와 확장이 열려요.",
   sfxLabel: "효과음",
   volumeLabel: "음량",
   soundOn: "켜기",
@@ -5102,7 +5107,7 @@ interface Game {
   auto: { seen: boolean; spawnOn: boolean; mergeOn: boolean; spawnLv: number; mergeLv: number; adUntilTs: number; adDate: string; adCount: number; spawnOwned: boolean; mergeOwned: boolean };
   autoTimers: { spawn: number; merge: number; warnAt: number }; // 不存檔
   expand: { level: number; waiters: number; waiterLv: number; addons: number }; // 店面擴建（開新店保留）
-  stage: { level: number; served0: number; earned0: number; addons0: number; five0: number; made0: number; high0: number; v2: number };
+  stage: { level: number; served0: number; earned0: number; addons0: number; five0: number; made0: number; high0: number; v2: number; cappedDone: number };
   genLooks: GeneratedLook[]; // 外觀工坊「我的生成」收藏
   genEquipped: Partial<Record<GenSlot, string>>; // 各部位裝備的生成外觀 id
   genCount: number; // 累計生成次數（成就用）
@@ -5161,7 +5166,7 @@ function freshGame(): Game {
     auto: { seen: false, spawnOn: false, mergeOn: false, spawnLv: 1, mergeLv: 1, adUntilTs: 0, adDate: "", adCount: 0, spawnOwned: false, mergeOwned: false },
     autoTimers: { spawn: 2, merge: 3, warnAt: 0 },
     expand: { level: 0, waiters: 0, waiterLv: 1, addons: 0 },
-    stage: { level: 1, served0: 0, earned0: 0, addons0: 0, five0: 0, made0: 0, high0: 0, v2: 1 },
+    stage: { level: 1, served0: 0, earned0: 0, addons0: 0, five0: 0, made0: 0, high0: 0, v2: 1, cappedDone: 0 },
     specials: { date: todayKey(), tiers: [] },
     specialsSold: 0,
     goldTimer: 45,
@@ -5967,6 +5972,7 @@ function deserialize(raw: string): Game | null {
       made0: d.stage.made0 ?? madeTotal(g),
       high0: d.stage.high0 ?? 0,
       v2: 1,
+      cappedDone: d.stage.cappedDone ? 1 : 0,
     };
   } else {
     /* 舊存檔遷移到「關卡=起始菜品等級」：依已解鎖等級/服務人數/舊關卡換算，
@@ -5974,7 +5980,7 @@ function deserialize(raw: string): Game | null {
     const highest = TIERS.reduce((m, _, i) => ((g.collection[i + 1] ?? 0) > 0 ? i + 1 : m), 1);
     const byServed = 1 + Math.floor(Math.sqrt(g.served / 10));
     const oldLevel = Math.max(1, Math.floor(d.stage?.level ?? 1));
-    g.stage.level = Math.max(1, Math.min(99, Math.max(highest, Math.min(Math.max(oldLevel, byServed), highest + 2))));
+    g.stage.level = Math.max(1, Math.min(STAGE_CAP, Math.max(highest, Math.min(Math.max(oldLevel, byServed), highest + 2)))); // 遷移封頂本版50關；v2舊存檔>50關保留不降級
     g.stage.v2 = 1;
     stageMigrated = true;
   }
@@ -6150,7 +6156,10 @@ const mergeCost = (tier: number) => tier <= 20 ? Math.round(18 * Math.pow(1.9, t
 const unlockedTierCount = (g: Game) =>
   TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length;
 /* 關卡綁定菜品等級：第N關起始菜品=N級，99級封頂後關卡繼續 */
-const stageTier = (g: Game) => Math.min(MAX_TIER, Math.max(1, g.stage.level));
+/* 關卡架構做到99關（目標/獎勵/需求51~99關完整），本版先封頂50關；下版改 STAGE_CAP 數字解鎖 */
+const STAGE_MAX = 99;
+const STAGE_CAP = 50;
+const stageTier = (g: Game) => Math.min(MAX_TIER, Math.min(STAGE_MAX, Math.max(1, g.stage.level)));
 const spawnTierCap = (g: Game) => Math.min(MAX_TIER, stageTier(g) + 4);
 /* 老闆娘分布：第N關需求N~N+4級，30/30/20/10/10；貴客/美食家偏高但不超N+4 */
 const stageWeights = (kind?: string) =>
@@ -8555,10 +8564,20 @@ function tickGame(g: Game, dt: number) {
     }
   }
 
-  // 關卡完成檢查
+  // 關卡完成檢查（本版封頂50關：>50舊存檔保留不降級但不再升；50關打完給獎勵停在50）
   {
     const goal = stageGoal(g);
-    if (goal.have >= goal.need) {
+    if (g.stage.level === STAGE_CAP && !g.stage.cappedDone && goal.have >= goal.need) {
+      const reward = stageRewardCoins(g);
+      earn(g, reward);
+      g.tokens += 5; g.tokensEarned += 5;
+      if (!g.buffs.picks[String(g.stage.level)] && !g.buffs.pending.includes(g.stage.level))
+        g.buffs.pending = [...g.buffs.pending, g.stage.level];
+      g.stage.cappedDone = 1;
+      snapshotStage(g);
+      playSfx("fanfare");
+      addPopup(g, 50, 30, S().stageCapDone(fmt(reward)), "#f0b84a", true);
+    } else if (g.stage.level < STAGE_CAP && goal.have >= goal.need) {
       const reward = stageRewardCoins(g);
       earn(g, reward);
       if (g.stage.level % 5 === 0) { g.tokens += 5; g.tokensEarned += 5; }
@@ -13291,6 +13310,7 @@ function GameApp() {
                 <div className="rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
                   <p className="font-black text-[#3ec6a7]">{t.stageLevel(g.stage.level)}・{stageTier(g)} {tierName(stageTier(g))}</p>
                   <p className="mt-0.5 text-xs font-bold text-[#a3b3d6]">{t.stageIntro}</p>
+                  {g.stage.cappedDone ? <p className="mt-1 font-bold">{t.stageCapDone(fmt(0)).replace(/ \+0.*$/, "")}</p> : null}
                   <p className="mt-1 font-bold">
                     {stageGoal(g).kind === 1 ? t.stageGoalServe(stageGoal(g).need)
                       : stageGoal(g).kind === 2 ? t.stageGoalEarn(fmt(stageGoal(g).need))

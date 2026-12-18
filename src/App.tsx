@@ -11710,7 +11710,7 @@ function GameApp() {
           {/* 頂列：金幣 + 選單按鈕（圖鑑/分店/成就/玩法/語言收進選單），把高度讓給輸送帶 */}
           <div className="flex items-center gap-2">
             <div
-              className="flex items-center gap-1.5 rounded-lg bg-gradient-to-b from-[#fdf6e3] to-[#f3e3bc] py-0.5 pl-0.5 pr-2.5 text-[#4a3419] shadow-[0_2px_0_rgba(5,9,20,0.55),inset_0_1px_0_rgba(255,255,255,0.8)] ring-1 ring-[#d9c48f]"
+              className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-b from-[#fdf6e3] to-[#f3e3bc] py-0.5 pl-0.5 pr-2.5 text-[#4a3419] shadow-[0_2px_0_rgba(5,9,20,0.55),inset_0_1px_0_rgba(255,255,255,0.8)] ring-1 ring-[#d9c48f]"
               aria-label={t.coinLabel(fmt(g.coins))}
             >
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-b from-[#ffd97a] to-[#e8a91c] text-[12px] font-black text-[#8a5a00] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] ring-2 ring-[#c98a1b]">
@@ -11719,7 +11719,7 @@ function GameApp() {
               <span className="min-w-11 text-base font-black tabular-nums">{fmt(g.coins)}</span>
             </div>
             <span
-              className="flex items-center gap-1 rounded-lg bg-[#24365e] px-2 py-1 text-[11px] font-black tabular-nums text-[#f0b84a] ring-1 ring-[#33477a]"
+              className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-[#24365e] px-2 py-1 text-[11px] font-black tabular-nums text-[#f0b84a] ring-1 ring-[#33477a]"
               aria-label={t.tokenLabel(g.tokens)}
             >
               <span aria-hidden="true">★</span>
@@ -12212,25 +12212,6 @@ function GameApp() {
               <g transform={`translate(${teaRoomPos(branch.shape).x} ${teaRoomPos(branch.shape).y})`}>
                 <TeaRoomShape label={t.teaRoom} />
               </g>
-              {/* 老闆縮小站內圈左上，與茶水間/送餐路線不重疊 */}
-              <g transform="translate(33 34) scale(0.55)">
-                <BossShape
-                  style={g.cosmeticsEquipped.boss ?? ""}
-                  time={g.time}
-                  emblem={shopDisplayName.slice(0, 1)}
-                />
-              </g>
-              <g transform="translate(33 42.5) scale(0.8)">
-                <path
-                  d={`M${-signW / 2 + 1.6},-3.6 L${-signW / 2 + 1.6},-2 M${signW / 2 - 1.6},-3.6 L${signW / 2 - 1.6},-2`}
-                  stroke="#8a5a3b" strokeWidth="0.45" strokeLinecap="round"
-                />
-                <rect x={-signW / 2} y="-2" width={signW} height="4.1" rx="1" fill={decorLook ? decorLook.palette.dark : "#5d3c20"} stroke={decorLook ? decorLook.palette.accent : "#8a5a3b"} strokeWidth="0.45" />
-                <rect x={-signW / 2 + 0.7} y="-1.35" width={signW - 1.4} height="2.8" rx="0.7" fill="none" stroke="rgba(240,184,74,0.55)" strokeWidth="0.3" />
-                <text x="0" y="1.12" textAnchor="middle" fontSize="3.05" fontWeight="900" fill="#f7efdc">
-                  {signName}
-                </text>
-              </g>
               {/* 服務員：茶水間待命 → 端托盤送到客人面前 → 走回茶水間。
                   畫在客人/壽司之下、泡泡（HTML z-15）之下，不擋餐點與泡泡。 */}
               {Array.from({ length: g.expand.waiters }).map((_, i) => {
@@ -12340,6 +12321,25 @@ function GameApp() {
                   </g>
                 );
               })}
+              {/* 老闆縮小站內圈左上，最後畫完整露出不被壽司/站點蓋住 */}
+              <g transform="translate(33 34) scale(0.55)">
+                <BossShape
+                  style={g.cosmeticsEquipped.boss ?? ""}
+                  time={g.time}
+                  emblem={shopDisplayName.slice(0, 1)}
+                />
+              </g>
+              <g transform="translate(33 42.5) scale(0.8)">
+                <path
+                  d={`M${-signW / 2 + 1.6},-3.6 L${-signW / 2 + 1.6},-2 M${signW / 2 - 1.6},-3.6 L${signW / 2 - 1.6},-2`}
+                  stroke="#8a5a3b" strokeWidth="0.45" strokeLinecap="round"
+                />
+                <rect x={-signW / 2} y="-2" width={signW} height="4.1" rx="1" fill={decorLook ? decorLook.palette.dark : "#5d3c20"} stroke={decorLook ? decorLook.palette.accent : "#8a5a3b"} strokeWidth="0.45" />
+                <rect x={-signW / 2 + 0.7} y="-1.35" width={signW - 1.4} height="2.8" rx="0.7" fill="none" stroke="rgba(240,184,74,0.55)" strokeWidth="0.3" />
+                <text x="0" y="1.12" textAnchor="middle" fontSize="3.05" fontWeight="900" fill="#f7efdc">
+                  {signName}
+                </text>
+              </g>
             </svg>
 
             {/* 茶水間可點：開擴建面板雇服務員/升級（站點/泡泡在上層，不擋點擊） */}

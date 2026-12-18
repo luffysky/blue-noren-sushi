@@ -98,85 +98,85 @@ const TIERS: TierDef[] = [
   { names: { "zh-TW": "金箔魚子醬", "zh-CN": "金箔鱼子酱", en: "Gold Caviar", ja: "金箔キャビア", ko: "금박 캐비아" }, topping: "#2b2b3a", topping2: "#17171f", accent: "#f0b84a", value: 9500000 },
   { names: { "zh-TW": "龍蝦刺身", "zh-CN": "龙虾刺身", en: "Lobster Sashimi", ja: "伊勢海老", ko: "랍스터 사시미" }, topping: "#ffb59a", topping2: "#ff8a5c", accent: "#b23c1a", value: 22000000 },
   { names: { "zh-TW": "傳說龍宮宴", "zh-CN": "传说龙宫宴", en: "Dragon Palace Feast", ja: "竜宮の宴", ko: "용궁 연회" }, topping: "#ffe3ec", topping2: "#c9a227", accent: "#3ec6a7", value: 52000000 },
-  { names: { "zh-TW": "深海金目鯛", "zh-CN": "深海金目鲷", en: "Deep Kinmedai", ja: "深海金目鯛", ko: "Deep Kinmedai" }, topping: "#e46958", topping2: "#efa89f", accent: "#11bdd4", value: 98800000 },
-  { names: { "zh-TW": "紅喉", "zh-CN": "喉黑鱼", en: "Nodoguro", ja: "紅喉", ko: "Nodoguro" }, topping: "#5870e4", topping2: "#9facef", accent: "#d4b311", value: 187720000 },
-  { names: { "zh-TW": "章紅", "zh-CN": "章红鱼", en: "Amberjack", ja: "章紅", ko: "Amberjack" }, topping: "#99e458", topping2: "#c4ef9f", accent: "#7a11d4", value: 356668000 },
-  { names: { "zh-TW": "石鯛", "zh-CN": "石鲷", en: "Striped Beakfish", ja: "石鯛", ko: "Striped Beakfish" }, topping: "#e458c2", topping2: "#ef9fdc", accent: "#11d441", value: 677669000 },
-  { names: { "zh-TW": "白星笛鯛", "zh-CN": "白星笛鲷", en: "White-spotted Snapper", ja: "白星笛鯛", ko: "White-spotted Snapper" }, topping: "#58e4dd", topping2: "#9fefeb", accent: "#d4111b", value: 1287571000 },
-  { names: { "zh-TW": "藍鰭鮪魚腹", "zh-CN": "蓝鳍金枪鱼腩", en: "Bluefin Belly", ja: "藍鰭鮪魚腹", ko: "Bluefin Belly" }, topping: "#e4b458", topping2: "#efd49f", accent: "#1154d4", value: 2446385000 },
-  { names: { "zh-TW": "雪蟹", "zh-CN": "雪蟹", en: "Snow Crab", ja: "雪蟹", ko: "Snow Crab" }, topping: "#8c58e4", topping2: "#bc9fef", accent: "#8cd411", value: 4648132000 },
-  { names: { "zh-TW": "毛蟹", "zh-CN": "毛蟹", en: "Hairy Crab", ja: "毛蟹", ko: "Hairy Crab" }, topping: "#58e463", topping2: "#9fefa5", accent: "#d411c5", value: 8831451000 },
-  { names: { "zh-TW": "花咲蟹", "zh-CN": "花咲蟹", en: "Hanasaki Crab", ja: "花咲蟹", ko: "Hanasaki Crab" }, topping: "#e45876", topping2: "#ef9fb0", accent: "#11d4aa", value: 16779757000 },
-  { names: { "zh-TW": "松葉蟹", "zh-CN": "松叶蟹", en: "Matsuba Crab", ja: "松葉蟹", ko: "Matsuba Crab" }, topping: "#589fe4", topping2: "#9fc8ef", accent: "#d47111", value: 31881538000 },
-  { names: { "zh-TW": "越前蟹", "zh-CN": "越前蟹", en: "Echizen Crab", ja: "越前蟹", ko: "Echizen Crab" }, topping: "#c8e458", topping2: "#dfef9f", accent: "#3811d4", value: 52604538000 },
-  { names: { "zh-TW": "紅魽", "zh-CN": "间八鱼", en: "Kanpachi", ja: "紅魽", ko: "Kanpachi" }, topping: "#d758e4", topping2: "#e89fef", accent: "#23d411", value: 86797488000 },
-  { names: { "zh-TW": "寒鰤", "zh-CN": "寒鰤", en: "Winter Yellowtail", ja: "寒鰤", ko: "Winter Yellowtail" }, topping: "#58e4ae", topping2: "#9fefd0", accent: "#d4115c", value: 143215855000 },
-  { names: { "zh-TW": "天然真鯛", "zh-CN": "天然真鲷", en: "Wild Sea Bream", ja: "天然真鯛", ko: "Wild Sea Bream" }, topping: "#e48658", topping2: "#efb99f", accent: "#1195d4", value: 236306161000 },
-  { names: { "zh-TW": "櫻鯛", "zh-CN": "樱鲷", en: "Sakura Bream", ja: "櫻鯛", ko: "Sakura Bream" }, topping: "#5d58e4", topping2: "#a19fef", accent: "#ced411", value: 389905166000 },
-  { names: { "zh-TW": "金目鯛王", "zh-CN": "金目鲷王", en: "Kinmedai King", ja: "金目鯛王", ko: "Kinmedai King" }, topping: "#7de458", topping2: "#b4ef9f", accent: "#a211d4", value: 643343524000 },
-  { names: { "zh-TW": "深海紅寶石魚", "zh-CN": "深海红宝石鱼", en: "Deep Ruby Fish", ja: "深海紅寶石魚", ko: "Deep Ruby Fish" }, topping: "#e458a5", topping2: "#ef9fcb", accent: "#11d469", value: 1061516815000 },
-  { names: { "zh-TW": "月光鯛", "zh-CN": "月光鲷", en: "Moonlight Bream", ja: "月光鯛", ko: "Moonlight Bream" }, topping: "#58cee4", topping2: "#9fe3ef", accent: "#d43011", value: 1751502745000 },
-  { names: { "zh-TW": "極光鮭魚", "zh-CN": "极光三文鱼", en: "Aurora Salmon", ja: "極光鮭魚", ko: "Aurora Salmon" }, topping: "#e4d158", topping2: "#efe49f", accent: "#112cd4", value: 2889979529000 },
-  { names: { "zh-TW": "冰海帝王鮭", "zh-CN": "冰海帝王鲑", en: "Ice Sea King Salmon", ja: "冰海帝王鮭", ko: "Ice Sea King Salmon" }, topping: "#a858e4", topping2: "#cd9fef", accent: "#65d411", value: 4768466223000 },
-  { names: { "zh-TW": "黑鑽魚子醬", "zh-CN": "黑钻鱼子酱", en: "Black Diamond Caviar", ja: "黑鑽魚子醬", ko: "Black Diamond Caviar" }, topping: "#58e47f", topping2: "#9fefb5", accent: "#d4119e", value: 7867969268000 },
-  { names: { "zh-TW": "白金海膽", "zh-CN": "白金海胆", en: "Platinum Uni", ja: "白金海膽", ko: "Platinum Uni" }, topping: "#e4585a", topping2: "#ef9f9f", accent: "#11d4d2", value: 12982149292000 },
-  { names: { "zh-TW": "玫瑰金大腹", "zh-CN": "玫瑰金大腹", en: "Rose Gold Otoro", ja: "玫瑰金大腹", ko: "Rose Gold Otoro" }, topping: "#5883e4", topping2: "#9fb7ef", accent: "#d49911", value: 21420546332000 },
-  { names: { "zh-TW": "翡翠鮑魚", "zh-CN": "翡翠鲍鱼", en: "Jade Abalone", ja: "翡翠鮑魚", ko: "Jade Abalone" }, topping: "#abe458", topping2: "#cfef9f", accent: "#6011d4", value: 35343901448000 },
-  { names: { "zh-TW": "紅寶石龍蝦", "zh-CN": "红宝石龙虾", en: "Ruby Lobster", ja: "紅寶石龍蝦", ko: "Ruby Lobster" }, topping: "#e458d4", topping2: "#ef9fe6", accent: "#11d427", value: 58317437389000 },
-  { names: { "zh-TW": "藍寶石蟹", "zh-CN": "蓝宝石蟹", en: "Sapphire Crab", ja: "藍寶石蟹", ko: "Sapphire Crab" }, topping: "#58e4cb", topping2: "#9fefe1", accent: "#d41134", value: 84560284214000 },
-  { names: { "zh-TW": "紫水晶海膽", "zh-CN": "紫水晶海胆", en: "Amethyst Uni", ja: "紫水晶海膽", ko: "Amethyst Uni" }, topping: "#e4a258", topping2: "#efc99f", accent: "#116dd4", value: 122612412110000 },
-  { names: { "zh-TW": "珍珠干貝", "zh-CN": "珍珠干贝", en: "Pearl Scallop", ja: "珍珠干貝", ko: "Pearl Scallop" }, topping: "#7958e4", topping2: "#b29fef", accent: "#a6d411", value: 177787997560000 },
-  { names: { "zh-TW": "黃金帝王蟹", "zh-CN": "黄金帝王蟹", en: "Golden King Crab", ja: "黃金帝王蟹", ko: "Golden King Crab" }, topping: "#60e458", topping2: "#a3ef9f", accent: "#c911d4", value: 257792596462000 },
-  { names: { "zh-TW": "鑽石龍宮宴", "zh-CN": "钻石龙宫宴", en: "Diamond Dragon Feast", ja: "鑽石龍宮宴", ko: "Diamond Dragon Feast" }, topping: "#ee4f86", topping2: "#f599b9", accent: "#7bf4ca", value: 373799264870000 },
-  { names: { "zh-TW": "人魚之淚", "zh-CN": "人鱼之泪", en: "Mermaid Tear", ja: "人魚之淚", ko: "Mermaid Tear" }, topping: "#4fb4ee", topping2: "#99d4f5", accent: "#f4a77b", value: 542008934062000 },
-  { names: { "zh-TW": "海神三叉戟", "zh-CN": "海神三叉戟", en: "Poseidon Trident", ja: "海神三叉戟", ko: "Poseidon Trident" }, topping: "#e3ee4f", topping2: "#eff599", accent: "#837bf4", value: 785912954390000 },
-  { names: { "zh-TW": "龍王逆鱗", "zh-CN": "龙王逆鳞", en: "Dragon Reverse Scale", ja: "龍王逆鱗", ko: "Dragon Reverse Scale" }, topping: "#ca4fee", topping2: "#e099f5", accent: "#96f47b", value: 1139573783866000 },
-  { names: { "zh-TW": "鳳凰羽翼捲", "zh-CN": "凤凰羽翼卷", en: "Phoenix Wing Roll", ja: "鳳凰羽翼捲", ko: "Phoenix Wing Roll" }, topping: "#4fee9c", topping2: "#99f5c5", accent: "#f47bba", value: 1652381986606000 },
-  { names: { "zh-TW": "麒麟祥雲捲", "zh-CN": "麒麟祥云卷", en: "Qilin Cloud Roll", ja: "麒麟祥雲捲", ko: "Qilin Cloud Roll" }, topping: "#ee6d4f", topping2: "#f5ab99", accent: "#7bddf4", value: 2395953880579000 },
-  { names: { "zh-TW": "玄武鎮海捲", "zh-CN": "玄武镇海卷", en: "Xuanwu Sea Roll", ja: "玄武鎮海捲", ko: "Xuanwu Sea Roll" }, topping: "#4f5fee", topping2: "#99a2f5", accent: "#f4e87b", value: 3474133126840000 },
-  { names: { "zh-TW": "白虎嘯天捲", "zh-CN": "白虎啸天卷", en: "White Tiger Roll", ja: "白虎嘯天捲", ko: "White Tiger Roll" }, topping: "#8dee4f", topping2: "#bdf599", accent: "#c57bf4", value: 5037493033918000 },
-  { names: { "zh-TW": "朱雀焚天捲", "zh-CN": "朱雀焚天卷", en: "Vermilion Bird Roll", ja: "朱雀焚天捲", ko: "Vermilion Bird Roll" }, topping: "#ee4fbb", topping2: "#f599d8", accent: "#7bf4a1", value: 7304364899181000 },
-  { names: { "zh-TW": "青龍出海捲", "zh-CN": "青龙出海卷", en: "Azure Dragon Roll", ja: "青龍出海捲", ko: "Azure Dragon Roll" }, topping: "#4feaee", topping2: "#99f3f5", accent: "#f47e7b", value: 10591329103812000 },
-  { names: { "zh-TW": "四象歸元宴", "zh-CN": "四象归元宴", en: "Four Symbols Feast", ja: "四象歸元宴", ko: "Four Symbols Feast" }, topping: "#eec34f", topping2: "#f5dc99", accent: "#7b9bf4", value: 15357427200527000 },
-  { names: { "zh-TW": "流星鯛", "zh-CN": "流星鲷", en: "Meteor Bream", ja: "流星鯛", ko: "Meteor Bream" }, topping: "#954fee", topping2: "#c199f5", accent: "#bff47b", value: 22268269440764000 },
-  { names: { "zh-TW": "彗星龍蝦", "zh-CN": "彗星龙虾", en: "Comet Lobster", ja: "彗星龍蝦", ko: "Comet Lobster" }, topping: "#4fee66", topping2: "#99f5a7", accent: "#f47be2", value: 32288990689108000 },
-  { names: { "zh-TW": "銀河海膽", "zh-CN": "银河海胆", en: "Galaxy Uni", ja: "銀河海膽", ko: "Galaxy Uni" }, topping: "#ee4f66", topping2: "#f599a6", accent: "#7bf4e3", value: 46819036499207000 },
-  { names: { "zh-TW": "星雲大腹", "zh-CN": "星云大腹", en: "Nebula Otoro", ja: "星雲大腹", ko: "Nebula Otoro" }, topping: "#4f94ee", topping2: "#99c1f5", accent: "#f4bf7b", value: 67887602923850000 },
-  { names: { "zh-TW": "黑洞魚子醬", "zh-CN": "黑洞鱼子酱", en: "Black Hole Caviar", ja: "黑洞魚子醬", ko: "Black Hole Caviar" }, topping: "#c2ee4f", topping2: "#dcf599", accent: "#9c7bf4", value: 98437024239582000 },
-  { names: { "zh-TW": "超新星干貝", "zh-CN": "超新星干贝", en: "Supernova Scallop", ja: "超新星干貝", ko: "Supernova Scallop" }, topping: "#ea4fee", topping2: "#f399f5", accent: "#7df47b", value: 129936871996248000 },
-  { names: { "zh-TW": "月球背面鯛", "zh-CN": "月球背面鲷", en: "Far Side Bream", ja: "月球背面鯛", ko: "Far Side Bream" }, topping: "#4feebc", topping2: "#99f5d8", accent: "#f47ba1", value: 171516671035047000 },
-  { names: { "zh-TW": "火星紅寶石蟹", "zh-CN": "火星红宝石蟹", en: "Mars Ruby Crab", ja: "火星紅寶石蟹", ko: "Mars Ruby Crab" }, topping: "#ee8e4f", topping2: "#f5bd99", accent: "#7bc4f4", value: 226402005766262000 },
-  { names: { "zh-TW": "木星風暴捲", "zh-CN": "木星风暴卷", en: "Jupiter Storm Roll", ja: "木星風暴捲", ko: "Jupiter Storm Roll" }, topping: "#5f4fee", topping2: "#a299f5", accent: "#e8f47b", value: 298850647611466000 },
-  { names: { "zh-TW": "土星光環宴", "zh-CN": "土星光环宴", en: "Saturn Ring Feast", ja: "土星光環宴", ko: "Saturn Ring Feast" }, topping: "#5dec3c", topping2: "#9bf386", accent: "#dd7bf4", value: 394482854847135000 },
-  { names: { "zh-TW": "春櫻鯛", "zh-CN": "春樱鲷", en: "Spring Sakura Bream", ja: "春櫻鯛", ko: "Spring Sakura Bream" }, topping: "#ec3c90", topping2: "#f386bb", accent: "#7bf4ba", value: 520717368398218000 },
-  { names: { "zh-TW": "夏浪龍蝦", "zh-CN": "夏浪龙虾", en: "Summer Wave Lobster", ja: "夏浪龍蝦", ko: "Summer Wave Lobster" }, topping: "#3cc4ec", topping2: "#86daf3", accent: "#f4977b", value: 687346926285648000 },
-  { names: { "zh-TW": "秋楓蟹", "zh-CN": "秋枫蟹", en: "Autumn Maple Crab", ja: "秋楓蟹", ko: "Autumn Maple Crab" }, topping: "#ece03c", topping2: "#f3ec86", accent: "#7b83f4", value: 907297942697055000 },
-  { names: { "zh-TW": "冬雪海膽", "zh-CN": "冬雪海胆", en: "Winter Snow Uni", ja: "冬雪海膽", ko: "Winter Snow Uni" }, topping: "#ad3cec", topping2: "#cc86f3", accent: "#a6f47b", value: 1197633284360113000 },
-  { names: { "zh-TW": "四季輪迴宴", "zh-CN": "四季轮回宴", en: "Four Seasons Feast", ja: "四季輪迴宴", ko: "Four Seasons Feast" }, topping: "#3cec7a", topping2: "#86f3ad", accent: "#f47bca", value: 1580875935355349000 },
-  { names: { "zh-TW": "桃花源鯛", "zh-CN": "桃花源鲷", en: "Peach Blossom Bream", ja: "桃花源鯛", ko: "Peach Blossom Bream" }, topping: "#ec473c", topping2: "#f38d86", accent: "#7bedf4", value: 2086756234669061000 },
-  { names: { "zh-TW": "蓬萊仙島捲", "zh-CN": "蓬莱仙岛卷", en: "Penglai Roll", ja: "蓬萊仙島捲", ko: "Penglai Roll" }, topping: "#3c65ec", topping2: "#86a0f3", accent: "#f4d87b", value: 2754518229763160000 },
-  { names: { "zh-TW": "瑤池蟠桃捲", "zh-CN": "瑶池蟠桃卷", en: "Immortality Peach Roll", ja: "瑤池蟠桃捲", ko: "Immortality Peach Roll" }, topping: "#98ec3c", topping2: "#bff386", accent: "#b57bf4", value: 3635964063287372000 },
-  { names: { "zh-TW": "天宮御膳捲", "zh-CN": "天宫御膳卷", en: "Heavenly Banquet Roll", ja: "天宮御膳捲", ko: "Heavenly Banquet Roll" }, topping: "#ec3ccb", topping2: "#f386df", accent: "#7bf491", value: 4799472563539331000 },
-  { names: { "zh-TW": "玉皇大帝宴", "zh-CN": "玉皇大帝宴", en: "Jade Emperor Feast", ja: "玉皇大帝宴", ko: "Jade Emperor Feast" }, topping: "#3cecd9", topping2: "#86f3e7", accent: "#f47b88", value: 6335303783871917000 },
-  { names: { "zh-TW": "王母娘娘宴", "zh-CN": "王母娘娘宴", en: "Queen Mother Feast", ja: "王母娘娘宴", ko: "Queen Mother Feast" }, topping: "#eca53c", topping2: "#f3c886", accent: "#7babf4", value: 8362600994710930000 },
-  { names: { "zh-TW": "八仙過海宴", "zh-CN": "八仙过海宴", en: "Eight Immortals Feast", ja: "八仙過海宴", ko: "Eight Immortals Feast" }, topping: "#723cec", topping2: "#a886f3", accent: "#cff47b", value: 11038633313018430000 },
-  { names: { "zh-TW": "嫦娥奔月捲", "zh-CN": "嫦娥奔月卷", en: "Chang'e Moon Roll", ja: "嫦娥奔月捲", ko: "Chang'e Moon Roll" }, topping: "#3cec3f", topping2: "#86f388", accent: "#f47bf2", value: 14570995973184328000 },
-  { names: { "zh-TW": "夸父追日捲", "zh-CN": "夸父追日卷", en: "Kuafu Sun Roll", ja: "夸父追日捲", ko: "Kuafu Sun Roll" }, topping: "#ec3c6d", topping2: "#f386a4", accent: "#7bf4d3", value: 19233714684603316000 },
-  { names: { "zh-TW": "女媧補天捲", "zh-CN": "女娲补天卷", en: "Nuwa Sky Roll", ja: "女媧補天捲", ko: "Nuwa Sky Roll" }, topping: "#3ca0ec", topping2: "#86c4f3", accent: "#f4af7b", value: 25388503383676376000 },
-  { names: { "zh-TW": "盤古開天捲", "zh-CN": "盘古开天卷", en: "Pangu Creation Roll", ja: "盤古開天捲", ko: "Pangu Creation Roll" }, topping: "#d3ec3c", topping2: "#e4f386", accent: "#8c7bf4", value: 30973974128085176000 },
-  { names: { "zh-TW": "混沌初開宴", "zh-CN": "混沌初开宴", en: "Chaos Feast", ja: "混沌初開宴", ko: "Chaos Feast" }, topping: "#d13cec", topping2: "#e386f3", accent: "#8df47b", value: 37788248436263912000 },
-  { names: { "zh-TW": "鴻蒙紫氣捲", "zh-CN": "鸿蒙紫气卷", en: "Primordial Qi Roll", ja: "鴻蒙紫氣捲", ko: "Primordial Qi Roll" }, topping: "#3cec9e", topping2: "#86f3c3", accent: "#f47bb1", value: 46101663092241976000 },
-  { names: { "zh-TW": "天道輪迴宴", "zh-CN": "天道轮回宴", en: "Heavenly Cycle Feast", ja: "天道輪迴宴", ko: "Heavenly Cycle Feast" }, topping: "#ec6a3c", topping2: "#f3a386", accent: "#7bd4f4", value: 56244028972535208000 },
-  { names: { "zh-TW": "宇宙大爆炸捲", "zh-CN": "宇宙大爆炸卷", en: "Big Bang Roll", ja: "宇宙大爆炸捲", ko: "Big Bang Roll" }, topping: "#3c41ec", topping2: "#8689f3", accent: "#f4f17b", value: 68617715346492960000 },
-  { names: { "zh-TW": "暗物質海膽", "zh-CN": "暗物质海胆", en: "Dark Matter Uni", ja: "暗物質海膽", ko: "Dark Matter Uni" }, topping: "#74ec3c", topping2: "#a9f386", accent: "#cd7bf4", value: 83713612722721408000 },
-  { names: { "zh-TW": "反物質龍蝦", "zh-CN": "反物质龙虾", en: "Antimatter Lobster", ja: "反物質龍蝦", ko: "Antimatter Lobster" }, topping: "#ec3ca8", topping2: "#f386c9", accent: "#7bf4aa", value: 102130607521720112000 },
-  { names: { "zh-TW": "時空裂縫鯛", "zh-CN": "时空裂缝鲷", en: "Spacetime Bream", ja: "時空裂縫鯛", ko: "Spacetime Bream" }, topping: "#3cdbec", topping2: "#86e9f3", accent: "#f4877b", value: 124599341176498528000 },
-  { names: { "zh-TW": "平行宇宙宴", "zh-CN": "平行宇宙宴", en: "Parallel Universe Feast", ja: "平行宇宙宴", ko: "Parallel Universe Feast" }, topping: "#ecc93c", topping2: "#f3de86", accent: "#7b93f4", value: 152011196235328192000 },
-  { names: { "zh-TW": "維度之門捲", "zh-CN": "维度之门卷", en: "Dimension Gate Roll", ja: "維度之門捲", ko: "Dimension Gate Roll" }, topping: "#963cec", topping2: "#be86f3", accent: "#b6f47b", value: 185453659407100384000 },
-  { names: { "zh-TW": "永恆之心捲", "zh-CN": "永恒之心卷", en: "Eternal Heart Roll", ja: "永恆之心捲", ko: "Eternal Heart Roll" }, topping: "#3cec63", topping2: "#86f39e", accent: "#f47bda", value: 226253464476662464000 },
-  { names: { "zh-TW": "創世神之手捲", "zh-CN": "创世神之手卷", en: "Creator Hand Roll", ja: "創世神之手捲", ko: "Creator Hand Roll" }, topping: "#ec3c49", topping2: "#f3868e", accent: "#7bf4ec", value: 276029226661528192000 },
-  { names: { "zh-TW": "萬物歸一宴", "zh-CN": "万物归一宴", en: "All Things One Feast", ja: "萬物歸一宴", ko: "All Things One Feast" }, topping: "#3c7cec", topping2: "#86aef3", accent: "#f4c87b", value: 336755656527064384000 },
-  { names: { "zh-TW": "壽司疊疊疊・終焉", "zh-CN": "寿司叠叠叠・终焉", en: "Sushi Stack Finale", ja: "壽司疊疊疊・終焉", ko: "Sushi Stack Finale" }, topping: "#afec3c", topping2: "#cef386", accent: "#a57bf4", value: 410841900963018560000 },
+  { names: { "zh-TW": "深海金目鯛", "zh-CN": "深海金目鲷", en: "Deep Kinmedai", ja: "深海キンメダイ", ko: "심해 금눈돔" }, topping: "#e46958", topping2: "#efa89f", accent: "#11bdd4", value: 80600000 },
+  { names: { "zh-TW": "紅喉", "zh-CN": "喉黑鱼", en: "Nodoguro", ja: "ノドグロ", ko: "눈볼대" }, topping: "#5870e4", topping2: "#9facef", accent: "#d4b311", value: 124930000 },
+  { names: { "zh-TW": "章紅", "zh-CN": "章红鱼", en: "Amberjack", ja: "カンパチ", ko: "잿방어" }, topping: "#99e458", topping2: "#c4ef9f", accent: "#7a11d4", value: 193642000 },
+  { names: { "zh-TW": "石鯛", "zh-CN": "石鲷", en: "Striped Beakfish", ja: "イシダイ", ko: "돌돔" }, topping: "#e458c2", topping2: "#ef9fdc", accent: "#11d441", value: 300145000 },
+  { names: { "zh-TW": "白星笛鯛", "zh-CN": "白星笛鲷", en: "White-spotted Snapper", ja: "シロホシフエダイ", ko: "백성퉁돔" }, topping: "#58e4dd", topping2: "#9fefeb", accent: "#d4111b", value: 465225000 },
+  { names: { "zh-TW": "藍鰭鮪魚腹", "zh-CN": "蓝鳍金枪鱼腩", en: "Bluefin Belly", ja: "本マグロの腹身", ko: "참다랑어 뱃살" }, topping: "#e4b458", topping2: "#efd49f", accent: "#1154d4", value: 721099000 },
+  { names: { "zh-TW": "雪蟹", "zh-CN": "雪蟹", en: "Snow Crab", ja: "ズワイガニ", ko: "대게" }, topping: "#8c58e4", topping2: "#bc9fef", accent: "#8cd411", value: 1117703000 },
+  { names: { "zh-TW": "毛蟹", "zh-CN": "毛蟹", en: "Hairy Crab", ja: "ケガニ", ko: "털게" }, topping: "#58e463", topping2: "#9fefa5", accent: "#d411c5", value: 1732440000 },
+  { names: { "zh-TW": "花咲蟹", "zh-CN": "花咲蟹", en: "Hanasaki Crab", ja: "ハナサキガニ", ko: "하나사키게" }, topping: "#e45876", topping2: "#ef9fb0", accent: "#11d4aa", value: 2685282000 },
+  { names: { "zh-TW": "松葉蟹", "zh-CN": "松叶蟹", en: "Matsuba Crab", ja: "松葉ガニ", ko: "마쓰바게" }, topping: "#589fe4", topping2: "#9fc8ef", accent: "#d47111", value: 4162187000 },
+  { names: { "zh-TW": "越前蟹", "zh-CN": "越前蟹", en: "Echizen Crab", ja: "越前ガニ", ko: "에치젠게" }, topping: "#c8e458", topping2: "#dfef9f", accent: "#3811d4", value: 5910306000 },
+  { names: { "zh-TW": "紅魽", "zh-CN": "间八鱼", en: "Kanpachi", ja: "ヒレナガカンパチ", ko: "긴지느러미잿방어" }, topping: "#d758e4", topping2: "#e89fef", accent: "#23d411", value: 8392635000 },
+  { names: { "zh-TW": "寒鰤", "zh-CN": "寒鰤", en: "Winter Yellowtail", ja: "寒ブリ", ko: "겨울 방어" }, topping: "#58e4ae", topping2: "#9fefd0", accent: "#d4115c", value: 11917542000 },
+  { names: { "zh-TW": "天然真鯛", "zh-CN": "天然真鲷", en: "Wild Sea Bream", ja: "天然マダイ", ko: "자연산 참돔" }, topping: "#e48658", topping2: "#efb99f", accent: "#1195d4", value: 16922910000 },
+  { names: { "zh-TW": "櫻鯛", "zh-CN": "樱鲷", en: "Sakura Bream", ja: "桜鯛", ko: "벚꽃돔" }, topping: "#5d58e4", topping2: "#a19fef", accent: "#ced411", value: 24030532000 },
+  { names: { "zh-TW": "金目鯛王", "zh-CN": "金目鲷王", en: "Kinmedai King", ja: "キンメダイ王", ko: "금눈돔 왕" }, topping: "#7de458", topping2: "#b4ef9f", accent: "#a211d4", value: 34123355000 },
+  { names: { "zh-TW": "深海紅寶石魚", "zh-CN": "深海红宝石鱼", en: "Deep Ruby Fish", ja: "深海ルビーフィッシュ", ko: "심해 루비피시" }, topping: "#e458a5", topping2: "#ef9fcb", accent: "#11d469", value: 48455164000 },
+  { names: { "zh-TW": "月光鯛", "zh-CN": "月光鲷", en: "Moonlight Bream", ja: "月光鯛", ko: "달빛돔" }, topping: "#58cee4", topping2: "#9fe3ef", accent: "#d43011", value: 68806333000 },
+  { names: { "zh-TW": "極光鮭魚", "zh-CN": "极光三文鱼", en: "Aurora Salmon", ja: "オーロラサーモン", ko: "오로라 연어" }, topping: "#e4d158", topping2: "#efe49f", accent: "#112cd4", value: 97704993000 },
+  { names: { "zh-TW": "冰海帝王鮭", "zh-CN": "冰海帝王鲑", en: "Ice Sea King Salmon", ja: "氷海キングサーモン", ko: "빙해 킹연어" }, topping: "#a858e4", topping2: "#cd9fef", accent: "#65d411", value: 138741090000 },
+  { names: { "zh-TW": "黑鑽魚子醬", "zh-CN": "黑钻鱼子酱", en: "Black Diamond Caviar", ja: "黒ダイヤキャビア", ko: "블랙다이아 캐비아" }, topping: "#58e47f", topping2: "#9fefb5", accent: "#d4119e", value: 197012348000 },
+  { names: { "zh-TW": "白金海膽", "zh-CN": "白金海胆", en: "Platinum Uni", ja: "プラチナうに", ko: "플래티넘 성게알" }, topping: "#e4585a", topping2: "#ef9f9f", accent: "#11d4d2", value: 279757534000 },
+  { names: { "zh-TW": "玫瑰金大腹", "zh-CN": "玫瑰金大腹", en: "Rose Gold Otoro", ja: "ローズゴールド大トロ", ko: "로즈골드 오도로" }, topping: "#5883e4", topping2: "#9fb7ef", accent: "#d49911", value: 397255698000 },
+  { names: { "zh-TW": "翡翠鮑魚", "zh-CN": "翡翠鲍鱼", en: "Jade Abalone", ja: "翡翠アワビ", ko: "비취 전복" }, topping: "#abe458", topping2: "#cfef9f", accent: "#6011d4", value: 564103091000 },
+  { names: { "zh-TW": "紅寶石龍蝦", "zh-CN": "红宝石龙虾", en: "Ruby Lobster", ja: "ルビーロブスター", ko: "루비 랍스터" }, topping: "#e458d4", topping2: "#ef9fe6", accent: "#11d427", value: 801026389000 },
+  { names: { "zh-TW": "藍寶石蟹", "zh-CN": "蓝宝石蟹", en: "Sapphire Crab", ja: "サファイアクラブ", ko: "사파이어 게" }, topping: "#58e4cb", topping2: "#9fefe1", accent: "#d41134", value: 1057354833000 },
+  { names: { "zh-TW": "紫水晶海膽", "zh-CN": "紫水晶海胆", en: "Amethyst Uni", ja: "アメジストうに", ko: "자수정 성게알" }, topping: "#e4a258", topping2: "#efc99f", accent: "#116dd4", value: 1395708380000 },
+  { names: { "zh-TW": "珍珠干貝", "zh-CN": "珍珠干贝", en: "Pearl Scallop", ja: "真珠ホタテ", ko: "진주 가리비" }, topping: "#7958e4", topping2: "#b29fef", accent: "#a6d411", value: 1842335062000 },
+  { names: { "zh-TW": "黃金帝王蟹", "zh-CN": "黄金帝王蟹", en: "Golden King Crab", ja: "黄金タラバガニ", ko: "황금 킹크랩" }, topping: "#60e458", topping2: "#a3ef9f", accent: "#c911d4", value: 2431882282000 },
+  { names: { "zh-TW": "鑽石龍宮宴", "zh-CN": "钻石龙宫宴", en: "Diamond Dragon Feast", ja: "ダイヤモンド竜宮宴", ko: "다이아몬드 용궁 연회" }, topping: "#ee4f86", topping2: "#f599b9", accent: "#7bf4ca", value: 3210084612000 },
+  { names: { "zh-TW": "人魚之淚", "zh-CN": "人鱼之泪", en: "Mermaid Tear", ja: "人魚の涙", ko: "인어의 눈물" }, topping: "#4fb4ee", topping2: "#99d4f5", accent: "#f4a77b", value: 4237311688000 },
+  { names: { "zh-TW": "海神三叉戟", "zh-CN": "海神三叉戟", en: "Poseidon Trident", ja: "海神の三叉槍", ko: "해신의 삼지창" }, topping: "#e3ee4f", topping2: "#eff599", accent: "#837bf4", value: 5593251428000 },
+  { names: { "zh-TW": "龍王逆鱗", "zh-CN": "龙王逆鳞", en: "Dragon Reverse Scale", ja: "竜王の逆鱗", ko: "용왕의 역린" }, topping: "#ca4fee", topping2: "#e099f5", accent: "#96f47b", value: 7383091885000 },
+  { names: { "zh-TW": "鳳凰羽翼捲", "zh-CN": "凤凰羽翼卷", en: "Phoenix Wing Roll", ja: "鳳凰の羽巻き", ko: "봉황 날개 롤" }, topping: "#4fee9c", topping2: "#99f5c5", accent: "#f47bba", value: 9745681288000 },
+  { names: { "zh-TW": "麒麟祥雲捲", "zh-CN": "麒麟祥云卷", en: "Qilin Cloud Roll", ja: "麒麟の祥雲巻き", ko: "기린 상운 롤" }, topping: "#ee6d4f", topping2: "#f5ab99", accent: "#7bddf4", value: 12864299300000 },
+  { names: { "zh-TW": "玄武鎮海捲", "zh-CN": "玄武镇海卷", en: "Xuanwu Sea Roll", ja: "玄武鎮海巻き", ko: "현무 진해 롤" }, topping: "#4f5fee", topping2: "#99a2f5", accent: "#f4e87b", value: 16980875076000 },
+  { names: { "zh-TW": "白虎嘯天捲", "zh-CN": "白虎啸天卷", en: "White Tiger Roll", ja: "白虎嘯天巻き", ko: "백호 효천 롤" }, topping: "#8dee4f", topping2: "#bdf599", accent: "#c57bf4", value: 22414755100000 },
+  { names: { "zh-TW": "朱雀焚天捲", "zh-CN": "朱雀焚天卷", en: "Vermilion Bird Roll", ja: "朱雀焚天巻き", ko: "주작 분천 롤" }, topping: "#ee4fbb", topping2: "#f599d8", accent: "#7bf4a1", value: 29587476732000 },
+  { names: { "zh-TW": "青龍出海捲", "zh-CN": "青龙出海卷", en: "Azure Dragon Roll", ja: "青龍出海巻き", ko: "청룡 출해 롤" }, topping: "#4feaee", topping2: "#99f3f5", accent: "#f47e7b", value: 39055469286000 },
+  { names: { "zh-TW": "四象歸元宴", "zh-CN": "四象归元宴", en: "Four Symbols Feast", ja: "四象帰元宴", ko: "사상 귀원 연회" }, topping: "#eec34f", topping2: "#f5dc99", accent: "#7b9bf4", value: 51553219458000 },
+  { names: { "zh-TW": "流星鯛", "zh-CN": "流星鲷", en: "Meteor Bream", ja: "流星鯛", ko: "유성돔" }, topping: "#954fee", topping2: "#c199f5", accent: "#bff47b", value: 68050249685000 },
+  { names: { "zh-TW": "彗星龍蝦", "zh-CN": "彗星龙虾", en: "Comet Lobster", ja: "彗星ロブスター", ko: "혜성 랍스터" }, topping: "#4fee66", topping2: "#99f5a7", accent: "#f47be2", value: 89826329584000 },
+  { names: { "zh-TW": "銀河海膽", "zh-CN": "银河海胆", en: "Galaxy Uni", ja: "銀河うに", ko: "은하 성게알" }, topping: "#ee4f66", topping2: "#f599a6", accent: "#7bf4e3", value: 118570755051000 },
+  { names: { "zh-TW": "星雲大腹", "zh-CN": "星云大腹", en: "Nebula Otoro", ja: "星雲大トロ", ko: "성운 오도로" }, topping: "#4f94ee", topping2: "#99c1f5", accent: "#f4bf7b", value: 156513396667000 },
+  { names: { "zh-TW": "黑洞魚子醬", "zh-CN": "黑洞鱼子酱", en: "Black Hole Caviar", ja: "ブラックホールキャビア", ko: "블랙홀 캐비아" }, topping: "#c2ee4f", topping2: "#dcf599", accent: "#9c7bf4", value: 206597683600000 },
+  { names: { "zh-TW": "超新星干貝", "zh-CN": "超新星干贝", en: "Supernova Scallop", ja: "超新星ホタテ", ko: "초신성 가리비" }, topping: "#ea4fee", topping2: "#f399f5", accent: "#7df47b", value: 256181127664000 },
+  { names: { "zh-TW": "月球背面鯛", "zh-CN": "月球背面鲷", en: "Far Side Bream", ja: "月の裏側鯛", ko: "달 뒷면 돔" }, topping: "#4feebc", topping2: "#99f5d8", accent: "#f47ba1", value: 317664598303000 },
+  { names: { "zh-TW": "火星紅寶石蟹", "zh-CN": "火星红宝石蟹", en: "Mars Ruby Crab", ja: "火星ルビークラブ", ko: "화성 루비 게" }, topping: "#ee8e4f", topping2: "#f5bd99", accent: "#7bc4f4", value: 393904101896000 },
+  { names: { "zh-TW": "木星風暴捲", "zh-CN": "木星风暴卷", en: "Jupiter Storm Roll", ja: "木星嵐巻き", ko: "목성 폭풍 롤" }, topping: "#5f4fee", topping2: "#a299f5", accent: "#e8f47b", value: 488441086351000 },
+  { names: { "zh-TW": "土星光環宴", "zh-CN": "土星光环宴", en: "Saturn Ring Feast", ja: "土星リング宴", ko: "토성 고리 연회" }, topping: "#5dec3c", topping2: "#9bf386", accent: "#dd7bf4", value: 605666947075000 },
+  { names: { "zh-TW": "春櫻鯛", "zh-CN": "春樱鲷", en: "Spring Sakura Bream", ja: "春桜鯛", ko: "봄 벚꽃돔" }, topping: "#ec3c90", topping2: "#f386bb", accent: "#7bf4ba", value: 751027014373000 },
+  { names: { "zh-TW": "夏浪龍蝦", "zh-CN": "夏浪龙虾", en: "Summer Wave Lobster", ja: "夏波ロブスター", ko: "여름 파도 랍스터" }, topping: "#3cc4ec", topping2: "#86daf3", accent: "#f4977b", value: 931273497823000 },
+  { names: { "zh-TW": "秋楓蟹", "zh-CN": "秋枫蟹", en: "Autumn Maple Crab", ja: "秋楓ガニ", ko: "가을 단풍 게" }, topping: "#ece03c", topping2: "#f3ec86", accent: "#7b83f4", value: 1154779137301000 },
+  { names: { "zh-TW": "冬雪海膽", "zh-CN": "冬雪海胆", en: "Winter Snow Uni", ja: "冬雪うに", ko: "겨울 눈 성게알" }, topping: "#ad3cec", topping2: "#cc86f3", accent: "#a6f47b", value: 1431926130253000 },
+  { names: { "zh-TW": "四季輪迴宴", "zh-CN": "四季轮回宴", en: "Four Seasons Feast", ja: "四季輪廻宴", ko: "사계 윤회 연회" }, topping: "#3cec7a", topping2: "#86f3ad", accent: "#f47bca", value: 1775588401514000 },
+  { names: { "zh-TW": "桃花源鯛", "zh-CN": "桃花源鲷", en: "Peach Blossom Bream", ja: "桃源郷鯛", ko: "도화원 돔" }, topping: "#ec473c", topping2: "#f38d86", accent: "#7bedf4", value: 2201729617877000 },
+  { names: { "zh-TW": "蓬萊仙島捲", "zh-CN": "蓬莱仙岛卷", en: "Penglai Roll", ja: "蓬莱仙島巻き", ko: "봉래선도 롤" }, topping: "#3c65ec", topping2: "#86a0f3", accent: "#f4d87b", value: 2730144726167000 },
+  { names: { "zh-TW": "瑤池蟠桃捲", "zh-CN": "瑶池蟠桃卷", en: "Immortality Peach Roll", ja: "瑶池蟠桃巻き", ko: "요지 반도 롤" }, topping: "#98ec3c", topping2: "#bff386", accent: "#b57bf4", value: 3385379460447000 },
+  { names: { "zh-TW": "天宮御膳捲", "zh-CN": "天宫御膳卷", en: "Heavenly Banquet Roll", ja: "天宮御膳巻き", ko: "천궁 어선 롤" }, topping: "#ec3ccb", topping2: "#f386df", accent: "#7bf491", value: 4197870530954000 },
+  { names: { "zh-TW": "玉皇大帝宴", "zh-CN": "玉皇大帝宴", en: "Jade Emperor Feast", ja: "玉皇大帝宴", ko: "옥황상제 연회" }, topping: "#3cecd9", topping2: "#86f3e7", accent: "#f47b88", value: 5205359458383000 },
+  { names: { "zh-TW": "王母娘娘宴", "zh-CN": "王母娘娘宴", en: "Queen Mother Feast", ja: "王母娘娘宴", ko: "서왕모 연회" }, topping: "#eca53c", topping2: "#f3c886", accent: "#7babf4", value: 6454645728395000 },
+  { names: { "zh-TW": "八仙過海宴", "zh-CN": "八仙过海宴", en: "Eight Immortals Feast", ja: "八仙過海宴", ko: "팔선과해 연회" }, topping: "#723cec", topping2: "#a886f3", accent: "#cff47b", value: 8003760703210000 },
+  { names: { "zh-TW": "嫦娥奔月捲", "zh-CN": "嫦娥奔月卷", en: "Chang'e Moon Roll", ja: "嫦娥奔月巻き", ko: "항아 분월 롤" }, topping: "#3cec3f", topping2: "#86f388", accent: "#f47bf2", value: 9924663271980000 },
+  { names: { "zh-TW": "夸父追日捲", "zh-CN": "夸父追日卷", en: "Kuafu Sun Roll", ja: "夸父追日巻き", ko: "과보 추일 롤" }, topping: "#ec3c6d", topping2: "#f386a4", accent: "#7bf4d3", value: 12306582457255000 },
+  { names: { "zh-TW": "女媧補天捲", "zh-CN": "女娲补天卷", en: "Nuwa Sky Roll", ja: "女媧補天巻き", ko: "여와 보천 롤" }, topping: "#3ca0ec", topping2: "#86c4f3", accent: "#f4af7b", value: 15260162246996000 },
+  { names: { "zh-TW": "盤古開天捲", "zh-CN": "盘古开天卷", en: "Pangu Creation Roll", ja: "盤古開天巻き", ko: "반고 개천 롤" }, topping: "#d3ec3c", topping2: "#e4f386", accent: "#8c7bf4", value: 18006991451455000 },
+  { names: { "zh-TW": "混沌初開宴", "zh-CN": "混沌初开宴", en: "Chaos Feast", ja: "混沌初開宴", ko: "혼돈 초개 연회" }, topping: "#d13cec", topping2: "#e386f3", accent: "#8df47b", value: 21248249912717000 },
+  { names: { "zh-TW": "鴻蒙紫氣捲", "zh-CN": "鸿蒙紫气卷", en: "Primordial Qi Roll", ja: "鴻蒙紫気巻き", ko: "홍몽 자기 롤" }, topping: "#3cec9e", topping2: "#86f3c3", accent: "#f47bb1", value: 25072934897006000 },
+  { names: { "zh-TW": "天道輪迴宴", "zh-CN": "天道轮回宴", en: "Heavenly Cycle Feast", ja: "天道輪廻宴", ko: "천도 윤회 연회" }, topping: "#ec6a3c", topping2: "#f3a386", accent: "#7bd4f4", value: 29586063178467000 },
+  { names: { "zh-TW": "宇宙大爆炸捲", "zh-CN": "宇宙大爆炸卷", en: "Big Bang Roll", ja: "ビッグバン巻き", ko: "빅뱅 롤" }, topping: "#3c41ec", topping2: "#8689f3", accent: "#f4f17b", value: 34911554550591000 },
+  { names: { "zh-TW": "暗物質海膽", "zh-CN": "暗物质海胆", en: "Dark Matter Uni", ja: "暗黒物質うに", ko: "암흑물질 성게알" }, topping: "#74ec3c", topping2: "#a9f386", accent: "#cd7bf4", value: 41195634369697000 },
+  { names: { "zh-TW": "反物質龍蝦", "zh-CN": "反物质龙虾", en: "Antimatter Lobster", ja: "反物質ロブスター", ko: "반물질 랍스터" }, topping: "#ec3ca8", topping2: "#f386c9", accent: "#7bf4aa", value: 48610848556242000 },
+  { names: { "zh-TW": "時空裂縫鯛", "zh-CN": "时空裂缝鲷", en: "Spacetime Bream", ja: "時空の裂け目鯛", ko: "시공 균열 돔" }, topping: "#3cdbec", topping2: "#86e9f3", accent: "#f4877b", value: 57360801296366000 },
+  { names: { "zh-TW": "平行宇宙宴", "zh-CN": "平行宇宙宴", en: "Parallel Universe Feast", ja: "並行宇宙宴", ko: "평행우주 연회" }, topping: "#ecc93c", topping2: "#f3de86", accent: "#7b93f4", value: 67685745529712000 },
+  { names: { "zh-TW": "維度之門捲", "zh-CN": "维度之门卷", en: "Dimension Gate Roll", ja: "次元の門巻き", ko: "차원의 문 롤" }, topping: "#963cec", topping2: "#be86f3", accent: "#b6f47b", value: 79869179725060000 },
+  { names: { "zh-TW": "永恆之心捲", "zh-CN": "永恒之心卷", en: "Eternal Heart Roll", ja: "永遠の心巻き", ko: "영원의 심장 롤" }, topping: "#3cec63", topping2: "#86f39e", accent: "#f47bda", value: 94245632075571000 },
+  { names: { "zh-TW": "創世神之手捲", "zh-CN": "创世神之手卷", en: "Creator Hand Roll", ja: "創世神の手巻き", ko: "창세신 핸드롤" }, topping: "#ec3c49", topping2: "#f3868e", accent: "#7bf4ec", value: 111209845849174000 },
+  { names: { "zh-TW": "萬物歸一宴", "zh-CN": "万物归一宴", en: "All Things One Feast", ja: "万物帰一宴", ko: "만물귀일 연회" }, topping: "#3c7cec", topping2: "#86aef3", accent: "#f4c87b", value: 131227618102025000 },
+  { names: { "zh-TW": "壽司疊疊疊・終焉", "zh-CN": "寿司叠叠叠・终焉", en: "Sushi Stack Finale", ja: "寿司重ね重ね・終焉", ko: "스시 겹겹・종언" }, topping: "#afec3c", topping2: "#cef386", accent: "#a57bf4", value: 154848589360389000 },
 ];
 const MAX_TIER = TIERS.length;
 const tierDef = (tier: number): TierDef =>
@@ -498,6 +498,8 @@ interface GeneratedLook {
   seed: number;
   theme: string;
   accessory: AccessoryId;
+  accessories?: AccessoryId[]; // 多配件疊加（工坊加強）
+  glow?: boolean;
   pattern: PatternId;
   palette: LookPalette;
   createdAt: number;
@@ -756,6 +758,9 @@ function parseLookPrompt(prompt: string, slot: GenSlot): GeneratedLook {
     : { ...base };
   const accessory =
     accessories[0]?.accessory ?? theme?.accessory ?? pickSeeded(rng, ACCESSORY_IDS);
+  const accessoryList = [...new Set(accessories.map((a) => a.accessory).filter(Boolean) as AccessoryId[])].slice(0, 3);
+  if (!accessoryList.length) accessoryList.push(accessory);
+  const glow = /發光|发光|閃亮|闪亮|霓虹|夢幻|梦幻|璀璨|亮晶晶|glow|neon/.test(text) || rng() < 0.25;
   const pattern =
     patterns[0]?.pattern ?? theme?.pattern ?? pickSeeded(rng, PATTERN_IDS);
   return {
@@ -766,6 +771,8 @@ function parseLookPrompt(prompt: string, slot: GenSlot): GeneratedLook {
     seed,
     theme: paletteId,
     accessory,
+    accessories: accessoryList,
+    glow,
     pattern,
     palette,
     createdAt: 0,
@@ -4222,21 +4229,21 @@ interface ReviewTemplates {
 const REVIEW_TEMPLATES: Record<Lang, ReviewTemplates> = {
   "zh-TW": {
     openers: {
-      high: ["{shop}這次真的有驚喜。", "路過{shop}本來只想吃一貫，結果坐下來就不想走了。", "{branch}的{shop}，今天狀態很好。"],
-      mid: ["{shop}中規中矩，是一間可以放心坐下的店。", "在{shop}吃了一頓安穩的壽司。"],
-      low: ["{shop}今天有點不在狀態。", "老實說，{shop}這次讓我有點失望。"],
-      left: ["在{shop}等了很久，最後還是先走了。", "{shop}的{sushi}一直沒轉到我面前。"],
+      high: ["{shop}這次真的有驚喜。", "路過{shop}本來只想吃一貫，結果坐下來就不想走了。", "{branch}的{shop}，今天狀態很好。", "朋友推薦{shop}，果然沒來錯。", "下班直奔{shop}，就是想吃這一口。", "{shop}又進步了，師傅今天手很穩。", "深夜來{shop}，整個人都被治癒了。", "{shop}的{sushi}我惦記好幾天了。", "在{shop}吃出了幸福感。"],
+      mid: ["{shop}中規中矩，是一間可以放心坐下的店。", "在{shop}吃了一頓安穩的壽司。", "路過{shop}坐下簡單吃一口。", "{shop}還是老樣子，穩定發揮。", "來{shop}解決晚餐，不踩雷。", "{shop}不算驚艷，但靠譜。"],
+      low: ["{shop}今天有點不在狀態。", "老實說，{shop}這次讓我有點失望。", "本來很期待{shop}，結果不如預期。", "{shop}今天翻車了。", "{shop}的水準掉下來了。"],
+      left: ["在{shop}等了很久，最後還是先走了。", "{shop}的{sushi}一直沒轉到我面前。", "在{shop}坐了半天沒吃上。", "等{shop}的{sushi}等到肚子叫。"],
     },
     food: {
-      great: ["{sushi}新鮮得發亮，入口那一下就知道師傅有在顧品質。", "{sushi}的鮮度與溫度都剛好，是會讓人閉眼點頭的那種。"],
-      ok: ["{sushi}味道不錯，份量也對得起價格。", "{sushi}表現穩定，沒有驚喜也沒有失誤。"],
-      stale: ["{sushi}在帶上轉太久了，鮮度明顯掉下來。", "{sushi}吃起來有點放久了，保鮮要再加強。"],
+      great: ["{sushi}新鮮得發亮，入口那一下就知道師傅有在顧品質。", "{sushi}的鮮度與溫度都剛好，是會讓人閉眼點頭的那種。", "{sushi}的油脂香在嘴裡化開，太滿足了。", "{sushi}切得厚實，醋飯鬆緊剛剛好。", "{sushi}一上桌就聞到香氣，吃完還想再來一貫。", "{sushi}入口即化，餘味很乾淨。", "{sushi}吃得出食材本身的好，不靠調味堆。"],
+      ok: ["{sushi}味道不錯，份量也對得起價格。", "{sushi}表現穩定，沒有驚喜也沒有失誤。", "{sushi}中規中矩，醋飯再鬆一點更好。", "{sushi}新鮮度可以，調味偏淡。", "{sushi}賣相普通，味道比看起來好。"],
+      stale: ["{sushi}在帶上轉太久了，鮮度明顯掉下來。", "{sushi}吃起來有點放久了，保鮮要再加強。", "{sushi}醋飯太緊，口感打折。", "{sushi}份量縮水了，性價比不行。"],
       special: ["今日特餐的{sushi}果然是主打，難怪客人都在點。", "特餐{sushi}賣相與味道都比平常更用心。"],
       left: ["本來很期待{sushi}，可惜沒等到。", "想吃的{sushi}一直沒出現，肚子先投降了。"],
     },
     service: {
-      fast: ["上餐很快，幾乎不用等，節奏很舒服。", "壽司很快就轉到面前，等待感很低。"],
-      slow: ["等得有點久，耐心快磨完才吃到。", "出餐節奏偏慢，尖峰時段要再加強。"],
+      fast: ["上餐很快，幾乎不用等，節奏很舒服。", "壽司很快就轉到面前，等待感很低。", "老闆招呼得很熱情，像回自己家。", "店員眼裡有活，剛想招手就來了。", "座位收拾得乾淨，坐著舒服。"],
+      slow: ["等得有點久，耐心快磨完才吃到。", "出餐節奏偏慢，尖峰時段要再加強。", "招呼半天沒人理。", "催了兩次才上餐。"],
       tea: ["茶水站一直奉茶，等的時候也不會乾等。", "有茶水站顧耐心，這點很加分。"],
       host: ["招呼員很會照顧等候的客人，感覺被放在心上。", "店員招呼得很勤，等待也不無聊。"],
       combo: ["店裡連擊 x{combo}，整間店的節奏熱得發燙。", "看得出店裡正忙得順，連擊 x{combo} 不是運氣。"],
@@ -4255,9 +4262,9 @@ const REVIEW_TEMPLATES: Record<Lang, ReviewTemplates> = {
       regular: ["老朋友了才直說：今天真的不行。", "希望下次能回到我熟悉的水準。"],
     },
     closers: {
-      high: ["會推薦給朋友，下次帶人來。", "已經想好下次要點什麼了。"],
-      mid: ["路過會再進來坐坐。", "整體不錯，期待下次更穩。"],
-      low: ["希望下次來能看到改善。", "暫時不會特地回訪。"],
+      high: ["會推薦給朋友，下次帶人來。", "已經想好下次要點什麼了。", "五星給得心甘情願。", "收藏了，以後是我的深夜食堂。", "值得專程跑一趟。", "吃完心情都變好了。"],
+      mid: ["路過會再進來坐坐。", "整體不錯，期待下次更穩。", "適合日常解決一餐。", "下次試試別的菜。"],
+      low: ["希望下次來能看到改善。", "暫時不會特地回訪。", "老顧客了才直說，加油吧。", "希望只是今天狀態不好。"],
       left: ["下次希望能真的吃到。", "先去別家填肚子了。"],
     },
     names: {
@@ -4268,20 +4275,20 @@ const REVIEW_TEMPLATES: Record<Lang, ReviewTemplates> = {
   },
   "zh-CN": {
     openers: {
-      high: ["{shop}这次真的有惊喜。", "路过{shop}本来只想吃一贯，结果坐下来就不想走了。", "{branch}的{shop}，今天状态很好。"],
+      high: ["{shop}这次真的有惊喜。", "路过{shop}本来只想吃一贯，结果坐下来就不想走了。", "{branch}的{shop}，今天状态很好。", "朋友推荐{shop}，果然没来错。", "下班直奔{shop}，就是想吃这一口。", "{shop}又进步了，师傅今天手很稳。", "深夜来{shop}，整个人都被治愈了。", "{shop}的{sushi}我惦记好几天了。", "在{shop}吃出了幸福感。"],
       mid: ["{shop}中规中矩，是一间可以放心坐下的店。", "在{shop}吃了一顿安稳的寿司。"],
       low: ["{shop}今天有点不在状态。", "老实说，{shop}这次让我有点失望。"],
       left: ["在{shop}等了很久，最后还是先走了。", "{shop}的{sushi}一直没转到我面前。"],
     },
     food: {
-      great: ["{sushi}新鲜得发亮，入口那一下就知道师傅有在顾品质。", "{sushi}的鲜度与温度都刚好，是会让人闭眼点头的那种。"],
+      great: ["{sushi}新鲜得发亮，入口那一下就知道师傅有在顾品质。", "{sushi}的鲜度与温度都刚好，是会让人闭眼点头的那种。", "{sushi}的油脂香在嘴里化开，太满足了。", "{sushi}切得厚实，醋饭松紧正好。", "{sushi}一上桌就闻到香气，吃完还想再来一贯。", "{sushi}入口即化，余味很干净。"],
       ok: ["{sushi}味道不错，分量也对得起价格。", "{sushi}表现稳定，没有惊喜也没有失误。"],
       stale: ["{sushi}在带上转太久了，鲜度明显掉下来。", "{sushi}吃起来有点放久了，保鲜要再加强。"],
       special: ["今日特餐的{sushi}果然是主打，难怪客人都在点。", "特餐{sushi}卖相与味道都比平常更用心。"],
       left: ["本来很期待{sushi}，可惜没等到。", "想吃的{sushi}一直没出现，肚子先投降了。"],
     },
     service: {
-      fast: ["上餐很快，几乎不用等，节奏很舒服。", "寿司很快就转到面前，等待感很低。"],
+      fast: ["上餐很快，几乎不用等，节奏很舒服。", "寿司很快就转到面前，等待感很低。", "老板招呼得很热情，像回自己家。", "服务员眼里有活，刚想招手就来了。"],
       slow: ["等得有点久，耐心快磨完才吃到。", "出餐节奏偏慢，尖峰时段要再加强。"],
       tea: ["茶水站一直奉茶，等的时候也不会干等。", "有茶水站顾耐心，这点很加分。"],
       host: ["招呼员很会照顾等候的客人，感觉被放在心上。", "店员招呼得很勤，等待也不无聊。"],
@@ -4301,7 +4308,7 @@ const REVIEW_TEMPLATES: Record<Lang, ReviewTemplates> = {
       regular: ["老朋友了才直说：今天真的不行。", "希望下次能回到我熟悉的水准。"],
     },
     closers: {
-      high: ["会推荐给朋友，下次带人来。", "已经想好下次要点什么了。"],
+      high: ["会推荐给朋友，下次带人来。", "已经想好下次要点什么了。", "五星给得心甘情愿。", "收藏了，以后是我的深夜食堂。", "值得专程跑一趟。", "吃完心情都变好了。"],
       mid: ["路过会再进来坐坐。", "整体不错，期待下次更稳。"],
       low: ["希望下次来能看到改善。", "暂时不会特地回访。"],
       left: ["下次希望能真的吃到。", "先去别家填肚子了。"],
@@ -6095,7 +6102,7 @@ const mergePair = (g: Game): { tier: number; a: Sushi; b: Sushi } | null => {
   }
   return null;
 };
-const mergeCost = (tier: number) => tier <= 20 ? Math.round(18 * Math.pow(1.9, tier - 1)) : Math.round(tierDef(tier).value * 0.02);
+const mergeCost = (tier: number) => tier <= 20 ? Math.round(18 * Math.pow(1.9, tier - 1)) : Math.round(tierDef(tier).value * 0.25);
 /* 出餐隨機食材：進度越後（分店/聲望/圖鑑/阿福）機率與上限越高；
    高級食材另收食材費，期望值不讓刷出餐取代經營與合成 */
 const unlockedTierCount = (g: Game) =>
@@ -6109,10 +6116,19 @@ const spawnLuck = (g: Game) =>
   Math.min(0.62, 0.42 + g.maxBranch * 0.02 + g.prestige * 0.015 + unlockedTierCount(g) * 0.008 + g.staff.server * 0.01 + (g.expand.level >= 5 ? 0.04 : 0));
 /* 出餐保底：隨上限往上爬（上限的40%+開新店），後期不用永遠從1級開始合 */
 const spawnTierFloor = (g: Game) =>
-  Math.max(1, Math.min(spawnTierCap(g), 1 + Math.floor((spawnTierCap(g) - 1) * 0.4) + g.prestige));
+  Math.max(1, Math.min(spawnTierCap(g), 1 + Math.floor((spawnTierCap(g) - 1) * 0.3) + g.prestige));
 function rollSpawn(g: Game, luckBonus = 0): { tier: number; crit: number } {
   const cap = spawnTierCap(g);
   const floor = spawnTierFloor(g);
+  // 低級食材保底出現：保底提升後玉子燒等低級也要做得出來（12%出保底以下，優先補圖鑑/客人等待）
+  if (floor > 1 && Math.random() < 0.12) {
+    const waiting = g.customers.filter((c) => c.state === "waiting" && c.order < floor && !g.sushi.some((x) => x.tier === c.order)).map((c) => c.order);
+    if (waiting.length && Math.random() < 0.7) return { tier: waiting[Math.floor(Math.random() * waiting.length)] as number, crit: 0 };
+    const missing: number[] = [];
+    for (let t = 1; t < floor; t++) if (!g.collection[t]) missing.push(t);
+    if (missing.length && Math.random() < 0.7) return { tier: missing[Math.floor(Math.random() * missing.length)] as number, crit: 0 };
+    return { tier: 1 + Math.floor(Math.pow(Math.random(), 1.4) * (floor - 1)), crit: 0 };
+  }
   const r = Math.max(0.3, Math.min(0.62, spawnLuck(g) + luckBonus));
   let roll = Math.random();
   let w = 1 - r;
@@ -6125,12 +6141,12 @@ function rollSpawn(g: Game, luckBonus = 0): { tier: number; crit: number } {
   // 出餐暴擊：3% +3級、0.8% +6級、0.2% 跳到訂單上限附近；不超已解鎖圖鑑+3級
   let crit = 0;
   const highestMade = TIERS.reduce((m, _, i) => ((g.collection[i + 1] ?? 0) > 0 ? i + 1 : m), 1);
-  const hardCap = Math.min(MAX_TIER, Math.max(cap, Math.min(highestMade + 3, orderTierCap(g) + 2)));
+  const hardCap = Math.min(MAX_TIER, Math.max(cap, Math.min(highestMade + 2, orderTierCap(g))));
   if (hardCap > tier) {
     const cr = Math.random();
-    if (cr < 0.002) { tier = Math.min(hardCap, Math.max(tier + 6, orderTierCap(g) + 1)); crit = 99; }
-    else if (cr < 0.01) { tier = Math.min(hardCap, tier + 6); crit = 6; }
-    else if (cr < 0.04) { tier = Math.min(hardCap, tier + 3); crit = 3; }
+    if (cr < 0.001) { tier = Math.min(hardCap, Math.max(tier + 6, orderTierCap(g))); crit = 99; }
+    else if (cr < 0.005) { tier = Math.min(hardCap, tier + 6); crit = 6; }
+    else if (cr < 0.02) { tier = Math.min(hardCap, tier + 3); crit = 3; }
     if (crit && tier <= floor) crit = 0;
   }
   return { tier, crit };
@@ -6141,7 +6157,7 @@ function rollSpawnTier(g: Game, luckBonus = 0): number {
 const spawnFee = (tier: number) =>
   tier >= 4 ? Math.round(tierDef(tier).value * 0.35) : 0;
 /* 直接進貨：比合成省時間、比隨機貴，價格隨等級指數成長 */
-const buyCost = (tier: number) => tier <= 20 ? Math.round(90 * Math.pow(2.05, tier - 1)) : Math.round(tierDef(tier).value * 1.5);
+const buyCost = (tier: number) => tier <= 20 ? Math.round(90 * Math.pow(2.05, tier - 1)) : Math.round(tierDef(tier).value * 2.2);
 /* 自動化：服務 100 位（或分店/聲望）解鎖永久版；廣告給 10 分鐘限時版，
    已解鎖時廣告改為速度加倍。轉生保留解鎖與等級。 */
 const AUTO_SPAWN_UNLOCK_SERVED = 60;
@@ -6160,7 +6176,7 @@ const autoUpgradeCost = (g: Game, lv: number) =>
   Math.round(5000 * Math.pow(2.2, lv - 1) * Math.pow(1.6, g.prestige));
 const AUTO_AD_DAILY_MAX = 1;
 /* 店面擴建：同一間店分 6 階擴大，後期大額金幣出口；轉生保留 */
-const EXPAND_COSTS = [200_000, 800_000, 2_500_000, 8_000_000, 25_000_000, 80_000_000];
+const EXPAND_COSTS = [200_000, 1_200_000, 6_000_000, 25_000_000, 120_000_000, 600_000_000];
 const expandCost = (g: Game) =>
   g.expand.level >= 6 ? null : Math.round((EXPAND_COSTS[g.expand.level] as number) * Math.pow(1.6, g.prestige));
 const waiterHireCost = (g: Game) => Math.round(300_000 * Math.pow(3, g.expand.waiters) * Math.pow(1.6, g.prestige));
@@ -6174,12 +6190,12 @@ function stageGoal(g: Game): { kind: number; need: number; have: number } {
   const lv = g.stage.level;
   const kind = lv % 5;
   if (kind === 1) return { kind, need: 10 + lv * 2, have: g.served - g.stage.served0 };
-  if (kind === 2) return { kind, need: Math.round(3000 * Math.pow(1.18, lv)), have: Math.floor(g.totalEarned - g.stage.earned0) };
+  if (kind === 2) return { kind, need: Math.round(3000 * Math.pow(1.28, lv)), have: Math.floor(g.totalEarned - g.stage.earned0) };
   if (kind === 3) return { kind, need: 5 + lv, have: g.expand.addons - g.stage.addons0 };
   if (kind === 4) return { kind, need: 3 + Math.floor(lv / 2), have: g.rep.fiveStar - g.stage.five0 };
   return { kind, need: 15 + lv * 3, have: madeTotal(g) - g.stage.made0 };
 }
-const stageRewardCoins = (g: Game) => Math.round(2000 * Math.pow(1.3, g.stage.level) * Math.pow(1.6, g.prestige));
+const stageRewardCoins = (g: Game) => Math.round(2000 * Math.pow(1.12, g.stage.level) * Math.pow(1.6, g.prestige));
 function snapshotStage(g: Game) {
   g.stage.served0 = g.served;
   g.stage.earned0 = g.totalEarned;
@@ -7217,7 +7233,7 @@ function SushiShape({
                   : "translate(0 -3.05) scale(0.82)"
             }
           >
-            <AccessoryShape id={genLook.accessory} palette={genLook.palette} />
+            {(genLook.accessories ?? [genLook.accessory]).map((accId, ai) => (<g key={accId} transform={`translate(${ai * 3.2 - ((genLook.accessories?.length ?? 1) - 1) * 1.6} ${-ai * 1.4})`}><AccessoryShape id={accId} palette={genLook.palette} /></g>))}{genLook.glow && (<g fill="#fff3bf"><path d="M-7,-7 l0.8,1.8 1.8,0.8 -1.8,0.8 -0.8,1.8 -0.8,-1.8 -1.8,-0.8 1.8,-0.8 Z" /><path d="M6.5,-5.5 l0.7,1.5 1.5,0.7 -1.5,0.7 -0.7,1.5 -0.7,-1.5 -1.5,-0.7 1.5,-0.7 Z" /><circle cx="0" cy="0" r="9.5" fill="rgba(255,209,102,0.14)" /></g>)}
           </g>
         )}
       </g>
@@ -7375,7 +7391,7 @@ function CustomerShape({
                 : "translate(0 -5.15) scale(0.9)"
           }
         >
-          <AccessoryShape id={genLook.accessory} palette={genLook.palette} />
+          {(genLook.accessories ?? [genLook.accessory]).map((accId, ai) => (<g key={accId} transform={`translate(${ai * 3.2 - ((genLook.accessories?.length ?? 1) - 1) * 1.6} ${-ai * 1.4})`}><AccessoryShape id={accId} palette={genLook.palette} /></g>))}{genLook.glow && (<g fill="#fff3bf"><path d="M-7,-7 l0.8,1.8 1.8,0.8 -1.8,0.8 -0.8,1.8 -0.8,-1.8 -1.8,-0.8 1.8,-0.8 Z" /><path d="M6.5,-5.5 l0.7,1.5 1.5,0.7 -1.5,0.7 -0.7,1.5 -0.7,-1.5 -1.5,-0.7 1.5,-0.7 Z" /><circle cx="0" cy="0" r="9.5" fill="rgba(255,209,102,0.14)" /></g>)}
         </g>
       )}
       {c.kind === "critic" && (
@@ -7571,7 +7587,7 @@ function BossShape({
                   : "translate(0 -7.55) scale(1.05)"
             }
           >
-            <AccessoryShape id={genLook.accessory} palette={genLook.palette} />
+            {(genLook.accessories ?? [genLook.accessory]).map((accId, ai) => (<g key={accId} transform={`translate(${ai * 3.2 - ((genLook.accessories?.length ?? 1) - 1) * 1.6} ${-ai * 1.4})`}><AccessoryShape id={accId} palette={genLook.palette} /></g>))}{genLook.glow && (<g fill="#fff3bf"><path d="M-7,-7 l0.8,1.8 1.8,0.8 -1.8,0.8 -0.8,1.8 -0.8,-1.8 -1.8,-0.8 1.8,-0.8 Z" /><path d="M6.5,-5.5 l0.7,1.5 1.5,0.7 -1.5,0.7 -0.7,1.5 -0.7,-1.5 -1.5,-0.7 1.5,-0.7 Z" /><circle cx="0" cy="0" r="9.5" fill="rgba(255,209,102,0.14)" /></g>)}
           </g>
         )}
       </g>
@@ -8315,8 +8331,12 @@ function tickGame(g: Game, dt: number) {
   if (g.daily.date !== todayKey()) {
     g.daily = { date: todayKey(), served: 0, earned: 0, merges: 0, cats: 0, high: 0, combo: 0, claimed: [] };
   }
-  if (g.specials.date !== todayKey()) {
-    g.specials = { date: todayKey(), tiers: [] };
+  if (g.specials.date !== todayKey() || g.specials.tiers.length < 3) {
+    // 每日特餐自動選好（客人點得到的等級），玩家可自己換；員工等級提高點特餐概率
+    const cap = orderTierCap(g);
+    const owned = TIERS.map((_, i) => i + 1).filter((t) => (g.collection[t] ?? 0) > 0 && t <= cap).sort((a, b) => b - a);
+    const picks = [...new Set([...(g.specials.date === todayKey() ? g.specials.tiers : []), ...owned, 1, 2, 3])].slice(0, 3);
+    g.specials = { date: todayKey(), tiers: picks };
   }
   ensureRepDay(g);
   // 爆紅結算：服務達標且離開不多 = 撐過去拿大獎勵；沒撐住星等下跌
@@ -11938,7 +11958,7 @@ function GameApp() {
                     style={style}
                     className="absolute z-10 flex h-[10.5%] w-[10.5%] -translate-x-1/2 -translate-y-1/2 items-center justify-center"
                   >
-                    <span className="chunky relative block h-[86%] w-[86%]">
+                    <span className="chunky relative block h-[62%] w-[62%]">
                       <img
                         src={GATE_IMAGES[gate.type]}
                         alt=""
@@ -11981,7 +12001,7 @@ function GameApp() {
                       src={GATE_IMAGES[placingType]}
                       alt=""
                       draggable={false}
-                      className="h-[86%] w-[86%] rounded-full border-2 border-dashed border-[#f0b84a] object-cover opacity-75 shadow-[0_0_0_4px_rgba(240,184,74,0.25)]"
+                      className="h-[62%] w-[62%] rounded-full border-2 border-dashed border-[#f0b84a] object-cover opacity-75 shadow-[0_0_0_4px_rgba(240,184,74,0.25)]"
                     />
                   ) : (
                     <span

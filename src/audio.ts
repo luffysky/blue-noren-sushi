@@ -69,7 +69,7 @@ const DEFAULT_PREFS: AudioPrefs = {
   music: true,
   sfx: true,
   muted: false,
-  volume: 0.7,
+  volume: 0.45,
   track: "ukulele",
   sfxPack: "wood",
 };
@@ -92,15 +92,15 @@ try {
       muted: parsed.muted === true,
       volume:
         typeof parsed.volume === "number"
-          ? Math.min(1, Math.max(0, ver >= 3 ? parsed.volume : Math.min(parsed.volume, 0.7)))
+          ? Math.min(1, Math.max(0, ver >= 5 ? parsed.volume : Math.min(parsed.volume, 0.45) /* v5 預設音量調低，避免刺耳 */))
           : DEFAULT_PREFS.volume,
       /* 第四版起才沿用玩家選的曲目/音效包；舊版存的先換新風格預設，
          舊三首與舊音效都還在試聽區，切回去就記住 */
       track: ver >= 4 && isMusicTrack(parsed.track) ? parsed.track : DEFAULT_PREFS.track,
       sfxPack: ver >= 4 && isSfxPack(parsed.sfxPack) ? parsed.sfxPack : DEFAULT_PREFS.sfxPack,
     };
-    if (ver < 4) {
-      platform.storage.set(PREFS_KEY, JSON.stringify({ ...prefs, v: 4 }));
+    if (ver < 5) {
+      platform.storage.set(PREFS_KEY, JSON.stringify({ ...prefs, v: 5 }));
     }
   }
 } catch {

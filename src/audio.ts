@@ -37,6 +37,8 @@ export type SfxName =
   | "golden";
 
 export type MusicTrack =
+  | "komachi-a"
+  | "komachi-b"
   | "festival"
   | "jazzbar"
   | "healing"
@@ -46,12 +48,57 @@ export type MusicTrack =
   | "light";
 
 /* 音效包：木質陶盤（打磨版）／鈴鐺玻璃／水滴泡泡／舊版 */
-export type SfxPack = "wood" | "bell" | "bubble" | "classic";
+export type SfxPack = "komachi" | "wood" | "bell" | "bubble" | "classic";
 
 export const MUSIC_TRACKS: MusicTrack[] = [
-  "festival", "jazzbar", "healing", "ukulele", "wa", "jazz", "light",
+  "komachi-a", "komachi-b", "festival", "jazzbar", "healing", "ukulele", "wa", "jazz", "light",
 ];
-export const SFX_PACKS: SfxPack[] = ["wood", "bell", "bubble", "classic"];
+export const SFX_PACKS: SfxPack[] = ["komachi", "wood", "bell", "bubble", "classic"];
+
+/* 壽司小町：使用者提供的 BGM 兩版 + 9 種音效（base64 懶載入 chunk） */
+const FILE_TRACKS: Partial<Record<MusicTrack, string>> = {
+  "komachi-a": "komachi-a",
+  "komachi-b": "komachi-b",
+};
+const FILE_SFX: Record<string, string> = {
+  serve: "sfx-serve", boss: "sfx-boss", merge: "sfx-merge", click: "sfx-click",
+  rare: "sfx-rare", station: "sfx-station", coin: "sfx-coin", stage: "sfx-stage", offline: "sfx-offline",
+};
+const FILE_SFX_MAP: Partial<Record<SfxName, string>> = {
+  pop: "serve", merge: "merge", click: "click", golden: "rare", place: "station",
+  upgrade: "station", coin: "coin", eat: "coin", fanfare: "stage", cheer: "boss", claim: "offline",
+};
+let komachiAudio: Record<string, string> | null = null;
+let komachiLoading: Promise<void> | null = null;
+function loadKomachi(): Promise<void> {
+  if (komachiAudio) return Promise.resolve();
+  komachiLoading ??= import("./assets/komachiAudio").then((m) => { komachiAudio = m.KOMACHI_AUDIO; }).catch(() => { /* 載入失敗下次再試 */ komachiLoading = null; });
+  return komachiLoading;
+}
+let fileBgm: HTMLAudioElement | null = null;
+let fileBgmTrack: MusicTrack | null = null;
+const fileSfxPool = new Map<string, HTMLAudioElement>();
+function syncFileBgm() {
+  const track = previewTrack ?? prefs.track;
+  const src = FILE_TRACKS[track];
+  const shouldPlay = !!src && (prefs.music || !!previewTrack) && !prefs.muted;
+  if (!shouldPlay) { fileBgm?.pause(); return; }
+  if (!fileBgm) { fileBgm = new Audio(); fileBgm.loop = true; fileBgm.preload = "auto"; }
+  if (fileBgmTrack !== track) { fileBgm.src = src as string; fileBgmTrack = track; }
+  fileBgm.volume = Math.min(1, prefs.volume * 0.9);
+  void fileBgm.play().catch(() => { /* 下次互動再播 */ });
+}
+function playFileSfx(key: string): boolean {
+  const src = FILE_SFX[key];
+  if (!src) return false;
+  if (!komachiAudio) { void loadKomachi(); return false; }
+  let a = fileSfxPool.get(key);
+  if (!a) { a = new Audio(komachiAudio[src]); a.preload = "auto"; fileSfxPool.set(key, a); }
+  a.volume = Math.min(1, prefs.volume);
+  try { a.currentTime = 0; } catch { /* ignore */ }
+  void a.play().catch(() => { /* ignore */ });
+  return true;
+}
 
 export interface AudioPrefs {
   music: boolean;
@@ -70,15 +117,15 @@ const DEFAULT_PREFS: AudioPrefs = {
   sfx: true,
   muted: false,
   volume: 0.45,
-  track: "ukulele",
-  sfxPack: "wood",
+  track: "komachi-a",
+  sfxPack: "komachi",
 };
 
 const isMusicTrack = (v: unknown): v is MusicTrack =>
-  v === "festival" || v === "jazzbar" || v === "healing" || v === "ukulele" ||
+  v === "komachi-a" || v === "komachi-b" || v === "festival" || v === "jazzbar" || v === "healing" || v === "ukulele" ||
   v === "wa" || v === "jazz" || v === "light";
 const isSfxPack = (v: unknown): v is SfxPack =>
-  v === "wood" || v === "bell" || v === "bubble" || v === "classic";
+  v === "komachi" || v === "wood" || v === "bell" || v === "bubble" || v === "classic";
 
 let prefs: AudioPrefs = { ...DEFAULT_PREFS };
 try {
@@ -96,11 +143,11 @@ try {
           : DEFAULT_PREFS.volume,
       /* 第四版起才沿用玩家選的曲目/音效包；舊版存的先換新風格預設，
          舊三首與舊音效都還在試聽區，切回去就記住 */
-      track: ver >= 4 && isMusicTrack(parsed.track) ? parsed.track : DEFAULT_PREFS.track,
-      sfxPack: ver >= 4 && isSfxPack(parsed.sfxPack) ? parsed.sfxPack : DEFAULT_PREFS.sfxPack,
+      track: ver >= 6 && isMusicTrack(parsed.track) ? parsed.track : DEFAULT_PREFS.track,
+      sfxPack: ver >= 6 && isSfxPack(parsed.sfxPack) ? parsed.sfxPack : DEFAULT_PREFS.sfxPack,
     };
-    if (ver < 5) {
-      platform.storage.set(PREFS_KEY, JSON.stringify({ ...prefs, v: 5 }));
+    if (ver < 6) {
+      platform.storage.set(PREFS_KEY, JSON.stringify({ ...prefs, v: 6 }));
     }
   }
 } catch {
@@ -144,13 +191,14 @@ export function setAudioPrefs(next: Partial<AudioPrefs>): AudioPrefs {
   const trackChanged = next.track !== undefined && next.track !== prefs.track;
   prefs = { ...prefs, ...next };
   if (next.track !== undefined || next.music === false) previewTrack = null;
-  platform.storage.set(PREFS_KEY, JSON.stringify({ ...prefs, v: 4 }));
+  platform.storage.set(PREFS_KEY, JSON.stringify({ ...prefs, v: 6 }));
   applyGains();
   if (trackChanged && ctx) {
     // 換曲從樂句頭開始，避免舊曲排程音符串進來
     nextStep = 0;
     nextStepTime = ctx.currentTime + 0.12;
   }
+  syncFileBgm();
   if ((prefs.music || previewTrack) && !prefs.muted) startMusic();
   return getAudioPrefs();
 }
@@ -165,6 +213,7 @@ export function previewMusic(track: MusicTrack | null) {
     nextStepTime = ctx.currentTime + 0.1;
   }
   applyGains();
+  syncFileBgm();
   if (track && !prefs.muted) startMusic();
 }
 
@@ -808,7 +857,7 @@ function buildTrack(
   };
 }
 
-const TRACKS: Record<MusicTrack, TrackDef> = {
+const TRACKS: Partial<Record<MusicTrack, TrackDef>> = {
   festival: buildTrack(112, 0, "festival", 0.8, FEST_A, FEST_B, FEST_MEL_A, FEST_MEL_A2, FEST_MEL_B),
   jazzbar: buildTrack(66, 0.16, "jazzbar", 0.95, JAZZBAR_A, JAZZBAR_B, JAZZBAR_MEL_A, JAZZBAR_MEL_A2, JAZZBAR_MEL_B),
   healing: buildTrack(58, 0, "healing", 1.2, HEAL_A, HEAL_B, HEAL_MEL_A, HEAL_MEL_A2, HEAL_MEL_B),
@@ -967,13 +1016,16 @@ function scheduleStep(track: TrackDef, step: number, at: number) {
 }
 
 function startMusic() {
+  syncFileBgm();
   if (!ctx || musicTimer !== null) return;
   nextStep = 0;
   nextStepTime = ctx.currentTime + 0.08;
   musicTimer = setInterval(() => {
     if (!ctx) return;
     if (document.visibilityState !== "visible") return;
+    if (FILE_TRACKS[previewTrack ?? prefs.track]) { syncFileBgm(); return; }
     const track = TRACKS[previewTrack ?? prefs.track];
+    if (!track) return;
     const eighth = 60 / track.bpm / 2;
     if (nextStepTime < ctx.currentTime - 0.25) nextStepTime = ctx.currentTime + 0.08;
     while (nextStepTime < ctx.currentTime + 0.7) {
@@ -992,6 +1044,7 @@ function resumeAudio() {
     void ctx.resume();
     if (nextStepTime < ctx.currentTime) nextStepTime = ctx.currentTime + 0.1;
   }
+  syncFileBgm();
   if ((prefs.music || previewTrack) && !prefs.muted) startMusic();
 }
 
@@ -1002,6 +1055,7 @@ function installResumeListeners() {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       if (ctx && ctx.state === "running") void ctx.suspend();
+      fileBgm?.pause();
     } else {
       resumeAudio();
     }
@@ -1230,7 +1284,12 @@ function meow(at: number, gain: number, base = 540) {
 
 /** intensity：連擊數之類，讓音高沿五聲音階緩升（0 起） */
 export function playSfx(name: SfxName, intensity = 0) {
-  if (!ctx || !prefs.sfx || prefs.muted) return;
+  if (!prefs.sfx || prefs.muted) return;
+  if (prefs.sfxPack === "komachi") {
+    const key = FILE_SFX_MAP[name];
+    if (key && playFileSfx(key)) return;
+  }
+  if (!ctx) return;
   const nowMs = performance.now();
   const throttle = THROTTLE_MS[name] ?? 0;
   if (nowMs - (lastPlayed.get(name) ?? -Infinity) < throttle) return;
@@ -1626,7 +1685,14 @@ function renderSfx(name: SfxName, pack: SfxPack, t: number, s: number, noteMidi:
 /* 試聽音效包：依序播出餐、合成、收銀、領獎四個代表音。
    不受節流影響；總靜音時不出聲。 */
 export function previewSfxPack(pack: SfxPack) {
-  if (!ctx || prefs.muted) return;
+  if (prefs.muted) return;
+  if (pack === "komachi") {
+    playFileSfx("serve");
+    setTimeout(() => playFileSfx("merge"), 500);
+    setTimeout(() => playFileSfx("coin"), 1100);
+    return;
+  }
+  if (!ctx) return;
   const t = ctx.currentTime + 0.03;
   const seq: [SfxName, number][] = [["pop", 0], ["merge", 0.5], ["coin", 1.25], ["claim", 1.75]];
   for (const [name, off] of seq) renderSfx(name, pack, t + off, 1, pentaMidi(6), 1);

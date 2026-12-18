@@ -851,7 +851,7 @@ const SPECIAL_MAX = 3;
 const SPECIAL_PRICE_MULT = 1.4;
 const SPECIAL_ORDER_CHANCE = 0.5;
 /* 稀有金盤：偶爾出現的金光壽司，限時點到拿大獎勵 */
-const GOLD_LIFETIME = 30;
+const GOLD_LIFETIME = 60; // 金盤停留60秒，客人可直接吃，沒吃到收銀台補一半
 const GOLD_REWARD_MULT = 25;
 const GOLD_TOKENS = 5;
 
@@ -1028,7 +1028,7 @@ const STR_ZH_TW = {
   allBranches: "分店全開，可在分店面板聲望傳承再轉生",
   nextStep: "下一步",
   shortBy: (n: string) => `（還差 ${n} 金幣）`,
-  earlyHint: "客人頭上是想吃的壽司，轉到他面前就會被吃掉賺大錢；經過站點也會入帳。",
+  earlyHint: "玩法：點出餐放壽司上帶，客人頭上是想吃的菜，轉到他面前就會吃，賺錢升關。",
   placing: (name: string, cost: string) => `點空位放置${name}（${cost} 金幣）`,
   cancel: "取消",
   cancelPlacingAria: "取消放置站點",
@@ -1134,7 +1134,7 @@ const STR_ZH_TW = {
     ["點客人泡泡看合成路徑", "不知道客人點的壽司怎麼做，點他頭上的餐點泡泡：會顯示從玉子燒一路拼到目標的路徑、帶上還差多少材料、預估花費，還能直接出餐或拼盤。貓客人會給小費，VIP 點高級壽司付更多但耐心最短；美食評論家和熟客招待好，有額外好處。"],
     ["七種站點", "站點放在輸送帶內圈，壽司經過就觸發。收銀站：經過就入帳，約售價六成多，升級更高。急行站：讓壽司加速衝向客人。冷藏站：回復新鮮度，本來就新鮮還能拿小費。主廚站：有機會自動把兩貫同級拼成更高級。茶水站：奉茶回復所有等候客人的耐心，沒人等候時改收茶資。自動出餐站（服務滿 60 位客人後可買，5 萬金幣起）自動補貨；自動合成站（服務滿 100 位，15 萬金幣起）自動拼盤，兩個分開買、主畫面可開關、可以升級加速、開新店保留。出餐保底就是本關起始菜品等級，還有小機率暴擊跳級，不用永遠從 1 級開始合。8 字型分店的中央交會點放站點，每圈觸發兩次。"],
     ["員工和老闆打氣", "選單「員工」可以雇三位站在老闆旁邊幫忙：出餐員阿福自動免費補玉子燒、合成師小滿免費拼盤、招呼員阿茶回復等候客人的耐心；都能升級到 Lv.5，動作更快，開新店會跟著你走。點輸送帶中央的老闆可以打氣：30 秒全店收益 +50%、客人多等一下，冷卻 2 分鐘，老闆頭上有提示時就可以點。"],
-    ["今日特餐、稀有金盤、限時急單", "每天選 3 種今日特餐（從頂欄或選單進入）：客人更常點、售價 +40%，特餐會有「特」標記。輸送帶上偶爾出現金光閃閃的稀有金盤，30 秒內點到拿一大筆金幣和 5 壽司幣；前 15 秒客人吃不到，之後沒點到可能被客人吃掉（售價變三倍）。限時急單出現時，在時間內讓客人吃到指定壽司有額外獎勵，點急單也能看合成路徑。"],
+    ["今日特餐、稀有金盤、限時急單", "每天選 3 種今日特餐（從頂欄或選單進入）：客人更常點、售價 +40%，跟普通菜沒區別，客人吃普通的那貫就成交。輸送帶上偶爾出現金光閃閃的稀有金盤，點到拿一大筆金幣和 5 壽司幣，客人吃掉也三倍價，沒吃到收銀台補一半。限時急單出現時，在時間內讓客人吃到指定壽司有額外獎勵，點急單也能看合成路徑。"],
     ["任務、成就和領獎", "經營任務鏈有 12 步，照著做就懂遊戲節奏，完成領金幣。每日任務每天 3 個、午夜重置，全部領完再送一張加速券。成就達成里程碑領金幣，進度一直累積。選單頂部有「一鍵領取」，把所有能領的獎勵一次領完；紅點數字就是待領的數量。"],
     ["客人點評、口碑和熟客聊天", "客人吃完或等太久離開後會留下點評，星等看等待時間、新鮮度、特餐和服務；平均星等影響收益和客人耐心。選單「客人點評牆」可以接評語任務、回覆低星評語挽回星等、累積口碑點數換壽司幣、加速券和免費生成外觀；口碑等級越高，收益越高、VIP 和評論家越常來，星等掉太多會降級。好評多次提到的壽司會認證成招牌菜，售價和點餐率永久提升；好評偶爾爆紅，限時客流暴增、收益加倍。在「客人故事」點熟客聊天，推薦特餐或他的最愛能提升好感、拿到小費，還可能接到專屬訂單，他會記得你上次推薦什麼。"],
     ["擴建這間店、商城和外觀", "後期金幣可以花在同一間店的六階擴建：整間店往兩側和下方長大，軌道只是中央一塊，逐階長出用餐區、左側飲料吧、右側小菜區、臨窗座位、包間吧台與旗艦裝潢（全店收益 +15%），連成一整間店；點舞台下方的區域標籤或左右箭頭，畫面會滑到那一區，也可以拖曳逛完整間店。還能雇最多 3 位服務員送飲料小菜、招呼客人。選單「商店與裝潢」用金幣和活動壽司幣換老闆、壽司、客人、貓客人和店面外觀，也能取自己的店名，會顯示在頂欄和招牌上。「外觀工坊」輸入一句描述就能生成專屬外觀，同一句永遠同一款，預覽免費、保存才收費，裝備後畫面真的會變。外觀只賣可愛、不賣強度。"],
@@ -1142,7 +1142,7 @@ const STR_ZH_TW = {
     ["廣告和付費說明", "目前版本不收真錢。每天看一次廣告，當天全天自動出餐加自動合成，第二天要重新看一次；已經買了自動站的話，看廣告改成速度加倍。現在的廣告是遊戲內模擬短片，不用付錢。商店裡的新手禮包、店長月卡、去廣告也都是遊戲內模擬，用金幣或壽司幣運作，不會扣真錢。加速券讓 10 分鐘收益 x2，也能讓離線收益翻倍領。"],
     ["開新店重新挑戰（可選）", "存夠錢可以開分店，輸送帶形狀會變（橢圓、U 型、六邊形、8 字型）。開新店是自願的重新挑戰：金幣、站點、帶上壽司和連擊重新算，從小店做起；圖鑑、成就、已開分店、客人故事、外觀、員工、擴建、服務員和自動站都保留，還多 1 顆聲望星，全店收益永久 x1.6。不想開也可以，繼續把這間店做大完全沒問題。切換已開的分店只是換輸送帶形狀，不會重置。"],
     ["離線收益、存檔和設定", "離線時店裡照常營業，下次開啟時領收益，最多計算 8 小時。進度自動存檔；選單裡的存檔備份可以產生備份碼，換裝置或搬到網站版時貼上就能帶走進度。語言（五種）、音樂曲目、音效、音量、低效能模式都在選單裡調整，設定會記住。畫面可以拖曳移動、雙指或雙點縮放，右下角按鈕能放大縮小，點倍率回到全景；直式橫式都能玩。"],
-    ["新手小提示", "先跟著畫面上方的「下一步」提示走，發光的按鈕就是現在最值得按的。優先滿足客人正在等的餐，連擊不要斷。錢先花在出餐補貨和拼盤升級，帶上熱鬧起來再增設站點；站點放客人前面或長路段效果更好。每天記得選今日特餐、領每日任務和店長禮包。卡關時看經營任務鏈的下一步目標，通常就是最划算的投資。"],
+    ["新手小提示", "先跟著畫面上方的「下一步」提示走，發光的按鈕就是現在最值得按的。優先滿足客人正在等的餐，連擊不要斷。錢先花在出餐補貨和拼盤升級，帶上熱鬧起來再增設站點；站點放客人前面或長路段效果更好。今日主推每天自動選好，記得領每日任務和店長禮包。卡關時看經營任務鏈的下一步目標，通常就是最划算的投資。"],
   ],
   achievementsTitle: "成就",
   unknownTier: "？？？",
@@ -1343,7 +1343,7 @@ const STR_ZH_TW = {
   goldAppear: "稀有金盤出現了！點它拿獎勵",
   goldCaught: (n: string) => `金盤獎勵 +${n}`,
   goldEaten: "金盤被客人吃掉了",
-  goldGone: "金盤轉走了…",
+  goldGone: "金盤轉走了，收銀台補一半",
   goldAria: (name: string, sec: number) => `稀有金盤${name}，剩 ${sec} 秒，點了拿獎勵`,
   helpNew: "員工、今日特餐與稀有金盤：雇出餐員、合成師、招呼員站在老闆旁邊自動幫忙（選單「員工」）；每天選 3 種今日特餐，客人更常點、售價 +40%；輸送帶上偶爾會出現金光閃閃的稀有金盤，限時點到拿一大筆獎勵，沒點到可能被客人吃掉。",
   reviewsBtn: "客人點評牆",
@@ -1459,7 +1459,7 @@ const STR_ZH_TW = {
   guideServe: (n: number) => `服務 ${n} 位客人`,
   guideMerge: "拼盤升級做出新食材",
   guideGates: (n: number) => `同時擁有 ${n} 個站點`,
-  guideSpecial: "賣出 1 貫今日特餐",
+  guideSpecial: "賣出 1 貫今日主推菜",
   guideStaff: "雇用 1 位員工",
   guideDex: (n: number) => `圖鑑解鎖 ${n} 種壽司`,
   guideStage: (n: number) => `完成第 ${n} 關`,
@@ -1674,7 +1674,7 @@ const STR_ZH_CN: Strings = {
   allBranches: "分店全开，还能继续扩建、冲店铺等级和口碑，或开新店重新挑战",
   nextStep: "下一步",
   shortBy: (n) => `（还差 ${n} 金币）`,
-  earlyHint: "客人头上是想吃的寿司，转到他面前就会被吃掉赚大钱；经过站点也会入账。",
+  earlyHint: "玩法：点出餐放寿司上带，客人头上是想吃的菜，转到他面前就会吃，赚钱升关。",
   placing: (name, cost) => `点空位放置${name}（${cost} 金币）`,
   cancelPlacingAria: "取消放置站点",
   recommended: "推荐",
@@ -1764,7 +1764,7 @@ const STR_ZH_CN: Strings = {
     ["点客人气泡看合成路径", "不知道客人点的寿司怎么做，点他头上的餐点气泡：会显示从玉子烧一路拼到目标的路径、带上还差多少材料、预估花费，还能直接出餐或拼盘。猫客人会给小费，VIP 点高级寿司付更多但耐心最短；美食评论家和熟客招待好，有额外好处。"],
     ["七种站点", "站点放在输送带内圈，寿司经过就触发。收银站：经过就入账，约售价六成多，升级更高。急行站：让寿司加速冲向客人。冷藏站：回复新鲜度，本来就新鲜还能拿小费。主厨站：有机会自动把两贯同级拼成更高级。茶水站：奉茶回复所有等候客人的耐心，没人等候时改收茶资。自动出餐站（服务满 60 位客人后可买，5 万金币起）自动补货；自动合成站（服务满 100 位，15 万金币起）自动拼盘，两个分开买、主画面可开关、可以升级加速、开新店保留。出餐保底就是本关起始菜品等级，还有小机会暴击跳级，不用永远从1级开始合。8 字型分店的中央交会点放站点，每圈触发两次。"],
     ["员工和老板打气", "菜单「员工」可以雇三位站在老板旁边帮忙：出餐员阿福自动免费补玉子烧、合成师小满免费拼盘、招呼员阿茶回复等候客人的耐心；都能升级到 Lv.5，动作更快，开新店会跟着你走。点输送带中央的老板可以打气：30 秒全店收益 +50%、客人多等一下，冷却 2 分钟，老板头上有提示时就可以点。"],
-    ["今日特餐、稀有金盘、限时急单", "每天选 3 种今日特餐（从顶栏或菜单进入）：客人更常点、售价 +40%，特餐会有「特」标记。输送带上偶尔出现金光闪闪的稀有金盘，30 秒内点到拿一大笔金币和 5 寿司币；前 15 秒客人吃不到，之后没点到可能被客人吃掉（售价变三倍）。限时急单出现时，在时间内让客人吃到指定寿司有额外奖励，点急单也能看合成路径。"],
+    ["今日特餐、稀有金盘、限时急单", "每天选 3 种今日特餐（从顶栏或菜单进入）：客人更常点、售价 +40%，跟普通菜没区别，客人吃普通的那贯就成交。输送带上偶尔出现金光闪闪的稀有金盘，点到拿一大笔金币和 5 寿司币，客人吃掉也三倍价，没吃到收银台补一半。限时急单出现时，在时间内让客人吃到指定寿司有额外奖励，点急单也能看合成路径。"],
     ["任务、成就和领奖", "经营任务链有 12 步，照着做就懂游戏节奏，完成领金币。每日任务每天 3 个、午夜重置，全部领完再送一张加速券。成就达成里程碑领金币，进度一直积累。菜单顶部有「一键领取」，把所有能领的奖励一次领完；红点数字就是待领的数量。"],
     ["客人点评、口碑和熟客聊天", "客人吃完或等太久离开后会留下点评，星等看等待时间、新鲜度、特餐和服务；平均星等影响收益和客人耐心。菜单「客人点评墙」可以接评语任务、回复低星评语挽回星等、积累口碑点数换寿司币、加速券和免费生成外观；口碑等级越高，收益越高、VIP 和评论家越常来，星等掉太多会降级。好评多次提到的寿司会认证成招牌菜，售价和点餐率永久提升；好评偶尔爆红，限时客流暴增、收益加倍。在「客人故事」点熟客聊天，推荐特餐或他的最爱能提升好感、拿到小费，还可能接到专属订单，他会记得你上次推荐什么。"],
     ["扩建这家店、商城和外观", "后期金币可以花在同一家店的六阶扩建：整家店往两侧和下方长大，轨道只是中央一块，逐级长出用餐区、左侧饮料吧、右侧小菜区、临窗座位、包间吧台和旗舰店装潢（全店收益 +15%），连成一整家店；点舞台下方的区域标签或左右箭头，画面会滑到那一区，也可以拖动逛完整家店。还能雇最多 3 位服务员送饮料小菜、招呼客人。菜单「商店与装潢」用金币和活动寿司币换老板、寿司、客人、猫客人和店面外观，也能取自己的店名，会显示在顶栏和招牌上。「外观工坊」输入一句话就能生成专属外观，同一句话永远同一款，预览免费、保存才收费，装备后画面真的会变。外观只卖可爱、不卖强度。"],
@@ -1772,7 +1772,7 @@ const STR_ZH_CN: Strings = {
     ["广告和付费说明", "目前版本不收真钱。每天看一次广告，当天全天自动出餐加自动合成，第二天要重新看一次；已经买了自动站的话，看广告改成速度加倍。现在的广告是游戏内模拟短片，不用付钱。商店里的新手礼包、店长月卡、去广告也都是游戏内模拟，用金币或寿司币运作，不会扣真钱。加速券让 10 分钟收益 x2，也能让离线收益翻倍领。"],
     ["开新店重新挑战（可选）", "存够钱可以开分店，输送带形状会变（椭圆、U 型、六边形、8 字型）。开新店是自愿的重新挑战：金币、站点、带上寿司和连击重新算，从小店做起；图鉴、成就、已开分店、客人故事、外观、员工、扩建、服务员和自动站都保留，还多 1 颗声望星，全店收益永久 x1.6。不想开也可以，继续把这家店做大完全没问题。切换已开的分店只是换输送带形状，不会重置。"],
     ["离线收益、存档和设置", "离线时店里照常营业（挂机收益），下次打开就能领，最多计算 8 小时。进度自动存档；菜单里的存档备份可以生成备份码，换设备或搬到网站版时粘贴就能带走进度。语言（五种）、音乐曲目、音效、音量、低性能模式都在菜单里调整，设置会记住。画面可以拖动移动、双指或双击缩放，右下角按钮能放大缩小，点倍率回到全景；竖屏横屏都能玩。"],
-    ["新手小提示", "先跟着画面上方的「下一步」提示走，发光的按钮就是现在最值得按的。优先满足客人正在等的餐，连击不要断。钱先花在出餐补货和拼盘升级，带上热闹起来再增设站点；站点放客人前面或长路段效果更好。每天记得选今日特餐、领每日任务和店长礼包。卡关时看经营任务链的下一步目标，通常就是最划算的投资。"],
+    ["新手小提示", "先跟着画面上方的「下一步」提示走，发光的按钮就是现在最值得按的。优先满足客人正在等的餐，连击不要断。钱先花在出餐补货和拼盘升级，带上热闹起来再增设站点；站点放客人前面或长路段效果更好。今日主推每天自动选好，记得领每日任务和店长礼包。卡关时看经营任务链的下一步目标，通常就是最划算的投资。"],
   ],
   branchBtn: "分店",
   cancel: "取消",
@@ -1986,7 +1986,7 @@ const STR_ZH_CN: Strings = {
   goldAppear: "稀有金盘出现了！点它拿奖励",
   goldCaught: (n: string) => `金盘奖励 +${n}`,
   goldEaten: "金盘被客人吃掉了",
-  goldGone: "金盘转走了…",
+  goldGone: "金盘转走了，收银台补一半",
   goldAria: (name: string, sec: number) => `稀有金盘${name}，剩 ${sec} 秒，点了拿奖励`,
   helpNew: "员工、今日特餐与稀有金盘：雇出餐员、合成师、招呼员站在老板旁边自动帮忙（菜单「员工」）；每天选 3 种今日特餐，客人更常点、售价 +40%；输送带上偶尔会出现金光闪闪的稀有金盘，限时点到拿一大笔奖励，没点到可能被客人吃掉。",
   reviewsBtn: "客人点评墙",
@@ -2098,7 +2098,7 @@ const STR_ZH_CN: Strings = {
   guideServe: (n) => `服务 ${n} 位客人`,
   guideMerge: "拼盘升级做出新食材",
   guideGates: (n) => `同时拥有 ${n} 个站点`,
-  guideSpecial: "卖出 1 贯今日特餐",
+  guideSpecial: "卖出 1 贯今日主推菜",
   guideStaff: "雇用 1 位员工",
   guideDex: (n) => `图鉴解锁 ${n} 种寿司`,
   guideStage: (n) => `完成第 ${n} 关`,
@@ -2625,7 +2625,7 @@ const STR_EN: Strings = {
   goldAppear: "A rare golden plate appeared! Tap it for a reward",
   goldCaught: (n: string) => `Golden plate +${n}`,
   goldEaten: "A guest ate the golden plate",
-  goldGone: "The golden plate rolled away…",
+  goldGone: "Golden plate left — till paid half",
   goldAria: (name: string, sec: number) => `Rare golden plate ${name}, ${sec}s left, tap for the reward`,
   helpNew: "Staff, specials and golden plates: hire a server, merger and host to help beside the boss (Menu → Staff). Pick 3 daily specials that guests order more often at +40% price. A glittering golden plate sometimes rides the belt — tap it in time for a big reward, or a guest may eat it first.",
   reviewsBtn: "Review Wall",
@@ -4521,7 +4521,7 @@ const CHAT_TEMPLATES: Record<Lang, ChatTemplates> = {
     greetMemory: ["上次吃的{last}我還記得，今天有什麼新花樣？", "上次你推薦的，味道我到現在還記得。"],
     greetClose: ["老闆，我現在來{shop}就跟回家一樣。", "不用看菜單了，你推薦什麼我吃什麼。"],
     greetCooldown: ["剛聊過啦，先讓我慢慢吃這一貫。", "哈哈，老闆太熱情了，讓我先吃完。"],
-    choiceSpecial: "推薦今日特餐{sushi}",
+    choiceSpecial: "推薦今日主推{sushi}",
     choiceFavorite: "推薦他的最愛{sushi}",
     choiceSmall: "閒聊近況",
     choiceReview: "問他對店的看法",
@@ -4538,7 +4538,7 @@ const CHAT_TEMPLATES: Record<Lang, ChatTemplates> = {
     greetMemory: ["上次吃的{last}我还记得，今天有什么新花样？", "上次你推荐的，味道我到现在还记得。"],
     greetClose: ["老板，我现在来{shop}就跟回家一样。", "不用看菜单了，你推荐什么我吃什么。"],
     greetCooldown: ["刚聊过啦，先让我慢慢吃这一贯。", "哈哈，老板太热情了，让我先吃完。"],
-    choiceSpecial: "推荐今日特餐{sushi}",
+    choiceSpecial: "推荐今日主推{sushi}",
     choiceFavorite: "推荐他的最爱{sushi}",
     choiceSmall: "闲聊近况",
     choiceReview: "问他对店的看法",
@@ -5308,8 +5308,8 @@ const ACHIEVEMENTS: Achievement[] = [
   },
   {
     id: "special-30", reward: 12000,
-    names: { "zh-TW": "特餐主打星", "zh-CN": "特餐主打星", en: "Specials Star", ja: "おすすめの星", ko: "특선의 별" },
-    descs: { "zh-TW": "累計賣出 30 貫今日特餐", "zh-CN": "累计卖出 30 贯今日特餐", en: "Sell 30 daily specials total", ja: "今日のおすすめを累計30貫売る", ko: "오늘의 특선 누적 30개 판매" },
+    names: { "zh-TW": "主推主打星", "zh-CN": "主推主打星", en: "Specials Star", ja: "おすすめの星", ko: "특선의 별" },
+    descs: { "zh-TW": "累計賣出 30 貫今日主推菜", "zh-CN": "累计卖出 30 贯今日主推菜", en: "Sell 30 daily specials total", ja: "今日のおすすめを累計30貫売る", ko: "오늘의 특선 누적 30개 판매" },
     progress: (g) => [Math.min(g.specialsSold, 30), 30],
   },
   {
@@ -6179,13 +6179,15 @@ function rollSpawn(g: Game, luckBonus = 0): { tier: number; crit: number } {
   const cap = spawnTierCap(g);
   const floor = spawnTierFloor(g);
   // 低級食材保底出現：保底提升後玉子燒等低級也要做得出來（12%出保底以下，優先補圖鑑/客人等待）
-  if (floor > 1 && Math.random() < 0.12) {
+  if (floor > 1) {
     const waiting = g.customers.filter((c) => c.state === "waiting").flatMap((c) => [c.order, c.order2]).filter((t): t is number => t !== undefined && t < floor && !g.sushi.some((x) => x.tier === t));
-    if (waiting.length && Math.random() < 0.7) return { tier: waiting[Math.floor(Math.random() * waiting.length)] as number, crit: 0 };
     const missing: number[] = [];
     for (let t = 1; t < floor; t++) if (!g.collection[t]) missing.push(t);
-    if (missing.length && Math.random() < 0.7) return { tier: missing[Math.floor(Math.random() * missing.length)] as number, crit: 0 };
-    return { tier: 1 + Math.floor(Math.pow(Math.random(), 1.4) * (floor - 1)), crit: 0 };
+    if ((waiting.length || missing.length) && Math.random() < 0.12) {
+      if (waiting.length && Math.random() < 0.7) return { tier: waiting[Math.floor(Math.random() * waiting.length)] as number, crit: 0 };
+      if (missing.length) return { tier: missing[Math.floor(Math.random() * missing.length)] as number, crit: 0 };
+    }
+    if (Math.random() < 0.03) return { tier: 1 + Math.floor(Math.pow(Math.random(), 1.4) * (floor - 1)), crit: 0 };
   }
   let tier = rollStageTier(g);
   let crit = 0;
@@ -8263,7 +8265,11 @@ function spawnCustomer(g: Game) {
           (tier) => isSpecial(g, tier) && tier >= floorTier && tier <= capTier && g.sushi.some((x) => x.tier === tier),
         )
       : [];
-  if (specialCandidates.length > 0 && Math.random() < SPECIAL_ORDER_CHANCE * 0.5) {
+  const beltTiers = [...new Set(g.sushi.filter((x) => x.tier >= floorTier && x.tier <= capTier).map((x) => x.tier))];
+  if (beltTiers.length > 0 && Math.random() < 0.7) {
+    // 客人多半點帶上已經有的菜，餐才有人吃
+    order = beltTiers[Math.floor(Math.random() * beltTiers.length)] as number;
+  } else if (specialCandidates.length > 0 && Math.random() < SPECIAL_ORDER_CHANCE * 0.5) {
     order = specialCandidates[Math.floor(Math.random() * specialCandidates.length)] as number;
   } else if (kind === "regular" && guestId) {
     const fav = (guestDef(guestId) as GuestDef).favorite;
@@ -8629,7 +8635,7 @@ function tickGame(g: Game, dt: number) {
           boostUntil: 0, boostMult: 1, bornAt: g.time,
           golden: true,
           goldenUntil: g.time + GOLD_LIFETIME,
-          goldenSafeUntil: g.time + 15,
+          goldenSafeUntil: 0, // 不再有保護期：金盤客人優先吃
         });
         g.collection[tier] = Math.max(g.collection[tier] ?? 0, 0);
         playSfx("golden");
@@ -8646,7 +8652,9 @@ function tickGame(g: Game, dt: number) {
   if (goldGone.length > 0) {
     for (const x of goldGone) {
       const pos = posAt(belt, x.t);
-      addPopup(g, pos.x, pos.y - 5, S().goldGone, "#c98a1b");
+      const cons = Math.max(500, tierDef(Math.min(x.tier, orderTierCap(g) + 2)).value * 10.5 * mult);
+      earn(g, cons);
+      addPopup(g, pos.x, pos.y - 5, `${S().goldGone} +${fmt(cons)}`, "#c98a1b", true);
     }
     g.sushi = g.sushi.filter((x) => !goldGone.includes(x));
   }
@@ -8805,8 +8813,6 @@ function tickGame(g: Game, dt: number) {
     // 客人吃壽司
     for (const c of g.customers) {
       if (c.state !== "waiting" || (c.order !== s.tier && c.order2 !== s.tier)) continue;
-      // 金盤保護期內客人不能吃，先給玩家點的機會
-      if (s.golden && g.time < (s.goldenSafeUntil ?? 0)) continue;
       if (!crossed(prev, next, seatT[c.seat] as number)) continue;
       eaten.add(s.id);
       const dualPartial = c.order2 !== undefined;
@@ -11540,7 +11546,7 @@ function GameApp() {
               {recShortBy > 0 && (
                 <span className="text-[#8a6d3b]">{t.shortBy(fmt(recShortBy))}</span>
               )}
-              {g.served < 3 && (
+              {g.served < 10 && (
                 <span className="mt-0.5 block text-[10px] font-bold text-[#8a6d3b] [@media(orientation:landscape)_and_(max-height:430px)]:hidden">
                   {t.earlyHint}
                 </span>
@@ -12793,14 +12799,7 @@ function GameApp() {
                       [
                         ["komachi-a", t.trackKomachiA, t.trackKomachiADesc, false],
                         ["komachi-b", t.trackKomachiB, t.trackKomachiBDesc, false],
-                        ["festival", t.trackFestival, t.trackFestivalDesc, false],
-                        ["jazzbar", t.trackJazzbar, t.trackJazzbarDesc, false],
-                        ["healing", t.trackHealing, t.trackHealingDesc, false],
-                        ["ukulele", t.trackUkulele, t.trackUkuleleDesc, false],
-                        ["wa", t.trackWa, "", true],
-                        ["jazz", t.trackJazz, "", true],
-                        ["light", t.trackLight, "", true],
-                      ] as [MusicTrack, string, string, boolean][]
+                                              ] as [MusicTrack, string, string, boolean][]
                     ).map(([track, label, desc, isOld]) => {
                       const using = audioPrefs.track === track;
                       const isPreviewing = previewing === track;
@@ -12881,11 +12880,7 @@ function GameApp() {
                     {(
                       [
                         ["komachi", t.packKomachi, t.packKomachiDesc],
-                        ["wood", t.packWood, t.packWoodDesc],
-                        ["bell", t.packBell, t.packBellDesc],
-                        ["bubble", t.packBubble, t.packBubbleDesc],
-                        ["classic", t.packClassic, t.packClassicDesc],
-                      ] as [SfxPack, string, string][]
+                                              ] as [SfxPack, string, string][]
                     ).map(([pack, label, desc]) => {
                       const using = audioPrefs.sfxPack === pack;
                       return (

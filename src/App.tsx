@@ -9688,8 +9688,17 @@ function refreshReservations(g: Game, seatT: number[], gone?: Set<number>) {
     }
   }
 }
-const canTakeReserved = (c: Customer, x: Sushi) =>
-  x.reservedFor === undefined || x.reservedFor === c.id;
+/* 預留只限同菜同級：沒預留、預留給他、或這份菜根本不是預留客人點的那道
+   （別級/別種），都不擋。17級預留絕不影響18級被吃，主單預留不擋副單，各級獨立。 */
+const canTakeReserved = (g: Game, c: Customer, x: Sushi) => {
+  if (x.reservedFor === undefined || x.reservedFor === c.id) return true;
+  const owner = g.customers.find((o) => o.id === x.reservedFor && o.state === "waiting");
+  if (!owner) return true; // 預留客人已不在場，旗標失效不擋人
+  const ownerWants = x.kind === "drink" ? owner.drinkOrder === x.tier
+    : x.kind === "side" ? owner.sideOrder === x.tier
+    : owner.order === x.tier || owner.order2 === x.tier;
+  return !ownerWants;
+};
 
 function tickGame(g: Game, dt: number) {
   g.time += dt;
@@ -10143,7 +10152,7 @@ function tickGame(g: Game, dt: number) {
         if (c.state !== "waiting") continue;
         const ordered = s.kind === "drink" ? c.drinkOrder : c.sideOrder;
         if (ordered !== s.tier) continue;
-        if (!canTakeReserved(c, s)) continue; // 預留給等更久的客人，不搶
+        if (!canTakeReserved(g, c, s)) continue; // 預留給等更久的客人，不搶
         if (!crossed(prev, next, seatT[c.seat] as number)) continue;
         eaten.add(s.id);
         settleAddon(g, c, s.kind, s.tier, seatPos[c.seat] as Pt, mult, freshFactor(g, s.fresh));
@@ -10156,7 +10165,7 @@ function tickGame(g: Game, dt: number) {
     // 客人吃壽司
     for (const c of g.customers) {
       if (c.state !== "waiting" || (c.order !== s.tier && c.order2 !== s.tier)) continue;
-      if (!canTakeReserved(c, s)) continue; // 預留給等更久的客人，不搶
+      if (!canTakeReserved(g, c, s)) continue; // 預留給等更久的客人，不搶
       if (!crossed(prev, next, seatT[c.seat] as number)) continue;
       eaten.add(s.id);
       const dualPartial = c.order2 !== undefined;

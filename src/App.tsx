@@ -994,13 +994,20 @@ const STR_ZH_TW = {
   mergeCrit: (name: string) => `暴擊合成！${name}`,
   pathAltNote: "不想慢慢合成？出餐有機會隨機出到，或到圖鑑直接進貨這一貫。",
   autoTitle: "自動化",
-  autoIntro: "玩到一定階段後，分開買自動出餐站（服務60位，5萬金幣）與自動合成站（服務100位，15萬金幣），主畫面就有開關。每天看一次廣告，當天全天自動；已買站看廣告加速。成本照常扣金幣，手動增設/升級站點、擴建、特餐仍由你決定。自動合成有節制：同級 3 貫才合 2 留 1、客人正在等的等級不合、剛出餐先轉一圈、約 2~3 秒合一次。自動出餐有客人等的菜沒被覆蓋就一定先出那份；需求夠了或占用太高就停，不浪費食材錢。",
+  autoIntro: "玩到一定階段後，自動出餐站是出餐機器（服務60位，5萬金幣）、自動拼盤站是拼盤機器（服務100位，15萬金幣），等級決定速度，增設後直接開啟；主畫面底部按鈕就是機器開關，寫了等級與間隔。每天看一次廣告，當天全天自動、按鈕顯示廣告中；已增設機器看廣告加速。成本照常扣金幣，手動增設/升級站點、擴建、特餐仍由你決定。自動合成有節制：同級 3 貫才合 2 留 1、客人正在等的等級不合、剛出餐先轉一圈、約 2~3 秒合一次。自動出餐有客人等的菜沒被覆蓋就一定先出那份；需求夠了或占用太高就停，不浪費食材錢。",
   autoLocked: (n: number) => `尚未解鎖：再服務 ${n} 位客人`,
   autoSpawn: "自動出餐",
-  autoMerge: "自動合成",
+  autoMerge: "自動拼盤",
   autoOn: "開",
   autoOff: "關",
   autoLv: (lv: number, sec: string) => `Lv.${lv}・每 ${sec} 秒`,
+  autoAdRunning: "廣告中",
+  autoBuyMachine: (label: string) => `增設${label}`,
+  autoNoMachine: (sec: string) => `無站・每 ${sec} 秒`,
+  autoAdExplain: "廣告自動中：廣告保底全天運作，機器開關決定要不要再加速",
+  autoAdAccel: "廣告加速",
+  autoFaster: (pct: number) => `快 ${pct}%`,
+  autoNotAccel: "未加速・點開加速",
   autoUpgrade: (cost: string) => `升級 ${cost}`,
   autoAdBtn: "每天看一次廣告：今天全天自動",
   autoAdLeft: (min: number, sec: number) => `廣告自動化 ${min}:${String(sec).padStart(2, "0")}`,
@@ -1008,7 +1015,7 @@ const STR_ZH_TW = {
   autoUnlockedToast: "自動化解鎖！到選單「自動化」開啟自動出餐/合成",
   autoNoCoins: "金幣不足，自動化暫停",
   autoPopup: "自動",
-  helpAuto: "自動化：玩到一定階段分開買自動出餐站（服務60位）和自動合成站（服務100位），主畫面可開關；出餐保底就是本關起始菜品等級，還有小機率暴擊跳級。每天看一次廣告，當天全天自動，已買站看廣告加速。",
+  helpAuto: "自動化：自動出餐站是出餐機器（服務60位）、自動拼盤站是拼盤機器（服務100位），等級決定速度，主畫面底部按鈕是機器開關；出餐保底就是本關起始菜品等級，還有小機率暴擊跳級。每天看一次廣告，當天全天自動，已買站看廣告加速。",
   expandTitle: "軌道擴建",
   expandIntro: "就一條軌道，簡單一個樂趣：擴建不開新頁面，全部升級都在軌道上。加寬軌道座位、飲料上軌道、小菜上軌道、軌道旁座位、裝飾升級、旗艦裝潢，逐階讓同一屏變豐富。飲料小菜是正式菜品：出餐會出、客人會點、能拼盤、進圖鑑。擴建與服務員開新店後保留。",
   expandStage: (lv: number) => `擴建 ${lv}/6`,
@@ -1667,13 +1674,20 @@ const STR_ZH_CN: Strings = {
   mergeCrit: (name) => `暴击合成！${name}`,
   pathAltNote: "不想慢慢合成？出餐有机会随机出到，或到图鉴直接进货这一贯。",
   autoTitle: "自动化",
-  autoIntro: "玩到一定阶段后，分开买自动出餐站（服务60位，5万金币）与自动合成站（服务100位，15万金币），主画面就有开关。每天看一次广告，当天全天自动；已买站看广告加速。成本照常扣金币，手动增设/升级站点、扩建、特餐仍由你决定。自动合成有节制：同级 3 贯才合 2 留 1、客人正在等的等级不合、刚出餐先转一圈、约 2~3 秒合一次。自动出餐有客人等的菜没被覆盖就一定先出那份；需求够了或占用太高就停，不浪费食材钱。",
+  autoIntro: "玩到一定阶段后，自动出餐站是出餐机器（服务60位，5万金币）、自动拼盘站是拼盘机器（服务100位，15万金币），等级决定速度，增设后直接开启；主画面底部按钮就是机器开关，写了等级与间隔。每天看一次广告，当天全天自动、按钮显示广告中；已增设机器看广告加速。成本照常扣金币，手动增设/升级站点、扩建、特餐仍由你决定。自动合成有节制：同级 3 贯才合 2 留 1、客人正在等的等级不合、刚出餐先转一圈、约 2~3 秒合一次。自动出餐有客人等的菜没被覆盖就一定先出那份；需求够了或占用太高就停，不浪费食材钱。",
   autoLocked: (n) => `尚未解锁：再服务 ${n} 位客人`,
   autoSpawn: "自动出餐",
-  autoMerge: "自动合成",
+  autoMerge: "自动拼盘",
   autoOn: "开",
   autoOff: "关",
   autoLv: (lv, sec) => `Lv.${lv}・每 ${sec} 秒`,
+  autoAdRunning: "广告中",
+  autoBuyMachine: (label) => `增设${label}`,
+  autoNoMachine: (sec) => `无站・每 ${sec} 秒`,
+  autoAdExplain: "广告自动中：广告保底全天运作，机器开关决定要不要再加速",
+  autoAdAccel: "广告加速",
+  autoFaster: (pct) => `快 ${pct}%`,
+  autoNotAccel: "未加速・点开加速",
   autoUpgrade: (cost) => `升级 ${cost}`,
   autoAdBtn: "每天看一次广告：今天全天自动",
   autoAdLeft: (min, sec) => `广告自动化 ${min}:${String(sec).padStart(2, "0")}`,
@@ -1681,7 +1695,7 @@ const STR_ZH_CN: Strings = {
   autoUnlockedToast: "自动化解锁！到菜单「自动化」开启自动出餐/合成",
   autoNoCoins: "金币不足，自动化暂停",
   autoPopup: "自动",
-  helpAuto: "自动化：玩到一定阶段分开买自动出餐站（服务60位）和自动合成站（服务100位），主画面可开关、菜单可升级速度，开新店后保留；出餐保底就是本关起始菜品等级，还有小机会暴击跳级。每天看一次广告，当天全天自动，已买站看广告加速。",
+  helpAuto: "自动化：自动出餐站是出餐机器（服务60位）、自动拼盘站是拼盘机器（服务100位），等级决定速度，主画面底部按钮是机器开关、菜单可升级速度，开新店后保留；出餐保底就是本关起始菜品等级，还有小机会暴击跳级。每天看一次广告，当天全天自动，已买站看广告加速。",
   expandTitle: "轨道扩建",
   expandIntro: "就一条轨道，简单一个乐趣：扩建不开新页面，全部升级都在轨道上。加宽轨道座位、饮料上轨道、小菜上轨道、轨道旁座位、装饰升级、旗舰店装潢，逐级让同一屏变丰富。饮料小菜是正式菜品：出餐会出、客人会点、能拼盘、进图鉴。扩建与服务员开新店后保留。",
   expandStage: (lv) => `扩建 ${lv}/6`,
@@ -2334,6 +2348,13 @@ const STR_EN: Strings = {
   autoOn: "On",
   autoOff: "Off",
   autoLv: (lv, sec) => `Lv.${lv} · every ${sec}s`,
+  autoAdRunning: "Ad active",
+  autoBuyMachine: (label) => `Buy ${label}`,
+  autoNoMachine: (sec) => `No station · every ${sec}s`,
+  autoAdExplain: "Ad automation active: running all day; the switch applies after it ends",
+  autoAdAccel: "Ad boost",
+  autoFaster: (pct) => `${pct}% faster`,
+  autoNotAccel: "No boost · tap to boost",
   autoUpgrade: (cost) => `Upgrade ${cost}`,
   autoAdBtn: "One ad a day: all-day automation",
   autoAdLeft: (min, sec) => `Ad automation ${min}:${String(sec).padStart(2, "0")}`,
@@ -2991,10 +3012,17 @@ const STR_JA: Strings = {
   autoIntro: "進んでから自動配膳ステーション（60人）と自動合成ステーション（100人）を別々に購入。広告は1日1回でその日ずっと自動、購入済みは加速。自動合体は控えめ：同ランク3貫で2貫合体し1貫残す、客が待つランクは合体しない、出したては1周回ってから、約2〜3秒に1回。自動配膳は客が待つ不足分を必ず先に補い、需要が足りているかベルトが混んでいれば止まります。",
   autoLocked: (n) => `未解放：あと${n}人接客`,
   autoSpawn: "自動配膳",
-  autoMerge: "自動合成",
+  autoMerge: "自動拼盤",
   autoOn: "オン",
   autoOff: "オフ",
   autoLv: (lv, sec) => `Lv.${lv}・${sec}秒ごと`,
+  autoAdRunning: "広告中",
+  autoBuyMachine: (label) => `${label}を設置`,
+  autoNoMachine: (sec) => `未設置・${sec}秒ごと`,
+  autoAdExplain: "広告自動中：今日ずっと稼働、スイッチは終了後に有効",
+  autoAdAccel: "広告加速",
+  autoFaster: (pct) => `${pct}%速い`,
+  autoNotAccel: "未加速・タップで加速",
   autoUpgrade: (cost) => `強化 ${cost}`,
   autoAdBtn: "1日1回広告：今日ずっと自動",
   autoAdLeft: (min, sec) => `広告自動化 ${min}:${String(sec).padStart(2, "0")}`,
@@ -3656,6 +3684,13 @@ const STR_KO: Strings = {
   autoOn: "켜짐",
   autoOff: "꺼짐",
   autoLv: (lv, sec) => `Lv.${lv} · ${sec}초마다`,
+  autoAdRunning: "광고 중",
+  autoBuyMachine: (label) => `${label} 설치`,
+  autoNoMachine: (sec) => `미설치 · ${sec}초마다`,
+  autoAdExplain: "광고 자동 중: 오늘 하루 작동, 스위치는 종료 후 적용",
+  autoAdAccel: "광고 가속",
+  autoFaster: (pct) => `${pct}% 빠름`,
+  autoNotAccel: "미가속 · 눌러 가속",
   autoUpgrade: (cost) => `업그레이드 ${cost}`,
   autoAdBtn: "하루 1번 광고: 오늘 하루 자동",
   autoAdLeft: (min, sec) => `광고 자동화 ${min}:${String(sec).padStart(2, "0")}`,
@@ -6651,12 +6686,38 @@ const autoAdActive = (g: Game) => g.auto.adDate === todayKey();
 const autoSpawnInterval = (g: Game) => {
   const base = Math.max(0.7, 2.0 - 0.15 * (g.auto.spawnLv - 1));
   if (!autoAdActive(g)) return base;
-  return g.auto.spawnOwned ? base * 0.5 : 1.2;
+  // 廣告保底 1.2 秒；機器開關開著才在廣告基礎上加速，關著只有廣告速度
+  return g.auto.spawnOwned && g.auto.spawnOn ? base * 0.5 : 1.2;
 };
 /* 自動合成冷卻約 2~3 秒一次（升級略快、下限 2.2 秒）；
    廣告自動只小幅加速，不再出餐快就合得快 */
-const autoMergeInterval = (g: Game) =>
-  Math.max(1.5, 5 - 0.4 * (g.auto.mergeLv - 1)) * (autoAdActive(g) && (g.auto.spawnOwned || g.auto.mergeOwned) ? 1 : 1); // 對齊微信版自動合成間隔（廣告不加速合成）
+const autoMergeInterval = (g: Game) => {
+  if (autoAdActive(g) && !(g.auto.mergeOwned && g.auto.mergeOn)) return 3.2;
+  if (!g.auto.mergeOwned) return 5.0;
+  return Math.max(1.5, 5 - 0.4 * (g.auto.mergeLv - 1)) * (autoAdActive(g) ? 0.5 : 1);
+};
+/* 統一狀態（唯一真相）：站點=機器（等級決定速度），底部按鈕=它的開關，廣告=當天全天運作。
+   mode: ad 廣告自動中 / on 開 / off 關 / buy 可增設 / locked 未解鎖 */
+const autoMachineStatus = (g: Game, kind: "spawn" | "merge") => {
+  const owned = kind === "spawn" ? g.auto.spawnOwned : g.auto.mergeOwned;
+  const switchOn = kind === "spawn" ? g.auto.spawnOn : g.auto.mergeOn;
+  const unlocked = kind === "spawn" ? autoSpawnUnlocked(g) : autoMergeUnlocked(g);
+  const need = kind === "spawn" ? AUTO_SPAWN_UNLOCK_SERVED : AUTO_MERGE_UNLOCK_SERVED;
+  const adAuto = autoAdActive(g);
+  const mode = adAuto ? "ad" : owned ? (switchOn ? "on" : "off") : unlocked ? "buy" : "locked";
+  const adBase = kind === "spawn" ? 1.2 : 3.2;
+  const interval = kind === "spawn" ? autoSpawnInterval(g) : autoMergeInterval(g);
+  const accelOn = owned && switchOn;
+  return {
+    kind, owned, switchOn, unlocked, need, adAuto, mode, adBase, accelOn,
+    speedupPct: adAuto && accelOn ? Math.round((adBase / interval - 1) * 100) : 0,
+    level: kind === "spawn" ? g.auto.spawnLv : g.auto.mergeLv,
+    interval,
+    remaining: Math.max(0, need - g.served),
+    running: adAuto || (owned && switchOn),
+    cost: autoStationCost(g, kind),
+  };
+};
 const autoUpgradeCost = (g: Game, lv: number) =>
   Math.round(5000 * Math.pow(2.2, lv - 1) * Math.pow(1.6, g.prestige));
 const AUTO_AD_DAILY_MAX = 1;
@@ -9684,8 +9745,8 @@ function tickGame(g: Game, dt: number) {
   // 自動化：永久版（解鎖+開關）或廣告限時版；成本照扣，金幣不足暫停提示
   {
     const adOn = autoAdActive(g);
-    const spawnActive = adOn || (g.auto.spawnOwned && g.auto.spawnOn);
-    const mergeActive = adOn || (g.auto.mergeOwned && g.auto.mergeOn);
+    const spawnActive = autoMachineStatus(g, "spawn").running;
+    const mergeActive = autoMachineStatus(g, "merge").running;
     if (spawnActive) {
       g.autoTimers.spawn -= dt;
       if (g.autoTimers.spawn <= 0) {
@@ -12488,20 +12549,22 @@ function GameApp() {
               })}
               {/* 自動站機器（軌道區內兩側） */}
               {g.auto.spawnOwned && (
-                <g transform="translate(16 50)">
+                <g transform="translate(16 50)" opacity={autoMachineStatus(g, "spawn").running ? 1 : 0.55}>
                   <rect x="-5" y="-6" width="10" height="12" rx="2" fill="#2fae9c" stroke="#1e7d6f" strokeWidth="0.5" />
                   <rect x="-3.4" y="-4.4" width="6.8" height="4" rx="1" fill="#dff7f1" />
                   <circle cx="0" cy="2.6" r="1.7" fill="#f0b84a" stroke="#c98a1b" strokeWidth="0.35" />
                   <path d="M-2.6,5.2 L2.6,5.2" stroke="#dff7f1" strokeWidth="0.7" strokeLinecap="round" />
+                  <text x="0" y="9.5" textAnchor="middle" fontSize="2.6" fontWeight="900" fill="#dff7f1">{`${t.autoSpawn} Lv.${g.auto.spawnLv}・${autoMachineStatus(g, "spawn").mode === "ad" ? (autoMachineStatus(g, "spawn").accelOn ? t.autoAdAccel : t.autoAdRunning) : g.auto.spawnOn ? t.autoOn : t.autoOff}`}</text>
                 </g>
               )}
               {g.auto.mergeOwned && (
-                <g transform="translate(84 50)">
+                <g transform="translate(84 50)" opacity={autoMachineStatus(g, "merge").running ? 1 : 0.55}>
                   <rect x="-5" y="-6" width="10" height="12" rx="2" fill="#8e6cc8" stroke="#6d4da8" strokeWidth="0.5" />
                   <circle cx="-1.8" cy="-2.4" r="1.9" fill="#f2ead9" />
                   <circle cx="1.8" cy="-2.4" r="1.9" fill="#f2ead9" />
                   <path d="M-1.8,-0.2 L0,1.8 L1.8,-0.2" stroke="#f0b84a" strokeWidth="0.8" fill="none" strokeLinecap="round" />
                   <circle cx="0" cy="4" r="1.6" fill="#ff7a59" />
+                  <text x="0" y="9.5" textAnchor="middle" fontSize="2.6" fontWeight="900" fill="#efe7ff">{`${t.autoMerge} Lv.${g.auto.mergeLv}・${autoMachineStatus(g, "merge").mode === "ad" ? (autoMachineStatus(g, "merge").accelOn ? t.autoAdAccel : t.autoAdRunning) : g.auto.mergeOn ? t.autoOn : t.autoOff}`}</text>
                 </g>
               )}
               {/* 茶水間：內圈中央小站台，服務員待命處（點開雇人/升級） */}
@@ -12885,26 +12948,45 @@ function GameApp() {
           </div>
         </div>
 
-        {/* 自動開關列：未解鎖顯示條件、解鎖可買、已買可開關 */}
+        {/* 底部按鈕=機器開關：第一行名稱+開/關/廣告中，第二行等級+間隔；沒機器顯示增設/解鎖條件 */}
         <div className="mx-auto grid w-full max-w-[42rem] grid-cols-2 gap-1.5 pb-1.5 landscape:col-start-2 landscape:mx-0 landscape:max-w-none">
           {([
-            ["spawn", t.autoSpawn, g.auto.spawnOwned, g.auto.spawnOn, autoSpawnUnlocked(g), AUTO_SPAWN_UNLOCK_SERVED],
-            ["merge", t.autoMerge, g.auto.mergeOwned, g.auto.mergeOn, autoMergeUnlocked(g), AUTO_MERGE_UNLOCK_SERVED],
-          ] as const).map(([kind, label, owned, on, unlocked, need]) => (
+            ["spawn", t.autoSpawn],
+            ["merge", t.autoMerge],
+          ] as const).map(([kind, label]) => {
+            const st = autoMachineStatus(g, kind);
+            const sec = String(Math.round(st.interval * 100) / 100);
+            const line1 = st.mode === "ad" && st.accelOn ? `${label}・${t.autoAdAccel}`
+              : st.mode === "ad" ? `${label}・${t.autoAdRunning}`
+              : st.mode === "on" ? `${label}・${t.autoOn}`
+              : st.mode === "off" ? `${label}・${t.autoOff}`
+              : st.mode === "buy" ? t.autoBuyMachine(label)
+              : `${label}・${t.autoLocked(st.remaining)}`;
+            const line2 = st.mode === "ad" && st.accelOn ? `${t.autoLv(st.level, sec)}・${t.autoFaster(st.speedupPct)}`
+              : st.mode === "ad" && st.owned ? `Lv.${st.level}・${t.autoNotAccel}`
+              : st.owned ? t.autoLv(st.level, sec)
+              : st.mode === "ad" ? t.autoNoMachine(sec)
+              : st.mode === "buy" ? fmt(st.cost)
+              : t.autoLocked(st.remaining);
+            return (
             <button
               key={kind}
               type="button"
-              aria-label={`${label} ${owned ? (on ? t.autoOn : t.autoOff) : unlocked ? fmt(autoStationCost(g, kind)) : t.autoLocked(Math.max(0, need - g.served))}`}
+              aria-label={`${line1} ${line2}`}
+              aria-pressed={st.mode === "on" || st.mode === "ad"}
               onClick={() => {
-                if (owned) doToggleAuto(kind);
-                else if (unlocked) doBuyAutoStation(kind);
-                else showToast(t.autoLocked(Math.max(0, need - g.served)));
+                if (st.mode === "ad") showToast(t.autoAdExplain);
+                else if (st.owned) doToggleAuto(kind);
+                else if (st.unlocked) doBuyAutoStation(kind);
+                else showToast(t.autoLocked(st.remaining));
               }}
-              className={`chunky rounded-full px-2 py-1.5 text-[11px] font-black text-white ${owned && on ? "bg-[#2d6a4f]" : owned ? "bg-[#5a6b7a]" : unlocked ? "bg-[#148f77]" : "bg-[#5a6b7a]/60"}`}
+              className={`chunky rounded-2xl px-2 py-1 text-white ${st.running ? "bg-[#2d6a4f]" : st.owned ? "bg-[#5a6b7a]" : st.unlocked ? "bg-[#148f77]" : "bg-[#5a6b7a]/60"}`}
             >
-              {owned ? `${label}・${on ? t.autoOn : t.autoOff}` : unlocked ? `${label} ${fmt(autoStationCost(g, kind))}` : `${label}・${t.autoLocked(Math.max(0, need - g.served))}`}
+              <span className="block truncate text-[11px] font-black leading-tight">{line1}</span>
+              <span className="block truncate text-[10px] font-bold leading-tight opacity-90">{line2}</span>
             </button>
-          ))}
+            );
+          })}
         </div>
 
         {/* 櫃檯操作列：直式一列四顆；橫式收進右欄排 2x2，靠下方便拇指按 */}
@@ -13310,7 +13392,7 @@ function GameApp() {
                       0,
                       false,
                     ],
-                    ["auto", t.autoTitle, autoAdActive(g) ? t.autoChipAd : autoUnlocked(g) ? `${t.autoSpawn} ${g.auto.spawnOn ? t.autoOn : t.autoOff}・${t.autoMerge} ${g.auto.mergeOn ? t.autoOn : t.autoOff}` : t.autoLocked(Math.max(0, AUTO_SPAWN_UNLOCK_SERVED - g.served)), autoAdAvailable ? 1 : 0, (autoUnlocked(g) && !g.auto.seen) || autoAdAvailable],
+                    ["auto", t.autoTitle, autoAdActive(g) ? t.autoChipAd : (g.auto.spawnOwned || g.auto.mergeOwned) ? [g.auto.spawnOwned ? `${t.autoSpawn} ${g.auto.spawnOn ? t.autoOn : t.autoOff}` : null, g.auto.mergeOwned ? `${t.autoMerge} ${g.auto.mergeOn ? t.autoOn : t.autoOff}` : null].filter(Boolean).join("・") : autoUnlocked(g) ? t.autoChipBuy : t.autoLocked(Math.max(0, AUTO_SPAWN_UNLOCK_SERVED - g.served)), autoAdAvailable ? 1 : 0, (autoUnlocked(g) && !g.auto.seen) || autoAdAvailable],
                     ["expand", t.expandTitle, `${t.expandStage(g.expand.level)}・${t.waiterTitle} ${g.expand.waiters}/3`, g.buffs.pending.length, g.buffs.pending.length > 0 || (expandCost(g) !== null && g.coins >= (expandCost(g) as number))],
                     ["credits", t.creditsTitle, t.creditsSub, 0, false],
                     [
@@ -14111,35 +14193,50 @@ function GameApp() {
                   </p>
                 )}
                 {([
-                  ["spawn", t.autoSpawn, g.auto.spawnOn, g.auto.spawnLv, autoSpawnInterval(g), g.auto.spawnOwned, autoSpawnUnlocked(g), AUTO_SPAWN_UNLOCK_SERVED],
-                  ["merge", t.autoMerge, g.auto.mergeOn, g.auto.mergeLv, autoMergeInterval(g), g.auto.mergeOwned, autoMergeUnlocked(g), AUTO_MERGE_UNLOCK_SERVED],
-                ] as ["spawn" | "merge", string, boolean, number, number, boolean, boolean, number][]).map(([kind, label, on, lv, sec, owned, unlocked, need]) => (
+                  ["spawn", t.autoSpawn],
+                  ["merge", t.autoMerge],
+                ] as const).map(([kind, label]) => {
+                  const st = autoMachineStatus(g, kind);
+                  const lv = st.level, owned = st.owned, unlocked = st.unlocked;
+                  const sec = String(Math.round(st.interval * 100) / 100);
+                  const stateText = st.mode === "ad" && st.accelOn ? `${t.autoAdAccel}・${t.autoFaster(st.speedupPct)}` : st.mode === "ad" ? t.autoAdRunning : st.mode === "on" ? t.autoOn : st.mode === "off" ? t.autoOff : null;
+                  return (
                   <div key={kind} className="flex flex-wrap items-center justify-end gap-x-2 gap-y-2 rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
                     <div className="min-w-[7rem] flex-1">
-                      <p className="font-black">{label}</p>
-                      <p className="text-xs font-bold text-[#a3b3d6]">{owned ? t.autoLv(lv, String(Math.round(sec * 100) / 100)) : unlocked ? fmt(autoStationCost(g, kind)) : t.autoLocked(Math.max(0, need - g.served))}</p>
+                      <p className="font-black">{label}{stateText ? `・${stateText}` : ""}</p>
+                      <p className="text-xs font-bold text-[#a3b3d6]">{st.mode === "ad" && owned && !st.accelOn ? `Lv.${lv}・${t.autoNotAccel}・${t.autoLv(lv, sec)}` : owned ? t.autoLv(lv, sec) : st.mode === "ad" ? t.autoNoMachine(sec) : unlocked ? fmt(st.cost) : t.autoLocked(st.remaining)}</p>
                     </div>
                     {owned ? (
                     <button
                       type="button"
-                      aria-label={`${label} ${on ? t.autoOn : t.autoOff}`}
-                      aria-pressed={on}
+                      aria-label={`${label} ${stateText}`}
+                      aria-pressed={st.running}
                       onClick={() => doToggleAuto(kind)}
-                      className={`chunky max-w-full shrink-0 rounded-xl px-3.5 py-2 text-center font-black leading-snug text-white ${on ? "bg-[#2fae9c]" : "bg-[#33477a]"}`}
+                      className={`chunky max-w-full shrink-0 rounded-xl px-3.5 py-2 text-center font-black leading-snug text-white ${st.running ? "bg-[#2fae9c]" : "bg-[#33477a]"}`}
                     >
-                      {on ? t.autoOn : t.autoOff}
+                      {stateText}
+                    </button>
+                    ) : st.mode === "ad" ? (
+                    <button
+                      type="button"
+                      aria-label={`${label} ${t.autoAdRunning}`}
+                      onClick={() => showToast(t.autoAdExplain)}
+                      className="chunky max-w-full shrink-0 rounded-xl bg-[#2fae9c] px-3.5 py-2 text-center font-black leading-snug text-white"
+                    >
+                      {t.autoAdRunning}
                     </button>
                     ) : (
                     <button
                       type="button"
-                      aria-label={`${label} ${fmt(autoStationCost(g, kind))}`}
-                      disabled={!unlocked || g.coins < autoStationCost(g, kind)}
+                      aria-label={`${t.autoBuyMachine(label)} ${fmt(st.cost)}`}
+                      disabled={!unlocked || g.coins < st.cost}
                       onClick={() => doBuyAutoStation(kind)}
                       className="chunky max-w-full shrink-0 rounded-xl bg-[#f0b84a] px-3.5 py-2 text-center font-black leading-snug text-[#3a2a05] disabled:opacity-50"
                     >
-                      {fmt(autoStationCost(g, kind))}
+                      {t.autoBuyMachine(label)} {fmt(st.cost)}
                     </button>
                     )}
+                    {owned && (
                     <button
                       type="button"
                       aria-label={`${label} ${t.autoUpgrade(fmt(autoUpgradeCost(g, lv)))}`}
@@ -14149,8 +14246,10 @@ function GameApp() {
                     >
                       {lv >= 20 ? "MAX" : t.autoUpgrade(fmt(autoUpgradeCost(g, lv)))}
                     </button>
+                    )}
                   </div>
-                ))}
+                  );
+                })}
                 <button
                   type="button"
                   aria-label={t.autoAdBtn}

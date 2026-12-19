@@ -898,6 +898,10 @@ const SPECIAL_ORDER_CHANCE = 0.55; // 對齊微信版
 const GOLD_LIFETIME = 60; // 金盤停留60秒，客人可直接吃，沒吃到收銀台補一半
 const GOLD_REWARD_MULT = 3; // 對齊微信版：金盤獎勵 = 售價 x3（下限 1000）
 const GOLD_TOKENS = 5;
+/* 雙擊丟棄門檻（對齊微信版 DISCARD_FRESHNESS 0.65）：新鮮度低於 65 才可雙擊彈確認丟垃圾桶；
+   新鮮壽司雙擊只提示還新鮮、不誤丟。丟棄不退金幣（餐品不回收既有規則）。 */
+const DISCARD_FRESH = 65;
+const canDiscardSushi = (s: Sushi) => !s.kind && !s.golden && s.fresh < DISCARD_FRESH;
 
 /* 主要可調參數集中處（調平衡先看本地數據，再改這裡，不要散落各處）：
    批量大小與大額確認門檻、浮字上限、幀率、存檔間隔、增益幅度。 */
@@ -1169,6 +1173,14 @@ const STR_ZH_TW = {
   tipSuffix: " 小費",
   unlock: (name: string) => `圖鑑解鎖 ${name}！`,
   staleSoon: (name: string) => `${name}快不新鮮了`,
+  discardTitle: "要不要丟垃圾桶？",
+  discardBody: (name: string, tier: number, fresh: number) => `${name}（${tier}級）新鮮度只剩 ${fresh}%。丟棄後從軌道移除、騰出位置，不退金幣。取消就保留，還能賣或拼盤升級。`,
+  discardConfirm: "確認丟棄",
+  discardCancel: "取消保留",
+  discardFresh: "這貫還新鮮，不用丟垃圾桶",
+  discardHint: "快不新鮮了，再點一次可丟垃圾桶",
+  discardDone: (name: string) => `已把快不新鮮的${name}丟進垃圾桶（不退金幣）`,
+  discardAria: (name: string, fresh: number) => `${name}，新鮮度 ${fresh}%，雙擊可丟垃圾桶`,
   eating: "好吃！",
   whoVip: "VIP",
   whoCat: "貓客人",
@@ -1248,7 +1260,7 @@ const STR_ZH_TW = {
   helpIntro: "歡迎來到壽司疊疊疊！你經營一間深夜迴轉壽司店：把壽司放上輸送帶，滿足客人點的餐，賺金幣把店越做越大。這份說明照順序看完，就知道每個按鈕和系統在做什麼；也可以只看你想查的那一段。",
   helpClose: "關閉說明",
   helpSections: [
-    ["先懂目標：怎麼賺錢", "客人坐在輸送帶旁，頭上泡泡是他想吃的壽司，下面是耐心條。壽司轉到他面前，他就會吃掉並付一大筆錢；連續滿足客人會累積連擊，收益越來越高。壽司在帶上每經過一個站點，也會入帳或得到效果。耐心條歸零客人就離開、連擊減半，所以優先做客人正在等的餐。同一道菜好幾位客人在點時，帶上的菜會按心情值預留給心情最低的那位（心情條低於一半會變色提醒），新客人心情滿排後面、不會搶吃，他吃到或離開後自動輪到下一位。壽司繞圈會慢慢不新鮮、售價下降，快不新鮮時畫面會先提醒你。客人點的等級會隨你服務的人數慢慢提高：開局只點 1 到 3 級，服務越多人、關卡越高，才會點到更高等級，不會一開始就點你做不出來的。"],
+    ["先懂目標：怎麼賺錢", "客人坐在輸送帶旁，頭上泡泡是他想吃的壽司，下面是耐心條。壽司轉到他面前，他就會吃掉並付一大筆錢；連續滿足客人會累積連擊，收益越來越高。壽司在帶上每經過一個站點，也會入帳或得到效果。耐心條歸零客人就離開、連擊減半，所以優先做客人正在等的餐。同一道菜好幾位客人在點時，帶上的菜會按心情值預留給心情最低的那位（心情條低於一半會變色提醒），新客人心情滿排後面、不會搶吃，他吃到或離開後自動輪到下一位。壽司繞圈會慢慢不新鮮、售價下降，快不新鮮時畫面會先提醒你；雙擊快不新鮮的壽司會彈確認要不要丟垃圾桶（丟棄不退金幣、騰出軌道位置，取消保留；新鮮壽司雙擊不會誤丟）。客人點的等級會隨你服務的人數慢慢提高：開局只點 1 到 3 級，服務越多人、關卡越高，才會點到更高等級，不會一開始就點你做不出來的。"],
     ["四個操作按鈕", "出餐：花金幣放一貫壽司上帶，食材隨機，玩越後期越容易出高級食材。拼盤升級：把兩貫同級拼成一貫更高級，有 12% 機會暴擊直接跳兩級；在圖鑑裡也能直接進貨指定等級，貴一點但不用等合成。增設站點：在輸送帶內圈的空位放新站點。強化站點：把現有站點升級，效果更強。後期可以批次 ×10 一次做十次；金額很大時會先跳確認，不會誤花。"],
     ["點客人泡泡看合成路徑", "不知道客人點的壽司怎麼做，點他頭上的餐點泡泡：會顯示從玉子燒一路拼到目標的路徑、帶上還差多少材料、預估花費，還能直接出餐或拼盤。貓客人會給小費，VIP 點高級壽司付更多但耐心最短；美食評論家和熟客招待好，有額外好處。"],
     ["站點與自動化", "站點放在輸送帶內圈，壽司經過就觸發。收銀站：經過入帳約售價 5.4% 起、每級 +2.2 個百分點。急行站：加速 x2.4 起、持續秒數隨等級增加。冷藏站：新鮮度 +15 起，已很新鮮改給小費。主廚站：合成機率 28% 起、冷卻隨等級縮短。茶水站：每 6 秒奉茶回復等候客人心情（只補到一半），沒人需要改收茶資。點任一站點可看目前與下一級的實際數值，站點圖也會隨等級變大、光圈變亮。自動出餐與自動拼盤都沒有站點可買：服務滿 60 位後每天看一次廣告，當天全天自動出餐（每 1.2 秒一次）與自動拼盤（約每 3.2 秒一次），底部兩顆按鈕各自點一下暫停／恢復、不用重看廣告。出餐保底就是本關起始菜品等級，還有小機率暴擊跳級，不用永遠從 1 級開始合。8 字型分店的中央交會點放站點，每圈觸發兩次。"],
@@ -1855,6 +1867,14 @@ const STR_ZH_CN: Strings = {
   tipSuffix: " 小费",
   unlock: (name) => `图鉴解锁 ${name}！`,
   staleSoon: (name) => `${name}快不新鲜了`,
+  discardTitle: "要不要丢垃圾桶？",
+  discardBody: (name, tier, fresh) => `${name}（${tier}级）新鲜度只剩 ${fresh}%。丢弃后从轨道移除、腾出位置，不退金币。取消就保留，还能卖或拼盘升级。`,
+  discardConfirm: "确认丢弃",
+  discardCancel: "取消保留",
+  discardFresh: "这贯还新鲜，不用丢垃圾桶",
+  discardHint: "快不新鲜了，再点一次可丢垃圾桶",
+  discardDone: (name) => `已把快不新鲜的${name}丢进垃圾桶（不退金币）`,
+  discardAria: (name, fresh) => `${name}，新鲜度 ${fresh}%，双击可丢垃圾桶`,
   whoCat: "猫客人",
   recBranch: (name) => `金币够了，开新店：${name}：重置金币与站点，换声望星让收益永久 x1.6`,
   recWaitMerge: (who, name) => `${who}在等${name}，拼一贯给他`,
@@ -1885,7 +1905,7 @@ const STR_ZH_CN: Strings = {
   helpIntro: "欢迎来到寿司叠叠叠！你经营一家深夜回转寿司店：把寿司放到输送带上，满足客人点的餐，赚金币把店越做越大。这份说明按顺序看完，就知道每个按钮和系统是干什么的；也可以只看你想查的那一段。",
   helpClose: "关闭说明",
   helpSections: [
-    ["先懂目标：怎么赚钱", "客人坐在输送带旁，头上的气泡是他想吃的寿司，下面是耐心条。寿司转到他面前，他就会吃掉并付一大笔钱；连续满足客人会积累连击，收益越来越高。寿司在带上每经过一个站点，也会入账或得到效果。耐心条归零客人就离开、连击减半，所以优先做客人正在等的餐。同一道菜好几位客人在点时，带上的菜会按心情值预留给心情最低的那位（心情条低于一半会变色提醒），新客人心情满排后面、不会抢吃，他吃到或离开后自动轮到下一位。寿司绕圈会慢慢不新鲜、售价下降，快不新鲜时画面会先提醒你。客人点的等级会随你服务的人数慢慢提高：开局只点 1 到 3 级，服务越多人、关卡越高，才会点到更高等级，不会一开始就点你做不出来的。"],
+    ["先懂目标：怎么赚钱", "客人坐在输送带旁，头上的气泡是他想吃的寿司，下面是耐心条。寿司转到他面前，他就会吃掉并付一大笔钱；连续满足客人会积累连击，收益越来越高。寿司在带上每经过一个站点，也会入账或得到效果。耐心条归零客人就离开、连击减半，所以优先做客人正在等的餐。同一道菜好几位客人在点时，带上的菜会按心情值预留给心情最低的那位（心情条低于一半会变色提醒），新客人心情满排后面、不会抢吃，他吃到或离开后自动轮到下一位。寿司绕圈会慢慢不新鲜、售价下降，快不新鲜时画面会先提醒你；双击快不新鲜的寿司会弹确认要不要丢垃圾桶（丢弃不退金币、腾出轨道位置，取消保留；新鲜寿司双击不会误丢）。客人点的等级会随你服务的人数慢慢提高：开局只点 1 到 3 级，服务越多人、关卡越高，才会点到更高等级，不会一开始就点你做不出来的。"],
     ["四个操作按钮", "出餐：花金币放一贯寿司上带，食材随机，玩越后期越容易出高级食材。拼盘升级：把两贯同级拼成一贯更高级，有 12% 机会暴击直接跳两级；在图鉴里也能直接进货指定等级，贵一点但不用等合成。增设站点：在输送带内圈的空位放新站点。强化站点：把现有站点升级，效果更强。后期可以批量 ×10 一次做十次；金额很大时会先跳确认，不会误花。"],
     ["点客人气泡看合成路径", "不知道客人点的寿司怎么做，点他头上的餐点气泡：会显示从玉子烧一路拼到目标的路径、带上还差多少材料、预估花费，还能直接出餐或拼盘。猫客人会给小费，VIP 点高级寿司付更多但耐心最短；美食评论家和熟客招待好，有额外好处。"],
     ["站点与自动化", "站点放在输送带内圈，寿司经过就触发。收银站：经过入账约售价 5.4% 起、每级 +2.2 个百分点。急行站：加速 x2.4 起、持续秒数随等级增加。冷藏站：新鲜度 +15 起，已很新鲜改给小费。主厨站：合成机率 28% 起、冷却随等级缩短。茶水站：每 6 秒奉茶回复等候客人心情（只补到一半），没人需要改收茶资。点任一站点可看目前与下一级的实际数值，站点图也会随等级变大、光圈变亮。自动出餐与自动拼盘都没有站点可买：服务满 60 位后每天看一次广告，当天全天自动出餐（每 1.2 秒一次）与自动拼盘（约每 3.2 秒一次），底部两颗按钮各自点一下暂停／恢复、不用重看广告。出餐保底就是本关起始菜品等级，还有小机会暴击跳级，不用永远从1级开始合。8 字型分店的中央交会点放站点，每圈触发两次。"],
@@ -2553,6 +2573,14 @@ const STR_EN: Strings = {
   tipSuffix: " tip",
   unlock: (name) => `Dex unlocked: ${name}!`,
   staleSoon: (name) => `${name} is going stale`,
+  discardTitle: "Throw it in the trash?",
+  discardBody: (name, tier, fresh) => `${name} (tier ${tier}) is down to ${fresh}% freshness. Discarding removes it from the belt and frees space, with no coin refund. Cancel to keep it — it can still sell or merge.`,
+  discardConfirm: "Discard it",
+  discardCancel: "Keep it",
+  discardFresh: "This plate is still fresh — no need to trash it",
+  discardHint: "Going stale — tap again to trash it",
+  discardDone: (name) => `Trashed the stale ${name} (no refund)`,
+  discardAria: (name, fresh) => `${name}, ${fresh}% fresh, double-tap to trash`,
   eating: "Yum!",
   whoVip: "The VIP",
   whoCat: "The cat guest",
@@ -3241,6 +3269,14 @@ const STR_JA: Strings = {
   tipSuffix: " チップ",
   unlock: (name) => `図鑑解放 ${name}！`,
   staleSoon: (name) => `${name}の鮮度が落ちてきた`,
+  discardTitle: "ゴミ箱に捨てますか？",
+  discardBody: (name, tier, fresh) => `${name}（${tier}級）の鮮度は残り${fresh}%です。捨てるとベルトから消えて場所が空きますが、コインは戻りません。キャンセルすれば残って、販売や合体もできます。`,
+  discardConfirm: "捨てる",
+  discardCancel: "残す",
+  discardFresh: "まだ新鮮なので捨てる必要はありません",
+  discardHint: "鮮度が落ちてきました。もう一度タップで捨てられます",
+  discardDone: (name) => `鮮度の落ちた${name}を捨てました（返金なし）`,
+  discardAria: (name, fresh) => `${name}、鮮度${fresh}%、ダブルタップで捨てる`,
   eating: "うまい！",
   whoVip: "VIP",
   whoCat: "猫の客",
@@ -3929,6 +3965,14 @@ const STR_KO: Strings = {
   tipSuffix: " 팁",
   unlock: (name) => `도감 해금 ${name}!`,
   staleSoon: (name) => `${name} 신선도가 떨어지고 있어요`,
+  discardTitle: "쓰레기통에 버릴까요?",
+  discardBody: (name, tier, fresh) => `${name}(${tier}등급) 신선도가 ${fresh}%만 남았어요. 버리면 벨트에서 사라져 자리가 비지만 코인은 돌려받지 못해요. 취소하면 그대로 남아 팔거나 합칠 수 있어요.`,
+  discardConfirm: "버리기",
+  discardCancel: "그대로 두기",
+  discardFresh: "아직 신선해서 버릴 필요 없어요",
+  discardHint: "신선도가 떨어졌어요. 한 번 더 누르면 버릴 수 있어요",
+  discardDone: (name) => `신선도가 떨어진 ${name}을(를) 버렸어요(환불 없음)`,
+  discardAria: (name, fresh) => `${name}, 신선도 ${fresh}%, 두 번 눌러 버리기`,
   eating: "맛있다!",
   whoVip: "VIP",
   whoCat: "고양이 손님",
@@ -6924,6 +6968,18 @@ const unlockedTierCount = (g: Game) =>
 const STAGE_MAX = 99;
 const STAGE_CAP = 50;
 const stageTier = (g: Game) => Math.min(MAX_TIER, Math.min(STAGE_MAX, Math.max(1, g.stage.level)));
+/* 經濟再調（對齊微信版 stageExpectedValue）：大額成本錨定「本關期望菜品價值」
+   =需求分布 30/30/20/10/10 下本關~本關+4 級加權價值。模擬淨收入約每分鐘
+   180~210 倍期望價值（慢玩約一半）；舊升關費前期只值約 0.1 分鐘、後期平方爆炸，
+   新係數隨關卡緩升。已升關/已解鎖/已買站點不追收，老存檔金幣不扣。 */
+const stageExpectedValue = (g: Game, lv?: number) => {
+  const base = Math.min(MAX_TIER, Math.max(1, lv ?? g.stage.level));
+  const w = [0.3, 0.3, 0.2, 0.1, 0.1];
+  let sum = 0;
+  for (let i = 0; i < 5; i++) sum += (w[i] as number) * tierDef(Math.min(MAX_TIER, base + i)).value;
+  return sum;
+};
+const stageValueScale = (g: Game) => stageExpectedValue(g) / 35.6; // 第1關期望價值 35.6 為 1 倍
 const spawnTierCap = (g: Game) => Math.min(MAX_TIER, stageTier(g) + 4); // 硬規則上限：本關+4
 /* 老闆娘分布：第N關需求N~N+4級，30/30/20/10/10；貴客/美食家偏高但不超N+4 */
 const stageWeights = (kind?: string) =>
@@ -6971,11 +7027,11 @@ const AUTO_AD_MERGE_INTERVAL = 3.2;
 const autoMergeInterval = () => AUTO_AD_MERGE_INTERVAL;
 const AUTO_AD_DAILY_MAX = 1;
 /* 店面擴建：同一間店分 6 階擴大，後期大額金幣出口；轉生保留 */
-const EXPAND_COSTS = [200_000, 1_200_000, 6_000_000, 25_000_000, 120_000_000, 600_000_000];
+const EXPAND_COSTS = [30_000_000, 120_000_000, 500_000_000, 2_500_000_000, 12_000_000_000, 60_000_000_000]; // 經濟再調：對齊微信版，第10關量級下每階都要存一段時間
 const expandCost = (g: Game) =>
   g.expand.level >= 6 ? null : Math.round((EXPAND_COSTS[g.expand.level] as number) * Math.pow(1.6, g.prestige));
-const waiterHireCost = (g: Game) => Math.round(300_000 * Math.pow(3, g.expand.waiters) * Math.pow(1.6, g.prestige));
-const waiterUpgradeCost = (g: Game) => Math.round(500_000 * Math.pow(2.4, g.expand.waiterLv - 1) * Math.pow(1.6, g.prestige));
+const waiterHireCost = (g: Game) => Math.round(20_000_000 * Math.pow(4, g.expand.waiters) * Math.pow(1.6, g.prestige)); // 對齊微信版 waiterCost
+const waiterUpgradeCost = (g: Game) => Math.round(30_000_000 * Math.pow(3, g.expand.waiterLv - 1) * Math.pow(1.6, g.prestige)); // 對齊微信版 waiterUpgradeCost
 /* 服務員只做一件事：從茶水間把飲料小菜遞給客人（見 tickWaiters）。
    人數 = 同時送餐人數，升級 = 走更快（waiterSpeed）。 */
 /* 軌道餐品上限只看玩家設定（預設 30），擴建不再加容量；
@@ -7075,11 +7131,12 @@ const nextLockedTier = (g: Game, kind: DishKind): number | null => {
   for (let t = 4; t <= max; t++) if (!isUnlocked(g, kind, t)) return t;
   return null;
 };
+/* 解鎖費（對齊微信版 unlockCost，經濟再調）：壽司售價 x30 x(1+(級-1)/4)，
+   飲料小菜基礎價 x40 x(1+級/2)；解鎖本關需求上限菜約等於一筆升關費。 */
 const unlockCost = (g: Game, kind: DishKind, tier: number) =>
   Math.round(
     (kind === "sushi" ? tierDef(tier).value * PRICE_MULT : dishPrice(g, kind, tier)) *
-      12 *
-      (kind === "sushi" ? 1 + tier / 6 : 1 + tier / 3),
+      (kind === "sushi" ? 30 * (1 + (tier - 1) / 4) : 40 * (1 + tier / 2)),
   );
 /* 往下找最近的已解鎖等級（舊存檔解鎖可能有跳號） */
 const nearestUnlockedDown = (g: Game, kind: DishKind, tier: number) => {
@@ -7160,12 +7217,12 @@ function ensureMenu(g: Game) {
     g.menu.custom = false;
   }
 }
-/* 買格價格（對齊微信版 menuSlotCost）：本關菜品價值 x40 起，每格翻倍，乘聲望倍率。 */
+/* 買格價格（對齊微信版 menuSlotCost，經濟再調）：本關期望菜價 x300 起約半筆升關費，每格翻倍。 */
 const menuSlotCost = (g: Game): number | null =>
   g.menu.slots >= MENU_MAX_SLOTS
     ? null
     : Math.round(
-        tierDef(stageTier(g)).value * 40 *
+        stageExpectedValue(g) * 300 *
           Math.pow(2, g.menu.slots - MENU_BASE_SLOTS) *
           Math.pow(1.6, g.prestige),
       );
@@ -7280,16 +7337,16 @@ function stageSideGoal(g: Game): { kind: number; need: number; have: number } {
   return { kind, need: Math.min(40, 10 + Math.floor(lv / 2)), have: Math.max(0, madeAtLeast(g, Math.min(MAX_TIER, base + 1)) - g.stage.high0) };
 }
 const stageSideReward = (g: Game) =>
-  Math.round(Math.max(1000 * Math.pow(1.12, g.stage.level), tierDef(stageTier(g)).value * 2) * Math.pow(1.6, g.prestige)); // 對齊微信版小目標獎勵
+  Math.round(stageExpectedValue(g) * 25 * Math.pow(1.6, g.prestige)); // 對齊微信版小目標獎勵，約升關費 4%
 const stageRewardCoins = (g: Game) =>
-  Math.round(Math.max(2000 * Math.pow(1.12, g.stage.level), tierDef(stageTier(g)).value * 2) * Math.pow(1.6, g.prestige));
-/* 升關費（對齊微信版 stageUpFee）：本關菜品價值 x (35 + 5x關卡 + 關卡^2)
-   x (1 + 關卡/6) 放慢後期，乘聲望倍率。 */
+  Math.round(stageExpectedValue(g) * 40 * Math.pow(1.6, g.prestige)); // 升關獎勵約升關費 7%，是彩頭不是退費
+/* 升關費（對齊微信版 stageUpFee，經濟再調）：本關期望菜價 x (500 + 30x關卡，
+   1800 封頂），乘聲望倍率。第1關 530 倍、第3關 590 倍、第10關 800 倍、
+   第30關 1400 倍；前期存幾分鐘、中後期更久，各關一致。 */
 const stageUpCost = (g: Game) =>
   Math.round(
-    tierDef(stageTier(g)).value *
-      (35 + 5 * g.stage.level + g.stage.level * g.stage.level) *
-      (1 + g.stage.level / 6) *
+    stageExpectedValue(g) *
+      Math.min(1800, 500 + 30 * g.stage.level) *
       Math.pow(1.6, g.prestige),
   );
 const stageReady = (g: Game) =>
@@ -7338,20 +7395,22 @@ function snapshotStage(g: Game) {
   g.stage.made0 = madeTotal(g);
   g.stage.high0 = madeAtLeast(g, Math.min(MAX_TIER, stageTier(g) + 1));
 }
-/* 站點價格（對齊微信版 stationCost）：種類基價 x1.85^(同種數) x1.25^(站點總數-1)；
-   不指定種類時取最便宜一種（導航/推薦顯示用）。 */
+/* 站點價格（對齊微信版 stationCost，經濟再調）：種類基價 x8 x本關量級倍率
+   x1.85^(同種數) x1.6^(站點總數-1) x聲望倍率；不指定種類時取最便宜一種。 */
 const GATE_BASE_COST: Record<GateType, number> = { coin: 160, speed: 420, fresh: 520, merge: 900, tea: 260 };
 const gateCost = (g: Game, type?: GateType) => {
   const costOf = (t: GateType) => Math.round(
-    GATE_BASE_COST[t] *
+    GATE_BASE_COST[t] * 8 * stageValueScale(g) *
       Math.pow(1.85, g.gates.filter((x) => x.type === t).length) *
-      Math.pow(1.25, Math.max(0, g.gates.length - 1)),
+      Math.pow(1.6, Math.max(0, g.gates.length - 1)) *
+      Math.pow(1.6, g.prestige),
   );
   return type ? costOf(type) : Math.min(...GATE_TYPES.map(costOf));
 };
-const upgradeCost = (gate: Gate, prestige = 0) =>
-  Math.round(80 * Math.pow(1.8, gate.level - 1) * Math.pow(1.6, prestige)); // 對齊微信版 upgradeCost
-const convertCost = (gate: Gate) => 100 * gate.level;
+/* 強化費（對齊微信版 upgradeCost）：640 x本關量級倍率 x2.1^(等級-1) x聲望倍率 */
+const upgradeCost = (g: Game, gate: Gate) =>
+  Math.round(640 * stageValueScale(g) * Math.pow(2.1, gate.level - 1) * Math.pow(1.6, g.prestige));
+const convertCost = (g: Game, gate: Gate) => Math.round(stageExpectedValue(g) * 2 * gate.level); // 對齊微信版 convertStation
 const isSpecial = (g: Game, tier: number) =>
   g.specials.date === todayKey() && g.specials.tiers.includes(tier);
 
@@ -7538,7 +7597,7 @@ function recommend(g: Game): Rec {
   const aCost = addCost(g);
   const gtCost = gateCost(g);
   const cheapest = g.gates.length
-    ? [...g.gates].sort((a, b) => upgradeCost(a, g.prestige) - upgradeCost(b, g.prestige))[0]
+    ? [...g.gates].sort((a, b) => upgradeCost(g, a) - upgradeCost(g, b))[0]
     : undefined;
   const nextBranch = BRANCHES[g.maxBranch + 1];
 
@@ -7644,7 +7703,7 @@ function recommend(g: Game): Rec {
   }
 
   // 8. 金幣寬裕：強化站點 效果立刻變強
-  if (cheapest && g.gates.length >= 2 && g.coins >= upgradeCost(cheapest, g.prestige) * 1.5) {
+  if (cheapest && g.gates.length >= 2 && g.coins >= upgradeCost(g, cheapest) * 1.5) {
     return {
       action: "upgrade",
       text: S().recUpgrade(gateName(cheapest.type), cheapest.level + 1),
@@ -7950,12 +8009,12 @@ function batchPlan(g: Game, kind: BatchKind): BatchPlan {
     preview = S().batchPreviewMerge(count);
   } else {
     const gate = g.gates.length
-      ? [...g.gates].sort((a, b) => upgradeCost(a, g.prestige) - upgradeCost(b, g.prestige))[0]
+      ? [...g.gates].sort((a, b) => upgradeCost(g, a) - upgradeCost(g, b))[0]
       : undefined;
     if (gate) {
       let spent = 0;
       for (let i = 0; i < wanted && gate.level + i < GATE_MAX_LV; i++) {
-        const cost = Math.round(80 * Math.pow(1.8, gate.level + i - 1));
+        const cost = upgradeCost(g, { ...gate, level: gate.level + i });
         fullCost += cost;
         if (spent + cost <= g.coins) {
           spent += cost;
@@ -10757,6 +10816,8 @@ function GameApp() {
   const [batchKind, setBatchKind] = useState<BatchKind>("add");
   const [batchArmed, setBatchArmed] = useState(false);
   const [claimSummary, setClaimSummary] = useState<string[] | null>(null);
+  const [pendingDiscardId, setPendingDiscardId] = useState<number | null>(null); // 待確認丟棄的壽司 id
+  const lastSushiTapRef = useRef<{ id: number | null; at: number }>({ id: null, at: 0 });
   const [analyticsCode, setAnalyticsCode] = useState("");
   const [analyticsClearArmed, setAnalyticsClearArmed] = useState(false);
   const lastSavedRef = useRef("");
@@ -10960,7 +11021,7 @@ function GameApp() {
   const mCost = pair ? pairMergeCost(g, pair) : 0;
   const gtCost = gateCost(g);
   const cheapestGate = g.gates.length
-    ? [...g.gates].sort((a, b) => upgradeCost(a, g.prestige) - upgradeCost(b, g.prestige))[0]
+    ? [...g.gates].sort((a, b) => upgradeCost(g, a) - upgradeCost(g, b))[0]
     : undefined;
   const nextBranch = BRANCHES[g.maxBranch + 1];
   const collectedCount = TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length;
@@ -10972,7 +11033,7 @@ function GameApp() {
     : rec.action === "add" ? aCost
     : rec.action === "merge" ? mCost
     : rec.action === "gate" ? gtCost
-    : rec.action === "upgrade" && cheapestGate ? upgradeCost(cheapestGate, g.prestige)
+    : rec.action === "upgrade" && cheapestGate ? upgradeCost(g, cheapestGate)
     : 0;
   const recShortBy = recCost > g.coins ? Math.ceil(recCost - g.coins) : 0;
   const claimableAch = ACHIEVEMENTS.filter((a) => {
@@ -11865,6 +11926,35 @@ function GameApp() {
     bump();
   }
 
+  /* 雙擊壽司：同一貫 450 毫秒內點兩下。快不新鮮才彈確認丟垃圾桶；
+     新鮮壽司雙擊只提示還新鮮，不彈確認、 不誤丟。單擊快不新鮮的先提示可雙擊。 */
+  function doSushiTap(id: number) {
+    const item = g.sushi.find((x) => x.id === id);
+    if (!item) return;
+    const nowMs = Date.now();
+    const isDouble = lastSushiTapRef.current.id === id && nowMs - lastSushiTapRef.current.at <= 450;
+    lastSushiTapRef.current = { id, at: nowMs };
+    if (isDouble) {
+      lastSushiTapRef.current = { id: null, at: 0 };
+      if (canDiscardSushi(item)) setPendingDiscardId(id);
+      else showToast(S().discardFresh);
+    } else if (canDiscardSushi(item)) {
+      showToast(S().discardHint);
+    }
+  }
+  function doDiscardSushi(id: number) {
+    setPendingDiscardId(null);
+    const idx = g.sushi.findIndex((x) => x.id === id);
+    if (idx < 0) return;
+    const item = g.sushi[idx] as Sushi;
+    if (!canDiscardSushi(item)) return showToast(S().discardFresh);
+    g.sushi.splice(idx, 1);
+    playSfx("click");
+    showToast(S().discardDone(tierName(item.tier)));
+    saveNow();
+    bump();
+  }
+
   /* 出餐一貫（單次與批量共用）：買食材花錢（售價 35%），只抽買得起的上架菜；
      有未滿足需求時 60% 出需求菜、40% 照常隨機。一律從固定出餐口出現，
      帶滿直接擋下不回收舊菜。錢不夠買最便宜的就失敗。回傳實際花費 */
@@ -12020,7 +12110,7 @@ function GameApp() {
 
   function doUpgradeGate(gate: Gate) {
     if (gate.level >= GATE_MAX_LV) return; // 與存檔 normalize 上限一致
-    const cost = upgradeCost(gate, g.prestige);
+    const cost = upgradeCost(g, gate);
     if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
     g.coins -= cost;
     gate.level += 1;
@@ -12032,7 +12122,7 @@ function GameApp() {
   }
 
   function doConvertGate(gate: Gate, type: GateType) {
-    const cost = convertCost(gate);
+    const cost = convertCost(g, gate);
     if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
     g.coins -= cost;
     gate.type = type;
@@ -12254,11 +12344,11 @@ function GameApp() {
       }
     } else {
       const gate = g.gates.length
-        ? [...g.gates].sort((a, b) => upgradeCost(a, g.prestige) - upgradeCost(b, g.prestige))[0]
+        ? [...g.gates].sort((a, b) => upgradeCost(g, a) - upgradeCost(g, b))[0]
         : undefined;
       if (gate) {
         for (let i = 0; i < plan.count && gate.level < GATE_MAX_LV; i++) {
-          const cost = upgradeCost(gate, g.prestige);
+          const cost = upgradeCost(g, gate);
           if (g.coins < cost) break;
           g.coins -= cost;
           gate.level += 1;
@@ -13085,6 +13175,23 @@ function GameApp() {
               </button>
             )}
 
+            {/* 壽司可點：雙擊快不新鮮的彈確認丟垃圾桶，新鮮的雙擊只提示（金盤走下面自己的按鈕） */}
+            {g.sushi
+              .filter((x) => !x.golden && !x.kind)
+              .map((x) => {
+                const pos = posAt(belt, x.t);
+                return (
+                  <button
+                    key={x.id}
+                    type="button"
+                    aria-label={t.discardAria(tierName(x.tier), Math.round(x.fresh))}
+                    onClick={() => doSushiTap(x.id)}
+                    style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
+                    className="absolute z-[15] h-[11%] w-[11%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                  />
+                );
+              })}
+
             {/* 稀有金盤可點：限時點到拿大獎勵 */}
             {g.sushi
               .filter((x) => x.golden)
@@ -13499,7 +13606,7 @@ function GameApp() {
             type="button"
             aria-label={
               cheapestGate
-                ? t.upgradeAria(rec.action === "upgrade" ? t.recPrefix : "", gateName(cheapestGate.type), cheapestGate.level + 1, fmt(upgradeCost(cheapestGate, g.prestige)))
+                ? t.upgradeAria(rec.action === "upgrade" ? t.recPrefix : "", gateName(cheapestGate.type), cheapestGate.level + 1, fmt(upgradeCost(g, cheapestGate)))
                 : t.upgradeNoneAria
             }
             onClick={() => {
@@ -13508,13 +13615,13 @@ function GameApp() {
               doUpgradeGate(cheapestGate);
             }}
             className={`${navBtnClass} w-full ${
-              !cheapestGate || g.coins < upgradeCost(cheapestGate, g.prestige) ? "opacity-60" : ""
+              !cheapestGate || g.coins < upgradeCost(g, cheapestGate) ? "opacity-60" : ""
             } ${rec.action === "upgrade" ? "rec-glow" : ""}`}
           >
             {rec.action === "upgrade" && <RecBadge />}
             <span className="flex w-full items-center justify-between px-0.5">
               <span className={`${navIconClass} bg-gradient-to-b from-[#93c9f5] to-[#5aa9e6]`}>{t.upgradeIcon}</span>
-              <span className={navPriceClass}>{cheapestGate ? fmt(upgradeCost(cheapestGate, g.prestige)) : "—"}</span>
+              <span className={navPriceClass}>{cheapestGate ? fmt(upgradeCost(g, cheapestGate)) : "—"}</span>
             </span>
             <span className={navTitleClass}>{t.upgradeTitle}</span>
             <span className={navSubClass}>
@@ -13570,6 +13677,40 @@ function GameApp() {
           </div>
         </div>
       )}
+
+      {/* 雙擊丟棄確認：確認才丟、取消保留；丟棄不退金幣寫清楚 */}
+      {pendingDiscardId !== null && (() => {
+        const item = g.sushi.find((x) => x.id === pendingDiscardId);
+        if (!item || !canDiscardSushi(item)) return null;
+        return (
+          <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-6">
+            <div role="dialog" aria-label={t.discardTitle} className="sheet-up w-full max-w-xs rounded-3xl bg-[#1e2c4d] p-5 text-center shadow-xl">
+              <p className="text-lg font-black">{t.discardTitle}</p>
+              <p className="mt-2 text-sm font-bold leading-relaxed text-[#a3b3d6]">
+                {t.discardBody(tierName(item.tier), item.tier, Math.round(item.fresh))}
+              </p>
+              <div className="mt-4 flex gap-2">
+                <button
+                  type="button"
+                  aria-label={t.discardCancel}
+                  onClick={() => setPendingDiscardId(null)}
+                  className="chunky flex-1 rounded-full bg-[#33477a] py-2.5 font-black text-white"
+                >
+                  {t.discardCancel}
+                </button>
+                <button
+                  type="button"
+                  aria-label={t.discardConfirm}
+                  onClick={() => doDiscardSushi(item.id)}
+                  className="chunky flex-1 rounded-full bg-[#c0392b] py-2.5 font-black text-white"
+                >
+                  {t.discardConfirm}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* 一鍵領取明細 */}
       {claimSummary && (
@@ -15572,18 +15713,18 @@ function GameApp() {
                 {selectedGate.level < GATE_MAX_LV ? (
                   <button
                     type="button"
-                    aria-label={t.upgradeGateAria(selectedGate.level + 1, fmt(upgradeCost(selectedGate, g.prestige)))}
+                    aria-label={t.upgradeGateAria(selectedGate.level + 1, fmt(upgradeCost(g, selectedGate)))}
                     onClick={() => doUpgradeGate(selectedGate)}
                     className="chunky w-full rounded-lg bg-[#f0b84a] py-2.5 font-black text-[#4a3419]"
                   >
-                    {t.upgradeGateBtn(selectedGate.level, fmt(upgradeCost(selectedGate, g.prestige)))}
+                    {t.upgradeGateBtn(selectedGate.level, fmt(upgradeCost(g, selectedGate)))}
                   </button>
                 ) : (
                   <p className="w-full rounded-lg bg-[#33477a] py-2.5 text-center font-black text-[#ffd97a]">
                     Lv.{GATE_MAX_LV}・{t.gateMaxed}
                   </p>
                 )}
-                <p className="text-sm font-black">{t.convertTitle(fmt(convertCost(selectedGate)))}</p>
+                <p className="text-sm font-black">{t.convertTitle(fmt(convertCost(g, selectedGate)))}</p>
                 <div className="grid grid-cols-3 gap-2">
                   {GATE_TYPES.filter((gt) => gt !== selectedGate.type).map((type) => (
                     <button

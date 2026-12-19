@@ -1142,6 +1142,7 @@ const STR_ZH_TW = {
   recTeaGate: "客人快等不住了，加一個茶水站奉茶顧耐心",
   mergedTo: (name: string) => `拼成 ${name}！`,
   mergePartner: "拼盤合成",
+  reservedTag: "預留中",
   menuDelisted: (name: string) => `已下架 ${name}：客人不再點它，帶上已有的會繼續轉，不會被回收`,
   tipSuffix: " 小費",
   unlock: (name: string) => `圖鑑解鎖 ${name}！`,
@@ -1225,7 +1226,7 @@ const STR_ZH_TW = {
   helpIntro: "歡迎來到壽司疊疊疊！你經營一間深夜迴轉壽司店：把壽司放上輸送帶，滿足客人點的餐，賺金幣把店越做越大。這份說明照順序看完，就知道每個按鈕和系統在做什麼；也可以只看你想查的那一段。",
   helpClose: "關閉說明",
   helpSections: [
-    ["先懂目標：怎麼賺錢", "客人坐在輸送帶旁，頭上泡泡是他想吃的壽司，下面是耐心條。壽司轉到他面前，他就會吃掉並付一大筆錢；連續滿足客人會累積連擊，收益越來越高。壽司在帶上每經過一個站點，也會入帳或得到效果。耐心條歸零客人就離開、連擊減半，所以優先做客人正在等的餐。壽司繞圈會慢慢不新鮮、售價下降，快不新鮮時畫面會先提醒你。客人點的等級會隨你服務的人數慢慢提高：開局只點 1 到 3 級，服務越多人、關卡越高，才會點到更高等級，不會一開始就點你做不出來的。"],
+    ["先懂目標：怎麼賺錢", "客人坐在輸送帶旁，頭上泡泡是他想吃的壽司，下面是耐心條。壽司轉到他面前，他就會吃掉並付一大筆錢；連續滿足客人會累積連擊，收益越來越高。壽司在帶上每經過一個站點，也會入帳或得到效果。耐心條歸零客人就離開、連擊減半，所以優先做客人正在等的餐。同一道菜好幾位客人在點時，帶上的菜會預留給等最久的那位（泡泡上有「預留中」標記），新客人不會搶吃，他吃到或離開後自動輪到下一位。壽司繞圈會慢慢不新鮮、售價下降，快不新鮮時畫面會先提醒你。客人點的等級會隨你服務的人數慢慢提高：開局只點 1 到 3 級，服務越多人、關卡越高，才會點到更高等級，不會一開始就點你做不出來的。"],
     ["四個操作按鈕", "出餐：花金幣放一貫壽司上帶，食材隨機，玩越後期越容易出高級食材。拼盤升級：把兩貫同級拼成一貫更高級，有 12% 機會暴擊直接跳兩級；在圖鑑裡也能直接進貨指定等級，貴一點但不用等合成。增設站點：在輸送帶內圈的空位放新站點。強化站點：把現有站點升級，效果更強。後期可以批次 ×10 一次做十次；金額很大時會先跳確認，不會誤花。"],
     ["點客人泡泡看合成路徑", "不知道客人點的壽司怎麼做，點他頭上的餐點泡泡：會顯示從玉子燒一路拼到目標的路徑、帶上還差多少材料、預估花費，還能直接出餐或拼盤。貓客人會給小費，VIP 點高級壽司付更多但耐心最短；美食評論家和熟客招待好，有額外好處。"],
     ["站點與自動化", "站點放在輸送帶內圈，壽司經過就觸發。收銀站：經過就入帳，約售價六成多，升級更高。急行站：讓壽司加速衝向客人。冷藏站：回復新鮮度，本來就新鮮還能拿小費。主廚站：有機會自動把兩貫同級拼成更高級。茶水站：奉茶回復所有等候客人的耐心，沒人等候時改收茶資。自動出餐與自動拼盤都沒有站點可買：服務滿 60 位後每天看一次廣告，當天全天自動出餐（每 1.2 秒一次）與自動拼盤（約每 3.2 秒一次），底部兩顆按鈕各自點一下暫停／恢復、不用重看廣告。出餐保底就是本關起始菜品等級，還有小機率暴擊跳級，不用永遠從 1 級開始合。8 字型分店的中央交會點放站點，每圈觸發兩次。"],
@@ -1811,6 +1812,7 @@ const STR_ZH_CN: Strings = {
   recTeaGate: "客人快等不住了，加一个茶水站奉茶顾耐心",
   mergedTo: (name) => `拼成 ${name}！`,
   mergePartner: "拼盘合成",
+  reservedTag: "预留中",
   menuDelisted: (name) => `已下架 ${name}：客人不再点它，轨道上已有的会继续转，不会被回收`,
   tipSuffix: " 小费",
   unlock: (name) => `图鉴解锁 ${name}！`,
@@ -1845,7 +1847,7 @@ const STR_ZH_CN: Strings = {
   helpIntro: "欢迎来到寿司叠叠叠！你经营一家深夜回转寿司店：把寿司放到输送带上，满足客人点的餐，赚金币把店越做越大。这份说明按顺序看完，就知道每个按钮和系统是干什么的；也可以只看你想查的那一段。",
   helpClose: "关闭说明",
   helpSections: [
-    ["先懂目标：怎么赚钱", "客人坐在输送带旁，头上的气泡是他想吃的寿司，下面是耐心条。寿司转到他面前，他就会吃掉并付一大笔钱；连续满足客人会积累连击，收益越来越高。寿司在带上每经过一个站点，也会入账或得到效果。耐心条归零客人就离开、连击减半，所以优先做客人正在等的餐。寿司绕圈会慢慢不新鲜、售价下降，快不新鲜时画面会先提醒你。客人点的等级会随你服务的人数慢慢提高：开局只点 1 到 3 级，服务越多人、关卡越高，才会点到更高等级，不会一开始就点你做不出来的。"],
+    ["先懂目标：怎么赚钱", "客人坐在输送带旁，头上的气泡是他想吃的寿司，下面是耐心条。寿司转到他面前，他就会吃掉并付一大笔钱；连续满足客人会积累连击，收益越来越高。寿司在带上每经过一个站点，也会入账或得到效果。耐心条归零客人就离开、连击减半，所以优先做客人正在等的餐。同一道菜好几位客人在点时，带上的菜会预留给等最久的那位（泡泡上有「预留中」标记），新客人不会抢吃，他吃到或离开后自动轮到下一位。寿司绕圈会慢慢不新鲜、售价下降，快不新鲜时画面会先提醒你。客人点的等级会随你服务的人数慢慢提高：开局只点 1 到 3 级，服务越多人、关卡越高，才会点到更高等级，不会一开始就点你做不出来的。"],
     ["四个操作按钮", "出餐：花金币放一贯寿司上带，食材随机，玩越后期越容易出高级食材。拼盘升级：把两贯同级拼成一贯更高级，有 12% 机会暴击直接跳两级；在图鉴里也能直接进货指定等级，贵一点但不用等合成。增设站点：在输送带内圈的空位放新站点。强化站点：把现有站点升级，效果更强。后期可以批量 ×10 一次做十次；金额很大时会先跳确认，不会误花。"],
     ["点客人气泡看合成路径", "不知道客人点的寿司怎么做，点他头上的餐点气泡：会显示从玉子烧一路拼到目标的路径、带上还差多少材料、预估花费，还能直接出餐或拼盘。猫客人会给小费，VIP 点高级寿司付更多但耐心最短；美食评论家和熟客招待好，有额外好处。"],
     ["站点与自动化", "站点放在输送带内圈，寿司经过就触发。收银站：经过就入账，约售价六成多，升级更高。急行站：让寿司加速冲向客人。冷藏站：回复新鲜度，本来就新鲜还能拿小费。主厨站：有机会自动把两贯同级拼成更高级。茶水站：奉茶回复所有等候客人的耐心，没人等候时改收茶资。自动出餐与自动拼盘都没有站点可买：服务满 60 位后每天看一次广告，当天全天自动出餐（每 1.2 秒一次）与自动拼盘（约每 3.2 秒一次），底部两颗按钮各自点一下暂停／恢复、不用重看广告。出餐保底就是本关起始菜品等级，还有小机会暴击跳级，不用永远从1级开始合。8 字型分店的中央交会点放站点，每圈触发两次。"],
@@ -2492,6 +2494,7 @@ const STR_EN: Strings = {
   recTeaGate: "Guests are running out of patience — add a Tea House",
   mergedTo: (name) => `Merged into ${name}!`,
   mergePartner: "Merged",
+  reservedTag: "Reserved",
   menuDelisted: (name) => `${name} unlisted: guests stop ordering it; plates on the belt keep riding and are never recycled`,
   tipSuffix: " tip",
   unlock: (name) => `Dex unlocked: ${name}!`,
@@ -2575,7 +2578,7 @@ const STR_EN: Strings = {
   helpIntro: "Welcome to Sushi Stack Stack Stack! You run a late-night conveyor-belt sushi shop: put sushi on the belt, serve what guests order, and earn coins to grow the shop. Read this guide in order to learn every button and system, or jump to the part you need.",
   helpClose: "Close guide",
   helpSections: [
-    ["The goal: how you earn", "Guests sit by the belt with the sushi they want in a bubble overhead and a patience bar below it. When that plate reaches them, they eat it and pay a lot; serving guests in a row builds a combo that raises earnings. Plates also earn coins or effects each time they pass a station. If patience runs out, the guest leaves and your combo is halved, so make what guests are waiting for first. Plates slowly go stale as they loop and their price drops; the game warns you before that happens. The tiers guests order rise gradually with how many guests you have served: at the start they only order tiers 1-3, and higher tiers unlock as you serve more guests and clear more stages, so nobody orders something you cannot make yet."],
+    ["The goal: how you earn", "Guests sit by the belt with the sushi they want in a bubble overhead and a patience bar below it. When that plate reaches them, they eat it and pay a lot; serving guests in a row builds a combo that raises earnings. Plates also earn coins or effects each time they pass a station. If patience runs out, the guest leaves and your combo is halved, so make what guests are waiting for first. When several guests order the same dish, belt plates are reserved for whoever has waited longest (a 'Reserved' tag on their bubble), so newcomers cannot snatch it; once they eat or leave, the next guest in line gets it. Plates slowly go stale as they loop and their price drops; the game warns you before that happens. The tiers guests order rise gradually with how many guests you have served: at the start they only order tiers 1-3, and higher tiers unlock as you serve more guests and clear more stages, so nobody orders something you cannot make yet."],
     ["The four action buttons", "Serve: spend coins to put a plate on the belt. The ingredient is random, with better odds of premium ingredients later on. Merge: combine two same-tier plates into one higher tier, with a 12% crit chance to jump two tiers. You can also buy a specific tier directly in the collection — pricier, but no merging. Add Station: place a new station on an empty slot inside the belt. Upgrade Station: level up a station to strengthen its effect. Later you can batch ×10 to do ten at once; large amounts ask for confirmation first, so you won't overspend by accident."],
     ["Tap a guest bubble for the merge path", "Not sure how to make what a guest ordered? Tap the dish bubble over their head to see the full merge path from Tamago to the target, how much material is still missing, and the estimated cost — you can serve or merge right from there. Cat guests leave tips, VIPs order premium sushi and pay more but have the shortest patience, and food critics and regulars reward good service."],
     ["Stations and automation", "Stations sit inside the belt and trigger when a plate passes. Cashier: pays out about two-thirds of the plate's price, more when upgraded. Express: speeds plates toward guests. Chiller: restores freshness, and already-fresh plates earn a tip. Chef: may automatically merge two same-tier plates into a higher tier. Tea House: serves tea to restore every waiting guest's patience, or earns a tea tip when nobody is waiting. Auto-serve and auto-merge have no station to buy: after serving 60 guests, watch one ad a day for all-day auto-serve (every 1.2s) and auto-merge (about every 3.2s); tap each bottom button to pause/resume it independently, no new ad needed. Serve floor rises with progress and serves can crit upward. On the figure-8 shop, a station on the center crossing triggers twice per loop."],
@@ -3163,6 +3166,7 @@ const STR_JA: Strings = {
   recTeaGate: "客の忍耐が限界です。お茶処を追加しましょう",
   mergedTo: (name) => `${name}に合体！`,
   mergePartner: "合体",
+  reservedTag: "予約中",
   menuDelisted: (name) => `${name} を掲載終了：客は注文せず、ベルト上の皿は回収されず回り続けます`,
   tipSuffix: " チップ",
   unlock: (name) => `図鑑解放 ${name}！`,
@@ -3834,6 +3838,7 @@ const STR_KO: Strings = {
   recTeaGate: "손님 인내심이 한계입니다. 찻집을 추가하세요",
   mergedTo: (name) => `${name}(으)로 합체!`,
   mergePartner: "합체",
+  reservedTag: "예약중",
   menuDelisted: (name) => `${name} 등록 해제: 손님이 주문하지 않고, 벨트 위 접시는 회수되지 않고 계속 돌아요`,
   tipSuffix: " 팁",
   unlock: (name) => `도감 해금 ${name}!`,
@@ -5212,6 +5217,7 @@ interface Sushi {
   golden?: boolean; // 稀有金盤：限時點到拿大獎勵
   goldenUntil?: number; // 金盤消失的遊戲時間
   goldenSafeUntil?: number; // 保護期：這之前客人不能吃，給玩家點的時間
+  reservedFor?: number; // 同菜預留：這份菜預留給的客人 id（運行時狀態，不進存檔）
 }
 interface Gate {
   slot: number;
@@ -5238,6 +5244,7 @@ interface Customer {
   guestId?: string; // 稀有客人/熟客的故事 id
   spawnedAt?: number; // 入座的遊戲時間（點評算等待用）
   pendingReview?: Review; // 吃完後才貼上點評牆
+  reservedCount?: number; // 帶上有幾份菜預留給他（泡泡「預留中」標記，運行時狀態）
 }
 /* 服務員送餐狀態機（不存檔，載入後在茶水間待命重生）：
    idle 待命 → pickup 在茶水間取餐 → deliver 端托盤走向客人 →
@@ -9632,6 +9639,53 @@ function tickWaiters(
   }
 }
 
+/* 同菜預留（對齊微信版，老闆回饋：前面新客人一直點同一道高級菜，後面客人等不到就走）：
+   同一種菜的需求按耐心比例最低（等最久）→先到排隊，帶上每份菜預留給排隊靠前的客人，
+   預留菜轉過其他同需求客人面前不被搶吃；他吃到/離開/訂單變化後立刻釋放給下一位。
+   雙菜品兩道、飲料小菜各自算一份需求。富餘的菜不預留；金盤是限時獎勵不預留。 */
+function refreshReservations(g: Game, seatT: number[], gone?: Set<number>) {
+  for (const x of g.sushi) x.reservedFor = undefined;
+  for (const c of g.customers) c.reservedCount = 0;
+  const byKey = new Map<string, Customer[]>();
+  const waiting = g.customers
+    .filter((c) => c.state === "waiting")
+    .sort((a, b) =>
+      a.patience / Math.max(1, a.maxPatience) - b.patience / Math.max(1, b.maxPatience)
+      || (a.spawnedAt ?? 0) - (b.spawnedAt ?? 0) || a.id - b.id);
+  for (const c of waiting) {
+    const keys = [`s:${c.order}`];
+    if (c.order2 !== undefined) keys.push(`s:${c.order2}`);
+    if (c.drinkOrder !== undefined) keys.push(`drink:${c.drinkOrder}`);
+    if (c.sideOrder !== undefined) keys.push(`side:${c.sideOrder}`);
+    for (const k of keys) {
+      const arr = byKey.get(k) ?? [];
+      arr.push(c);
+      byKey.set(k, arr);
+    }
+  }
+  for (const [key, queue] of byKey) {
+    const pool = g.sushi.filter(
+      (x) => !x.golden && !(gone?.has(x.id)) && `${x.kind ?? "s"}:${x.tier}` === key,
+    );
+    for (const c of queue) {
+      if (pool.length === 0) break;
+      // 排隊靠前的先挑離自己最近（最先轉到面前）的那份，等待最短
+      const seat = seatT[c.seat] ?? 0;
+      let best = 0;
+      let bestDist = Infinity;
+      pool.forEach((x, i) => {
+        const d = (((seat - x.t) % 1) + 1) % 1;
+        if (d < bestDist) { bestDist = d; best = i; }
+      });
+      const item = pool.splice(best, 1)[0] as Sushi;
+      item.reservedFor = c.id;
+      c.reservedCount = (c.reservedCount ?? 0) + 1;
+    }
+  }
+}
+const canTakeReserved = (c: Customer, x: Sushi) =>
+  x.reservedFor === undefined || x.reservedFor === c.id;
+
 function tickGame(g: Game, dt: number) {
   g.time += dt;
   /* 浮字過期就移除，不留在 DOM 裡累積 */
@@ -9953,6 +10007,9 @@ function tickGame(g: Game, dt: number) {
   }
   g.customers = g.customers.filter((c) => c.state === "waiting" || c.stateTimer > 0);
 
+  // 同菜預留：耐心每幀變，預留佇列跟著重排（等最久優先，新客人不搶吃）
+  refreshReservations(g, seatT);
+
   // 壽司移動 + 站點 + 客人吃壽司
   const eaten = new Set<number>();
   const mergedAway = new Set<number>();
@@ -10081,9 +10138,11 @@ function tickGame(g: Game, dt: number) {
         if (c.state !== "waiting") continue;
         const ordered = s.kind === "drink" ? c.drinkOrder : c.sideOrder;
         if (ordered !== s.tier) continue;
+        if (!canTakeReserved(c, s)) continue; // 預留給等更久的客人，不搶
         if (!crossed(prev, next, seatT[c.seat] as number)) continue;
         eaten.add(s.id);
         settleAddon(g, c, s.kind, s.tier, seatPos[c.seat] as Pt, mult, freshFactor(g, s.fresh));
+        refreshReservations(g, seatT, eaten); // 拿到就釋放，他名下其他預留轉給下一位
         break;
       }
       continue;
@@ -10092,6 +10151,7 @@ function tickGame(g: Game, dt: number) {
     // 客人吃壽司
     for (const c of g.customers) {
       if (c.state !== "waiting" || (c.order !== s.tier && c.order2 !== s.tier)) continue;
+      if (!canTakeReserved(c, s)) continue; // 預留給等更久的客人，不搶
       if (!crossed(prev, next, seatT[c.seat] as number)) continue;
       eaten.add(s.id);
       const dualPartial = c.order2 !== undefined;
@@ -10174,10 +10234,12 @@ function tickGame(g: Game, dt: number) {
         g.rush = null;
         g.rushTimer = 75 + Math.random() * 60;
       }
+      refreshReservations(g, seatT, eaten); // 吃到就釋放，他名下其他預留轉給下一位
       break;
     }
   }
   g.sushi = g.sushi.filter((s) => !eaten.has(s.id) && !mergedAway.has(s.id));
+  refreshReservations(g, seatT);
 
   // 放太久不回收：不新鮮的餐留在帶上（新鮮度下限 0），金盤離場補錢照舊（見上方）
 }
@@ -12886,6 +12948,11 @@ function GameApp() {
                       <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#16213a] px-0.5 text-[9px] font-black text-white ring-1 ring-[#f0b84a]">
                         {c.order2 ? `${c.order}+${c.order2}` : c.order}
                       </span>
+                      {(c.reservedCount ?? 0) > 0 && (
+                        <span className="absolute -left-1.5 -top-1.5 flex h-4 items-center justify-center whitespace-nowrap rounded-full bg-[#16213a] px-1 text-[8px] font-black text-white ring-1 ring-[#f0b84a]">
+                          {t.reservedTag}
+                        </span>
+                      )}
                       <span
                         aria-hidden="true"
                         className="absolute -bottom-[5px] h-2.5 w-2.5 -translate-x-1/2 rotate-45 bg-[#fffdf6]"

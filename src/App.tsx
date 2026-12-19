@@ -242,6 +242,23 @@ const dishName = (kind: "drink" | "side", lv: number) => lt(dishDef(kind, lv).na
 const itemName = (kind: DishKind | undefined, tier: number) =>
   kind === "drink" || kind === "side" ? dishName(kind, tier) : tierName(tier);
 
+/* 站點效果公式集中一處：觸發、浮字、面板說明共用，避免說明與實際不一致
+   （2026-12-20 老板回報「一直升級看不到效果」：急行說明秒數原本寫錯、
+   主廚機率 Lv.7 就封頂、茶水 Lv.1 只補 0.7 秒。以下為加強後公式，
+   微信版同步時照此組數值）：
+   收銀 約售價 (0.45+0.18(lv-1))*12%（同種多站 sqrt 分攤，未改）
+   急行 x(2.0+0.4lv) 持續 3+lv 秒（倍率 +0.2）
+   冷藏 新鮮度 +(12+3lv)（+2）
+   主廚 機率 min(85%, 20%+8%lv)、冷卻 max(0.5, 2.5-0.1(lv-1)) 秒（每級都變強）
+   茶水 心情 +(1.0+0.65lv) 秒、只補到一半、冷卻 6 秒（低等有感、滿級同舊） */
+const coinGatePct = (lv: number) => (0.45 + 0.18 * (lv - 1)) * 12;
+const speedGateMult = (lv: number) => 2.0 + 0.4 * lv;
+const speedGateSec = (lv: number) => 3 + lv;
+const freshGateAmt = (lv: number) => 12 + 3 * lv;
+const mergeGateChance = (lv: number) => Math.min(0.85, 0.2 + 0.08 * lv);
+const mergeGateCooldown = (lv: number) => Math.max(0.5, 2.5 - 0.1 * (lv - 1));
+const teaGateSec = (lv: number) => 1.0 + 0.65 * lv;
+
 const GATE_DEFS: Record<
   GateType,
   {
@@ -258,11 +275,11 @@ const GATE_DEFS: Record<
     light: "#ffd97a",
     dark: "#b97f14",
     desc: {
-      "zh-TW": (lv) => `盤子經過時入帳，約售價的 ${Math.round((45 + 18 * (lv - 1)) * 0.12)}%`,
-      "zh-CN": (lv) => `盘子经过时入账，约售价的 ${Math.round((45 + 18 * (lv - 1)) * 0.12)}%`,
-      en: (lv) => `Pays out when a plate passes, about ${Math.round((45 + 18 * (lv - 1)) * 0.12)}% of its price`,
-      ja: (lv) => `皿が通るたびに売値の約${Math.round((45 + 18 * (lv - 1)) * 0.12)}%を入金`,
-      ko: (lv) => `접시가 지날 때마다 판매가의 약 ${Math.round((45 + 18 * (lv - 1)) * 0.12)}% 입금`,
+      "zh-TW": (lv) => `經過入帳約售價的 ${coinGatePct(lv).toFixed(1)}%（同種多站會分攤）`,
+      "zh-CN": (lv) => `经过入账约售价的 ${coinGatePct(lv).toFixed(1)}%（同种多站会分摊）`,
+      en: (lv) => `Pays about ${coinGatePct(lv).toFixed(1)}% of the plate price (split among same-type stations)`,
+      ja: (lv) => `売値の約${coinGatePct(lv).toFixed(1)}%を入金（同種で按分）`,
+      ko: (lv) => `판매가의 약 ${coinGatePct(lv).toFixed(1)}% 입금 (같은 종류끼리 나눔)`,
     },
   },
   speed: {
@@ -271,11 +288,11 @@ const GATE_DEFS: Record<
     light: "#5fd3bf",
     dark: "#1e7d6f",
     desc: {
-      "zh-TW": (lv) => `盤子經過後急行加速 ${(1.8 + 0.4 * lv).toFixed(1)} 倍，持續 ${(0.7 * lv).toFixed(1)} 秒`,
-      "zh-CN": (lv) => `盘子经过后急行加速 ${(1.8 + 0.4 * lv).toFixed(1)} 倍，持续 ${(0.7 * lv).toFixed(1)} 秒`,
-      en: (lv) => `Speeds plates up ${(1.8 + 0.4 * lv).toFixed(1)}x for ${(0.7 * lv).toFixed(1)} seconds`,
-      ja: (lv) => `皿を${(1.8 + 0.4 * lv).toFixed(1)}倍速に、${(0.7 * lv).toFixed(1)}秒間`,
-      ko: (lv) => `접시를 ${(1.8 + 0.4 * lv).toFixed(1)}배속으로 ${(0.7 * lv).toFixed(1)}초간 가속`,
+      "zh-TW": (lv) => `經過後加速 x${speedGateMult(lv).toFixed(1)}・持續 ${speedGateSec(lv)} 秒`,
+      "zh-CN": (lv) => `经过后加速 x${speedGateMult(lv).toFixed(1)}・持续 ${speedGateSec(lv)} 秒`,
+      en: (lv) => `Boosts plates to x${speedGateMult(lv).toFixed(1)} for ${speedGateSec(lv)}s`,
+      ja: (lv) => `x${speedGateMult(lv).toFixed(1)}に加速・${speedGateSec(lv)}秒間`,
+      ko: (lv) => `x${speedGateMult(lv).toFixed(1)} 가속・${speedGateSec(lv)}초간`,
     },
   },
   fresh: {
@@ -284,11 +301,11 @@ const GATE_DEFS: Record<
     light: "#93c9f5",
     dark: "#3574ad",
     desc: {
-      "zh-TW": (lv) => `盤子經過時回復 ${10 + 3 * lv} 點新鮮度；本來就很新鮮的話，客人還會給小費`,
-      "zh-CN": (lv) => `盘子经过时回复 ${10 + 3 * lv} 点新鲜度；本来就很新鲜的话，客人还会给小费`,
-      en: (lv) => `Restores ${10 + 3 * lv} freshness; plates that are already fresh earn a tip`,
-      ja: (lv) => `鮮度を${10 + 3 * lv}回復。もともと新鮮ならチップももらえる`,
-      ko: (lv) => `신선도 ${10 + 3 * lv} 회복. 이미 신선하면 팁도 받습니다`,
+      "zh-TW": (lv) => `新鮮度 +${freshGateAmt(lv)}；已很新鮮改給小費（約售價 ${3 * lv}%）`,
+      "zh-CN": (lv) => `新鲜度 +${freshGateAmt(lv)}；已很新鲜改给小费（约售价 ${3 * lv}%）`,
+      en: (lv) => `Freshness +${freshGateAmt(lv)}; already-fresh plates earn a tip (about ${3 * lv}% of price)`,
+      ja: (lv) => `鮮度 +${freshGateAmt(lv)}。新鮮ならチップ（売値の約${3 * lv}%）`,
+      ko: (lv) => `신선도 +${freshGateAmt(lv)}. 이미 신선하면 팁 (판매가의 약 ${3 * lv}%)`,
     },
   },
   merge: {
@@ -297,11 +314,11 @@ const GATE_DEFS: Record<
     light: "#ff8a5c",
     dark: "#b23c1a",
     desc: {
-      "zh-TW": (lv) => `盤子經過時有 ${Math.min(75, 20 + 8 * lv)}% 機率與另一貫同級拼成更高級`,
-      "zh-CN": (lv) => `盘子经过时有 ${Math.min(75, 20 + 8 * lv)}% 机率与另一贯同级拼成更高级`,
-      en: (lv) => `${Math.min(75, 20 + 8 * lv)}% chance to merge a plate with a same-tier partner`,
-      ja: (lv) => `${Math.min(75, 20 + 8 * lv)}%の確率で同じ級の皿と合体して昇級`,
-      ko: (lv) => `${Math.min(75, 20 + 8 * lv)}% 확률로 같은 등급 접시와 합쳐 승급`,
+      "zh-TW": (lv) => `合成機率 ${Math.round(mergeGateChance(lv) * 100)}%・冷卻 ${mergeGateCooldown(lv).toFixed(1)} 秒，有富餘才合`,
+      "zh-CN": (lv) => `合成机率 ${Math.round(mergeGateChance(lv) * 100)}%・冷却 ${mergeGateCooldown(lv).toFixed(1)} 秒，有富余才合`,
+      en: (lv) => `${Math.round(mergeGateChance(lv) * 100)}% merge chance, ${mergeGateCooldown(lv).toFixed(1)}s cooldown; only merges surplus plates`,
+      ja: (lv) => `合体確率 ${Math.round(mergeGateChance(lv) * 100)}%・クールダウン ${mergeGateCooldown(lv).toFixed(1)}秒。余った皿だけ合体`,
+      ko: (lv) => `합체 확률 ${Math.round(mergeGateChance(lv) * 100)}%・쿨다운 ${mergeGateCooldown(lv).toFixed(1)}초. 남는 접시만 합체`,
     },
   },
   tea: {
@@ -310,11 +327,11 @@ const GATE_DEFS: Record<
     light: "#a8cc7a",
     dark: "#557a2e",
     desc: {
-      "zh-TW": (lv) => `盤子經過時奉茶，全場等候客人耐心 +${(0.7 * lv).toFixed(1)} 秒；沒人等候時改收茶資小費`,
-      "zh-CN": (lv) => `盘子经过时奉茶，全场等候客人耐心 +${(0.7 * lv).toFixed(1)} 秒；没人等候时改收茶资小费`,
-      en: (lv) => `Serves tea as plates pass: every waiting guest gains +${(0.7 * lv).toFixed(1)}s patience; with nobody waiting it earns a tea tip instead`,
-      ja: (lv) => `皿が通るたびにお茶を出し、待っている客全員の忍耐 +${(0.7 * lv).toFixed(1)}秒。誰も待っていなければ茶代チップ`,
-      ko: (lv) => `접시가 지날 때마다 차를 대접해 기다리는 손님 전원 인내심 +${(0.7 * lv).toFixed(1)}초. 기다리는 손님이 없으면 찻값 팁`,
+      "zh-TW": (lv) => `每 6 秒奉茶：等候客人心情回復 +${teaGateSec(lv).toFixed(1)} 秒（只補到一半）；沒人需要改收茶資`,
+      "zh-CN": (lv) => `每 6 秒奉茶：等候客人心情回复 +${teaGateSec(lv).toFixed(1)} 秒（只补到一半）；没人需要改收茶资`,
+      en: (lv) => `Tea every 6s: waiting guests regain +${teaGateSec(lv).toFixed(1)}s mood (up to half); otherwise earns a tea tip`,
+      ja: (lv) => `6秒ごとにお茶：待つ客の気分 +${teaGateSec(lv).toFixed(1)}秒（半分まで）。不要なら茶代`,
+      ko: (lv) => `6초마다 차 대접: 기다리는 손님 기분 +${teaGateSec(lv).toFixed(1)}초 (절반까지). 필요 없으면 찻값`,
     },
   },
 };
@@ -1134,13 +1151,16 @@ const STR_ZH_TW = {
   chefRestock: "廚師補貨",
   waited: "等太久了…",
   waitedCombo: "等太久了…連擊減半",
-  rush: "急行！",
+  rush: (mult: string, sec: number) => `加速 x${mult}・${sec}秒`,
   freshTip: (n: string) => `新鮮小費 +${n}`,
-  keepFresh: "保鮮",
-  teaServed: "奉茶・耐心回復",
+  keepFresh: (n: number) => `新鮮度 +${n}`,
+  teaServed: (sec: string) => `心情回復 +${sec}秒`,
   teaTip: (n: string) => `茶資 +${n}`,
+  gateNow: (lv: number) => `目前 Lv.${lv}`,
+  gateNext: (lv: number) => `下一級 Lv.${lv}`,
+  gateMaxed: "已滿級，效果就是上面這樣",
   recTeaGate: "客人快等不住了，加一個茶水站奉茶顧耐心",
-  mergedTo: (name: string) => `拼成 ${name}！`,
+  mergedTo: (name: string, pct?: number) => (pct === undefined ? `拼成 ${name}！` : `拼成 ${name}！${pct}%`),
   mergePartner: "拼盤合成",
   needWaiterHint: "還沒雇服務員，客人暫不點飲料小菜・點茶水間雇人",
   dishWaiterOnly: "服務員專送・不上軌道",
@@ -1231,7 +1251,7 @@ const STR_ZH_TW = {
     ["先懂目標：怎麼賺錢", "客人坐在輸送帶旁，頭上泡泡是他想吃的壽司，下面是耐心條。壽司轉到他面前，他就會吃掉並付一大筆錢；連續滿足客人會累積連擊，收益越來越高。壽司在帶上每經過一個站點，也會入帳或得到效果。耐心條歸零客人就離開、連擊減半，所以優先做客人正在等的餐。同一道菜好幾位客人在點時，帶上的菜會按心情值預留給心情最低的那位（心情條低於一半會變色提醒），新客人心情滿排後面、不會搶吃，他吃到或離開後自動輪到下一位。壽司繞圈會慢慢不新鮮、售價下降，快不新鮮時畫面會先提醒你。客人點的等級會隨你服務的人數慢慢提高：開局只點 1 到 3 級，服務越多人、關卡越高，才會點到更高等級，不會一開始就點你做不出來的。"],
     ["四個操作按鈕", "出餐：花金幣放一貫壽司上帶，食材隨機，玩越後期越容易出高級食材。拼盤升級：把兩貫同級拼成一貫更高級，有 12% 機會暴擊直接跳兩級；在圖鑑裡也能直接進貨指定等級，貴一點但不用等合成。增設站點：在輸送帶內圈的空位放新站點。強化站點：把現有站點升級，效果更強。後期可以批次 ×10 一次做十次；金額很大時會先跳確認，不會誤花。"],
     ["點客人泡泡看合成路徑", "不知道客人點的壽司怎麼做，點他頭上的餐點泡泡：會顯示從玉子燒一路拼到目標的路徑、帶上還差多少材料、預估花費，還能直接出餐或拼盤。貓客人會給小費，VIP 點高級壽司付更多但耐心最短；美食評論家和熟客招待好，有額外好處。"],
-    ["站點與自動化", "站點放在輸送帶內圈，壽司經過就觸發。收銀站：經過就入帳，約售價六成多，升級更高。急行站：讓壽司加速衝向客人。冷藏站：回復新鮮度，本來就新鮮還能拿小費。主廚站：有機會自動把兩貫同級拼成更高級。茶水站：奉茶回復所有等候客人的耐心，沒人等候時改收茶資。自動出餐與自動拼盤都沒有站點可買：服務滿 60 位後每天看一次廣告，當天全天自動出餐（每 1.2 秒一次）與自動拼盤（約每 3.2 秒一次），底部兩顆按鈕各自點一下暫停／恢復、不用重看廣告。出餐保底就是本關起始菜品等級，還有小機率暴擊跳級，不用永遠從 1 級開始合。8 字型分店的中央交會點放站點，每圈觸發兩次。"],
+    ["站點與自動化", "站點放在輸送帶內圈，壽司經過就觸發。收銀站：經過入帳約售價 5.4% 起、每級 +2.2 個百分點。急行站：加速 x2.4 起、持續秒數隨等級增加。冷藏站：新鮮度 +15 起，已很新鮮改給小費。主廚站：合成機率 28% 起、冷卻隨等級縮短。茶水站：每 6 秒奉茶回復等候客人心情（只補到一半），沒人需要改收茶資。點任一站點可看目前與下一級的實際數值，站點圖也會隨等級變大、光圈變亮。自動出餐與自動拼盤都沒有站點可買：服務滿 60 位後每天看一次廣告，當天全天自動出餐（每 1.2 秒一次）與自動拼盤（約每 3.2 秒一次），底部兩顆按鈕各自點一下暫停／恢復、不用重看廣告。出餐保底就是本關起始菜品等級，還有小機率暴擊跳級，不用永遠從 1 級開始合。8 字型分店的中央交會點放站點，每圈觸發兩次。"],
     ["茶水間和服務員", "服務員只做一件事：客人點飲料或小菜時，空閒的服務員從軌道內圈中央的茶水間拿一份，端著托盤走過去遞給那位客人，送到付款、客人耐心回補，再走回茶水間待命。一個服務員一次送一份，人數就是同時送餐的人數，客人多就多雇幾位；升級讓他們走更快。飲料小菜一律由服務員專送、不上軌道。沒雇服務員也不會卡住：客人暫時不會點飲料小菜，雇了才開始點。出餐與合成靠每日廣告自動、客人耐心靠茶水站。老闆縮小站在內圈左上看店，不用點。"],
     ["今日特餐、稀有金盤、限時急單", "每天選 3 種今日特餐（從頂欄或選單進入）：客人更常點、售價 +40%，跟普通菜沒區別，客人吃普通的那貫就成交。輸送帶上偶爾出現金光閃閃的稀有金盤，點到拿一大筆金幣和 5 壽司幣，客人吃掉也三倍價，沒吃到收銀台補一半。限時急單出現時，在時間內讓客人吃到指定壽司有額外獎勵，點急單也能看合成路徑。"],
     ["任務、成就和領獎", "經營任務鏈有 12 步，照著做就懂遊戲節奏，完成領金幣。每日任務每天 3 個、午夜重置，全部領完再送一張加速券。成就達成里程碑領金幣，進度一直累積。選單頂部有「一鍵領取」，把所有能領的獎勵一次領完；紅點數字就是待領的數量。"],
@@ -1806,13 +1826,16 @@ const STR_ZH_CN: Strings = {
   chefRestock: "厨师补货",
   waited: "等太久了…",
   waitedCombo: "等太久了…连击减半",
-  rush: "急行！",
+  rush: (mult, sec) => `加速 x${mult}・${sec}秒`,
   freshTip: (n) => `新鲜小费 +${n}`,
-  keepFresh: "保鲜",
-  teaServed: "奉茶・耐心回复",
+  keepFresh: (n) => `新鲜度 +${n}`,
+  teaServed: (sec) => `心情回复 +${sec}秒`,
   teaTip: (n) => `茶资 +${n}`,
+  gateNow: (lv) => `目前 Lv.${lv}`,
+  gateNext: (lv) => `下一级 Lv.${lv}`,
+  gateMaxed: "已满级，效果就是上面这样",
   recTeaGate: "客人快等不住了，加一个茶水站奉茶顾耐心",
-  mergedTo: (name) => `拼成 ${name}！`,
+  mergedTo: (name, pct) => (pct === undefined ? `拼成 ${name}！` : `拼成 ${name}！${pct}%`),
   mergePartner: "拼盘合成",
   needWaiterHint: "还没雇服务员，客人暂不点饮料小菜・点茶水间雇人",
   dishWaiterOnly: "服务员专送・不上轨道",
@@ -1854,7 +1877,7 @@ const STR_ZH_CN: Strings = {
     ["先懂目标：怎么赚钱", "客人坐在输送带旁，头上的气泡是他想吃的寿司，下面是耐心条。寿司转到他面前，他就会吃掉并付一大笔钱；连续满足客人会积累连击，收益越来越高。寿司在带上每经过一个站点，也会入账或得到效果。耐心条归零客人就离开、连击减半，所以优先做客人正在等的餐。同一道菜好几位客人在点时，带上的菜会按心情值预留给心情最低的那位（心情条低于一半会变色提醒），新客人心情满排后面、不会抢吃，他吃到或离开后自动轮到下一位。寿司绕圈会慢慢不新鲜、售价下降，快不新鲜时画面会先提醒你。客人点的等级会随你服务的人数慢慢提高：开局只点 1 到 3 级，服务越多人、关卡越高，才会点到更高等级，不会一开始就点你做不出来的。"],
     ["四个操作按钮", "出餐：花金币放一贯寿司上带，食材随机，玩越后期越容易出高级食材。拼盘升级：把两贯同级拼成一贯更高级，有 12% 机会暴击直接跳两级；在图鉴里也能直接进货指定等级，贵一点但不用等合成。增设站点：在输送带内圈的空位放新站点。强化站点：把现有站点升级，效果更强。后期可以批量 ×10 一次做十次；金额很大时会先跳确认，不会误花。"],
     ["点客人气泡看合成路径", "不知道客人点的寿司怎么做，点他头上的餐点气泡：会显示从玉子烧一路拼到目标的路径、带上还差多少材料、预估花费，还能直接出餐或拼盘。猫客人会给小费，VIP 点高级寿司付更多但耐心最短；美食评论家和熟客招待好，有额外好处。"],
-    ["站点与自动化", "站点放在输送带内圈，寿司经过就触发。收银站：经过就入账，约售价六成多，升级更高。急行站：让寿司加速冲向客人。冷藏站：回复新鲜度，本来就新鲜还能拿小费。主厨站：有机会自动把两贯同级拼成更高级。茶水站：奉茶回复所有等候客人的耐心，没人等候时改收茶资。自动出餐与自动拼盘都没有站点可买：服务满 60 位后每天看一次广告，当天全天自动出餐（每 1.2 秒一次）与自动拼盘（约每 3.2 秒一次），底部两颗按钮各自点一下暂停／恢复、不用重看广告。出餐保底就是本关起始菜品等级，还有小机会暴击跳级，不用永远从1级开始合。8 字型分店的中央交会点放站点，每圈触发两次。"],
+    ["站点与自动化", "站点放在输送带内圈，寿司经过就触发。收银站：经过入账约售价 5.4% 起、每级 +2.2 个百分点。急行站：加速 x2.4 起、持续秒数随等级增加。冷藏站：新鲜度 +15 起，已很新鲜改给小费。主厨站：合成机率 28% 起、冷却随等级缩短。茶水站：每 6 秒奉茶回复等候客人心情（只补到一半），没人需要改收茶资。点任一站点可看目前与下一级的实际数值，站点图也会随等级变大、光圈变亮。自动出餐与自动拼盘都没有站点可买：服务满 60 位后每天看一次广告，当天全天自动出餐（每 1.2 秒一次）与自动拼盘（约每 3.2 秒一次），底部两颗按钮各自点一下暂停／恢复、不用重看广告。出餐保底就是本关起始菜品等级，还有小机会暴击跳级，不用永远从1级开始合。8 字型分店的中央交会点放站点，每圈触发两次。"],
     ["茶水间和服务员", "服务员只做一件事：客人点饮料或小菜时，空闲的服务员从轨道内圈中央的茶水间拿一份，端着托盘走过去递给那位客人，送到付款、客人耐心回补，再走回茶水间待命。一个服务员一次送一份，人数就是同时送餐的人数，客人多就多雇几位；升级让他们走更快。饮料小菜一律由服务员专送、不上轨道。没雇服务员也不会卡住：客人暂时不会点饮料小菜，雇了才开始点。出餐与合成靠每日广告自动、客人耐心靠茶水站。老板缩小站在内圈左上看店，不用点。"],
     ["今日特餐、稀有金盘、限时急单", "每天选 3 种今日特餐（从顶栏或菜单进入）：客人更常点、售价 +40%，跟普通菜没区别，客人吃普通的那贯就成交。输送带上偶尔出现金光闪闪的稀有金盘，点到拿一大笔金币和 5 寿司币，客人吃掉也三倍价，没吃到收银台补一半。限时急单出现时，在时间内让客人吃到指定寿司有额外奖励，点急单也能看合成路径。"],
     ["任务、成就和领奖", "经营任务链有 12 步，照着做就懂游戏节奏，完成领金币。每日任务每天 3 个、午夜重置，全部领完再送一张加速券。成就达成里程碑领金币，进度一直积累。菜单顶部有「一键领取」，把所有能领的奖励一次领完；红点数字就是待领的数量。"],
@@ -2490,13 +2513,16 @@ const STR_EN: Strings = {
   chefRestock: "Chef restocked",
   waited: "Waited too long…",
   waitedCombo: "Waited too long… combo halved",
-  rush: "Express!",
+  rush: (mult, sec) => `Boost x${mult} · ${sec}s`,
   freshTip: (n) => `Fresh tip +${n}`,
-  keepFresh: "Chilled",
-  teaServed: "Tea served · patience restored",
+  keepFresh: (n) => `Freshness +${n}`,
+  teaServed: (sec) => `Mood +${sec}s`,
   teaTip: (n) => `Tea tip +${n}`,
+  gateNow: (lv) => `Now Lv.${lv}`,
+  gateNext: (lv) => `Next Lv.${lv}`,
+  gateMaxed: "Max level — the effect above is final",
   recTeaGate: "Guests are running out of patience — add a Tea House",
-  mergedTo: (name) => `Merged into ${name}!`,
+  mergedTo: (name, pct) => (pct === undefined ? `Merged into ${name}!` : `Merged into ${name}! ${pct}%`),
   mergePartner: "Merged",
   needWaiterHint: "No waiter yet — no drink/side orders. Tap the tea room to hire",
   dishWaiterOnly: "Waiter delivery only · never on the belt",
@@ -2587,7 +2613,7 @@ const STR_EN: Strings = {
     ["The goal: how you earn", "Guests sit by the belt with the sushi they want in a bubble overhead and a patience bar below it. When that plate reaches them, they eat it and pay a lot; serving guests in a row builds a combo that raises earnings. Plates also earn coins or effects each time they pass a station. If patience runs out, the guest leaves and your combo is halved, so make what guests are waiting for first. When several guests order the same dish, belt plates are reserved by mood for the guest whose mood bar is lowest (the bar changes color below half), so newcomers at full mood queue behind and cannot snatch it; once they eat or leave, the next guest in line gets it. Plates slowly go stale as they loop and their price drops; the game warns you before that happens. The tiers guests order rise gradually with how many guests you have served: at the start they only order tiers 1-3, and higher tiers unlock as you serve more guests and clear more stages, so nobody orders something you cannot make yet."],
     ["The four action buttons", "Serve: spend coins to put a plate on the belt. The ingredient is random, with better odds of premium ingredients later on. Merge: combine two same-tier plates into one higher tier, with a 12% crit chance to jump two tiers. You can also buy a specific tier directly in the collection — pricier, but no merging. Add Station: place a new station on an empty slot inside the belt. Upgrade Station: level up a station to strengthen its effect. Later you can batch ×10 to do ten at once; large amounts ask for confirmation first, so you won't overspend by accident."],
     ["Tap a guest bubble for the merge path", "Not sure how to make what a guest ordered? Tap the dish bubble over their head to see the full merge path from Tamago to the target, how much material is still missing, and the estimated cost — you can serve or merge right from there. Cat guests leave tips, VIPs order premium sushi and pay more but have the shortest patience, and food critics and regulars reward good service."],
-    ["Stations and automation", "Stations sit inside the belt and trigger when a plate passes. Cashier: pays out about two-thirds of the plate's price, more when upgraded. Express: speeds plates toward guests. Chiller: restores freshness, and already-fresh plates earn a tip. Chef: may automatically merge two same-tier plates into a higher tier. Tea House: serves tea to restore every waiting guest's patience, or earns a tea tip when nobody is waiting. Auto-serve and auto-merge have no station to buy: after serving 60 guests, watch one ad a day for all-day auto-serve (every 1.2s) and auto-merge (about every 3.2s); tap each bottom button to pause/resume it independently, no new ad needed. Serve floor rises with progress and serves can crit upward. On the figure-8 shop, a station on the center crossing triggers twice per loop."],
+    ["Stations and automation", "Stations sit inside the belt and trigger when a plate passes. Cashier: pays about 5.4% of the plate price, +2.2 points per level. Express: boosts plates from x2.4, longer at higher levels. Chiller: freshness +15 and up, or a tip if already fresh. Chef: merge chance from 28%, cooldown shrinks per level. Tea House: tea every 6s restores waiting guests' mood (up to half), or earns a tea tip. Tap any station to see its current and next-level numbers; stations also grow and glow as they level up. Auto-serve and auto-merge have no station to buy: after serving 60 guests, watch one ad a day for all-day auto-serve (every 1.2s) and auto-merge (about every 3.2s); tap each bottom button to pause/resume it independently, no new ad needed. Serve floor rises with progress and serves can crit upward. On the figure-8 shop, a station on the center crossing triggers twice per loop."],
     ["Tea room and waiters", "Waiters do one job only: when a guest orders a drink or a side, a free waiter picks one up at the tea room in the middle of the belt, carries it over on a tray, hands it to that guest (they pay and regain patience), then walks back to wait. One waiter carries one item at a time, so headcount is how many deliveries happen at once — hire more when guests pile up. Upgrades make them walk faster. Drinks and sides are always waiter-delivered, never on the belt. With no waiters you are not stuck: guests simply do not order them until you hire one. Daily ads handle auto-serving and auto-merging, and the tea station looks after patience. The boss stands small at the inner upper-left — no tapping needed."],
     ["Daily specials, golden plates, rush orders", "Pick 3 daily specials each day (from the top bar or the menu): guests order them more often and they sell for +40%, marked with a special tag. A glittering golden plate sometimes rides the belt — tap it within 30 seconds for a big coin reward and 5 sushi coins. Guests can't eat it in the first 15 seconds; after that, a guest may eat it first at triple price. Rush orders appear without warning: get the named sushi eaten in time for a bonus, and tap the order to see its merge path."],
     ["Quests, achievements and claiming", "The 12-step management quest chain teaches the game's rhythm and pays coins as you go. Daily tasks give 3 goals a day, reset at midnight, and award a boost ticket when all are claimed. Achievements pay coins at milestones and keep accumulating. The Claim All button at the top of the menu collects every ready reward at once; the red badge shows how many are waiting."],
@@ -3164,13 +3190,16 @@ const STR_JA: Strings = {
   chefRestock: "職人が補充",
   waited: "待ちすぎた…",
   waitedCombo: "待ちすぎた…コンボ半減",
-  rush: "急行！",
+  rush: (mult, sec) => `加速 x${mult}・${sec}秒`,
   freshTip: (n) => `鮮度チップ +${n}`,
-  keepFresh: "保冷",
-  teaServed: "お茶出し・忍耐回復",
+  keepFresh: (n) => `鮮度 +${n}`,
+  teaServed: (sec) => `気分回復 +${sec}秒`,
   teaTip: (n) => `茶代 +${n}`,
+  gateNow: (lv) => `現在 Lv.${lv}`,
+  gateNext: (lv) => `次 Lv.${lv}`,
+  gateMaxed: "最大レベル。効果は上の通りです",
   recTeaGate: "客の忍耐が限界です。お茶処を追加しましょう",
-  mergedTo: (name) => `${name}に合体！`,
+  mergedTo: (name, pct) => (pct === undefined ? `${name}に合体！` : `${name}に合体！${pct}%`),
   mergePartner: "合体",
   needWaiterHint: "店員がいない間は飲み物・小鉢の注文なし。お茶処をタップして雇いましょう",
   dishWaiterOnly: "店員専用配達・ベルトに乗りません",
@@ -3261,7 +3290,7 @@ const STR_JA: Strings = {
     ["目標：どう稼ぐか", "客はベルトの横に座り、頭上の吹き出しに食べたい寿司、下に忍耐バーが表示されます。その皿が客の前に来ると食べて大金を払います。連続で客を満足させるとコンボが伸びて収益が上がります。皿はステーションを通るたびにも入金や効果があります。忍耐が尽きると客は帰り、コンボは半分になるので、待っている客の注文を優先しましょう。皿は周回で少しずつ鮮度が落ちて売値も下がりますが、事前に警告が出ます。客が注文するランクは接客した人数に応じて少しずつ上がります。序盤は1〜3ランクだけで、接客数とステージが進むほど高いランクを注文するようになるので、作れないものをいきなり注文されることはありません。"],
     ["4つの操作ボタン", "配膳：コインを使って皿をベルトに乗せます。食材はランダムで、進むほど高級食材が出やすくなります。合体：同じ級の皿2枚を1級上に合体し、12%の確率でクリティカルして2級跳びます。図鑑で指定ランクを直接仕入れることもでき、少し高い代わりに合体待ちがありません。ステーション追加：ベルト内側の空きに新しいステーションを置きます。ステーション強化：既存のステーションを上げて効果を強くします。後半は×10の一括操作もでき、大きな金額では確認が出るので誤って使いすぎる心配はありません。"],
     ["客の吹き出しで合体ルートを見る", "客の注文の作り方が分からないときは、頭上の料理吹き出しをタップしてください。玉子から目標までの合体ルート、不足している材料、予想費用が表示され、その場で配膳や合体もできます。猫の客はチップをくれ、VIPは高級寿司を注文して多く払いますが忍耐は最短です。美食評論家と常連を大切にすると特典があります。"],
-    ["ステーションと自動化", "ステーションはベルトの内側に置き、皿が通るたびに発動します。レジ：売値の約3分の2を入金し、強化で増えます。急行：皿を加速して客へ急がせます。冷蔵：鮮度を回復し、もともと新鮮ならチップももらえます。職人：同じ級の皿2枚を自動で合体することがあります。お茶処：お茶を出して待っている客全員の忍耐を回復し、誰も待っていなければ茶代チップになります。自動配膳にも自動合成にも買えるステーションはなく、客60人接客後に1日1回広告を見ると、その日ずっと自動配膳（1.2秒ごと）と自動合成（約3.2秒ごと）が動き、下部の2つのボタンでそれぞれ一時停止／再開でき、広告の見直しは不要です。8字型店舗の中央交差点に置くと1周で2回発動します。"],
+    ["ステーションと自動化", "ステーションはベルトの内側に置き、皿が通るたびに発動します。レジ：売値の約5.4%から入金し、1レベルごとに+2.2ポイント。急行：x2.4から加速し、時間も延びます。冷蔵：鮮度+15から、新鮮ならチップ。職人：合体確率28%から、クールダウンも短縮。お茶処：6秒ごとにお茶で待つ客の気分を回復（半分まで）、不要なら茶代。駅をタップすると現在と次のレベルの数値が見え、駅もレベルで大きく光ります。自動配膳にも自動合成にも買えるステーションはなく、客60人接客後に1日1回広告を見ると、その日ずっと自動配膳（1.2秒ごと）と自動合成（約3.2秒ごと）が動き、下部の2つのボタンでそれぞれ一時停止／再開でき、広告の見直しは不要です。8字型店舗の中央交差点に置くと1周で2回発動します。"],
     ["お茶処とホール店員", "店員の仕事は一つだけ。客が飲み物や小鉢を注文すると、手の空いた店員がベルト中央のお茶処で一つ受け取り、トレイで運んでその客へ渡します。渡すと支払いと忍耐回復があり、店員はお茶処へ戻って待機します。一人が一度に運べるのは一つだけなので、人数が同時配達数です。客が多いときは増やしましょう。強化で歩く速度が上がります。飲み物と小鉢はすべて店員配達で、ベルトには乗りません。店員がいなくても詰みません。雇うまで客は飲み物・小鉢を注文しません。配膳と合体は毎日の広告自動、忍耐はお茶処ステーションが担当します。店主は内側左上に小さく立っています。タップ不要です。"],
     ["今日のおすすめ、金皿、急ぎ注文", "毎日3種の今日のおすすめを選べます（上部バーかメニューから）。客が注文しやすくなり売値+40%で、目印が付きます。ベルトには時々金色のレア皿が現れます。30秒以内にタップすると大量のコインと寿司コイン5個がもらえます。最初の15秒は客が食べられず、それを過ぎると客に食べられてしまうことがあります（売値は3倍）。急ぎ注文が出たら、時間内に指定の寿司を食べてもらうとボーナスがあり、注文をタップすると合体ルートも見られます。"],
     ["任務、実績、受け取り", "経営任務は12ステップあり、順に進めるとゲームのリズムが分かり、コインももらえます。デイリー任務は毎日3つで深夜にリセットされ、全て受け取ると加速券がもらえます。実績はマイルストーンごとにコインがもらえ、進捗は累積します。メニュー上部の「一括受け取り」で受け取れる報酬をまとめて回収でき、赤い数字が待機中の数です。"],
@@ -3838,13 +3867,16 @@ const STR_KO: Strings = {
   chefRestock: "셰프 보충",
   waited: "너무 오래 기다렸어요…",
   waitedCombo: "너무 오래 기다렸어요… 콤보 절반",
-  rush: "급행!",
+  rush: (mult, sec) => `가속 x${mult}・${sec}초`,
   freshTip: (n) => `신선 팁 +${n}`,
-  keepFresh: "냉장 보관",
-  teaServed: "차 대접・인내심 회복",
+  keepFresh: (n) => `신선도 +${n}`,
+  teaServed: (sec) => `기분 회복 +${sec}초`,
   teaTip: (n) => `찻값 +${n}`,
+  gateNow: (lv) => `현재 Lv.${lv}`,
+  gateNext: (lv) => `다음 Lv.${lv}`,
+  gateMaxed: "최대 레벨. 효과는 위와 같습니다",
   recTeaGate: "손님 인내심이 한계입니다. 찻집을 추가하세요",
-  mergedTo: (name) => `${name}(으)로 합체!`,
+  mergedTo: (name, pct) => (pct === undefined ? `${name}(으)로 합체!` : `${name}(으)로 합체! ${pct}%`),
   mergePartner: "합체",
   needWaiterHint: "직원이 없어 음료·사이드 주문이 없어요. 찻집을 눌러 고용하세요",
   dishWaiterOnly: "직원 전용 배달 · 벨트에 올리지 않음",
@@ -3935,7 +3967,7 @@ const STR_KO: Strings = {
     ["목표: 어떻게 버나요", "손님은 벨트 옆에 앉아 있고, 머리 위 말풍선에는 먹고 싶은 초밥, 아래에는 인내심 바가 표시됩니다. 그 접시가 손님 앞에 오면 먹고 큰돈을 냅니다. 손님을 연속으로 만족시키면 콤보가 쌓여 수익이 오릅니다. 접시는 스테이션을 지날 때마다 입금이나 효과를 받습니다. 인내심이 다하면 손님이 떠나고 콤보가 절반이 되니, 기다리는 손님의 주문을 먼저 만드세요. 접시는 돌수록 조금씩 신선도가 떨어지고 가격도 내려가지만, 미리 경고가 나옵니다. 손님이 주문하는 등급은 서빙한 손님 수에 따라 조금씩 오릅니다. 초반에는 1~3등급만 주문하고, 서빙 수와 스테이지가 진행될수록 높은 등급을 주문하므로 만들 수 없는 것을 갑자기 주문하지 않습니다."],
     ["네 가지 조작 버튼", "서빙: 코인을 써서 접시를 벨트에 올립니다. 재료는 무작위이며 진행할수록 고급 재료가 잘 나옵니다. 합체: 같은 등급 접시 두 개를 한 등급 위로 합치고, 12% 확률로 치명타가 터져 두 등급을 뜁니다. 도감에서 원하는 등급을 바로 살 수도 있는데, 조금 비싼 대신 합체를 기다리지 않아도 됩니다. 스테이션 추가: 벨트 안쪽 빈자리에 새 스테이션을 놓습니다. 스테이션 강화: 기존 스테이션을 올려 효과를 강하게 합니다. 후반에는 ×10 일괄 작업도 가능하고, 큰 금액은 먼저 확인 창이 떠서 실수로 많이 쓰는 일이 없습니다."],
     ["손님 말풍선으로 합체 경로 보기", "손님이 주문한 초밥을 어떻게 만드는지 모르겠다면 머리 위 음식 말풍선을 누르세요. 계란말이부터 목표까지의 합체 경로, 부족한 재료, 예상 비용이 표시되고 그 자리에서 서빙이나 합체도 할 수 있습니다. 고양이 손님은 팁을 주고, VIP는 고급 초밥을 주문하며 더 많이 내지만 인내심이 가장 짧습니다. 음식 평론가와 단골을 잘 대접하면 추가 혜택이 있습니다."],
-    ["스테이션과 자동화", "스테이션은 벨트 안쪽에 놓고 접시가 지날 때마다 발동합니다. 계산대: 판매가의 약 3분의 2를 입금하고 강화하면 늘어납니다. 급행: 접시를 가속해 손님에게 서두르게 합니다. 냉장: 신선도를 회복하고, 원래 신선하면 팁도 받습니다. 셰프: 같은 등급 접시 두 개를 자동으로 합칠 수 있습니다. 찻집: 차를 대접해 기다리는 손님 전원의 인내심을 회복하고, 기다리는 손님이 없으면 찻값 팁을 받습니다. 자동 서빙과 자동 합성은 살 수 있는 스테이션이 없고, 손님 60명 서빙 후 하루에 한 번 광고를 보면 그날 하루 자동 서빙(1.2초마다)과 자동 합성(약 3.2초마다)이 켜지며, 아래 두 버튼으로 각각 일시정지／재개할 수 있고 광고를 다시 보지 않아도 돼요. 8자형 가게의 중앙 교차점에 놓으면 한 바퀴에 두 번 발동합니다."],
+    ["스테이션과 자동화", "스테이션은 벨트 안쪽에 놓고 접시가 지날 때마다 발동합니다. 계산대: 판매가의 약 5.4%부터 입금, 레벨마다 +2.2포인트. 급행: x2.4부터 가속, 시간도 늘어납니다. 냉장: 신선도 +15부터, 이미 신선하면 팁. 셰프: 합체 확률 28%부터, 쿨다운도 짧아집니다. 찻집: 6초마다 차로 기다리는 손님 기분 회복(절반까지), 필요 없으면 찻값. 스테이션을 누르면 현재와 다음 레벨 수치를 볼 수 있고, 레벨이 오르면 스테이션도 커지고 빛납니다. 자동 서빙과 자동 합성은 살 수 있는 스테이션이 없고, 손님 60명 서빙 후 하루에 한 번 광고를 보면 그날 하루 자동 서빙(1.2초마다)과 자동 합성(약 3.2초마다)이 켜지며, 아래 두 버튼으로 각각 일시정지／재개할 수 있고 광고를 다시 보지 않아도 돼요. 8자형 가게의 중앙 교차점에 놓으면 한 바퀴에 두 번 발동합니다."],
     ["찻집과 서빙 직원", "직원은 한 가지 일만 해요. 손님이 음료나 사이드를 주문하면 한가한 직원이 벨트 중앙 찻집에서 하나를 받아 트레이로 그 손님에게 가져다줍니다. 건네면 손님이 돈을 내고 인내심이 회복되며, 직원은 찻집으로 돌아가 대기해요. 한 명이 한 번에 하나만 나르므로 인원수가 동시 배달 수예요. 손님이 많으면 더 고용하세요. 업그레이드하면 더 빨리 걸어요. 음료와 사이드는 모두 직원 배달이며 벨트에 올리지 않아요. 직원이 없어도 막히지 않아요. 고용하기 전에는 손님이 음료·사이드를 주문하지 않아요. 서빙과 합성은 매일 광고 자동, 인내심은 찻집 스테이션이 맡아요. 사장님은 안쪽 왼쪽 위에 작게 서 있어요. 누를 필요 없어요."],
     ["오늘의 특선, 황금 접시, 긴급 주문", "매일 오늘의 특선 3종을 고를 수 있습니다(상단 바나 메뉴에서). 손님이 더 자주 주문하고 가격이 +40%이며 표시가 붙습니다. 벨트에는 가끔 반짝이는 황금 접시가 나타납니다. 30초 안에 누르면 큰 코인과 스시 코인 5개를 받습니다. 처음 15초는 손님이 먹을 수 없고, 그 뒤에는 손님이 먼저 먹어 버릴 수 있습니다(가격은 3배). 긴급 주문이 나타나면 시간 안에 지정 초밥을 먹이면 보너스를 받고, 주문을 누르면 합체 경로도 볼 수 있습니다."],
     ["임무, 업적, 보상 받기", "경영 임무는 12단계로, 순서대로 하면 게임 흐름을 익히고 코인도 받습니다. 일일 임무는 매일 3개, 자정에 초기화되며 모두 받으면 가속권을 줍니다. 업적은 이정표마다 코인을 주고 진행도가 계속 쌓입니다. 메뉴 상단의 '한 번에 받기'로 받을 수 있는 보상을 한꺼번에 회수할 수 있고, 빨간 숫자가 대기 중인 개수입니다."],
@@ -10090,14 +10122,14 @@ function tickGame(g: Game, dt: number) {
         playSfx("coin");
         addPopup(g, gatePos.x, gatePos.y - 4, `+${fmt(amount)}`, "#c98a1b");
       } else if (gate.type === "speed") {
-        s.boostMult = 1.8 + 0.4 * gate.level;
-        s.boostUntil = g.time + 3 + gate.level;
+        s.boostMult = speedGateMult(gate.level);
+        s.boostUntil = g.time + speedGateSec(gate.level);
         playSfx("speed");
-        addPopup(g, gatePos.x, gatePos.y - 4, S().rush, "#2fae9c");
+        addPopup(g, gatePos.x, gatePos.y - 4, S().rush(s.boostMult.toFixed(1), speedGateSec(gate.level)), "#2fae9c");
       } else if (gate.type === "fresh") {
         playSfx("fresh");
         const before = s.fresh;
-        s.fresh = Math.min(100, s.fresh + 10 + 3 * gate.level); // 對齊微信版冷藏回復
+        s.fresh = Math.min(100, s.fresh + freshGateAmt(gate.level));
         if (s.fresh > 50) s.warned = false;
         if (before > 92) {
           const sameType = g.gates.filter((x) => x.type === "fresh").length;
@@ -10105,7 +10137,8 @@ function tickGame(g: Game, dt: number) {
           earn(g, tip);
           addPopup(g, gatePos.x, gatePos.y - 4, S().freshTip(fmt(tip)), "#3ec6a7");
         } else {
-          addPopup(g, gatePos.x, gatePos.y - 4, S().keepFresh, "#3ec6a7");
+          // 浮字顯示實際回復量（被 100 上限吃掉的部分不灌水）
+          addPopup(g, gatePos.x, gatePos.y - 4, S().keepFresh(Math.round(s.fresh - before)), "#3ec6a7");
         }
       } else if (gate.type === "merge") {
         /* 合成站也是自動合成，照節制規則：只合富余（留夠等該級的客人份數+1）、
@@ -10118,7 +10151,7 @@ function tickGame(g: Game, dt: number) {
           s.tier += 1;
           s.fresh = 100;
           s.warned = false;
-          gate.cooldownUntil = g.time + 2.5;
+          gate.cooldownUntil = g.time + mergeGateCooldown(gate.level);
           playSfx("merge");
           unlockTier(g, s.tier, pos.x, pos.y);
           addPopup(g, gatePos.x, gatePos.y - 5, S().mergedTo(itemName(s.kind, s.tier)), "#ff7a59", true);
@@ -10130,7 +10163,7 @@ function tickGame(g: Game, dt: number) {
           (belowFloor || (isUnlocked(g, "sushi", s.tier + 1) &&
             isOnMenu(g, "sushi", s.tier) && isOnMenu(g, "sushi", s.tier + 1))) &&
           g.time >= gate.cooldownUntil &&
-          Math.random() < Math.min(0.75, 0.2 + 0.08 * gate.level)
+          Math.random() < mergeGateChance(gate.level)
         ) {
           const waitingThisCount = g.customers.filter((c) =>
             c.state === "waiting" && (c.order === s.tier || c.order2 === s.tier)).length;
@@ -10149,11 +10182,11 @@ function tickGame(g: Game, dt: number) {
             s.fresh = 100;
             s.warned = false;
             s.bornAt = g.time;
-            gate.cooldownUntil = g.time + 2.5;
+            gate.cooldownUntil = g.time + mergeGateCooldown(gate.level);
             playSfx("merge");
             if (!s.kind) unlockTier(g, s.tier, pos.x, pos.y);
             else recordDish(g, s.kind, s.tier, pos.x, pos.y);
-            addPopup(g, gatePos.x, gatePos.y - 5, S().mergedTo(itemName(s.kind, s.tier)), "#ff7a59", true);
+            addPopup(g, gatePos.x, gatePos.y - 5, S().mergedTo(itemName(s.kind, s.tier), Math.round(mergeGateChance(gate.level) * 100)), "#ff7a59", true);
           }
         }
       } else if (gate.type === "tea") {
@@ -10161,16 +10194,17 @@ function tickGame(g: Game, dt: number) {
         if (g.time >= gate.cooldownUntil) {
           gate.cooldownUntil = g.time + 6;
           let helped = false;
+          const teaAmt = teaGateSec(gate.level) * (1 + CONFIG.buffTea * buffCount(g, "tea"));
           for (const c of g.customers) {
-            // 茶水只補到心情一半（對齊微信版）：回滿會讓心情優先永遠不觸發
+            // 茶水只補到心情一半：回滿會讓心情優先永遠不觸發
             if (c.state === "waiting" && c.patience < c.maxPatience * 0.5) {
-              c.patience = Math.min(c.maxPatience * 0.5, c.patience + 0.7 * gate.level * (1 + CONFIG.buffTea * buffCount(g, "tea")));
+              c.patience = Math.min(c.maxPatience * 0.5, c.patience + teaAmt);
               helped = true;
             }
           }
           playSfx("tea");
           if (helped) {
-            addPopup(g, gatePos.x, gatePos.y - 4, S().teaServed, "#7fae4c");
+            addPopup(g, gatePos.x, gatePos.y - 4, S().teaServed(teaAmt.toFixed(1)), "#7fae4c");
           } else {
             const tip = 2 * gate.level / Math.sqrt(Math.max(1, g.gates.filter((x) => x.type === "tea").length)) * mult; // 對齊微信版茶資
             earn(g, tip);
@@ -12638,13 +12672,15 @@ function GameApp() {
                 const from = gateDisplayPos(branch.shape, idx);
                 const to = posAt(belt, slot.t);
                 const color = gate ? GATE_DEFS[gate.type].color : "#f0b84a";
+                // 等級越高、連到軌道的虛線與觸發點越粗（與站點圖大小/光圈同分檔）
+                const tier = !gate ? 0 : gate.level >= 20 ? 4 : gate.level >= 15 ? 3 : gate.level >= 10 ? 2 : gate.level >= 5 ? 1 : 0;
                 return (
                   <g key={idx} opacity={gate ? 0.75 : 0.55}>
                     <line
                       x1={from.x} y1={from.y} x2={to.x} y2={to.y}
-                      stroke={color} strokeWidth="0.55" strokeDasharray="1.3 1.3" strokeLinecap="round"
+                      stroke={color} strokeWidth={0.55 + tier * 0.22} strokeDasharray="1.3 1.3" strokeLinecap="round"
                     />
-                    <circle cx={to.x} cy={to.y} r="1.15" fill={color} stroke="#0d1526" strokeWidth="0.35" />
+                    <circle cx={to.x} cy={to.y} r={1.15 + tier * 0.28} fill={color} stroke="#0d1526" strokeWidth="0.35" />
                   </g>
                 );
               })}
@@ -12864,6 +12900,11 @@ function GameApp() {
               const style = { left: `${pos.x}%`, top: `${pos.y}%` };
               if (gate) {
                 const def = GATE_DEFS[gate.type];
+                // 等級分檔視覺：Lv.1-4 / 5-9 / 10-14 / 15-19 / 20，圖越大、邊框越粗、
+                // 光圈越亮（最大直徑約 8.4 單位，中心離軌道約 10.5，不壓軌道）
+                const tier = gate.level >= 20 ? 4 : gate.level >= 15 ? 3 : gate.level >= 10 ? 2 : gate.level >= 5 ? 1 : 0;
+                const sizePct = [62, 67, 72, 76, 80][tier] as number;
+                const glowPx = [0, 2, 4, 6, 8][tier] as number;
                 return (
                   <button
                     key={idx}
@@ -12876,16 +12917,29 @@ function GameApp() {
                     style={style}
                     className="absolute z-10 flex h-[10.5%] w-[10.5%] -translate-x-1/2 -translate-y-1/2 items-center justify-center"
                   >
-                    <span className="chunky relative block h-[62%] w-[62%]">
+                    <span
+                      className="chunky relative block"
+                      style={{ height: `${sizePct}%`, width: `${sizePct}%` }}
+                    >
                       <img
                         src={GATE_IMAGES[gate.type]}
                         alt=""
                         draggable={false}
-                        style={{ borderColor: def.dark }}
-                        className="h-full w-full rounded-full border-2 object-cover shadow-[0_2px_6px_rgba(0,0,0,0.5)] ring-1 ring-[#0d1526]/60"
+                        style={{
+                          borderColor: tier >= 3 ? def.light : def.dark,
+                          borderWidth: [2, 2, 3, 3, 4][tier],
+                          boxShadow: `0 2px 6px rgba(0,0,0,0.5)${glowPx ? `, 0 0 0 ${glowPx}px ${def.color}${tier >= 3 ? "59" : "38"}, 0 0 ${glowPx * 2}px ${def.color}80` : ""}`,
+                        }}
+                        className="h-full w-full rounded-full border-solid object-cover ring-1 ring-[#0d1526]/60"
                       />
                       <span
-                        className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0d1526]/90 px-1 font-black leading-tight text-[#f2ead9] ring-1 ring-[#f0b84a]/70"
+                        className={`absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-1 font-black leading-tight ring-1 ${
+                          tier >= 4
+                            ? "bg-[#f0b84a] text-[#4a3419] ring-[#ffd97a]"
+                            : tier >= 2
+                              ? "bg-[#0d1526]/95 text-[#ffd97a] ring-[#f0b84a]"
+                              : "bg-[#0d1526]/90 text-[#f2ead9] ring-[#f0b84a]/70"
+                        }`}
                         style={{ fontSize: Math.max(7, Math.min(9, beltPx * 0.024)) }}
                       >
                         Lv.{gate.level}
@@ -13232,6 +13286,7 @@ function GameApp() {
             }
             onClick={() => {
               if (!cheapestGate) return showToast(t.noGateUpgrade);
+              if (cheapestGate.level >= GATE_MAX_LV) return showToast(t.gateMaxed);
               doUpgradeGate(cheapestGate);
             }}
             className={`${navBtnClass} w-full ${
@@ -13245,7 +13300,11 @@ function GameApp() {
             </span>
             <span className={navTitleClass}>{t.upgradeTitle}</span>
             <span className={navSubClass}>
-              {cheapestGate ? t.upgradeSub(gateName(cheapestGate.type), cheapestGate.level) : t.upgradeNone}
+              {cheapestGate
+                ? cheapestGate.level >= GATE_MAX_LV
+                  ? t.gateMaxed
+                  : t.upgradeSub(gateName(cheapestGate.type), cheapestGate.level)
+                : t.upgradeNone}
             </span>
           </button>
             <button
@@ -15126,8 +15185,9 @@ function GameApp() {
                         className="h-12 w-12 shrink-0 rounded-full border-[3px] object-cover"
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="block font-black">{gateName(type)}</span>
+                        <span className="block font-black">{gateName(type)} <span className="text-xs text-[#ffd97a]">Lv.1</span></span>
                         <span className="block text-xs font-bold leading-snug text-[#a3b3d6]">{gateDesc(type, 1)}</span>
+                        <span className="block text-[11px] font-bold leading-snug text-[#7e90b8]">{t.gateNext(2)}：{gateDesc(type, 2)}</span>
                       </span>
                       <span className="rounded-sm bg-[#f0b84a] px-3 py-1 font-black tabular-nums text-[#4a3419]">
                         {fmt(gateCost(g, type))}
@@ -15148,19 +15208,35 @@ function GameApp() {
                     style={{ borderColor: GATE_DEFS[selectedGate.type].dark }}
                     className="h-14 w-14 shrink-0 rounded-full border-[3px] object-cover"
                   />
-                  <p className="text-sm font-bold leading-relaxed text-[#a3b3d6]">
-                    {gateDesc(selectedGate.type, selectedGate.level)}
-                    {(slots[selectedGate.slot] as Slot).center && t.centerNote}
-                  </p>
+                  <div className="min-w-0 text-sm font-bold leading-relaxed">
+                    <p className="text-[#e8eefc]">
+                      <span className="text-[#ffd97a]">{t.gateNow(selectedGate.level)}：</span>
+                      {gateDesc(selectedGate.type, selectedGate.level)}
+                      {(slots[selectedGate.slot] as Slot).center && t.centerNote}
+                    </p>
+                    {selectedGate.level < GATE_MAX_LV ? (
+                      <p className="mt-1 text-xs text-[#a3b3d6]">
+                        {t.gateNext(selectedGate.level + 1)}：{gateDesc(selectedGate.type, selectedGate.level + 1)}
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-xs font-black text-[#ffd97a]">{t.gateMaxed}</p>
+                    )}
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  aria-label={t.upgradeGateAria(selectedGate.level + 1, fmt(upgradeCost(selectedGate, g.prestige)))}
-                  onClick={() => doUpgradeGate(selectedGate)}
-                  className="chunky w-full rounded-lg bg-[#f0b84a] py-2.5 font-black text-[#4a3419]"
-                >
-                  {t.upgradeGateBtn(selectedGate.level, fmt(upgradeCost(selectedGate, g.prestige)))}
-                </button>
+                {selectedGate.level < GATE_MAX_LV ? (
+                  <button
+                    type="button"
+                    aria-label={t.upgradeGateAria(selectedGate.level + 1, fmt(upgradeCost(selectedGate, g.prestige)))}
+                    onClick={() => doUpgradeGate(selectedGate)}
+                    className="chunky w-full rounded-lg bg-[#f0b84a] py-2.5 font-black text-[#4a3419]"
+                  >
+                    {t.upgradeGateBtn(selectedGate.level, fmt(upgradeCost(selectedGate, g.prestige)))}
+                  </button>
+                ) : (
+                  <p className="w-full rounded-lg bg-[#33477a] py-2.5 text-center font-black text-[#ffd97a]">
+                    Lv.{GATE_MAX_LV}・{t.gateMaxed}
+                  </p>
+                )}
                 <p className="text-sm font-black">{t.convertTitle(fmt(convertCost(selectedGate)))}</p>
                 <div className="grid grid-cols-3 gap-2">
                   {GATE_TYPES.filter((gt) => gt !== selectedGate.type).map((type) => (
@@ -15180,7 +15256,8 @@ function GameApp() {
                         draggable={false}
                         className="h-10 w-10 rounded-full border-2 border-white/60 object-cover"
                       />
-                      <span className="text-sm leading-tight">{gateName(type)}</span>
+                      <span className="text-sm leading-tight">{gateName(type)} Lv.{selectedGate.level}</span>
+                      <span className="px-1 text-[10px] font-bold leading-snug text-white/85">{gateDesc(type, selectedGate.level)}</span>
                     </button>
                   ))}
                 </div>

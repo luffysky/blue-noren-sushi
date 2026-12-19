@@ -908,7 +908,34 @@ const CONFIG = {
 /* 低效能模式（裝置設定，不進存檔）：引擎浮字上限讀它 */
 let LOW_PERF = platform.storage.get("ao-noren-lowperf") === "1";
 
-const MAX_SUSHI = 18;
+/* 軌道餐品上限：玩家在設定選 15/20/25/30/40，預設 30（擴建不再加容量）。
+   餐品放太久/帶滿/升關都不回收，帶滿就擋下出餐（見 beltCap 與 tickGame）。 */
+const BELT_LIMIT_OPTIONS = [15, 20, 25, 30, 40] as const;
+const BELT_LIMIT_DEFAULT = 30;
+const BELT_LIMIT_MAX = 40; // 合法選項最大值（存檔讀取截斷用）
+/* 非法值夾回最接近的合法選項；不是數字就用預設 30 */
+const normalizeBeltLimit = (v: unknown): number => {
+  if (typeof v !== "number" || !Number.isFinite(v)) return BELT_LIMIT_DEFAULT;
+  let best: number = BELT_LIMIT_DEFAULT;
+  for (const opt of BELT_LIMIT_OPTIONS) {
+    if (Math.abs(opt - v) < Math.abs(best - v)) best = opt;
+  }
+  return best;
+};
+/* 固定出餐口：所有新出餐（手動/批量/自動/緊急保底/圖鑑進貨）都從這裡出現。
+   t 是軌道弧長比例（0~1，posAt 用）；各分店軌道形狀不同，頂邊中點的 t 不同，
+   逐形狀寫死（rect 頂邊中點 (50,15)、oval (50,13)、u 右上邊中點 (63,22)、
+   hex 頂點附近 (50,17.6)、fig8 上圈頂點 (50,14)）。合成產物留原位、金盤隨機、
+   開局分布不變，都不走出餐口。 */
+const SERVE_PROGRESS: Record<ShapeKind, number> = {
+  rect: 0.091114,
+  oval: 0.75,
+  u: 0.524872,
+  hex: 0.963565,
+  fig8: 0.5,
+};
+const serveProgressOf = (g: Game) =>
+  SERVE_PROGRESS[(BRANCHES[g.branch] as BranchDef).shape];
 const BELT_SPEED = 23; // units / sec in the 100x100 arena
 
 /* ============================== 介面文字（四種語言） ============================== */
@@ -962,12 +989,12 @@ const STR_ZH_TW = {
   spawnCrit: (name: string) => `出餐暴擊！${name}`,
   spawnFee: (fee: string) => `食材費 -${fee}`,
   buyTitle: "進貨",
-  buyIntro: "出餐會隨機出食材（越後期越容易出高級），擴建後還會出飲料/小菜；也可以在圖鑑直接進貨指定等級，貴一點但不用等合成。拼盤合成有 8% 暴擊跳兩級。出餐要買食材，每份約售價 35%，賣不掉回收只退成本一成；圖鑑直接進貨指定菜價格明示、比出餐貴。",
+  buyIntro: "出餐多半會出客人正在等的菜（自動出餐一定先補沒被覆蓋的需求），其餘隨機出上架食材，擴建後還會出飲料/小菜；所有新餐都從頂部的出餐口出現；也可以在圖鑑直接進貨指定等級，貴一點但不用等合成。拼盤合成有 8% 暴擊跳兩級。出餐要買食材，每份約售價 35%，賣不掉的餐不會被回收、會留在帶上越來越不新鮮；圖鑑直接進貨指定菜價格明示、比出餐貴。",
   buyBtn: (cost: string) => `進貨 ${cost}`,
   mergeCrit: (name: string) => `暴擊合成！${name}`,
   pathAltNote: "不想慢慢合成？出餐有機會隨機出到，或到圖鑑直接進貨這一貫。",
   autoTitle: "自動化",
-  autoIntro: "玩到一定階段後，分開買自動出餐站（服務60位，5萬金幣）與自動合成站（服務100位，15萬金幣），主畫面就有開關。每天看一次廣告，當天全天自動；已買站看廣告加速。成本照常扣金幣，手動增設/升級站點、擴建、特餐仍由你決定。自動合成有節制：同級 3 貫才合 2 留 1、客人正在等的等級不合、剛出餐先轉一圈、約 2~3 秒合一次。自動出餐也會節制：客人要的菜夠了或帶上太滿就停，不浪費食材錢。",
+  autoIntro: "玩到一定階段後，分開買自動出餐站（服務60位，5萬金幣）與自動合成站（服務100位，15萬金幣），主畫面就有開關。每天看一次廣告，當天全天自動；已買站看廣告加速。成本照常扣金幣，手動增設/升級站點、擴建、特餐仍由你決定。自動合成有節制：同級 3 貫才合 2 留 1、客人正在等的等級不合、剛出餐先轉一圈、約 2~3 秒合一次。自動出餐有客人等的菜沒被覆蓋就一定先出那份；需求夠了或占用太高就停，不浪費食材錢。",
   autoLocked: (n: number) => `尚未解鎖：再服務 ${n} 位客人`,
   autoSpawn: "自動出餐",
   autoMerge: "自動合成",
@@ -989,7 +1016,7 @@ const STR_ZH_TW = {
   expandBuy: (cost: string) => `擴建 ${cost}`,
   expandMax: "已擴建到最豪華",
   expandNeed: (n: string) => `還差 ${n} 金幣`,
-  expandNames: ["加寬軌道座位：軌道變寬、同時等候客人上限提高（最多 6 位，帶上+4）", "飲料上軌道：出餐會出飲料，客人會點，可雇服務員從茶水間送餐（12 種飲料進圖鑑）", "小菜上軌道：出餐會出小菜，服務員也會送小菜（12 種小菜進圖鑑）", "軌道旁座位：VIP/評論家更常來", "軌道裝飾升級：合成暴擊率 12% → 18%", "旗艦裝潢：整條軌道升級（全店收益 +15%）"],
+  expandNames: ["加寬軌道座位：軌道變寬、同時等候客人上限提高（最多 6 位）", "飲料上軌道：出餐會出飲料，客人會點，可雇服務員從茶水間送餐（12 種飲料進圖鑑）", "小菜上軌道：出餐會出小菜，服務員也會送小菜（12 種小菜進圖鑑）", "軌道旁座位：VIP/評論家更常來", "軌道裝飾升級：合成暴擊率 12% → 18%", "旗艦裝潢：整條軌道升級（全店收益 +15%）"],
   waiterTitle: "服務員",
   waiterDesc: (n: number, lv: number, sec: number) => `服務員 ${n}/3 位・Lv.${lv}：服務員從茶水間把飲料小菜遞給客人，人越多送得越快。升級走更快，一趟約 ${sec} 秒。`,
   waiterHire: (cost: string) => `雇服務員 ${cost}`,
@@ -1079,7 +1106,7 @@ const STR_ZH_TW = {
   upgradeAria: (rec: string, name: string, lv: number, cost: string) =>
     `${rec}強化站點，${name}升到等級 ${lv}，花 ${cost} 金幣`,
   upgradeNoneAria: "強化站點，目前沒有站點",
-  beltFull: "輸送帶滿了，先拼盤或等客人吃掉",
+  beltFull: "輸送帶滿了，先拼盤、等客人吃掉，或到選單調高軌道餐品上限",
   notEnough: (cost: string) => `金幣不足，需要 ${cost}`,
   noPair: "沒有兩貫同級壽司可以拼盤",
   gateFull: "站點位置全滿了",
@@ -1105,10 +1132,7 @@ const STR_ZH_TW = {
   recTeaGate: "客人快等不住了，加一個茶水站奉茶顧耐心",
   mergedTo: (name: string) => `拼成 ${name}！`,
   mergePartner: "拼盤合成",
-  stageRecycle: (n: number, amt: string) => `升關回收沒上架舊菜 ${n} 貫，退食材錢 +${amt}`,
-  menuDelisted: (name: string) => `已下架 ${name}：客人不再點它，帶上已有的轉太久會回收退一點食材錢`,
-  staleRefund: (n: string) => `不新鮮撤下，回收成本一成 +${n}`,
-  stale: "不新鮮撤下",
+  menuDelisted: (name: string) => `已下架 ${name}：客人不再點它，帶上已有的會繼續轉，不會被回收`,
   tipSuffix: " 小費",
   unlock: (name: string) => `圖鑑解鎖 ${name}！`,
   staleSoon: (name: string) => `${name}快不新鮮了`,
@@ -1173,7 +1197,7 @@ const STR_ZH_TW = {
   stageSideDone: (amt: string) => `本關小任務完成 +${amt} 金幣`,
   autoMergeRule: "自動合成有節制：同級至少 3 貫才合 2 留 1、客人正在等的等級不合、剛出餐先轉一圈、約 2~3 秒合一次，不會把客人要的菜合掉。手動合成不限制（只受上架規則）。",
   spawnNoCoins: (short: string) => `錢不夠買食材，還差 ${short} 才能出餐`,
-  spawnCostNote: "出餐要買食材：每份約售價 35%（按鈕上是約數，實際依抽到的菜），錢不夠不能出餐。賣不掉不新鮮回收只退成本一成，亂出沒人要的菜會虧。自動出餐也會節制：客人要的菜夠了或帶上太滿就停，只在需求未滿足或帶上菜太少時出。",
+  spawnCostNote: "出餐要買食材：每份約售價 35%（按鈕上是約數，實際依抽到的菜），錢不夠不能出餐。賣不掉的餐不會被回收，會留在帶上越來越不新鮮、佔位置，亂出沒人要的菜會虧。自動出餐有未滿足需求就一定先補那份，需求夠了或占用太高就停。",
   stageUpFee: (cost: string) => `②升關費用 ${cost}：服務達標後付費才升關，還差多少會顯示，錢不夠留在本關繼續賺`,
   recStageUp: (next: number, cost: string) => `服務達標！花 ${cost} 升到第 ${next} 關`,
   recStageSave: (short: string) => `服務達標！再賺 ${short} 就能付升關費`,
@@ -1239,7 +1263,7 @@ const STR_ZH_TW = {
     "客人坐在輸送帶旁，頭上是想吃的壽司。壽司轉到他面前就會被吃掉，賺一大筆；連續滿足客人有連擊加成，等太久客人會走掉、連擊減半。點到帶上沒有的壽司，客人會多等一陣子讓你現做。點客人頭上的餐點泡泡，可以看這貫的合成路徑和還差多少材料。",
     "貓客人給小費，VIP 點高級壽司、付雙倍多，但耐心最短。",
     "畫面上方的「下一步」會依客人點餐和帶上狀況，指出現在最值得按的按鈕（發光的那個）。四個按鈕回本速度接近：出餐補貨、拼盤升級拉高售價、增設站點多觸發點、強化站點效果變強。",
-    "站點有五種：收銀、急行、冷藏、主廚、茶水。茶水站奉茶回復等候客人的耐心。壽司繞圈會慢慢不新鮮、售價跟著掉，快不新鮮時會先提醒你。前期分店掉得很慢、撤下還退回收費；越後面的分店掉越快，冷藏站和急行站就越重要（壽司夠新鮮時，冷藏站還會帶來小費）。",
+    "站點有五種：收銀、急行、冷藏、主廚、茶水。茶水站奉茶回復等候客人的耐心。壽司繞圈會慢慢不新鮮、售價跟著掉，快不新鮮時會先提醒你。餐放太久也不會被撤下回收，只會越來越不新鮮、賣價變低；前期分店掉得很慢，越後面的分店掉越快，冷藏站和急行站就越重要（壽司夠新鮮時，冷藏站還會帶來小費）。",
     "兩貫同級拼成更高級，解鎖圖鑑與套裝加成。存夠錢開分店，輸送帶形狀會變，8 字型的交會點放站點每圈觸發兩次。",
     "離線也會營業，下次打開領收益。進度自動存檔。",
   ],
@@ -1552,9 +1576,13 @@ const STR_ZH_TW = {
   autoChipBuy: "自動・可買站點",
   autoChipLocked: (n: number) => `自動・再服務 ${n} 位解鎖`,
   saveRecovered: "主存檔損壞，已用備份存檔恢復進度",
-  saveSettingsNote: "語言、聲音、視角、低效能與本地資料存在這台裝置，不跟著備份碼走；備份碼只帶遊戲進度。主存檔損壞時會自動用備份槽恢復。",
+  saveSettingsNote: "語言、聲音、視角、低效能與本地資料存在這台裝置，不跟著備份碼走；備份碼帶遊戲進度與軌道餐品上限設定。主存檔損壞時會自動用備份槽恢復。",
   lowPerf: "低效能模式",
   lowPerfDesc: "減少粒子、浮字與動畫，降低幀率省電。畫面資訊不變。",
+  serveHatch: "出餐口",
+  beltLimitTitle: "軌道餐品上限",
+  beltLimitDesc: "輸送帶上最多同時放幾份餐。調低不會拿掉已經在帶上的餐，只是滿了就先不能出餐。",
+  beltStuckHint: "帶上滿了又沒錢出餐：先拼盤，或到選單設定調高軌道餐品上限。",
   jankHint: "有點卡？開啟低效能模式",
   analyticsTitle: "本地資料",
   analyticsDesc: "只記在這台裝置（不上傳）：首次出餐/合成/站點、關卡、廣告、擴建與回流次數，方便調平衡。",
@@ -1634,12 +1662,12 @@ const STR_ZH_CN: Strings = {
   spawnCrit: (name) => `出餐暴击！${name}`,
   spawnFee: (fee) => `食材费 -${fee}`,
   buyTitle: "进货",
-  buyIntro: "出餐会随机出食材（越后期越容易出高级），扩建后还会出饮料/小菜；也可以在图鉴直接进货指定等级，贵一点但不用等合成。拼盘合成有 8% 暴击跳两级。出餐要买食材，每份约售价 35%，卖不掉回收只退成本一成；图鉴直接进货指定菜价格明示、比出餐贵。",
+  buyIntro: "出餐大多会出客人正在等的菜（自动出餐一定先补没被覆盖的需求），其余随机出上架食材，扩建后还会出饮料/小菜；所有新餐都从顶部的出餐口出现；也可以在图鉴直接进货指定等级，贵一点但不用等合成。拼盘合成有 8% 暴击跳两级。出餐要买食材，每份约售价 35%，卖不掉的餐不会被回收、会留在轨道上越来越不新鲜；图鉴直接进货指定菜价格明示、比出餐贵。",
   buyBtn: (cost) => `进货 ${cost}`,
   mergeCrit: (name) => `暴击合成！${name}`,
   pathAltNote: "不想慢慢合成？出餐有机会随机出到，或到图鉴直接进货这一贯。",
   autoTitle: "自动化",
-  autoIntro: "玩到一定阶段后，分开买自动出餐站（服务60位，5万金币）与自动合成站（服务100位，15万金币），主画面就有开关。每天看一次广告，当天全天自动；已买站看广告加速。成本照常扣金币，手动增设/升级站点、扩建、特餐仍由你决定。自动合成有节制：同级 3 贯才合 2 留 1、客人正在等的等级不合、刚出餐先转一圈、约 2~3 秒合一次。自动出餐也会节制：客人要的菜够了或带上太满就停，不浪费食材钱。",
+  autoIntro: "玩到一定阶段后，分开买自动出餐站（服务60位，5万金币）与自动合成站（服务100位，15万金币），主画面就有开关。每天看一次广告，当天全天自动；已买站看广告加速。成本照常扣金币，手动增设/升级站点、扩建、特餐仍由你决定。自动合成有节制：同级 3 贯才合 2 留 1、客人正在等的等级不合、刚出餐先转一圈、约 2~3 秒合一次。自动出餐有客人等的菜没被覆盖就一定先出那份；需求够了或占用太高就停，不浪费食材钱。",
   autoLocked: (n) => `尚未解锁：再服务 ${n} 位客人`,
   autoSpawn: "自动出餐",
   autoMerge: "自动合成",
@@ -1661,7 +1689,7 @@ const STR_ZH_CN: Strings = {
   expandBuy: (cost) => `扩建 ${cost}`,
   expandMax: "已扩建到最豪华",
   expandNeed: (n) => `还差 ${n} 金币`,
-  expandNames: ["加宽轨道座位：轨道变宽、同时等候客人上限提高（最多 6 位，带上+4）", "饮料上轨道：出餐会出饮料，客人会点，可雇服务员从茶水间送餐（12 种饮料进图鉴）", "小菜上轨道：出餐会出小菜，服务员也会送小菜（12 种小菜进图鉴）", "轨道旁座位：VIP/评论家更常来", "轨道装饰升级：合成暴击率 12% → 18%", "旗舰店装潢：整条轨道升级（全店收益 +15%）"],
+  expandNames: ["加宽轨道座位：轨道变宽、同时等候客人上限提高（最多 6 位）", "饮料上轨道：出餐会出饮料，客人会点，可雇服务员从茶水间送餐（12 种饮料进图鉴）", "小菜上轨道：出餐会出小菜，服务员也会送小菜（12 种小菜进图鉴）", "轨道旁座位：VIP/评论家更常来", "轨道装饰升级：合成暴击率 12% → 18%", "旗舰店装潢：整条轨道升级（全店收益 +15%）"],
   waiterTitle: "服务员",
   waiterDesc: (n, lv, sec) => `服务员 ${n}/3 位・Lv.${lv}：服务员从茶水间把饮料小菜递给客人，人越多送得越快。升级走更快，一趟约 ${sec} 秒。`,
   waiterHire: (cost) => `雇服务员 ${cost}`,
@@ -1738,7 +1766,7 @@ const STR_ZH_CN: Strings = {
   upgradeNone: "尚无站点",
   upgradeAria: (rec, name, lv, cost) => `${rec}强化站点，${name}升到等级 ${lv}，花 ${cost} 金币`,
   upgradeNoneAria: "强化站点，目前没有站点",
-  beltFull: "输送带满了，先拼盘或等客人吃掉",
+  beltFull: "轨道满了，先拼盘、等客人吃掉，或到菜单调高轨道餐品上限",
   notEnough: (cost) => `金币不足，需要 ${cost}`,
   noPair: "没有两贯同级寿司可以拼盘",
   gateFull: "站点位置全满了",
@@ -1763,10 +1791,7 @@ const STR_ZH_CN: Strings = {
   recTeaGate: "客人快等不住了，加一个茶水站奉茶顾耐心",
   mergedTo: (name) => `拼成 ${name}！`,
   mergePartner: "拼盘合成",
-  stageRecycle: (n, amt) => `升关回收没上架旧菜 ${n} 贯，退食材钱 +${amt}`,
-  menuDelisted: (name) => `已下架 ${name}：客人不再点它，带上已有的转太久会回收退一点食材钱`,
-  staleRefund: (n) => `不新鲜撤下，回收成本一成 +${n}`,
-  stale: "不新鲜撤下",
+  menuDelisted: (name) => `已下架 ${name}：客人不再点它，轨道上已有的会继续转，不会被回收`,
   tipSuffix: " 小费",
   unlock: (name) => `图鉴解锁 ${name}！`,
   staleSoon: (name) => `${name}快不新鲜了`,
@@ -1863,7 +1888,7 @@ const STR_ZH_CN: Strings = {
   stageSideDone: (amt) => `本关小任务完成 +${amt} 金币`,
   autoMergeRule: "自动合成有节制：同级至少 3 贯才合 2 留 1、客人正在等的等级不合、刚出餐先转一圈、约 2~3 秒合一次，不会把客人要的菜合掉。手动合成不限制（只受上架规则）。",
   spawnNoCoins: (short) => `钱不够买食材，还差 ${short} 才能出餐`,
-  spawnCostNote: "出餐要买食材：每份约售价 35%（按钮上是约数，实际依抽到的菜），钱不够不能出餐。卖不掉不新鲜回收只退成本一成，乱出没人要的菜会亏。自动出餐也会节制：客人要的菜够了或带上太满就停，只在需求未满足或带上菜太少时出。",
+  spawnCostNote: "出餐要买食材：每份约售价 35%（按钮上是约数，实际依抽到的菜），钱不够不能出餐。卖不掉的餐不会被回收，会留在轨道上越来越不新鲜、占位置，乱出没人要的菜会亏。自动出餐有未满足需求就一定先补那份，需求够了或占用太高就停。",
   stageUpFee: (cost) => `②升关费用 ${cost}：服务达标后付费才升关，还差多少会显示，钱不够留在本关继续赚`,
   recStageUp: (next, cost) => `服务达标！花 ${cost} 升到第 ${next} 关`,
   recStageSave: (short) => `服务达标！再赚 ${short} 就能付升关费`,
@@ -1906,7 +1931,7 @@ const STR_ZH_CN: Strings = {
     "客人坐在输送带旁，头上是想吃的寿司。寿司转到他面前就会被吃掉，赚一大笔；连续满足客人有连击加成，等太久客人会走掉、连击减半。点到带上没有的寿司，客人会多等一阵子让你现做。点客人头上的餐点泡泡，可以看这贯的合成路径和还差多少材料。",
     "猫客人给小费，VIP 点高级寿司、付双倍多，但耐心最短。",
     "画面上方的「下一步」会依客人点餐和带上状况，指出现在最值得按的按钮（发光的那个）。四个按钮回本速度接近：出餐补货、拼盘升级拉高售价、增设站点多触发点、强化站点效果变强。",
-    "站点有五种：收银、急行、冷藏、主厨、茶水。茶水站奉茶回复等候客人的耐心。寿司绕圈会慢慢不新鲜、售价跟着掉，快不新鲜时会先提醒你。前期分店掉得很慢、撤下还退回收费；越后面的分店掉越快，冷藏站和急行站就越重要（寿司够新鲜时，冷藏站还会带来小费）。",
+    "站点有五种：收银、急行、冷藏、主厨、茶水。茶水站奉茶回复等候客人的耐心。寿司绕圈会慢慢不新鲜、售价跟着掉，快不新鲜时会先提醒你。餐放太久也不会被撤下回收，只会越来越不新鲜、售价变低；前期分店掉得很慢，越后面的分店掉越快，冷藏站和急行站就越重要（寿司够新鲜时，冷藏站还会带来小费）。",
     "两贯同级拼成更高级，解锁图鉴与套装加成。存够钱开分店，输送带形状会变，8 字型的交会点放站点每圈触发两次。",
     "离线也会营业，下次打开领收益。进度自动存档。",
   ],
@@ -2213,9 +2238,13 @@ const STR_ZH_CN: Strings = {
   autoChipBuy: "自动・可买站点",
   autoChipLocked: (n) => `自动・再服务 ${n} 位解锁`,
   saveRecovered: "主存档损坏，已用备份存档恢复进度",
-  saveSettingsNote: "语言、声音、视角、低性能与本地数据存在这台设备，不跟着备份码走；备份码只带游戏进度。主存档损坏时会自动用备份槽恢复。",
+  saveSettingsNote: "语言、声音、视角、低性能与本地数据存在这台设备，不跟着备份码走；备份码带游戏进度与轨道餐品上限设置。主存档损坏时会自动用备份槽恢复。",
   lowPerf: "低性能模式",
   lowPerfDesc: "减少粒子、浮字与动画，降低帧率省电。画面信息不变。",
+  serveHatch: "出餐口",
+  beltLimitTitle: "轨道餐品上限",
+  beltLimitDesc: "轨道上最多同时放几份餐。调低不会拿掉已经在轨道上的餐，只是满了就先不能出餐。",
+  beltStuckHint: "轨道满了又没钱出餐：先拼盘，或到菜单设置调高轨道餐品上限。",
   jankHint: "有点卡？打开低性能模式",
   analyticsTitle: "本地数据",
   analyticsDesc: "只记在这台装置（不上传）：首次出餐/合成/站点、关卡、广告、扩建与回流次数，方便调平衡。",
@@ -2293,12 +2322,12 @@ const STR_EN: Strings = {
   spawnCrit: (name) => `Serve crit! ${name}`,
   spawnFee: (fee) => `Ingredient fee -${fee}`,
   buyTitle: "Buy ingredients",
-  buyIntro: "Serving rolls a random ingredient (better odds as you progress); after expanding it can also produce drinks/sides. Or buy a specific tier in the collection — pricier, but no merging. Merges have an 8% crit chance to jump two tiers. Serving buys ingredients at about 35% of sale price; unsold stale plates return only 10% of cost. Buying a specific dish in the dex is pricier than serving, with the price shown.",
+  buyIntro: "Serving mostly produces what guests are waiting for (auto-serve always fills uncovered demand first); otherwise it rolls a listed ingredient, and after expanding it can also produce drinks/sides. Every new plate appears at the serve hatch at the top. Or buy a specific tier in the collection — pricier, but no merging. Merges have an 8% crit chance to jump two tiers. Serving buys ingredients at about 35% of sale price; unsold plates are never recycled and keep going stale on the belt. Buying a specific dish in the dex is pricier than serving, with the price shown.",
   buyBtn: (cost) => `Buy ${cost}`,
   mergeCrit: (name) => `Crit merge! ${name}`,
   pathAltNote: "Don't want to merge slowly? Serving may roll it, or buy this piece in the collection.",
   autoTitle: "Automation",
-  autoIntro: "Later in the game, buy the auto-serve station (60 guests, 50,000 coins) and auto-merge station (100 guests, 150,000 coins) separately, toggles on the main screen. One ad per day gives all-day automation; owners get a speed boost. Costs still apply. Auto-merge is restrained: 3 of a tier to merge 2 and keep 1, never a tier a guest waits for, fresh plates ride a lap first, about every 2-3 seconds. Auto-serve also stops when guests' dishes are covered or the belt is crowded, so ingredient money is not wasted.",
+  autoIntro: "Later in the game, buy the auto-serve station (60 guests, 50,000 coins) and auto-merge station (100 guests, 150,000 coins) separately, toggles on the main screen. One ad per day gives all-day automation; owners get a speed boost. Costs still apply. Auto-merge is restrained: 3 of a tier to merge 2 and keep 1, never a tier a guest waits for, fresh plates ride a lap first, about every 2-3 seconds. Auto-serve always fills uncovered guest demand first, and stops when demand is covered or the belt is crowded, so ingredient money is not wasted.",
   autoLocked: (n) => `Locked: serve ${n} more guests`,
   autoSpawn: "Auto-serve",
   autoMerge: "Auto-merge",
@@ -2320,7 +2349,7 @@ const STR_EN: Strings = {
   expandBuy: (cost) => `Expand ${cost}`,
   expandMax: "Fully expanded",
   expandNeed: (n) => `${n} more coins needed`,
-  expandNames: ["Wider belt & seats: belt widens, more guests can wait at once (up to 6, +4 belt)", "Drinks on the belt: serving can produce drinks guests order; hire waiters to deliver from the tea room (12 drinks in the dex)", "Sides on the belt: serving can produce sides; waiters deliver those too (12 sides in the dex)", "Seats beside the belt: more VIPs/critics", "Belt decor upgrade: merge crit chance 12% → 18%", "Flagship decor: whole belt upgraded (+15% earnings)"],
+  expandNames: ["Wider belt & seats: belt widens, more guests can wait at once (up to 6)", "Drinks on the belt: serving can produce drinks guests order; hire waiters to deliver from the tea room (12 drinks in the dex)", "Sides on the belt: serving can produce sides; waiters deliver those too (12 sides in the dex)", "Seats beside the belt: more VIPs/critics", "Belt decor upgrade: merge crit chance 12% → 18%", "Flagship decor: whole belt upgraded (+15% earnings)"],
   waiterTitle: "Waiters",
   waiterDesc: (n, lv, sec) => `${n}/3 waiters · Lv.${lv}: Waiters carry drinks and sides from the tea room to guests — more waiters, faster service. Upgrades walk faster; a round trip takes about ${sec}s.`,
   waiterHire: (cost) => `Hire waiter ${cost}`,
@@ -2407,7 +2436,7 @@ const STR_EN: Strings = {
   upgradeNone: "No station yet",
   upgradeAria: (rec, name, lv, cost) => `${rec}Upgrade ${name} to level ${lv} for ${cost} coins`,
   upgradeNoneAria: "Upgrade station, none yet",
-  beltFull: "The belt is full — merge or wait for guests to eat",
+  beltFull: "The belt is full — merge, wait for guests to eat, or raise the belt plate limit in the menu",
   notEnough: (cost) => `Not enough coins, need ${cost}`,
   noPair: "No two same-tier plates to merge",
   gateFull: "All station slots are full",
@@ -2433,10 +2462,7 @@ const STR_EN: Strings = {
   recTeaGate: "Guests are running out of patience — add a Tea House",
   mergedTo: (name) => `Merged into ${name}!`,
   mergePartner: "Merged",
-  stageRecycle: (n, amt) => `Stage-up recycled ${n} unlisted plate(s), +${amt} back`,
-  menuDelisted: (name) => `${name} unlisted: guests stop ordering it; plates on the belt recycle later for a small refund`,
-  staleRefund: (n) => `Stale, removed, 10% of cost back +${n}`,
-  stale: "Stale, removed",
+  menuDelisted: (name) => `${name} unlisted: guests stop ordering it; plates on the belt keep riding and are never recycled`,
   tipSuffix: " tip",
   unlock: (name) => `Dex unlocked: ${name}!`,
   staleSoon: (name) => `${name} is going stale`,
@@ -2501,7 +2527,7 @@ const STR_EN: Strings = {
   stageSideDone: (amt) => `Side quest done +${amt} coins`,
   autoMergeRule: "Auto-merge is restrained: needs 3 of a tier to merge 2 and keep 1, never merges a tier a guest is waiting for, fresh plates ride a full lap first, and it merges about every 2-3 seconds. Manual merging is unrestricted (menu rules still apply).",
   spawnNoCoins: (short) => `Not enough for ingredients — ${short} more to serve`,
-  spawnCostNote: "Serving buys ingredients: about 35% of the sale price per plate (the button shows an estimate; actual cost depends on the dish rolled). If you cannot afford ingredients, you cannot serve. Unsold stale plates recycle for only 10% of cost, so serving dishes nobody wants loses money. Auto-serve is restrained too: it stops when guests' dishes are covered or the belt is crowded.",
+  spawnCostNote: "Serving buys ingredients: about 35% of the sale price per plate (the button shows an estimate; actual cost depends on the dish rolled). If you cannot afford ingredients, you cannot serve. Unsold plates are never recycled; they keep riding and going stale, so serving dishes nobody wants wastes coins and belt space. Auto-serve always fills uncovered demand first, and stops when demand is covered or the belt is crowded.",
   stageUpFee: (cost) => `2) Stage-up fee ${cost}: pay after serving enough guests; shortfall is shown, stay and keep earning if short`,
   recStageUp: (next, cost) => `Guests served! Pay ${cost} to reach stage ${next}`,
   recStageSave: (short) => `Guests served! Earn ${short} more for the stage-up fee`,
@@ -2566,7 +2592,7 @@ const STR_EN: Strings = {
     "Guests sit by the belt with the sushi they want overhead. When it reaches them they eat it and pay a lot; serving guests in a row builds a combo, but making one wait too long halves it. Guests ordering something not on the belt wait longer so you can make it. Tap the dish bubble over a guest's head to see its merge path and how much material is still missing.",
     "Cat guests tip, and VIPs order premium sushi and pay over double — but they are the least patient.",
     "The Next hint at the top reads guest orders and the belt to point at the best button (the glowing one). All four pay back at a similar pace: Serve restocks, Merge raises prices, Add station adds triggers, Upgrade strengthens effects.",
-    "There are five stations: Cashier, Express, Chiller, Chef and Tea House. The Tea House restores waiting guests' patience. Plates slowly go stale as they loop and their price drops; you get a warning first. Early shops decay slowly and stale plates refund a little; later shops decay faster, making Chiller and Express matter more (a Chiller also earns tips from already-fresh plates).",
+    "There are five stations: Cashier, Express, Chiller, Chef and Tea House. The Tea House restores waiting guests' patience. Plates slowly go stale as they loop and their price drops; you get a warning first. Plates are never removed for going stale; they just lose freshness and value. Early shops decay slowly; later shops decay faster, making Chiller and Express matter more (a Chiller also earns tips from already-fresh plates).",
     "Merge two same-tier plates into the next tier to unlock the dex and set bonuses. Save up to open shops with new belt shapes; a station on the figure-8 crossing triggers twice per lap.",
     "The shop earns while you're away — claim it when you return. Progress saves automatically.",
   ],
@@ -2873,9 +2899,13 @@ const STR_EN: Strings = {
   autoChipBuy: "Auto · station available",
   autoChipLocked: (n) => `Auto · serve ${n} more to unlock`,
   saveRecovered: "Main save was damaged — progress restored from the backup slot",
-  saveSettingsNote: "Language, sound, view, low-performance mode and local data stay on this device and do not travel with the backup code; the code carries game progress only. A damaged main save auto-restores from the backup slot.",
+  saveSettingsNote: "Language, sound, view, low-performance mode and local data stay on this device and do not travel with the backup code; the code carries game progress and your belt plate limit. A damaged main save auto-restores from the backup slot.",
   lowPerf: "Low-performance mode",
   lowPerfDesc: "Fewer particles, popups and animations, lower frame rate to save battery. Same information on screen.",
+  serveHatch: "Serve Hatch",
+  beltLimitTitle: "Belt plate limit",
+  beltLimitDesc: "Max plates riding the belt at once. Lowering it never removes plates already on the belt; serving just pauses while full.",
+  beltStuckHint: "Belt full and no coins to serve: merge plates, or raise the belt plate limit in Menu settings.",
   jankHint: "Feeling laggy? Turn on low-performance mode",
   analyticsTitle: "Local data",
   analyticsDesc: "Stored only on this device (never uploaded): first serve/merge/station, stages, ads, expansions and return visits, for balance tuning.",
@@ -2953,12 +2983,12 @@ const STR_JA: Strings = {
   spawnCrit: (name) => `配膳クリティカル！${name}`,
   spawnFee: (fee) => `食材費 -${fee}`,
   buyTitle: "仕入れ",
-  buyIntro: "配膳はランダムな食材が出ます（進むほど高級が出やすい）。拡張後は飲み物/小鉢も出ます。図鑑で指定ランクを直接仕入れることもできます。合成は8%で2ランク跳ぶクリティカルがあります。配膳は食材費が売値の約35%、売れ残りは原価の1割だけ回収。図鑑で指定料理を買う価格は表示され、配膳より高めです。",
+  buyIntro: "配膳は客が待っている料理が多めに出ます（自動配膳は不足分を必ず先に補います）。それ以外は掲載中の食材がランダムで、拡張後は飲み物/小鉢も出ます。新しい皿はすべて上部の配膳口から出ます。図鑑で指定ランクを直接仕入れることもできます。合成は8%で2ランク跳ぶクリティカルがあります。配膳は食材費が売値の約35%、売れ残った皿は回収されず鮮度が落ち続けます。図鑑で指定料理を買う価格は表示され、配膳より高めです。",
   buyBtn: (cost) => `仕入れ ${cost}`,
   mergeCrit: (name) => `クリティカル合成！${name}`,
   pathAltNote: "合成が面倒なら、配膳のランダムか図鑑の仕入れでも手に入ります。",
   autoTitle: "自動化",
-  autoIntro: "進んでから自動配膳ステーション（60人）と自動合成ステーション（100人）を別々に購入。広告は1日1回でその日ずっと自動、購入済みは加速。自動合体は控えめ：同ランク3貫で2貫合体し1貫残す、客が待つランクは合体しない、出したては1周回ってから、約2〜3秒に1回。自動配膳も、客の料理が足りているかベルトが混んでいれば止まります。",
+  autoIntro: "進んでから自動配膳ステーション（60人）と自動合成ステーション（100人）を別々に購入。広告は1日1回でその日ずっと自動、購入済みは加速。自動合体は控えめ：同ランク3貫で2貫合体し1貫残す、客が待つランクは合体しない、出したては1周回ってから、約2〜3秒に1回。自動配膳は客が待つ不足分を必ず先に補い、需要が足りているかベルトが混んでいれば止まります。",
   autoLocked: (n) => `未解放：あと${n}人接客`,
   autoSpawn: "自動配膳",
   autoMerge: "自動合成",
@@ -2980,7 +3010,7 @@ const STR_JA: Strings = {
   expandBuy: (cost) => `拡張 ${cost}`,
   expandMax: "最大まで拡張済み",
   expandNeed: (n) => `あと${n}コイン`,
-  expandNames: ["ベルトと席を広く：ベルトが広がり、待てる客の上限が増える（最大6人、ベルト+4）", "飲み物がベルトに：配膳で飲み物が出て客が注文。お茶処から運ぶ店員を雇える（飲み物12種が図鑑に）", "小鉢がベルトに：配膳で小鉢が出て、店員が小鉢も運ぶ（小鉢12種が図鑑に）", "ベルト脇の席：VIP/評論家増加", "ベルト内装アップグレード：合成クリ率 12% → 18%", "旗艦店の内装：ベルト全体アップグレード（収益+15%）"],
+  expandNames: ["ベルトと席を広く：ベルトが広がり、待てる客の上限が増える（最大6人）", "飲み物がベルトに：配膳で飲み物が出て客が注文。お茶処から運ぶ店員を雇える（飲み物12種が図鑑に）", "小鉢がベルトに：配膳で小鉢が出て、店員が小鉢も運ぶ（小鉢12種が図鑑に）", "ベルト脇の席：VIP/評論家増加", "ベルト内装アップグレード：合成クリ率 12% → 18%", "旗艦店の内装：ベルト全体アップグレード（収益+15%）"],
   waiterTitle: "ホール店員",
   waiterDesc: (n, lv, sec) => `店員 ${n}/3人・Lv.${lv}：ホール店員がお茶処から飲み物と小鉢を客へ運びます。人数が多いほど速く届きます。強化で歩く速度が上がり、往復約${sec}秒です。`,
   waiterHire: (cost) => `店員を雇う ${cost}`,
@@ -3067,7 +3097,7 @@ const STR_JA: Strings = {
   upgradeNone: "駅なし",
   upgradeAria: (rec, name, lv, cost) => `${rec}駅を強化、${name}をレベル ${lv} に、${cost} コイン`,
   upgradeNoneAria: "駅を強化、まだ駅がありません",
-  beltFull: "ベルトが満杯。合体するか客が食べるのを待とう",
+  beltFull: "ベルトが満杯。合体するか客が食べるのを待つか、メニューでベルトの皿上限を上げよう",
   notEnough: (cost) => `コイン不足、${cost} 必要`,
   noPair: "合体できる同じ級の寿司がありません",
   gateFull: "駅のマスが全部埋まっています",
@@ -3093,10 +3123,7 @@ const STR_JA: Strings = {
   recTeaGate: "客の忍耐が限界です。お茶処を追加しましょう",
   mergedTo: (name) => `${name}に合体！`,
   mergePartner: "合体",
-  stageRecycle: (n, amt) => `昇格で未掲載の旧皿 ${n} 皿を回収、+${amt}`,
-  menuDelisted: (name) => `${name} を掲載終了：客は注文せず、ベルト上の皿は後で回収され少し返金`,
-  staleRefund: (n) => `鮮度切れで撤去、原価の1割回収 +${n}`,
-  stale: "鮮度切れで撤去",
+  menuDelisted: (name) => `${name} を掲載終了：客は注文せず、ベルト上の皿は回収されず回り続けます`,
   tipSuffix: " チップ",
   unlock: (name) => `図鑑解放 ${name}！`,
   staleSoon: (name) => `${name}の鮮度が落ちてきた`,
@@ -3161,7 +3188,7 @@ const STR_JA: Strings = {
   stageSideDone: (amt) => `小任務達成 +${amt} コイン`,
   autoMergeRule: "自動合体は控えめ：同ランク3貫で2貫合体し1貫残す、客が待つランクは合体しない、出したては1周回ってから、約2〜3秒に1回。手動合体は制限なし（掲載ルールのみ）。",
   spawnNoCoins: (short) => `食材費が足りません。あと ${short} で配膳できます`,
-  spawnCostNote: "配膳は食材を買います：1貫あたり売値の約35%（ボタンは目安、実際は出た料理次第）。お金が足りなければ配膳できません。売れ残って鮮度切れの皿は原価の1割しか戻らないので、誰も要らない料理を出すと損します。自動配膳も控えめで、客の料理が足りているかベルトが混んでいれば止まります。",
+  spawnCostNote: "配膳は食材を買います：1貫あたり売値の約35%（ボタンは目安、実際は出た料理次第）。お金が足りなければ配膳できません。売れ残った皿は回収されず、鮮度が落ちながら場所を取り続けるので、誰も要らない料理を出すと損します。自動配膳は不足分を必ず先に補い、需要が足りているかベルトが混んでいれば止まります。",
   stageUpFee: (cost) => `②ステージアップ費用 ${cost}：接客達成後に支払い。不足分を表示、足りなければ稼ぎ続けましょう`,
   recStageUp: (next, cost) => `接客達成！${cost} でステージ${next}へ`,
   recStageSave: (short) => `接客達成！あと ${short} 稼げば支払えます`,
@@ -3226,7 +3253,7 @@ const STR_JA: Strings = {
     "客はベルトのそばに座り、頭上に食べたい寿司が出ます。目の前に来ると食べて大金を払います。連続で満足させるとコンボボーナス、待ちすぎると客が帰ってコンボ半減。ベルトにない寿司を注文した客は、作る時間を待ってくれます。客の頭上の注文バブルをタップすると、合体ルートと不足材料が見られます。",
     "猫の客はチップをくれ、VIPは高級寿司を注文して2倍以上払いますが、我慢は一番短いです。",
     "上部の「次の一手」は注文とベルトの状況から、今一番押すべきボタン（光っているもの）を指します。4つのボタンは回収速度が近く、提供は補充、合体は売値アップ、駅追加は発動点増加、強化は効果アップです。",
-    "駅はレジ・急行・冷蔵・職人・お茶処の5種類。お茶処は待っている客の忍耐を回復します。寿司は回るほど鮮度が落ちて売値も下がり、落ちる前に警告が出ます。序盤の店舗はゆっくりで撤去返金もありますが、後の店舗ほど速く落ちるので冷蔵と急行が重要になります（鮮度が高い皿では冷蔵駅がチップも生みます）。",
+    "駅はレジ・急行・冷蔵・職人・お茶処の5種類。お茶処は待っている客の忍耐を回復します。寿司は回るほど鮮度が落ちて売値も下がり、落ちる前に警告が出ます。皿は鮮度が落ちても撤去・回収されず、価値が下がるだけです。序盤の店舗はゆっくりですが、後の店舗ほど速く落ちるので冷蔵と急行が重要になります（鮮度が高い皿では冷蔵駅がチップも生みます）。",
     "同じ級2貫を合体して上位級にし、図鑑とセットボーナスを解放。貯金して新店舗を開くとベルトの形が変わり、8の字の交差点の駅は1周で2回発動します。",
     "オフラインでも営業します。次に開いたときに収益を受け取ってください。進行は自動保存されます。",
   ],
@@ -3533,9 +3560,13 @@ const STR_JA: Strings = {
   autoChipBuy: "自動・駅を買えます",
   autoChipLocked: (n) => `自動・あと${n}人接客で解放`,
   saveRecovered: "メインセーブが壊れていたため、バックアップから復旧しました",
-  saveSettingsNote: "言語・サウンド・視点・低パフォーマンス・ローカルデータはこの端末に残り、バックアップコードには含まれません。コードはゲーム進行のみ。メインセーブ破損時はバックアップから自動復旧します。",
+  saveSettingsNote: "言語・サウンド・視点・低パフォーマンス・ローカルデータはこの端末に残り、バックアップコードには含まれません。コードはゲーム進行とベルトの皿上限設定を含みます。メインセーブ破損時はバックアップから自動復旧します。",
   lowPerf: "低パフォーマンスモード",
   lowPerfDesc: "粒子・ポップアップ・アニメーションを減らし、フレームレートを下げて省電力。表示情報は同じです。",
+  serveHatch: "配膳口",
+  beltLimitTitle: "ベルトの皿上限",
+  beltLimitDesc: "ベルトに同時に乗せられる皿の最大数。下げても乗っている皿は消えず、満杯の間は配膳が止まるだけです。",
+  beltStuckHint: "ベルトが満杯でお金も不足：合体するか、メニュー設定でベルトの皿上限を上げてください。",
   jankHint: "重いですか？低パフォーマンスモードをオンに",
   analyticsTitle: "ローカルデータ",
   analyticsDesc: "この端末だけに記録（アップロードなし）：初回の出餐/合体/駅、ステージ、広告、拡張、復帰回数。バランス調整用。",
@@ -3613,12 +3644,12 @@ const STR_KO: Strings = {
   spawnCrit: (name) => `서빙 크리티컬! ${name}`,
   spawnFee: (fee) => `재료비 -${fee}`,
   buyTitle: "재료 구매",
-  buyIntro: "서빙하면 무작위 재료가 나옵니다(진행할수록 고급 확률 상승). 확장 후에는 음료/사이드도 나옵니다. 도감에서 원하는 등급을 바로 살 수도 있습니다. 합성은 8% 확률로 두 등급 점프합니다. 서빙 재료비는 판매가의 약 35%, 안 팔린 접시는 원가 10%만 회수돼요. 도감에서 지정 메뉴를 사는 가격은 표시되며 서빙보다 비싸요.",
+  buyIntro: "서빙하면 손님이 기다리는 메뉴가 주로 나와요(자동 서빙은 부족한 수요를 꼭 먼저 채워요). 그 외에는 등록된 재료가 무작위로 나오고, 확장 후에는 음료/사이드도 나와요. 새 접시는 모두 위쪽 서빙구에서 나와요. 도감에서 원하는 등급을 바로 살 수도 있습니다. 합성은 8% 확률로 두 등급 점프합니다. 서빙 재료비는 판매가의 약 35%, 안 팔린 접시는 회수되지 않고 신선도만 떨어져요. 도감에서 지정 메뉴를 사는 가격은 표시되며 서빙보다 비싸요.",
   buyBtn: (cost) => `구매 ${cost}`,
   mergeCrit: (name) => `크리티컬 합성! ${name}`,
   pathAltNote: "합성이 느리다면 서빙 랜덤이나 도감 구매로도 얻을 수 있습니다.",
   autoTitle: "자동화",
-  autoIntro: "진행 후 자동 서빙 스테이션(60명)과 자동 합성 스테이션(100명)을 따로 구매. 광고는 하루 1번, 그날 하루 종일 자동; 구매자는 속도 부스트. 자동 합치기는 절제돼요: 같은 등급 3개일 때 2개를 합치고 1개를 남기고, 손님이 기다리는 등급은 합치지 않고, 갓 나온 접시는 한 바퀴 돈 뒤 약 2~3초에 한 번 합쳐요. 자동 서빙도 손님 메뉴가 충분하거나 벨트가 붐비면 멈춰 재료비를 낭비하지 않아요.",
+  autoIntro: "진행 후 자동 서빙 스테이션(60명)과 자동 합성 스테이션(100명)을 따로 구매. 광고는 하루 1번, 그날 하루 종일 자동; 구매자는 속도 부스트. 자동 합치기는 절제돼요: 같은 등급 3개일 때 2개를 합치고 1개를 남기고, 손님이 기다리는 등급은 합치지 않고, 갓 나온 접시는 한 바퀴 돈 뒤 약 2~3초에 한 번 합쳐요. 자동 서빙은 손님이 기다리는 부족한 메뉴를 꼭 먼저 채우고, 수요가 충분하거나 벨트가 붐비면 멈춰 재료비를 낭비하지 않아요.",
   autoLocked: (n) => `잠김: 손님 ${n}명 더 서빙`,
   autoSpawn: "자동 서빙",
   autoMerge: "자동 합성",
@@ -3640,7 +3671,7 @@ const STR_KO: Strings = {
   expandBuy: (cost) => `확장 ${cost}`,
   expandMax: "최대 확장 완료",
   expandNeed: (n) => `${n}코인 더 필요`,
-  expandNames: ["벨트와 좌석 넓히기: 벨트가 넓어지고 대기 손님 상한 증가(최대 6명, 벨트+4)", "음료가 벨트로: 서빙으로 음료가 나오고 손님이 주문. 찻집에서 배달할 직원 고용 가능(음료 12종 도감)", "사이드가 벨트로: 서빙으로 사이드가 나오고 직원이 사이드도 배달(사이드 12종 도감)", "벨트 옆 좌석: VIP/평론가 증가", "벨트 인테리어 업그레이드: 합성 크리 확률 12% → 18%", "플래그십 인테리어: 벨트 전체 업그레이드(수익 +15%)"],
+  expandNames: ["벨트와 좌석 넓히기: 벨트가 넓어지고 대기 손님 상한 증가(최대 6명)", "음료가 벨트로: 서빙으로 음료가 나오고 손님이 주문. 찻집에서 배달할 직원 고용 가능(음료 12종 도감)", "사이드가 벨트로: 서빙으로 사이드가 나오고 직원이 사이드도 배달(사이드 12종 도감)", "벨트 옆 좌석: VIP/평론가 증가", "벨트 인테리어 업그레이드: 합성 크리 확률 12% → 18%", "플래그십 인테리어: 벨트 전체 업그레이드(수익 +15%)"],
   waiterTitle: "서빙 직원",
   waiterDesc: (n, lv, sec) => `직원 ${n}/3명 · Lv.${lv}: 서빙 직원이 찻집에서 음료와 사이드를 손님에게 가져다줍니다. 인원이 많을수록 더 빨리 배달해요. 업그레이드하면 더 빨리 걷고, 왕복 약 ${sec}초 걸려요.`,
   waiterHire: (cost) => `직원 고용 ${cost}`,
@@ -3727,7 +3758,7 @@ const STR_KO: Strings = {
   upgradeNone: "스테이션 없음",
   upgradeAria: (rec, name, lv, cost) => `${rec}스테이션 강화, ${name} 레벨 ${lv}, ${cost}코인`,
   upgradeNoneAria: "스테이션 강화, 아직 없습니다",
-  beltFull: "벨트가 가득 찼습니다. 합치거나 손님이 먹기를 기다리세요",
+  beltFull: "벨트가 가득 찼어요. 합치거나 손님이 먹기를 기다리거나, 메뉴에서 벨트 접시 상한을 올려 보세요",
   notEnough: (cost) => `코인 부족, ${cost} 필요`,
   noPair: "합칠 같은 등급 초밥이 없습니다",
   gateFull: "스테이션 칸이 모두 찼습니다",
@@ -3753,10 +3784,7 @@ const STR_KO: Strings = {
   recTeaGate: "손님 인내심이 한계입니다. 찻집을 추가하세요",
   mergedTo: (name) => `${name}(으)로 합체!`,
   mergePartner: "합체",
-  stageRecycle: (n, amt) => `단계 상승으로 미등록 접시 ${n}개 회수, +${amt}`,
-  menuDelisted: (name) => `${name} 등록 해제: 손님이 주문하지 않고, 벨트 위 접시는 나중에 회수되어 조금 환불`,
-  staleRefund: (n) => `신선도 만료로 회수, 원가 10% +${n}`,
-  stale: "신선도 만료로 회수",
+  menuDelisted: (name) => `${name} 등록 해제: 손님이 주문하지 않고, 벨트 위 접시는 회수되지 않고 계속 돌아요`,
   tipSuffix: " 팁",
   unlock: (name) => `도감 해금 ${name}!`,
   staleSoon: (name) => `${name} 신선도가 떨어지고 있어요`,
@@ -3821,7 +3849,7 @@ const STR_KO: Strings = {
   stageSideDone: (amt) => `작은 임무 완료 +${amt}코인`,
   autoMergeRule: "자동 합치기는 절제돼요: 같은 등급 3개일 때 2개를 합치고 1개를 남기고, 손님이 기다리는 등급은 합치지 않고, 갓 나온 접시는 한 바퀴 돈 뒤에, 약 2~3초에 한 번 합쳐요. 수동 합치기는 제한 없어요(등록 규칙만 적용).",
   spawnNoCoins: (short) => `재료비가 부족해요. ${short} 더 있어야 서빙할 수 있어요`,
-  spawnCostNote: "서빙은 재료를 사요: 한 개당 판매가의 약 35%(버튼은 예상치, 실제는 나온 메뉴에 따라 달라요). 돈이 부족하면 서빙할 수 없어요. 안 팔리고 신선도가 지난 접시는 원가의 10%만 돌려받으니, 아무도 원하지 않는 메뉴를 내면 손해예요. 자동 서빙도 절제돼서 손님 메뉴가 충분하거나 벨트가 붐비면 멈춰요.",
+  spawnCostNote: "서빙은 재료를 사요: 한 개당 판매가의 약 35%(버튼은 예상치, 실제는 나온 메뉴에 따라 달라요). 돈이 부족하면 서빙할 수 없어요. 안 팔린 접시는 회수되지 않고 신선도가 떨어지며 자리만 차지하니, 아무도 원하지 않는 메뉴를 내면 손해예요. 자동 서빙은 부족한 수요를 꼭 먼저 채우고, 수요가 충분하거나 벨트가 붐비면 멈춰요.",
   stageUpFee: (cost) => `②단계 업 비용 ${cost}: 접대 달성 후 지불, 부족분 표시, 부족하면 계속 벌어요`,
   recStageUp: (next, cost) => `접대 달성! ${cost} 내고 ${next}단계로`,
   recStageSave: (short) => `접대 달성! ${short} 더 벌면 단계 업 비용을 낼 수 있어요`,
@@ -3886,7 +3914,7 @@ const STR_KO: Strings = {
     "손님은 벨트 옆에 앉고 머리 위에 먹고 싶은 초밥이 뜹니다. 앞까지 오면 먹고 큰돈을 냅니다. 연속으로 만족시키면 콤보 보너스, 너무 오래 기다리게 하면 손님이 떠나고 콤보가 절반이 됩니다. 벨트에 없는 초밥을 주문한 손님은 만들 시간을 기다려 줍니다. 손님 머리 위 주문 버블을 누르면 합체 경로와 부족한 재료를 볼 수 있습니다.",
     "고양이 손님은 팁을 주고, VIP는 고급 초밥을 주문해 두 배 넘게 내지만 인내심이 가장 짧습니다.",
     "위쪽 '다음 수'는 주문과 벨트 상황을 보고 지금 가장 누를 가치가 있는 버튼(빛나는 버튼)을 가리킵니다. 네 버튼의 회수 속도는 비슷합니다: 서빙은 보충, 합체는 가격 상승, 스테이션 추가는 발동 지점 증가, 강화는 효과 상승입니다.",
-    "스테이션은 계산대·급행·냉장·셰프·찻집 다섯 종류입니다. 찻집은 기다리는 손님의 인내심을 회복시켜 줍니다. 초밥은 돌수록 신선도가 떨어져 가격도 내려가며, 떨어지기 전에 경고가 뜹니다. 초반 지점은 느리고 회수 환불도 있지만, 뒤 지점일수록 빨리 떨어져 냉장과 급행이 중요해집니다 (이미 신선한 접시에서는 냉장이 팁도 만듭니다).",
+    "스테이션은 계산대·급행·냉장·셰프·찻집 다섯 종류입니다. 찻집은 기다리는 손님의 인내심을 회복시켜 줍니다. 초밥은 돌수록 신선도가 떨어져 가격도 내려가며, 떨어지기 전에 경고가 뜹니다. 접시는 신선도가 떨어져도 회수되지 않고 가치만 내려갑니다. 초반 지점은 느리지만 뒤 지점일수록 빨리 떨어져 냉장과 급행이 중요해집니다 (이미 신선한 접시에서는 냉장이 팁도 만듭니다).",
     "같은 등급 2개를 합쳐 상위 등급으로 만들고 도감과 세트 보너스를 해금하세요. 돈을 모아 지점을 열면 벨트 모양이 바뀌고, 8자형 교차점 스테이션은 한 바퀴에 두 번 발동합니다.",
     "오프라인에서도 영업합니다. 다음에 열 때 수익을 받으세요. 진행 상황은 자동 저장됩니다.",
   ],
@@ -4193,9 +4221,13 @@ const STR_KO: Strings = {
   autoChipBuy: "자동 · 스테이션 구매 가능",
   autoChipLocked: (n) => `자동 · ${n}명 더 서빙하면 해금`,
   saveRecovered: "메인 저장이 손상돼 백업 슬롯에서 진행을 복구했어요",
-  saveSettingsNote: "언어·소리·시점·저성능 모드·로컬 데이터는 이 기기에 남고 백업 코드에는 포함되지 않아요. 코드는 게임 진행만 담아요. 메인 저장 손상 시 백업 슬롯에서 자동 복구해요.",
+  saveSettingsNote: "언어·소리·시점·저성능 모드·로컬 데이터는 이 기기에 남고 백업 코드에는 포함되지 않아요. 코드는 게임 진행과 벨트 접시 상한 설정을 담아요. 메인 저장 손상 시 백업 슬롯에서 자동 복구해요.",
   lowPerf: "저성능 모드",
   lowPerfDesc: "입자·팝업·애니메이션을 줄이고 프레임률을 낮춰 배터리를 아껴요. 화면 정보는 같아요.",
+  serveHatch: "서빙구",
+  beltLimitTitle: "벨트 접시 상한",
+  beltLimitDesc: "벨트에 동시에 올릴 수 있는 접시의 최대 개수예요. 낮춰도 이미 올라간 접시는 사라지지 않고, 가득 찬 동안 서빙만 멈춰요.",
+  beltStuckHint: "벨트가 가득하고 코인도 부족해요: 합치거나 메뉴 설정에서 벨트 접시 상한을 올려 보세요.",
   jankHint: "버벅이나요? 저성능 모드를 켜보세요",
   analyticsTitle: "로컬 데이터",
   analyticsDesc: "이 기기에만 기록해요(업로드 없음): 첫 서빙/합치기/스테이션, 스테이지, 광고, 확장, 복귀 횟수. 밸런스 조정용.",
@@ -5181,6 +5213,7 @@ interface Popup {
   text: string;
   color: string;
   big?: boolean;
+  life?: number; // 存活秒數（缺省 CONFIG.popupLifeSec；出餐標籤約 1.2 秒）
 }
 
 interface Game {
@@ -5250,6 +5283,7 @@ interface Game {
   staffConverted?: { waiters: number; coins: number }; // 舊員工換算通知（不存檔）
   stage: { level: number; served0: number; earned0: number; addons0: number; five0: number; made0: number; high0: number; v2: number; cappedDone: number; sideDone: number };
   menu: { slots: number; items: string[]; custom: boolean }; // 菜單上架位：items 為 "sushi:5"/"drink:3"/"side:2"，custom=玩家改過（升關不自動換）
+  settings: { beltLimit: number }; // 玩家設定：軌道餐品上限（15/20/25/30/40，預設 30）；清除紀錄保留
   genLooks: GeneratedLook[]; // 外觀工坊「我的生成」收藏
   genEquipped: Partial<Record<GenSlot, string>>; // 各部位裝備的生成外觀 id
   genCount: number; // 累計生成次數（成就用）
@@ -5312,6 +5346,7 @@ function freshGame(): Game {
     waiters: [],
     stage: { level: 1, served0: 0, earned0: 0, addons0: 0, five0: 0, made0: 0, high0: 0, v2: 1, cappedDone: 0, sideDone: 0 },
     menu: { slots: 6, items: [], custom: false }, // freshGame 結尾自動上架本關菜
+    settings: { beltLimit: BELT_LIMIT_DEFAULT },
     specials: { date: todayKey(), tiers: [] },
     specialsSold: 0,
     goldTimer: 45,
@@ -5737,6 +5772,7 @@ interface SaveData {
   expand?: Game["expand"];
   stage?: Game["stage"];
   menu?: Game["menu"];
+  settings?: Game["settings"];
   guide?: Game["guide"];
   buffs?: Game["buffs"];
   saveVersion?: number;
@@ -5798,6 +5834,7 @@ function serialize(g: Game): string {
     expand: g.expand,
     stage: g.stage,
     menu: g.menu,
+    settings: g.settings,
     guide: g.guide,
     buffs: g.buffs,
     saveVersion: SAVE_VERSION,
@@ -6022,8 +6059,9 @@ function deserialize(raw: string): Game | null {
     const fin = (v: unknown, fallback: number) =>
       typeof v === "number" && Number.isFinite(v) ? v : fallback;
     if (d.saveVersion !== SAVE_VERSION) {
-      // 舊世代存檔：全部清掉重來，只保留語言設定
+      // 舊世代存檔：全部清掉重來，只保留語言與軌道上限設定
       const fresh = freshGame();
+      fresh.settings = { beltLimit: normalizeBeltLimit(d.settings?.beltLimit) };
       fresh.wipedNotice = true;
       if (isLang(d.lang)) LANG = d.lang;
       PLATE_SKIN = "";
@@ -6043,7 +6081,7 @@ function deserialize(raw: string): Game | null {
     g.rateEma = Math.max(0, fin(d.rateEma, 0));
     // 舊存檔沒有 spawned：已服務過客人就視為開局階段已過
     g.spawned = Math.max(0, Math.floor(fin(d.spawned, g.served > 0 ? 99 : 0)));
-    g.sushi = d.sushi.slice(0, MAX_SUSHI + 4).map((s) => ({
+    g.sushi = d.sushi.slice(0, BELT_LIMIT_MAX).map((s) => ({
       id: g.nextId++,
       kind: s.kind === "drink" || s.kind === "side" ? s.kind : undefined,
       tier: s.kind === "drink" || s.kind === "side"
@@ -6372,6 +6410,8 @@ function deserialize(raw: string): Game | null {
     }
     ensureMenu(g);
     if (!g.menu.custom) g.menu.items = defaultMenuItems(g);
+    // 設定：舊存檔沒有 settings 就補預設 30；非法值夾回合法選項
+    g.settings = { beltLimit: normalizeBeltLimit(d.settings?.beltLimit) };
     syncGenLooks(g);
     PLATE_SKIN = g.cosmeticsEquipped.plate ?? "";
     CAT_SKIN = g.cosmeticsEquipped.cat ?? "";
@@ -6425,7 +6465,7 @@ const fmt = (n: number): string => {
 
 /* 出餐成本做實（老闆娘：買食材肯定要花錢，不能一直出沒人要的菜浪費）：
    每份食材費 = 該菜售價的 35%（與等級掛鉤），出餐當下扣、明示在按鈕上（約數）。
-   賣掉賺售價扣成本的毛利；賣不掉不新鮮回收只退成本一成，亂出餐會虧。
+   賣掉賺售價扣成本的毛利；賣不掉的餐不回收、留在帶上越來越不新鮮，亂出餐會虧。
    錢不夠買最便宜的上架菜就不能出餐；買得起的範圍內才抽菜，不會抽到買不起的。 */
 const SPAWN_COST_RATE = 0.35; // 出餐食材費 = 售價 35%（對齊微信版）
 const PRICE_MULT = 1.8; // 壽司售價 = 菜品價值 x1.8（對齊微信版 priceFor）
@@ -6447,34 +6487,16 @@ const cheapestSpawnCost = (g: Game) => {
   const tiers = menuTiersOf(g, "sushi");
   return tiers.length ? Math.min(...tiers.map((t) => spawnCostOf(g, "sushi", t))) : spawnCostOf(g, "sushi", 1);
 };
-/* 自動出餐節制：帶上客人要的菜夠了、或佔用過高就停，不浪費食材錢。
-   只在需求未滿足（客人等的菜帶上不夠）或帶上壽司太少時出餐。 */
+/* 自動出餐節制：需求夠了或占用達上限 75% 就停，不浪費食材錢；
+   但有未滿足需求（客人等的菜帶上不夠覆蓋）時不受 75% 擋，只受軌道上限擋。 */
 const autoSpawnWanted = (g: Game): boolean => {
   const total = g.sushi.length;
-  if (total >= beltCap(g) - 1) return false;
+  if (total >= beltCap(g)) return false; // 軌道上限是唯一硬擋
+  if (unmetDemands(g, true).length > 0) return true; // 有買得起的未滿足需求必出
+  if (total >= beltCap(g) * 0.75) return false; // 佔用達 75%：先賣掉再出
   const beltSushi = g.sushi.filter((x) => !x.kind).length;
-  if (beltSushi < 4) return true;
-  if (total >= beltCap(g) * 0.8) return false; // 佔用過高：先賣掉再出
-  const demand = new Map<number, number>();
-  for (const c of g.customers) {
-    if (c.state !== "waiting") continue;
-    demand.set(c.order, (demand.get(c.order) ?? 0) + 1);
-    if (c.order2 !== undefined) demand.set(c.order2, (demand.get(c.order2) ?? 0) + 1);
-  }
-  for (const [tier, n] of demand) {
-    if (g.sushi.filter((x) => !x.kind && x.tier === tier).length < n) return true;
-  }
-  // 沒服務員時，客人等的飲料/小菜帶上沒有也算需求未滿足
-  if (g.expand.waiters === 0) {
-    for (const c of g.customers) {
-      if (c.state !== "waiting") continue;
-      if (c.drinkOrder !== undefined && isOnMenu(g, "drink", c.drinkOrder) &&
-          !g.sushi.some((x) => x.kind === "drink" && x.tier === c.drinkOrder)) return true;
-      if (c.sideOrder !== undefined && isOnMenu(g, "side", c.sideOrder) &&
-          !g.sushi.some((x) => x.kind === "side" && x.tier === c.sideOrder)) return true;
-    }
-  }
-  return false;
+  if (beltSushi < 4) return true; // 帶上壽司太少先補
+  return false; // 需求已被帶上菜覆蓋
 };
 /* 客人正在等的等級：自動/批量拼盤保留至少一貫，別把玉子燒一出來就合掉 */
 const waitingTiers = (g: Game) => new Set(g.customers.filter((c) => c.state === "waiting").flatMap((c) => [c.order, c.order2]).filter((t): t is number => t !== undefined));
@@ -6606,15 +6628,10 @@ const expansionUnlocked = (g: Game) => g.stage.level >= 10 || g.expand.level > 0
 /* 出餐保底：已解鎖最高級與關卡級取較低者（還沒解鎖到關卡級就先出已解鎖的） */
 const spawnTierFloor = (g: Game) => Math.min(stageTier(g), unlockedCap(g, "sushi"));
 function rollSpawn(g: Game, luckBonus = 0): { tier: number; crit: number } {
-  /* 出餐只出上架菜：客人正在等、帶上沒有的上架菜優先補（12%），
-     其餘照本關分布從上架壽司抽；暴擊只跳上架菜（+1/+2 沒上架就不跳） */
+  /* 照常隨機出餐：只抽買得起的上架壽司（本關分布權重，含低於本關菜的權重下限）；
+     暴擊只跳上架菜（+1/+2 沒上架就不跳）。需求導向在 rollServeDish 先處理。 */
+  void luckBonus;
   const affordable = menuTiersOf(g, "sushi").filter((t) => spawnCostOf(g, "sushi", t) <= g.coins);
-  const floor = spawnTierFloor(g);
-  if (floor > 1) {
-    const waiting = g.customers.filter((c) => c.state === "waiting").flatMap((c) => [c.order, c.order2]).filter((t): t is number => t !== undefined && affordable.includes(t) && !g.sushi.some((x) => !x.kind && x.tier === t));
-    if (waiting.length && Math.random() < 0.25)
-      return { tier: waiting[Math.floor(Math.random() * waiting.length)] as number, crit: 0 };
-  }
   let tier = rollMenuTier(g, undefined, undefined, affordable);
   let crit = 0;
   const cr = Math.random();
@@ -6640,8 +6657,13 @@ const autoUnlocked = (g: Game) => autoSpawnUnlocked(g);
 const autoStationCost = (g: Game, kind: "spawn" | "merge") =>
   Math.round((kind === "spawn" ? 50_000 : 150_000) * Math.pow(1.6, g.prestige));
 const autoAdActive = (g: Game) => g.auto.adDate === todayKey();
-const autoSpawnInterval = (g: Game) =>
-  Math.max(1.2, 4 - 0.35 * (g.auto.spawnLv - 1)) * (autoAdActive(g) && (g.auto.spawnOwned || g.auto.mergeOwned) ? 0.5 : 1); // 對齊微信版自動出餐間隔
+/* 自動出餐間隔：2.0 秒起、每級 -0.15 秒、最低 0.7 秒；
+   廣告自動但沒買自動出餐站 = 1.2 秒；有站 + 廣告 = 間隔減半。 */
+const autoSpawnInterval = (g: Game) => {
+  const base = Math.max(0.7, 2.0 - 0.15 * (g.auto.spawnLv - 1));
+  if (!autoAdActive(g)) return base;
+  return g.auto.spawnOwned ? base * 0.5 : 1.2;
+};
 /* 自動合成冷卻約 2~3 秒一次（升級略快、下限 2.2 秒）；
    廣告自動只小幅加速，不再出餐快就合得快 */
 const autoMergeInterval = (g: Game) =>
@@ -6657,7 +6679,9 @@ const waiterHireCost = (g: Game) => Math.round(300_000 * Math.pow(3, g.expand.wa
 const waiterUpgradeCost = (g: Game) => Math.round(500_000 * Math.pow(2.4, g.expand.waiterLv - 1) * Math.pow(1.6, g.prestige));
 /* 服務員只做一件事：從茶水間把飲料小菜遞給客人（見 tickWaiters）。
    人數 = 同時送餐人數，升級 = 走更快（waiterSpeed）。 */
-const beltCap = (g: Game) => MAX_SUSHI + (g.expand.level >= 1 ? 4 : 0);
+/* 軌道餐品上限只看玩家設定（預設 30），擴建不再加容量；
+   調低上限時帶上已有的餐不拿掉，只是滿了擋下新出餐。 */
+const beltCap = (g: Game) => normalizeBeltLimit(g.settings?.beltLimit);
 /* 飲料/小菜經濟（對齊微信版 addonBasePrice）：售價 = 本關菜品價值 x
    （飲料 0.45 / 小菜 0.55）x 1.25^(等級-1)，隨關卡量級走。 */
 /* 飲料/小菜開放門檻（比照微信版）：第 10 關起，擴建 Lv2 飲料、Lv3 小菜。
@@ -6715,6 +6739,62 @@ function rollDishSpawn(g: Game): { kind: "drink" | "side"; lv: number } | null {
   const kind = kinds[Math.floor(Math.random() * kinds.length)] as "drink" | "side";
   const lv = rollMenuDishLv(g, kind, true);
   return lv === null ? null : { kind, lv };
+}
+/* 未滿足需求：等候客人的壽司訂單（order/order2）與飲料小菜訂單，
+   扣掉帶上已有菜的覆蓋（同種同級一份覆蓋一份需求）後剩下的。
+   依客人耐心比例由低到高排（最急的先補）；只算已上架的菜，
+   服務員正在送的那份飲料小菜視為已覆蓋，不重複出餐。 */
+interface ServeDemand { kind: DishKind; tier: number }
+function unmetDemands(g: Game, affordableOnly = false): ServeDemand[] {
+  const cover = new Map<string, number>();
+  for (const x of g.sushi) {
+    const key = `${x.kind ?? "sushi"}:${x.tier}`;
+    cover.set(key, (cover.get(key) ?? 0) + 1);
+  }
+  const waiting = g.customers
+    .filter((c) => c.state === "waiting")
+    .sort((a, b) => a.patience / a.maxPatience - b.patience / b.maxPatience);
+  const out: ServeDemand[] = [];
+  for (const c of waiting) {
+    const wants: ServeDemand[] = [{ kind: "sushi", tier: c.order }];
+    if (c.order2 !== undefined) wants.push({ kind: "sushi", tier: c.order2 });
+    if (c.drinkOrder !== undefined) wants.push({ kind: "drink", tier: c.drinkOrder });
+    if (c.sideOrder !== undefined) wants.push({ kind: "side", tier: c.sideOrder });
+    for (const want of wants) {
+      if (!isOnMenu(g, want.kind, want.tier)) continue; // 客人只點已上架菜，防舊訂單殘留
+      if (
+        want.kind !== "sushi" &&
+        g.waiters.some(
+          (w) => w.customerId === c.id && w.kind === want.kind && w.lv === want.tier &&
+            w.state !== "idle" && w.state !== "return",
+        )
+      ) continue; // 服務員正在送，算已覆蓋
+      const key = `${want.kind}:${want.tier}`;
+      const covered = cover.get(key) ?? 0;
+      if (covered > 0) {
+        cover.set(key, covered - 1);
+        continue;
+      }
+      if (affordableOnly && spawnCostOf(g, want.kind, want.tier) > g.coins) continue;
+      out.push(want);
+    }
+  }
+  return out;
+}
+/* 出餐需求導向：有未滿足需求時，自動出餐必出其中一份（耐心比例最低的客人優先），
+   手動出餐（單次/批量）60% 出未滿足需求、40% 照常隨機（飲料小菜機率 + 壽司分布）。
+   需求菜買不起時不硬出，退回照常隨機抽買得起的菜。 */
+interface ServeRoll { kind: DishKind; tier: number; crit: number }
+function rollServeDish(g: Game, mode: "manual" | "auto"): ServeRoll {
+  const unmet = unmetDemands(g, true);
+  if (unmet.length > 0 && (mode === "auto" || Math.random() < 0.6)) {
+    const demand = unmet[0] as ServeDemand;
+    return { kind: demand.kind, tier: demand.tier, crit: 0 };
+  }
+  const dish = rollDishSpawn(g);
+  if (dish) return { kind: dish.kind, tier: dish.lv, crit: 0 };
+  const { tier, crit } = rollSpawn(g);
+  return { kind: "sushi", tier, crit };
 }
 const dishCollectionOf = (g: Game, kind: "drink" | "side") =>
   kind === "drink" ? g.drinkCollection : g.sideCollection;
@@ -6827,7 +6907,9 @@ const menuSlotCost = (g: Game): number | null =>
 const menuTierWeight = (g: Game, tier: number, kind?: string) => {
   const off = tier - stageTier(g);
   if (off >= 0 && off <= 4) return stageWeights(kind)[off] as number;
-  return Math.max(5, 30 - Math.abs(off) * 5); // 對齊微信版離關權重
+  // 菜單含低於本關的菜：負 offset 權重下限 18，低級菜也要出得來、點得到
+  if (off < 0) return Math.max(18, 30 + off * 5);
+  return Math.max(5, 30 - Math.abs(off) * 5); // 高於本關+4 的稀有菜
 };
 function rollMenuTier(g: Game, kind?: string, exclude?: number, pool?: number[]): number {
   let tiers = pool && pool.length > 0 ? [...pool] : menuTiersOf(g, "sushi");
@@ -6852,6 +6934,24 @@ function rollMenuDishLv(g: Game, kind: "drink" | "side", affordableOnly = false)
     if (roll < 0) return lv;
   }
   return lvs[lvs.length - 1] as number;
+}
+
+/* 升關/改菜單後刷新現有訂單：沒上架的訂單換成已上架菜（飲料小菜沒上架可換就取消），
+   特餐有沒上架的也重選。客人永遠只點已上架菜。 */
+function refreshCustomerOrders(g: Game) {
+  for (const c of g.customers) {
+    if (!isOnMenu(g, "sushi", c.order)) c.order = rollMenuTier(g, c.kind);
+    if (c.order2 !== undefined && (!isOnMenu(g, "sushi", c.order2) || c.order2 === c.order)) {
+      c.order2 = menuTiersOf(g, "sushi").length > 1 ? rollMenuTier(g, c.kind, c.order) : undefined;
+      if (c.order2 === c.order) c.order2 = undefined;
+    }
+    if (c.drinkOrder !== undefined && !isOnMenu(g, "drink", c.drinkOrder))
+      c.drinkOrder = rollMenuDishLv(g, "drink") ?? undefined;
+    if (c.sideOrder !== undefined && !isOnMenu(g, "side", c.sideOrder))
+      c.sideOrder = rollMenuDishLv(g, "side") ?? undefined;
+  }
+  if (g.specials.tiers.some((t) => !isOnMenu(g, "sushi", t)))
+    g.specials = { date: todayKey(), tiers: recommendedSpecials(g) };
 }
 
 /* 後期無盡進程：店鋪等級 = 分店+擴建+聲望+口碑，全開後仍有目標 */
@@ -6895,7 +6995,7 @@ const stageUpCost = (g: Game) =>
   );
 const stageReady = (g: Game) =>
   g.stage.level < STAGE_CAP && stageGoal(g).have >= stageGoal(g).need;
-/* 付費升關結算：扣升關費、發獎勵、排增益、清帶回收低級菜、客人換菜單 */
+/* 付費升關結算：扣升關費、發獎勵、排增益、客人訂單刷新（舊菜不回收，留在帶上） */
 function applyStageUp(g: Game): boolean {
   if (!stageReady(g)) return false;
   const cost = stageUpCost(g);
@@ -6920,32 +7020,13 @@ function applyStageUp(g: Game): boolean {
   } else {
     addPopup(g, 50, 38, S().menuKeepHint, "#a3b3d6", true);
   }
-  const keepFloor = orderFloorTier(g);
-  let refund = 0;
-  let recycled = 0;
-  g.sushi = g.sushi.filter((x) => {
-    // 低於本關又沒上架的舊菜回收退錢；上架中的低級菜是玩家選的，保留
-    if (!x.kind && x.tier < keepFloor && !x.golden && !isOnMenu(g, "sushi", x.tier)) { refund += Math.floor(spawnCostOf(g, "sushi", x.tier) * 0.1); recycled += 1; return false; }
-    return true;
-  });
-  if (refund > 0) earn(g, refund);
-  if (recycled > 0) addPopup(g, 50, 36, S().stageRecycle(recycled, fmt(refund)), "#a3b3d6", true);
+  /* 升關不回收沒上架的舊菜：餐留在帶上繼續轉；現有訂單刷新成已上架菜 */
+  refreshCustomerOrders(g);
   for (const c of g.customers) {
-    if (!isOnMenu(g, "sushi", c.order)) c.order = rollMenuTier(g, c.kind);
-    if (c.order2 !== undefined) {
-      if (!isOnMenu(g, "sushi", c.order2)) c.order2 = rollMenuTier(g, c.kind, c.order);
-      if (c.order2 === c.order) c.order2 = undefined;
-    }
-    if (c.drinkOrder !== undefined && !isOnMenu(g, "drink", c.drinkOrder))
-      c.drinkOrder = rollMenuDishLv(g, "drink") ?? undefined;
-    if (c.sideOrder !== undefined && !isOnMenu(g, "side", c.sideOrder))
-      c.sideOrder = rollMenuDishLv(g, "side") ?? undefined;
     if (g.stage.level >= 10 && g.expand.level >= 2 && c.drinkOrder === undefined && (c.wantsDrink || Math.random() < 0.55))
       c.drinkOrder = rollMenuDishLv(g, "drink") ?? undefined;
     c.wantsDrink = undefined;
   }
-  if (g.specials.tiers.some((t) => !isOnMenu(g, "sushi", t)))
-    g.specials = { date: todayKey(), tiers: recommendedSpecials(g) };
   addPopup(g, 50, 30, S().stageDone(g.stage.level - 1, fmt(reward), orderFloorTier(g), tierName(orderFloorTier(g))), "#f0b84a", true);
   return true;
 }
@@ -7031,7 +7112,7 @@ function mergePlan(g: Game, target: number): MergePlan {
         sim[pairTier] = (sim[pairTier] ?? 0) - 2;
         sim[pairTier + 1] = (sim[pairTier + 1] ?? 0) + 1;
         beltCount -= 1;
-      } else if (beltCount < MAX_SUSHI) {
+      } else if (beltCount < beltCap(g)) {
         estCost += addCost(g); // 每份出餐的期望食材費
         sim[1] = (sim[1] ?? 0) + 1;
         beltCount += 1;
@@ -8700,10 +8781,21 @@ function CosmeticPreview({ c }: { c: CosmeticDef }) {
 
 /* ============================== 引擎 ============================== */
 
-function addPopup(g: Game, x: number, y: number, text: string, color: string, big = false) {
-  g.popups.push({ id: g.nextId++, bornAt: g.time, x, y, text, color, big });
+function addPopup(g: Game, x: number, y: number, text: string, color: string, big = false, life?: number) {
+  g.popups.push({ id: g.nextId++, bornAt: g.time, x, y, text, color, big, life });
   const cap = LOW_PERF ? CONFIG.popupCapLowPerf : CONFIG.popupCap;
   if (g.popups.length > cap) g.popups.splice(0, g.popups.length - cap);
+}
+
+/* 新菜出餐標籤：出餐口下方顯示餐名 + 等級約 1.2 秒（暴擊/稀有/食材費併同一浮字） */
+function servePopup(
+  g: Game, pos: Pt, kind: DishKind, tier: number, color: string,
+  opts?: { big?: boolean; prefix?: string; fee?: number },
+) {
+  const text =
+    `${opts?.prefix ? `${opts.prefix} ` : ""}${itemName(kind, tier)} Lv.${tier}` +
+    (opts?.fee !== undefined ? ` ${S().spawnFee(fmt(opts.fee))}` : "");
+  addPopup(g, pos.x, Math.min(93, pos.y + 7.5), text, color, opts?.big ?? false, 1.2);
 }
 
 function earn(g: Game, amount: number) {
@@ -9447,7 +9539,7 @@ function tickGame(g: Game, dt: number) {
   g.time += dt;
   /* 浮字過期就移除，不留在 DOM 裡累積 */
   if (g.popups.length > 0) {
-    g.popups = g.popups.filter((pop) => g.time - pop.bornAt < CONFIG.popupLifeSec);
+    g.popups = g.popups.filter((pop) => g.time - pop.bornAt < (pop.life ?? CONFIG.popupLifeSec));
   }
   if (g.daily.date !== todayKey()) {
     g.daily = { date: todayKey(), served: 0, earned: 0, merges: 0, cats: 0, high: 0, combo: 0, reviews: 0, addons: 0, claimed: [] };
@@ -9533,21 +9625,37 @@ function tickGame(g: Game, dt: number) {
     g.spawnTimer = viralActive(g) ? 0.8 : waitingCount < 2 ? 1.2 : 2.6;
   }
 
-  // 主廚保底免費補貨：只在真的買不起最便宜的上架菜、且帶上壽司全空時才觸發，
-  // 補最低級上架菜救急，不計圖鑑（不能靠保底刷菜/刷圖鑑）
-  if (g.coins < cheapestSpawnCost(g) && g.sushi.filter((x) => !x.kind).length === 0) {
-    g.chefTimer -= dt;
-    if (g.chefTimer <= 0) {
-      const chefTier = menuTiersOf(g, "sushi")[0] ?? 1;
-      g.sushi.push({
-        id: g.nextId++, tier: chefTier, t: Math.random(), fresh: 100,
-        boostUntil: 0, boostMult: 1, bornAt: g.time,
-      });
-      addPopup(g, 50, 46, S().chefRestock, "#a3b3d6");
-      g.chefTimer = 2.5;
+  /* 破產不死鎖（緊急出餐保底）：買不起最便宜的上架菜、帶上沒有客人要的菜、
+     也沒有收銀站能靠繞圈賺錢時，廚師免費從出餐口補一份最低級上架壽司救急
+     （不計圖鑑，不能靠保底刷菜）。帶滿也補（暫時超上限一份），不回收任何舊菜；
+     已有一份保底菜在帶上就等客人點它，不重複免費補。 */
+  {
+    const broke = g.coins < cheapestSpawnCost(g);
+    const chefTier = menuTiersOf(g, "sushi")[0] ?? 1;
+    const sellable = g.sushi.some(
+      (x) => x.golden || g.customers.some(
+        (c) => c.state === "waiting" &&
+          (x.kind === "drink" ? c.drinkOrder === x.tier
+            : x.kind === "side" ? c.sideOrder === x.tier
+            : c.order === x.tier || c.order2 === x.tier),
+      ),
+    );
+    const hasIncome = g.gates.some((gt) => gt.type === "coin");
+    const rescueOnBelt = g.sushi.some((x) => !x.kind && x.tier === chefTier);
+    if (broke && !sellable && !hasIncome && !rescueOnBelt) {
+      g.chefTimer -= dt;
+      if (g.chefTimer <= 0) {
+        const tPos = serveProgressOf(g);
+        g.sushi.push({
+          id: g.nextId++, tier: chefTier, t: tPos, fresh: 100,
+          boostUntil: 0, boostMult: 1, bornAt: g.time,
+        });
+        servePopup(g, posAt(belt, tPos), "sushi", chefTier, "#a3b3d6", { prefix: S().chefRestock });
+        g.chefTimer = 2.5;
+      }
+    } else {
+      g.chefTimer = 1;
     }
-  } else {
-    g.chefTimer = 1;
   }
 
   // 自動化：永久版（解鎖+開關）或廣告限時版；成本照扣，金幣不足暫停提示
@@ -9568,31 +9676,35 @@ function tickGame(g: Game, dt: number) {
               addPopup(g, 50, 40, S().autoNoCoins, "#e4572e", true);
             }
           } else {
-            const dish = rollDishSpawn(g);
-            const tPos = Math.random();
-            const pos = posAt(belt, tPos);
-            if (dish) {
-              const cost = spawnCostOf(g, dish.kind, dish.lv);
+            // 自動出餐必出未滿足需求（rollServeDish auto）；一律從固定出餐口出現
+            const roll = rollServeDish(g, "auto");
+            const cost = spawnCostOf(g, roll.kind, roll.tier);
+            if (g.coins >= cost) {
+              const tPos = serveProgressOf(g);
+              const pos = posAt(belt, tPos);
               g.coins -= cost;
-              g.sushi.push({ id: g.nextId++, kind: dish.kind, tier: dish.lv, t: tPos, fresh: 100, boostUntil: 0, boostMult: 1, bornAt: g.time });
-              recordDish(g, dish.kind, dish.lv, pos.x, pos.y);
-              addPopup(g, pos.x, pos.y - 6, `${dishName(dish.kind, dish.lv)} ${S().spawnFee(fmt(cost))}`, dish.kind === "drink" ? "#2a7fa8" : "#e0aa6e");
-            } else {
-              const { tier, crit } = rollSpawn(g);
-              const cost = spawnCostOf(g, "sushi", tier);
-              g.coins -= cost;
-              g.sushi.push({ id: g.nextId++, tier, t: tPos, fresh: 100, boostUntil: 0, boostMult: 1, bornAt: g.time });
-              g.collection[tier] = (g.collection[tier] ?? 0) + 1;
-              if (crit) {
-                playSfx("golden");
-                unlockTier(g, tier, pos.x, pos.y);
-                addPopup(g, pos.x, pos.y - 6, S().spawnCrit(tierName(tier)), "#f0b84a", true);
-              } else if (tier >= 4) {
-                playSfx("golden");
-                unlockTier(g, tier, pos.x, pos.y);
-                addPopup(g, pos.x, pos.y - 6, S().spawnRare(tierName(tier)), "#f0b84a", true);
+              g.sushi.push({
+                id: g.nextId++,
+                ...(roll.kind !== "sushi" ? { kind: roll.kind } : {}),
+                tier: roll.tier, t: tPos, fresh: 100,
+                boostUntil: 0, boostMult: 1, bornAt: g.time,
+              });
+              if (roll.kind === "sushi") {
+                g.collection[roll.tier] = (g.collection[roll.tier] ?? 0) + 1;
+                if (roll.crit) {
+                  playSfx("golden");
+                  unlockTier(g, roll.tier, pos.x, pos.y);
+                  servePopup(g, pos, "sushi", roll.tier, "#f0b84a", { big: true, prefix: S().spawnCrit(tierName(roll.tier)), fee: cost });
+                } else if (roll.tier >= 4) {
+                  playSfx("golden");
+                  unlockTier(g, roll.tier, pos.x, pos.y);
+                  servePopup(g, pos, "sushi", roll.tier, "#f0b84a", { big: true, prefix: S().spawnRare(tierName(roll.tier)), fee: cost });
+                } else {
+                  servePopup(g, pos, "sushi", roll.tier, "#3ec6a7", { prefix: S().autoPopup, fee: cost });
+                }
               } else {
-                addPopup(g, pos.x, pos.y - 6, `${S().autoPopup} ${S().spawnFee(fmt(cost))}`, "#3ec6a7");
+                recordDish(g, roll.kind, roll.tier, pos.x, pos.y);
+                servePopup(g, pos, roll.kind, roll.tier, roll.kind === "drink" ? "#2a7fa8" : "#e0aa6e", { prefix: S().autoPopup, fee: cost });
               }
             }
           }
@@ -9666,7 +9778,7 @@ function tickGame(g: Game, dt: number) {
   if (g.served >= 20 && !g.sushi.some((x) => x.golden)) { // 對齊微信版：服務 20 位後金盤出現
     g.goldTimer -= dt;
     if (g.goldTimer <= 0) {
-      if (g.sushi.length < MAX_SUSHI) {
+      if (g.sushi.length < beltCap(g)) {
         const tier = rollMenuTier(g);
         g.sushi.push({
           id: g.nextId++, tier, t: Math.random(), fresh: 100,
@@ -9755,7 +9867,8 @@ function tickGame(g: Game, dt: number) {
       (FRESH_DECAY_PER_LAP[Math.min(g.branch, FRESH_DECAY_PER_LAP.length - 1)] ?? 15) *
       (currentEvent().id === "sakura" ? 0.7 : 1) *
       Math.max(0.5, 1 - CONFIG.buffFresh * buffCount(g, "fresh"));
-    if (!s.golden) s.fresh -= (dist / belt.length) * decay * (s.kind ? 2 : 1);
+    // 不回收：新鮮度降到下限 0 就停，餐留在帶上繼續轉（售價保底、客人照吃）
+    if (!s.golden) s.fresh = Math.max(0, s.fresh - (dist / belt.length) * decay * (s.kind ? 2 : 1));
     const pos = posAt(belt, s.t);
     // 先提醒、再懲罰：快不新鮮時浮字提醒一次，給玩家反應時間
     if (s.fresh < 30 && s.fresh > 0 && !s.warned) {
@@ -9965,19 +10078,7 @@ function tickGame(g: Game, dt: number) {
   }
   g.sushi = g.sushi.filter((s) => !eaten.has(s.id) && !mergedAway.has(s.id));
 
-  // 不新鮮撤下：回收只退食材成本一成，賣不掉就是虧，別亂出餐
-  const stale = g.sushi.filter((s) => s.fresh <= 0);
-  for (const s of stale) {
-    const pos = posAt(belt, s.t);
-    const refund = spawnCostOf(g, s.kind ?? "sushi", s.tier) * 0.1;
-    if (refund >= 1) {
-      earn(g, refund);
-      addPopup(g, pos.x, pos.y - 4, S().staleRefund(fmt(refund)), "#a3b3d6");
-    } else {
-      addPopup(g, pos.x, pos.y - 4, S().stale, "#a3b3d6");
-    }
-  }
-  if (stale.length > 0) g.sushi = g.sushi.filter((s) => s.fresh > 0);
+  // 放太久不回收：不新鮮的餐留在帶上（新鮮度下限 0），金盤離場補錢照舊（見上方）
 }
 
 /* ============================== 主畫面 ============================== */
@@ -10457,6 +10558,8 @@ function GameApp() {
     : g.cosmeticsEquipped.belt === "belt-mint" ? "#14564c"
     : "#5d3c20";
 
+  const servePos = posAt(belt, SERVE_PROGRESS[branch.shape]); // 固定出餐口（頂邊中點）
+  const hatchSignW = Math.max(10.4, t.serveHatch.length * 1.5);
   const shopDisplayName = g.shopName.trim() || t.shop;
   const signName = shopDisplayName.length > 7 ? `${shopDisplayName.slice(0, 7)}…` : shopDisplayName;
   const signW = Math.min(26, 5 + signName.length * 3.6);
@@ -11017,10 +11120,9 @@ function GameApp() {
       ((choice === "special" && (favMatch || mem.affinity >= 40)) ||
         (choice === "favorite" && mem.affinity >= 30));
     if (wantsOrder) {
-      const wantedTier = Math.min(recommendTier, orderTierCap(g, "regular"));
-      // 專屬訂單只點上架且已解鎖的菜，沒上架就改點菜單菜
-      const orderTierChat = isOnMenu(g, "sushi", wantedTier) && isUnlocked(g, "sushi", wantedTier)
-        ? wantedTier
+      // 專屬訂單只在推薦菜已上架且已解鎖時才點那一貫，沒上架就改點菜單菜
+      const orderTierChat = isOnMenu(g, "sushi", recommendTier) && isUnlocked(g, "sushi", recommendTier)
+        ? recommendTier
         : rollMenuTier(g, "regular");
       const seated = g.customers.find((c) => c.guestId === guest.id && c.state === "waiting");
       if (seated) {
@@ -11249,16 +11351,8 @@ function GameApp() {
       showToast(S().menuDelisted(itemName(kind, tier)));
       if (kind === "sushi") {
         g.specials.tiers = g.specials.tiers.filter((t) => t !== tier);
-        for (const c of g.customers) {
-          if (c.order === tier) c.order = rollMenuTier(g, c.kind);
-          if (c.order2 === tier) c.order2 = undefined;
-        }
-      } else {
-        for (const c of g.customers) {
-          if (kind === "drink" && c.drinkOrder === tier) c.drinkOrder = undefined;
-          if (kind === "side" && c.sideOrder === tier) c.sideOrder = undefined;
-        }
       }
+      refreshCustomerOrders(g); // 改菜單刷新現有訂單：下架的菜客人不再等
     } else {
       if (!addonUnlocked(g, kind)) return errToast(S().addonLocked);
       if (!isUnlocked(g, kind, tier)) return errToast(S().unlockFirst(itemName(kind, tier)));
@@ -11277,6 +11371,7 @@ function GameApp() {
     g.menu.custom = false;
     g.menu.items = defaultMenuItems(g);
     g.specials = { date: todayKey(), tiers: recommendedSpecials(g) };
+    refreshCustomerOrders(g); // 改菜單刷新現有訂單
     playSfx("claim");
     showToast(S().menuOneClickDone);
     saveNow();
@@ -11291,6 +11386,7 @@ function GameApp() {
     g.coins -= cost;
     g.menu.slots += 1;
     if (!g.menu.custom) g.menu.items = defaultMenuItems(g);
+    refreshCustomerOrders(g);
     playSfx("fanfare");
     showToast(S().menuSlotDone(g.menu.slots));
     saveNow();
@@ -11320,66 +11416,51 @@ function GameApp() {
     bump();
   }
 
-  /* 出餐一貫（單次與批量共用）：買食材花錢（售價 35%），
-     只抽買得起的上架菜；錢不夠買最便宜的就失敗。回傳實際花費 */
+  /* 出餐一貫（單次與批量共用）：買食材花錢（售價 35%），只抽買得起的上架菜；
+     有未滿足需求時 60% 出需求菜、40% 照常隨機。一律從固定出餐口出現，
+     帶滿直接擋下不回收舊菜。錢不夠買最便宜的就失敗。回傳實際花費 */
   function addOneSushi(): number | null {
     if (g.sushi.length >= beltCap(g) || g.coins < cheapestSpawnCost(g)) return null;
     recordFirstEvent("first_add");
-    const ts = g.sushi.map((s) => s.t).sort((x, y) => x - y);
-    let bestT = 0.1;
-    let bestGap = -1;
-    for (let i = 0; i < ts.length; i++) {
-      const cur = ts[i] as number;
-      const nxt = i + 1 < ts.length ? (ts[i + 1] as number) : (ts[0] as number) + 1;
-      if (nxt - cur > bestGap) {
-        bestGap = nxt - cur;
-        bestT = (cur + nxt) / 2;
-      }
-    }
-    const dish = rollDishSpawn(g);
-    if (dish) {
-      const cost = spawnCostOf(g, dish.kind, dish.lv);
-      if (g.coins < cost) return null;
-      g.coins -= cost;
-      g.sushi.push({
-        id: g.nextId++, kind: dish.kind, tier: dish.lv, t: bestT % 1, fresh: 100,
-        boostUntil: 0, boostMult: 1, bornAt: g.time,
-      });
-      const pos = posAt(belt, bestT % 1);
-      playSfx(dish.kind === "drink" ? "tea" : "pop");
-      recordDish(g, dish.kind, dish.lv, pos.x, pos.y);
-      addPopup(g, pos.x, pos.y - 6, `${dishName(dish.kind, dish.lv)} Lv.${dish.lv}`, dish.kind === "drink" ? "#2a7fa8" : "#e0aa6e", dish.lv >= 6);
-      addPopup(g, pos.x, pos.y + 4, S().spawnFee(fmt(cost)), "#a3b3d6");
-      return cost;
-    }
-    const { tier, crit } = rollSpawn(g);
-    const cost = spawnCostOf(g, "sushi", tier);
+    const roll = rollServeDish(g, "manual");
+    const cost = spawnCostOf(g, roll.kind, roll.tier);
     if (g.coins < cost) return null;
+    const tPos = serveProgressOf(g);
+    const pos = posAt(belt, tPos);
     g.coins -= cost;
     g.sushi.push({
-      id: g.nextId++, tier, t: bestT % 1, fresh: 100,
+      id: g.nextId++,
+      ...(roll.kind !== "sushi" ? { kind: roll.kind } : {}),
+      tier: roll.tier, t: tPos, fresh: 100,
       boostUntil: 0, boostMult: 1, bornAt: g.time,
     });
-    g.collection[tier] = (g.collection[tier] ?? 0) + 1;
-    const pos = posAt(belt, bestT % 1);
-    if (crit) {
-      playSfx("golden");
-      unlockTier(g, tier, pos.x, pos.y);
-      addPopup(g, pos.x, pos.y - 6, S().spawnCrit(tierName(tier)), "#f0b84a", true);
-    } else if (tier >= 4) {
-      playSfx("golden");
-      unlockTier(g, tier, pos.x, pos.y);
-      addPopup(g, pos.x, pos.y - 6, S().spawnRare(tierName(tier)), "#f0b84a", true);
+    if (roll.kind === "sushi") {
+      g.collection[roll.tier] = (g.collection[roll.tier] ?? 0) + 1;
+      if (roll.crit) {
+        playSfx("golden");
+        unlockTier(g, roll.tier, pos.x, pos.y);
+        servePopup(g, pos, "sushi", roll.tier, "#f0b84a", { big: true, prefix: S().spawnCrit(tierName(roll.tier)), fee: cost });
+      } else if (roll.tier >= 4) {
+        playSfx("golden");
+        unlockTier(g, roll.tier, pos.x, pos.y);
+        servePopup(g, pos, "sushi", roll.tier, "#f0b84a", { big: true, prefix: S().spawnRare(tierName(roll.tier)), fee: cost });
+      } else {
+        playSfx("pop");
+        servePopup(g, pos, "sushi", roll.tier, "#3ec6a7", { fee: cost });
+      }
     } else {
-      playSfx("pop");
-      if (tier > 1) addPopup(g, pos.x, pos.y - 6, tierName(tier), "#3ec6a7");
+      playSfx(roll.kind === "drink" ? "tea" : "pop");
+      recordDish(g, roll.kind, roll.tier, pos.x, pos.y);
+      servePopup(g, pos, roll.kind, roll.tier, roll.kind === "drink" ? "#2a7fa8" : "#e0aa6e", { big: roll.tier >= 6, fee: cost });
     }
-    addPopup(g, pos.x, pos.y + 4, S().spawnFee(fmt(cost)), "#a3b3d6");
     return cost;
   }
 
   function doAddSushi() {
-    if (g.sushi.length >= beltCap(g)) return errToast(S().beltFull);
+    if (g.sushi.length >= beltCap(g)) {
+      // 帶滿不回收舊菜直接擋下；又沒錢時給明確出路提示
+      return errToast(g.coins < cheapestSpawnCost(g) ? S().beltStuckHint : S().beltFull);
+    }
     const cheapest = cheapestSpawnCost(g);
     if (g.coins < cheapest)
       return errToast(S().spawnNoCoins(fmt(cheapest - g.coins)));
@@ -11448,20 +11529,13 @@ function GameApp() {
     const cost = buyCost(tier);
     if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
     g.coins -= cost;
-    const ts = g.sushi.map((x) => x.t).sort((x, y) => x - y);
-    let bestT = 0.1;
-    let bestGap = -1;
-    for (let i = 0; i < ts.length; i++) {
-      const cur = ts[i] as number;
-      const nxt = i + 1 < ts.length ? (ts[i + 1] as number) : (ts[0] as number) + 1;
-      if (nxt - cur > bestGap) { bestGap = nxt - cur; bestT = (cur + nxt) / 2; }
-    }
-    g.sushi.push({ id: g.nextId++, tier, t: bestT % 1, fresh: 100, boostUntil: 0, boostMult: 1, bornAt: g.time });
+    const tPos = serveProgressOf(g); // 圖鑑進貨也從固定出餐口出現
+    g.sushi.push({ id: g.nextId++, tier, t: tPos, fresh: 100, boostUntil: 0, boostMult: 1, bornAt: g.time });
     g.collection[tier] = (g.collection[tier] ?? 0) + 1;
-    const pos = posAt(belt, bestT % 1);
+    const pos = posAt(belt, tPos);
     playSfx("claim");
     unlockTier(g, tier, pos.x, pos.y);
-    addPopup(g, pos.x, pos.y - 6, tierName(tier), "#3ec6a7", tier >= 4);
+    servePopup(g, pos, "sushi", tier, "#3ec6a7", { big: tier >= 4 });
     saveNow();
     bump();
   }
@@ -11478,19 +11552,12 @@ function GameApp() {
     const cost = dishBuyCost(g, kind, lv);
     if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
     g.coins -= cost;
-    const ts = g.sushi.map((x) => x.t).sort((x, y) => x - y);
-    let bestT = 0.1;
-    let bestGap = -1;
-    for (let i = 0; i < ts.length; i++) {
-      const cur = ts[i] as number;
-      const nxt = i + 1 < ts.length ? (ts[i + 1] as number) : (ts[0] as number) + 1;
-      if (nxt - cur > bestGap) { bestGap = nxt - cur; bestT = (cur + nxt) / 2; }
-    }
-    g.sushi.push({ id: g.nextId++, kind, tier: lv, t: bestT % 1, fresh: 100, boostUntil: 0, boostMult: 1, bornAt: g.time });
-    const pos = posAt(belt, bestT % 1);
+    const tPos = serveProgressOf(g); // 圖鑑進貨也從固定出餐口出現
+    g.sushi.push({ id: g.nextId++, kind, tier: lv, t: tPos, fresh: 100, boostUntil: 0, boostMult: 1, bornAt: g.time });
+    const pos = posAt(belt, tPos);
     playSfx("claim");
     recordDish(g, kind, lv, pos.x, pos.y);
-    addPopup(g, pos.x, pos.y - 6, `${dishName(kind, lv)} Lv.${lv}`, kind === "drink" ? "#2a7fa8" : "#e0aa6e", lv >= 6);
+    servePopup(g, pos, kind, lv, kind === "drink" ? "#2a7fa8" : "#e0aa6e", { big: lv >= 6 });
     saveNow();
     bump();
   }
@@ -11619,7 +11686,9 @@ function GameApp() {
     SUSHI_SKIN = "";
     GUEST_SKIN = "";
     GEN_LOOKS = {};
+    const keepSettings = { ...gameRef.current.settings }; // 清除紀錄保留設定
     gameRef.current = freshGame();
+    gameRef.current.settings = keepSettings;
     setPanel("none");
     // 本機鏡像也要清掉並寫入新局，避免下次載入把舊進度撿回來
     clearLocalSave();
@@ -11770,6 +11839,13 @@ function GameApp() {
     recordEvent("batch");
     setPanel("none");
     showToast(S().batchResult(done, fmt(spent)));
+    saveNow();
+    bump();
+  }
+
+  function doSetBeltLimit(limit: number) {
+    g.settings = { beltLimit: normalizeBeltLimit(limit) };
+    playSfx("click");
     saveNow();
     bump();
   }
@@ -12346,6 +12422,29 @@ function GameApp() {
                 <path d={belt.path} fill="none" stroke="rgba(224,170,110,0.8)" strokeWidth="0.8"
                   strokeDasharray="3.4 5.2" strokeLinecap="round" />
               )}
+              {/* 固定出餐口：廚房窗口 + 暖簾 + 出餐口牌，畫在壽司/客人/泡泡之下不擋畫面；
+                  所有新出餐都從這裡出現（SERVE_PROGRESS） */}
+              <g transform={`translate(${servePos.x} ${servePos.y})`} aria-hidden="true">
+                <rect x="-7.6" y="-4.6" width="15.2" height="9.2" rx="1.6" fill="#241a12" stroke="#8a5a3b" strokeWidth="0.5" />
+                <rect x="-6.6" y="-1.4" width="13.2" height="5.6" rx="1" fill="#120d09" />
+                {[-6.6, -3.3, 0, 3.3].map((fx) => (
+                  <path
+                    key={fx}
+                    d={`M${fx},-4.6 h3.3 v3.4 q-1.65,1.1 -3.3,0 Z`}
+                    fill="#274b73" stroke="#16283f" strokeWidth="0.3"
+                  />
+                ))}
+                <circle cx="0" cy="-3.1" r="1.05" fill="none" stroke="#f2ead9" strokeWidth="0.4" opacity="0.9" />
+                <rect x="-7.6" y="3.7" width="15.2" height="0.9" rx="0.45" fill="#8a5a3b" />
+                <rect x={-hatchSignW / 2} y="4.9" width={hatchSignW} height="3" rx="0.8" fill="#5d3c20" stroke="#f0b84a" strokeWidth="0.4" />
+                <text
+                  x="0" y="7.05" textAnchor="middle"
+                  fontSize={t.serveHatch.length > 6 ? 1.75 : 2.35}
+                  fontWeight="900" fill="#f7efdc"
+                >
+                  {t.serveHatch}
+                </text>
+              </g>
               {/* 站點在軌道內圈：虛線連到軌道上的觸發點（壽司畫在上面，不擋畫面） */}
               {slots.map((slot, idx) => {
                 if (slot.center) return null;
@@ -12803,7 +12902,7 @@ function GameApp() {
               <span className={navPriceClass}>~{fmt(aCost)}</span>
             </span>
             <span className={navTitleClass}>{t.addTitle}</span>
-            <span className={navSubClass}>{t.addSub(`${tierName(spawnTierFloor(g))}~${tierName(spawnTierCap(g))}`, g.sushi.length, MAX_SUSHI)}</span>
+            <span className={navSubClass}>{t.addSub(`${tierName(spawnTierFloor(g))}~${tierName(spawnTierCap(g))}`, g.sushi.length, beltCap(g))}</span>
           </button>
             <button
               type="button"
@@ -13428,9 +13527,32 @@ function GameApp() {
                     })}
                   </div>
                 </div>
-                {/* 設定：低效能 / 本地數據 / 分享（裝置設定，不進存檔） */}
+                {/* 設定：軌道餐品上限 / 低效能 / 本地數據 / 分享 */}
                 <div className="rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
-                  <div className="flex items-center gap-3">
+                  <p className="font-black leading-tight">{t.beltLimitTitle}</p>
+                  <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#a3b3d6]">{t.beltLimitDesc}</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t.beltLimitTitle}>
+                    {BELT_LIMIT_OPTIONS.map((limit) => {
+                      const active = beltCap(g) === limit;
+                      return (
+                        <button
+                          key={limit}
+                          type="button"
+                          aria-pressed={active}
+                          aria-label={`${t.beltLimitTitle} ${limit}`}
+                          onClick={() => doSetBeltLimit(limit)}
+                          className={`chunky min-w-11 rounded-full px-3 py-1.5 text-sm font-black tabular-nums ring-1 ${
+                            active
+                              ? "bg-gradient-to-b from-[#f0b84a] to-[#d99a26] text-[#4a3419] ring-[#ffd97a]/70"
+                              : "bg-[#16213a] text-[#f2ead9] ring-[#33477a]/80"
+                          }`}
+                        >
+                          {limit}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-3.5 flex items-center gap-3">
                     <span className="min-w-0 flex-1">
                       <span className="block font-black leading-tight">{t.lowPerf}</span>
                       <span className="block text-xs font-bold text-[#a3b3d6]">{t.lowPerfDesc}</span>
@@ -13972,7 +14094,7 @@ function GameApp() {
                   <div key={kind} className="flex flex-wrap items-center justify-end gap-x-2 gap-y-2 rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
                     <div className="min-w-[7rem] flex-1">
                       <p className="font-black">{label}</p>
-                      <p className="text-xs font-bold text-[#a3b3d6]">{owned ? t.autoLv(lv, sec.toFixed(1)) : unlocked ? fmt(autoStationCost(g, kind)) : t.autoLocked(Math.max(0, need - g.served))}</p>
+                      <p className="text-xs font-bold text-[#a3b3d6]">{owned ? t.autoLv(lv, String(Math.round(sec * 100) / 100)) : unlocked ? fmt(autoStationCost(g, kind)) : t.autoLocked(Math.max(0, need - g.served))}</p>
                     </div>
                     {owned ? (
                     <button
@@ -15003,10 +15125,10 @@ function GameApp() {
                     <button
                       type="button"
                       aria-label={t.addAria("", fmt(aCost), g.sushi.length)}
-                      disabled={g.coins < cheapestSpawnCost(g) || g.sushi.length >= MAX_SUSHI}
+                      disabled={g.coins < cheapestSpawnCost(g) || g.sushi.length >= beltCap(g)}
                       onClick={doAddSushi}
                       className={`chunky rounded-2xl bg-gradient-to-b from-[#ff7a4d] to-[#e4572e] px-3 py-2.5 text-left text-white ${
-                        plan.canMergeTier === null && g.coins >= aCost && g.sushi.length < MAX_SUSHI ? "rec-glow" : ""
+                        plan.canMergeTier === null && g.coins >= aCost && g.sushi.length < beltCap(g) ? "rec-glow" : ""
                       }`}
                     >
                       <span className="flex items-center justify-between gap-2">
@@ -15016,7 +15138,7 @@ function GameApp() {
                         </span>
                       </span>
                       <span className="mt-0.5 block text-[11px] font-bold text-white/85">
-                        {g.sushi.length >= MAX_SUSHI ? t.beltFull : t.addSub(tierName(1), g.sushi.length, MAX_SUSHI)}
+                        {g.sushi.length >= beltCap(g) ? t.beltFull : t.addSub(tierName(1), g.sushi.length, beltCap(g))}
                       </span>
                     </button>
                     <button

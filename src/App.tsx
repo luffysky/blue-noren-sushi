@@ -1167,6 +1167,7 @@ const STR_ZH_TW = {
   mergedTo: (name: string, pct?: number) => (pct === undefined ? `拼成 ${name}！` : `拼成 ${name}！${pct}%`),
   mergePartner: "拼盤合成",
   needWaiterHint: "還沒雇服務員，客人暫不點飲料小菜・點茶水間雇人",
+  needAddonHint: "飲料小菜還沒上架菜單，客人不會點、服務員沒單可送。點這裡去上架",
   dishWaiterOnly: "服務員專送・不上軌道",
   legacyDishRefund: (n: number, coins: string) => `舊飲料小菜清除 ${n} 份，退回食材費 ${coins} 金幣`,
   menuDelisted: (name: string) => `已下架 ${name}：客人不再點它，帶上已有的會繼續轉，不會被回收`,
@@ -1241,7 +1242,7 @@ const STR_ZH_TW = {
   menuLastSushi: "最後一貫上架壽司不能下架，客人會沒菜可點",
   menuMergeFirst: (name: string) => `${name}還沒上架，先到菜單上架拉高合成上限`,
   menuSpecialFirst: (name: string) => `特餐只能選上架菜，${name}先上架`,
-  menuKeepHint: "沒改過的菜單會自動上架已解鎖最高 3 道壽司（買更多菜位後補飲料／小菜與更多壽司），解鎖／升關自動跟換；自己改過就保留你的選擇。",
+  menuKeepHint: "沒改過的菜單會自動上架已解鎖最高壽司，飲料／小菜開放後優先佔位上架（服務員才有副單可送），解鎖／升關／擴建自動跟換；自己改過就保留你的選擇。",
   menuSlotDone: (n: number) => `菜單擴到 ${n} 格`,
   menuSushiSec: "壽司",
   menuDrinkSec: "飲料",
@@ -1872,6 +1873,7 @@ const STR_ZH_CN: Strings = {
   mergedTo: (name, pct) => (pct === undefined ? `拼成 ${name}！` : `拼成 ${name}！${pct}%`),
   mergePartner: "拼盘合成",
   needWaiterHint: "还没雇服务员，客人暂不点饮料小菜・点茶水间雇人",
+  needAddonHint: "饮料小菜还没上架菜单，客人不会点、服务员没单可送。点这里去上架",
   dishWaiterOnly: "服务员专送・不上轨道",
   legacyDishRefund: (n, coins) => `旧饮料小菜清除 ${n} 份，退回食材费 ${coins} 金币`,
   menuDelisted: (name) => `已下架 ${name}：客人不再点它，轨道上已有的会继续转，不会被回收`,
@@ -1978,7 +1980,7 @@ const STR_ZH_CN: Strings = {
   menuLastSushi: "最后一贯上架寿司不能下架，客人会没菜可点",
   menuMergeFirst: (name: string) => `${name}还没上架，先到菜单上架拉高合成上限`,
   menuSpecialFirst: (name) => `特餐只能选上架菜，${name}先上架`,
-  menuKeepHint: "没改过的菜单会自动上架已解锁最高 3 道寿司（买更多菜位后补饮料／小菜与更多寿司），解锁／升关自动跟换；自己改过就保留你的选择。",
+  menuKeepHint: "没改过的菜单会自动上架已解锁最高寿司，饮料／小菜开放后优先占位上架（服务员才有副单可送），解锁／升关／扩建自动跟换；自己改过就保留你的选择。",
   menuSlotDone: (n) => `菜单扩到 ${n} 格`,
   menuSushiSec: "寿司",
   menuDrinkSec: "饮料",
@@ -2589,6 +2591,7 @@ const STR_EN: Strings = {
   mergedTo: (name, pct) => (pct === undefined ? `Merged into ${name}!` : `Merged into ${name}! ${pct}%`),
   mergePartner: "Merged",
   needWaiterHint: "No waiter yet — no drink/side orders. Tap the tea room to hire",
+  needAddonHint: "No drink/side on the menu yet — guests won\u2019t order them and waiters have nothing to deliver. Tap to list some",
   dishWaiterOnly: "Waiter delivery only · never on the belt",
   legacyDishRefund: (n, coins) => `Cleared ${n} old drink/side plates, refunded ${coins} coins of ingredient cost`,
   menuDelisted: (name) => `${name} unlisted: guests stop ordering it; plates on the belt keep riding and are never recycled`,
@@ -2663,7 +2666,7 @@ const STR_EN: Strings = {
   menuLastSushi: "Your last listed sushi must stay, or guests have nothing to order",
   menuMergeFirst: (name: string) => `${name} is not listed yet — list it to raise the merge cap`,
   menuSpecialFirst: (name) => `Specials must be listed dishes — list ${name} first`,
-  menuKeepHint: "An untouched menu auto-lists your highest 3 unlocked sushi (extra bought slots add a drink/side, then more sushi) and follows unlocks/stage-ups. Once you customize it, your choices are kept.",
+  menuKeepHint: "An untouched menu auto-lists your highest unlocked sushi, with drinks/sides taking priority slots once open (so waiters have orders to deliver), following unlocks/stage-ups/expansion. Once you customize it, your choices are kept.",
   menuSlotDone: (n) => `Menu expanded to ${n} slots`,
   menuSushiSec: "Sushi",
   menuDrinkSec: "Drinks",
@@ -3296,6 +3299,7 @@ const STR_JA: Strings = {
   mergedTo: (name, pct) => (pct === undefined ? `${name}に合体！` : `${name}に合体！${pct}%`),
   mergePartner: "合体",
   needWaiterHint: "店員がいない間は飲み物・小鉢の注文なし。お茶処をタップして雇いましょう",
+  needAddonHint: "飲み物・小鉢が未掲載です。客は注文せず店員も運べません。タップして掲載",
   dishWaiterOnly: "店員専用配達・ベルトに乗りません",
   legacyDishRefund: (n, coins) => `古い飲み物・小鉢を${n}個片付け、材料費${coins}コイン返金`,
   menuDelisted: (name) => `${name} を掲載終了：客は注文せず、ベルト上の皿は回収されず回り続けます`,
@@ -3370,7 +3374,7 @@ const STR_JA: Strings = {
   menuLastSushi: "最後の掲載寿司は外せません（客の注文がなくなります）",
   menuMergeFirst: (name: string) => `${name}は未掲載です。掲載して合体上限を上げてください`,
   menuSpecialFirst: (name) => `おすすめは掲載料理だけ。${name}を先に載せてください`,
-  menuKeepHint: "未変更のメニューは解放済み最高3種の寿司を自動掲載し（枠を買うと飲み物・小鉢と寿司を追加）、解放／ステージアップに追従します。自分で変えたら選択が保持されます。",
+  menuKeepHint: "未変更のメニューは解放済み最高寿司を自動掲載し、飲み物・小鉢が開いたら優先して枠に入ります（店員が運べるように）。解放／ステージアップ／拡張に追従し、自分で変えたら選択が保持されます。",
   menuSlotDone: (n) => `メニューが${n}枠になりました`,
   menuSushiSec: "寿司",
   menuDrinkSec: "飲み物",
@@ -4003,6 +4007,7 @@ const STR_KO: Strings = {
   mergedTo: (name, pct) => (pct === undefined ? `${name}(으)로 합체!` : `${name}(으)로 합체! ${pct}%`),
   mergePartner: "합체",
   needWaiterHint: "직원이 없어 음료·사이드 주문이 없어요. 찻집을 눌러 고용하세요",
+  needAddonHint: "음료·사이드가 아직 메뉴에 없어요. 손님이 주문하지 않아 직원도 배달할 게 없어요. 눌러서 등록하세요",
   dishWaiterOnly: "직원 전용 배달 · 벨트에 올리지 않음",
   legacyDishRefund: (n, coins) => `오래된 음료·사이드 ${n}개 정리, 재료비 ${coins}코인 환급`,
   menuDelisted: (name) => `${name} 등록 해제: 손님이 주문하지 않고, 벨트 위 접시는 회수되지 않고 계속 돌아요`,
@@ -4077,7 +4082,7 @@ const STR_KO: Strings = {
   menuLastSushi: "마지막 등록 초밥은 내릴 수 없어요(손님이 주문할 게 없어요)",
   menuMergeFirst: (name: string) => `${name}은(는) 아직 미등록이에요. 등록해서 합성 상한을 올리세요`,
   menuSpecialFirst: (name) => `특선은 등록 메뉴만 가능해요. ${name} 먼저 올리세요`,
-  menuKeepHint: "바꾸지 않은 메뉴는 해금한 최고 초밥 3종을 자동 등록하고(칸을 사면 음료·사이드와 초밥 추가), 해금/단계 상승에 따라 교체돼요. 직접 바꾸면 선택이 유지돼요.",
+  menuKeepHint: "바꾸지 않은 메뉴는 해금한 최고 초밥을 자동 등록하고, 음료·사이드가 열리면 우선 칸을 차지해요(직원이 배달할 수 있게). 해금/단계 상승/확장에 따라 교체되고, 직접 바꾸면 선택이 유지돼요.",
   menuSlotDone: (n) => `메뉴가 ${n}칸으로 늘었어요`,
   menuSushiSec: "초밥",
   menuDrinkSec: "음료",
@@ -7284,16 +7289,16 @@ const defaultDishLv = (g: Game, kind: "drink" | "side") =>
 function defaultMenuItems(g: Game): string[] {
   const slots = Math.min(MENU_MAX_SLOTS, Math.max(MENU_BASE_SLOTS, Math.floor(g.menu.slots || MENU_BASE_SLOTS)));
   const addons = (["drink", "side"] as const).filter((k) => addonUnlocked(g, k));
-  /* 默認 3 格全放已解鎖最高 3 道壽司；買格後多出的格先給飲料/小菜
-     （各一種最高已解鎖級，佔菜位），再多才往下加壽司。 */
-  const addonReserve = Math.min(addons.length, Math.max(0, slots - MENU_BASE_SLOTS));
+  /* 自動菜單填格順序：最高兩道壽司（基礎菜+合成上限）→ 飲料 → 小菜
+     → 再往下加壽司。飲料小菜開放後就優先佔位上架，客人照菜單點、
+     服務員才有副單可送（默認 3 格全壽司會讓服務員永遠站著不走）。 */
   const sushiDesc: number[] = [];
   for (let t = MAX_TIER; t >= 1; t--) if (isUnlocked(g, "sushi", t)) sushiDesc.push(t);
-  const sushiPicks = sushiDesc.slice(0, Math.max(1, slots - addonReserve)).sort((a, b) => a - b);
-  const out: string[] = sushiPicks.map((t) => menuKey("sushi", t));
-  for (const kind of addons.slice(0, addonReserve)) {
-    out.push(menuKey(kind, defaultDishLv(g, kind)));
-  }
+  const out: string[] = [];
+  const pushKey = (key: string) => { if (out.length < slots && !out.includes(key)) out.push(key); };
+  for (const t of sushiDesc.slice(0, 2)) pushKey(menuKey("sushi", t));
+  for (const kind of addons) pushKey(menuKey(kind, defaultDishLv(g, kind)));
+  for (const t of sushiDesc.slice(2)) pushKey(menuKey("sushi", t));
   /* 格子比已解鎖壽司+飲料小菜種類還多時，用次高飲料/小菜等級填滿 */
   for (let lv = DISH_MAX_LV; lv >= 1 && out.length < slots; lv--) {
     for (const kind of addons) {
@@ -13279,6 +13284,21 @@ function GameApp() {
               </button>
             )}
 
+            {/* 已雇服務員但飲料小菜沒上架：副單不會生成、服務員站著不走，提示去上架 */}
+            {g.expand.waiters > 0 && menuTiersOf(g, "drink").length + menuTiersOf(g, "side").length === 0 && (
+              <button
+                type="button"
+                onClick={() => setPanel("menuItems")}
+                style={{
+                  left: `${teaRoomPos(branch.shape).x}%`,
+                  top: `${teaRoomPos(branch.shape).y + 11}%`,
+                }}
+                className="absolute z-[6] w-[38%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e4572e] px-2 py-1 text-center text-[10px] font-black leading-tight text-white shadow ring-1 ring-[#f0b84a]"
+              >
+                {t.needAddonHint}
+              </button>
+            )}
+
             {/* 壽司可點：雙擊快不新鮮的彈確認丟垃圾桶，新鮮的雙擊只提示（金盤走下面自己的按鈕） */}
             {g.sushi
               .filter((x) => !x.golden && !x.kind)
@@ -14950,6 +14970,7 @@ function GameApp() {
                   <p className="mt-0.5 text-xs font-bold text-[#a3b3d6]">{t.waiterDesc(g.expand.waiters, g.expand.waiterLv, Math.round(waiterCycleSec(g.expand.waiterLv) * 10) / 10)}</p>
                   {!waiterUnlocked(g) && <p className="mt-0.5 text-xs font-bold text-[#f0b84a]">{t.waiterIdle}</p>}
                   {waiterUnlocked(g) && g.expand.waiters === 0 && <p className="mt-0.5 text-xs font-bold text-[#f0b84a]">{t.needWaiterHint}</p>}
+                  {g.expand.waiters > 0 && menuTiersOf(g, "drink").length + menuTiersOf(g, "side").length === 0 && <p className="mt-0.5 text-xs font-bold text-[#f0b84a]">{t.needAddonHint}</p>}
                   <div className="mt-2 flex gap-2">
                     <button
                       type="button"

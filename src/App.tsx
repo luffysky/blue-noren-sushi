@@ -1015,7 +1015,7 @@ const STR_ZH_TW = {
   mergeCrit: (name: string) => `暴擊合成！${name}`,
   pathAltNote: "替代：出餐只出菜單最低等級{base}，高級菜靠兩兩合成往上疊（可經未上架中間等級，上限菜單最高級）。",
   autoTitle: "自動化",
-  autoIntro: "自動出餐與自動拼盤都只靠廣告：服務滿 60 位客人後，每天看一次廣告，當天全天自動出餐（每 1.2 秒一次）與自動拼盤（約每 3.2 秒一次），兩邊都沒有站點可以買；底部左邊按鈕只管自動出餐、右邊只管自動拼盤，各自點一下暫停、再點恢復，互不影響，暫停只是先停手、今日廣告權益保留、不用重看廣告。軌道達上限就不出餐，自動合成沒東西合就暫停等待。成本照常扣金幣，手動增設/升級站點、擴建、特餐仍由你決定。自動合成有節制：同級 3 貫才合 2 留 1、客人正在等的等級不合、剛出餐先轉一圈。自動出餐有客人等的菜沒被覆蓋就一定先出那份；需求夠了或占用太高就停，不浪費食材錢。",
+  autoIntro: "自動出餐與自動拼盤都只靠廣告：服務滿 60 位客人後，每天看一次廣告，當天全天自動出餐（每 1.2 秒一次）與自動拼盤（約每 3.2 秒一次），兩邊都沒有站點可以買；底部左邊按鈕只管自動出餐、右邊只管自動拼盤，各自點一下暫停、再點恢復，互不影響，暫停只是先停手、今日廣告權益保留、不用重看廣告。軌道達上限就不出餐，自動合成沒東西合就暫停等待。成本照常扣金幣，手動增設/升級站點、擴建、特餐仍由你決定。自動合成有節制：留夠等該級客人的份數、富餘 2 貫才合；沒人等該級時同級 3 貫合 2 留 1 賣；剛出餐滿 3 秒即可合。自動出餐有客人等的菜沒被覆蓋就一定先出那份；需求夠了或占用太高就停，不浪費食材錢。",
   autoLocked: (n: number) => `尚未解鎖：再服務 ${n} 位客人`,
   autoSpawn: "自動出餐",
   autoMerge: "自動拼盤",
@@ -1039,7 +1039,7 @@ const STR_ZH_TW = {
   autoUnlockedToast: "自動化解鎖！看廣告開啟今天全天自動出餐與自動拼盤",
   autoNoCoins: "金幣不足，自動化暫停",
   autoPopup: "自動",
-  helpAuto: "自動出餐只補菜單最低等級基礎菜（需求不足才補、帶上夠就不亂出）；自動拼盤只在同級多到有富餘時合成（客人等的那份不合、剛出餐先轉一圈），上限菜單最高級。",
+  helpAuto: "自動出餐只補菜單最低等級基礎菜（需求不足才補、帶上夠就不亂出）；自動拼盤只合富餘（留夠等該級客人的份數、富餘 2 貫才合；沒人等時 3 貫合 2 留 1；剛出餐滿 3 秒即可合），上限菜單最高級。",
   expandTitle: "軌道擴建",
   expandIntro: "就一條軌道，簡單一個樂趣：擴建不開新頁面，全部升級都在軌道上。加寬軌道座位、飲料專送、小菜專送、軌道旁座位、裝飾升級、旗艦裝潢，逐階讓同一屏變豐富。飲料小菜是正式菜品：客人會點、服務員專送、不上軌道也不拼盤、進圖鑑。擴建與服務員開新店後保留。",
   expandStage: (lv: number) => `擴建 ${lv}/6`,
@@ -1251,7 +1251,7 @@ const STR_ZH_TW = {
   stageServeLine: (have: number, need: number) => `①服務客人 ${have}/${need} 位`,
   stageSideLabel: "本關小任務（不擋升關）",
   stageSideDone: (amt: string) => `本關小任務完成 +${amt} 金幣`,
-  autoMergeRule: "自動拼盤節制：同級多到有富餘才合（客人等的那份不合、剛出餐先轉一圈），可經未上架中間等級，上限菜單最高級。",
+  autoMergeRule: "自動拼盤節制：留夠等該級客人的份數、富餘 2 貫才合；沒人等該級時同級 3 貫合 2 留 1 賣；剛出餐滿 3 秒即可合。可經未上架中間等級，上限菜單最高級。",
   spawnNoCoins: (short: string) => `錢不夠買食材，還差 ${short} 才能出餐`,
   spawnCostNote: "出餐只出菜單最低等級（基礎菜），食材費是售價 35%；高級菜靠合成。出餐暴擊不跳級：多一份基礎菜，帶上滿了改給金幣。",
   stageUpFee: (cost: string) => `②升關費用 ${cost}：服務達標後付費才升關，還差多少會顯示，錢不夠留在本關繼續賺`,
@@ -1735,7 +1735,7 @@ const STR_ZH_CN: Strings = {
   mergeCrit: (name) => `暴击合成！${name}`,
   pathAltNote: "替代：出餐只出菜单最低等级{base}，高级菜靠两两合成往上叠（可经未上架中间等级，上限菜单最高级）。",
   autoTitle: "自动化",
-  autoIntro: "自动出餐与自动拼盘都只靠广告：服务满 60 位客人后，每天看一次广告，当天全天自动出餐（每 1.2 秒一次）与自动拼盘（约每 3.2 秒一次），两边都没有站点可以买；底部左边按钮只管自动出餐、右边只管自动拼盘，各自点一下暂停、再点恢复，互不影响，暂停只是先停手、今日广告权益保留、不用重看广告。轨道达上限就不出餐，自动合成没东西合就暂停等待。成本照常扣金币，手动增设/升级站点、扩建、特餐仍由你决定。自动合成有节制：同级 3 贯才合 2 留 1、客人正在等的等级不合、刚出餐先转一圈。自动出餐有客人等的菜没被覆盖就一定先出那份；需求够了或占用太高就停，不浪费食材钱。",
+  autoIntro: "自动出餐与自动拼盘都只靠广告：服务满 60 位客人后，每天看一次广告，当天全天自动出餐（每 1.2 秒一次）与自动拼盘（约每 3.2 秒一次），两边都没有站点可以买；底部左边按钮只管自动出餐、右边只管自动拼盘，各自点一下暂停、再点恢复，互不影响，暂停只是先停手、今日广告权益保留、不用重看广告。轨道达上限就不出餐，自动合成没东西合就暂停等待。成本照常扣金币，手动增设/升级站点、扩建、特餐仍由你决定。自动合成有节制：留够等该级客人的份数、富余 2 贯才合；没人等该级时同级 3 贯合 2 留 1 卖；刚出餐满 3 秒即可合。自动出餐有客人等的菜没被覆盖就一定先出那份；需求够了或占用太高就停，不浪费食材钱。",
   autoLocked: (n) => `尚未解锁：再服务 ${n} 位客人`,
   autoSpawn: "自动出餐",
   autoMerge: "自动拼盘",
@@ -1759,7 +1759,7 @@ const STR_ZH_CN: Strings = {
   autoUnlockedToast: "自动化解锁！看广告开启今天全天自动出餐与自动拼盘",
   autoNoCoins: "金币不足，自动化暂停",
   autoPopup: "自动",
-  helpAuto: "自动出餐只补菜单最低等级基础菜（需求不足才补、带上够就不乱出）；自动拼盘只在同级多到有富余时合成（客人等的那份不合、刚出餐先转一圈），上限菜单最高级。",
+  helpAuto: "自动出餐只补菜单最低等级基础菜（需求不足才补、带上够就不乱出）；自动拼盘只合富余（留够等该级客人的份数、富余 2 贯才合；没人等时 3 贯合 2 留 1；刚出餐满 3 秒即可合），上限菜单最高级。",
   expandTitle: "轨道扩建",
   expandIntro: "就一条轨道，简单一个乐趣：扩建不开新页面，全部升级都在轨道上。加宽轨道座位、饮料专送、小菜专送、轨道旁座位、装饰升级、旗舰店装潢，逐级让同一屏变丰富。饮料小菜是正式菜品：客人会点、服务员专送、不上轨道也不拼盘、进图鉴。扩建与服务员开新店后保留。",
   expandStage: (lv) => `扩建 ${lv}/6`,
@@ -1989,7 +1989,7 @@ const STR_ZH_CN: Strings = {
   stageServeLine: (have, need) => `①服务客人 ${have}/${need} 位`,
   stageSideLabel: "本关小任务（不挡升关）",
   stageSideDone: (amt) => `本关小任务完成 +${amt} 金币`,
-  autoMergeRule: "自动拼盘节制：同级多到有富余才合（客人等的那份不合、刚出餐先转一圈），可经未上架中间等级，上限菜单最高级。",
+  autoMergeRule: "自动拼盘节制：留够等该级客人的份数、富余 2 贯才合；没人等该级时同级 3 贯合 2 留 1 卖；刚出餐满 3 秒即可合。可经未上架中间等级，上限菜单最高级。",
   spawnNoCoins: (short) => `钱不够买食材，还差 ${short} 才能出餐`,
   spawnCostNote: "出餐只出菜单最低等级（基础菜），食材费是售价 35%；高级菜靠合成。出餐暴击不跳级：多一份基础菜，带上满了改给金币。",
   stageUpFee: (cost) => `②升关费用 ${cost}：服务达标后付费才升关，还差多少会显示，钱不够留在本关继续赚`,
@@ -2442,7 +2442,7 @@ const STR_EN: Strings = {
   mergeCrit: (name) => `Crit merge! ${name}`,
   pathAltNote: "Alternative: serving only makes your menu\u2019s lowest tier ({base}); higher dishes come from merging pairs upward (through unlisted tiers, capped at your menu top).",
   autoTitle: "Automation",
-  autoIntro: "Auto-serve and auto-merge are both ad-only: after serving 60 guests, watch one ad a day for all-day auto-serve (every 1.2s) and auto-merge (about every 3.2s) — neither has a station to buy; the bottom-left button controls only auto-serve and the bottom-right only auto-merge — tap either to pause it, tap again to resume, independently. Pausing just holds it: today's ad pass is kept and no new ad is needed. Serving stops at the belt limit, and auto-merge waits when there is nothing to merge. Costs still apply. Auto-merge is restrained: 3 of a tier to merge 2 and keep 1, never a tier a guest waits for, fresh plates ride a lap first. Auto-serve always fills uncovered guest demand first, and stops when demand is covered or the belt is crowded, so ingredient money is not wasted.",
+  autoIntro: "Auto-serve and auto-merge are both ad-only: after serving 60 guests, watch one ad a day for all-day auto-serve (every 1.2s) and auto-merge (about every 3.2s) — neither has a station to buy; the bottom-left button controls only auto-serve and the bottom-right only auto-merge — tap either to pause it, tap again to resume, independently. Pausing just holds it: today's ad pass is kept and no new ad is needed. Serving stops at the belt limit, and auto-merge waits when there is nothing to merge. Costs still apply. Auto-merge is restrained: it keeps enough plates for guests waiting on that tier and merges only a surplus pair; with nobody waiting on a tier it merges 2 of 3 and keeps 1 to sell; fresh plates can merge after 3s. Auto-serve always fills uncovered guest demand first, and stops when demand is covered or the belt is crowded, so ingredient money is not wasted.",
   autoLocked: (n) => `Locked: serve ${n} more guests`,
   autoSpawn: "Auto-serve",
   autoMerge: "Auto-merge",
@@ -2466,7 +2466,7 @@ const STR_EN: Strings = {
   autoUnlockedToast: "Automation unlocked! Watch an ad for all-day auto-serve and auto-merge",
   autoNoCoins: "Not enough coins — automation paused",
   autoPopup: "Auto",
-  helpAuto: "Auto-serve only restocks your menu\u2019s lowest tier when demand is unmet; auto-merge only merges surplus pairs (never a dish a guest is waiting for; fresh plates ride a lap first), capped at your menu top.",
+  helpAuto: "Auto-serve only restocks your menu\u2019s lowest tier when demand is unmet; auto-merge only merges surplus pairs (keeps enough for guests waiting on that tier; with nobody waiting it merges 2 of 3 and keeps 1; fresh plates can merge after 3s), capped at your menu top.",
   expandTitle: "Belt expansion",
   expandIntro: "One belt, one screen, simple fun: expansion adds no new pages — every upgrade happens on the belt. Wider belt and seats, drink delivery, side delivery, seats beside the belt, decor upgrades, flagship decor. Drinks and sides are real dishes: guests order them, waiters deliver them (never on the belt, no merging), and they enter the dex. Expansion and waiters are kept after prestige.",
   expandStage: (lv) => `Expansion ${lv}/6`,
@@ -2675,7 +2675,7 @@ const STR_EN: Strings = {
   stageServeLine: (have, need) => `1) Serve guests ${have}/${need}`,
   stageSideLabel: "Stage side quest (does not block stage-up)",
   stageSideDone: (amt) => `Side quest done +${amt} coins`,
-  autoMergeRule: "Auto-merge restraint: merges only surplus pairs (never a dish a guest waits for; fresh plates ride a lap first), through unlisted tiers, capped at your menu top.",
+  autoMergeRule: "Auto-merge restraint: keeps enough plates for guests waiting on that tier and merges only a surplus pair; with nobody waiting on a tier it merges 2 of 3 and keeps 1 to sell, or a pair right away when higher-tier guest demand is unmet; fresh plates can merge after 3s. Through unlisted tiers, capped at your menu top.",
   spawnNoCoins: (short) => `Not enough for ingredients — ${short} more to serve`,
   spawnCostNote: "Serving only makes your menu\u2019s lowest tier (the base dish); ingredients cost 35% of its price. Higher dishes come from merging. Serve crits never jump tiers: one extra base dish, or coins if the belt is full.",
   stageUpFee: (cost) => `2) Stage-up fee ${cost}: pay after serving enough guests; shortfall is shown, stay and keep earning if short`,
@@ -3150,7 +3150,7 @@ const STR_JA: Strings = {
   mergeCrit: (name) => `クリティカル合成！${name}`,
   pathAltNote: "代替：配膳はメニュー最低ランク{base}だけ。高ランクは2枚合体で積み上げます（未掲載の中間ランク経由可、上限はメニュー最高ランク）。",
   autoTitle: "自動化",
-  autoIntro: "自動配膳も自動合成も広告のみ：客60人接客後、1日1回広告を見るとその日ずっと自動配膳（1.2秒ごと）と自動合成（約3.2秒ごと）が動きます。どちらも買えるステーションはなく、下部左ボタンは自動配膳だけ、右ボタンは自動合成だけを担当し、それぞれタップで一時停止・再タップで再開でき、互いに影響しません。一時停止しても今日の広告特典は残り、広告の見直しは不要です。ベルト上限に達したら配膳せず、合体できるものがなければ自動合成は待機します。自動合体は控えめ：同ランク3貫で2貫合体し1貫残す、客が待つランクは合体しない、出したては1周回ってから。自動配膳は客が待つ不足分を必ず先に補い、需要が足りているかベルトが混んでいれば止まります。",
+  autoIntro: "自動配膳も自動合成も広告のみ：客60人接客後、1日1回広告を見るとその日ずっと自動配膳（1.2秒ごと）と自動合成（約3.2秒ごと）が動きます。どちらも買えるステーションはなく、下部左ボタンは自動配膳だけ、右ボタンは自動合成だけを担当し、それぞれタップで一時停止・再タップで再開でき、互いに影響しません。一時停止しても今日の広告特典は残り、広告の見直しは不要です。ベルト上限に達したら配膳せず、合体できるものがなければ自動合成は待機します。自動合体は控えめ：そのランクを待つ客の分を残し、余った2貫だけ合体。待つ客がいなければ同ランク3貫で2貫合体し1貫販売用に残し。出したてでも3秒後から合体できます。自動配膳は客が待つ不足分を必ず先に補い、需要が足りているかベルトが混んでいれば止まります。",
   autoLocked: (n) => `未解放：あと${n}人接客`,
   autoSpawn: "自動配膳",
   autoMerge: "自動合成",
@@ -3174,7 +3174,7 @@ const STR_JA: Strings = {
   autoUnlockedToast: "自動化解放！広告で今日ずっと自動配膳と自動合成をオンに",
   autoNoCoins: "コイン不足で自動化停止",
   autoPopup: "自動",
-  helpAuto: "自動配膳はメニュー最低ランクだけを不足時に補充。自動合体は余った同ランクだけ（客が待つ皿は合体せず、新皿は1周してから）、上限はメニュー最高ランクです。",
+  helpAuto: "自動配膳はメニュー最低ランクだけを不足時に補充。自動合体は余った同ランクだけ（待つ客の分を残して余った2貫を合体。待つ客がいなければ3貫で2貫合体し1貫残し。新皿は3秒後から）、上限はメニュー最高ランクです。",
   expandTitle: "ベルト拡張",
   expandIntro: "ベルトは一本、一画面でシンプルに。拡張で新しいページは増えず、全部ベルトの上でアップグレード：ベルトと席を広く、飲み物配達、小鉢配達、ベルト脇の席、内装アップグレード、旗艦店の内装。飲み物と小鉢は正式な料理で、客が注文し店員が配達します（ベルトに乗らず合体もなし）、図鑑に入ります。拡張と店員は転生後も保持。",
   expandStage: (lv) => `拡張 ${lv}/6`,
@@ -3383,7 +3383,7 @@ const STR_JA: Strings = {
   stageServeLine: (have, need) => `①接客 ${have}/${need} 人`,
   stageSideLabel: "ステージ小任務（進行を止めません）",
   stageSideDone: (amt) => `小任務達成 +${amt} コイン`,
-  autoMergeRule: "自動合体は余った同ランクだけ（客が待つ皿は合体せず、新皿は1周してから）。未掲載の中間ランク経由可、上限はメニュー最高ランクです。",
+  autoMergeRule: "自動合体は、そのランクを待つ客の分を残し、余った2貫だけ合体。待つ客がいなければ同ランク3貫で2貫合体し1貫販売用に残し、上位ランクの注文が不足していれば2貫ですぐ合体。新皿は3秒後から合体できます。未掲載の中間ランク経由可、上限はメニュー最高ランクです。",
   spawnNoCoins: (short) => `食材費が足りません。あと ${short} で配膳できます`,
   spawnCostNote: "配膳はメニュー最低ランク（基礎皿）だけ。食材費は売値の35%。高ランクは合体で。配膳クリティカルはランクを跳ばず、基礎皿もう1枚、ベルト満杯ならコインになります。",
   stageUpFee: (cost) => `②ステージアップ費用 ${cost}：接客達成後に支払い。不足分を表示、足りなければ稼ぎ続けましょう`,
@@ -3858,7 +3858,7 @@ const STR_KO: Strings = {
   mergeCrit: (name) => `크리티컬 합성! ${name}`,
   pathAltNote: "대안: 서빙은 메뉴 최저 등급 {base}만 나와요. 높은 등급은 두 개씩 합쳐 쌓아요(미등록 중간 등급 경유 가능, 상한은 메뉴 최고 등급).",
   autoTitle: "자동화",
-  autoIntro: "자동 서빙과 자동 합성은 모두 광고로만 켜져요: 손님 60명 서빙 후 하루에 한 번 광고를 보면 그날 하루 자동 서빙(1.2초마다)과 자동 합성(약 3.2초마다)이 켜지고, 둘 다 살 수 있는 스테이션은 없고, 아래 왼쪽 버튼은 자동 서빙만, 오른쪽 버튼은 자동 합성만 맡아 각각 눌러서 일시정지하고 다시 눌러 재개할 수 있으며 서로 영향을 주지 않아요. 일시정지해도 오늘 광고 혜택은 유지되고 광고를 다시 보지 않아도 돼요. 벨트 상한에 닿으면 서빙하지 않고, 합칠 것이 없으면 자동 합성은 기다려요. 자동 합치기는 절제돼요: 같은 등급 3개일 때 2개를 합치고 1개를 남기고, 손님이 기다리는 등급은 합치지 않고, 갓 나온 접시는 한 바퀴 돈 뒤에 합쳐요. 자동 서빙은 손님이 기다리는 부족한 메뉴를 꼭 먼저 채우고, 수요가 충분하거나 벨트가 붐비면 멈춰 재료비를 낭비하지 않아요.",
+  autoIntro: "자동 서빙과 자동 합성은 모두 광고로만 켜져요: 손님 60명 서빙 후 하루에 한 번 광고를 보면 그날 하루 자동 서빙(1.2초마다)과 자동 합성(약 3.2초마다)이 켜지고, 둘 다 살 수 있는 스테이션은 없고, 아래 왼쪽 버튼은 자동 서빙만, 오른쪽 버튼은 자동 합성만 맡아 각각 눌러서 일시정지하고 다시 눌러 재개할 수 있으며 서로 영향을 주지 않아요. 일시정지해도 오늘 광고 혜택은 유지되고 광고를 다시 보지 않아도 돼요. 벨트 상한에 닿으면 서빙하지 않고, 합칠 것이 없으면 자동 합성은 기다려요. 자동 합치기는 절제돼요: 그 등급을 기다리는 손님 몫을 남기고 남는 2개만 합쳐요. 기다리는 손님이 없으면 같은 등급 3개 중 2개를 합치고 1개를 판매용으로 남기며. 갓 나온 접시도 3초 뒤부터 합칠 수 있어요. 자동 서빙은 손님이 기다리는 부족한 메뉴를 꼭 먼저 채우고, 수요가 충분하거나 벨트가 붐비면 멈춰 재료비를 낭비하지 않아요.",
   autoLocked: (n) => `잠김: 손님 ${n}명 더 서빙`,
   autoSpawn: "자동 서빙",
   autoMerge: "자동 합성",
@@ -3882,7 +3882,7 @@ const STR_KO: Strings = {
   autoUnlockedToast: "자동화 해제! 광고 보고 오늘 하루 자동 서빙과 자동 합성을 켜세요",
   autoNoCoins: "코인 부족으로 자동화 일시정지",
   autoPopup: "자동",
-  helpAuto: "자동 서빙은 메뉴 최저 등급만 부족할 때 채워요. 자동 합성은 남은 같은 등급만 합쳐요(손님이 기다리는 접시는 합치지 않고, 새 접시는 한 바퀴 돈 뒤), 상한은 메뉴 최고 등급이에요.",
+  helpAuto: "자동 서빙은 메뉴 최저 등급만 부족할 때 채워요. 자동 합성은 남은 같은 등급만 합쳐요(기다리는 손님 몫을 남기고 남는 2개를 합쳐요. 기다리는 손님이 없으면 3개 중 2개를 합치고 1개를 남기며. 새 접시는 3초 뒤부터), 상한은 메뉴 최고 등급이에요.",
   expandTitle: "벨트 확장",
   expandIntro: "벨트는 하나, 한 화면으로 간단하게. 확장해도 새 페이지는 없고 전부 벨트 위에서 업그레이드: 벨트와 좌석 넓히기, 음료 배달, 사이드 배달, 벨트 옆 좌석, 인테리어 업그레이드, 플래그십 인테리어. 음료와 사이드는 정식 메뉴로 손님이 주문하고 직원이 배달해요(벨트에 올리지 않고 합성도 없음), 도감에 들어갑니다. 확장과 직원은 전생 후에도 유지됩니다.",
   expandStage: (lv) => `확장 ${lv}/6`,
@@ -4091,7 +4091,7 @@ const STR_KO: Strings = {
   stageServeLine: (have, need) => `①손님 접대 ${have}/${need}명`,
   stageSideLabel: "단계 작은 임무(단계 상승을 막지 않아요)",
   stageSideDone: (amt) => `작은 임무 완료 +${amt}코인`,
-  autoMergeRule: "자동 합성은 남은 같은 등급만 합쳐요(손님이 기다리는 접시는 제외, 새 접시는 한 바퀴 돈 뒤). 미등록 중간 등급 경유 가능, 상한은 메뉴 최고 등급이에요.",
+  autoMergeRule: "자동 합성은 그 등급을 기다리는 손님 몫을 남기고 남는 2개만 합쳐요. 기다리는 손님이 없으면 같은 등급 3개 중 2개를 합치고 1개를 판매용으로 남기며. 새 접시는 3초 뒤부터 합칠 수 있어요. 미등록 중간 등급 경유 가능, 상한은 메뉴 최고 등급이에요.",
   spawnNoCoins: (short) => `재료비가 부족해요. ${short} 더 있어야 서빙할 수 있어요`,
   spawnCostNote: "서빙은 메뉴 최저 등급(기본 접시)만 나와요. 재료비는 가격의 35%예요. 높은 등급은 합성으로 만들어요. 서빙 치명타는 등급을 뛰지 않고 기본 접시 하나 더, 벨트가 가득하면 코인이 돼요.",
   stageUpFee: (cost) => `②단계 업 비용 ${cost}: 접대 달성 후 지불, 부족분 표시, 부족하면 계속 벌어요`,
@@ -6993,22 +6993,42 @@ const mergePair = (g: Game, protect = false): MergePair | null => {
   // 飲料小菜由服務員專送、不上軌道，也不合成（帶上舊菜只等客人拿走或清除退款）
   return null;
 };
-/* 自動合成節制（老闆：不要一級菜一出來就合掉，客人還沒需求就合高級了）：
-   ①同級至少 3 貫才合 2 留 1 ②客人正在等的等級整級不自動合
-   ③剛出餐先轉一圈（age >= 一圈秒數）才可自動合
-   ④產出不超過菜單最高已上架已解鎖等級（可經未上架中間等級）。
+/* 定版規則（老板要求根據問題制定一條規則且不要變；與微信版一致）：
+   自動合成（自動拼盤＋主廚站）只合富餘、不合光低級，客人要低級時留夠：
+   ① eligible 年齡：出餐/合成產出滿 AUTO_MERGE_MIN_AGE_SEC 秒即可合，不再轉滿一圈；
+   ② 有客人等該級：同級留夠等候客人份數、富餘 >= 2 才合 2（need = waitingCount + 2）；
+   ③ 沒人等該級：同級 >= 3 才合 2 留 1 賣（need = 3）；
+   ④ 低於菜單基礎菜的舊菜（死菜）/未上架中間級 2 份就合（need = 2）；
+   ⑤ 產出不超過菜單最高已上架已解鎖等級（可經未上架中間等級）。
+   need 以帶上同級總數計（不只 eligible），實際合的那對須 eligible；
+   不得再加「轉滿一圈」或「富餘 >= 3」門檻。
    冷卻在 autoMergeInterval（約 2~3 秒一次，廣告也不狂合）。
    手動合成不限制節制（只受合成上限），批量保留客人等的那份。 */
-const lapSecondsOf = (g: Game) =>
-  BELTS[(BRANCHES[g.branch] as BranchDef).shape].length / BELT_SPEED;
-const autoMergePair = (g: Game): MergePair | null => {
-  const lap = lapSecondsOf(g);
+const AUTO_MERGE_MIN_AGE_SEC = 3;
+const autoMergeWaitingCount = (g: Game): Map<number, number> => {
   const waitingCount = new Map<number, number>();
   for (const c of g.customers) {
     if (c.state !== "waiting") continue;
     waitingCount.set(c.order, (waitingCount.get(c.order) ?? 0) + 1);
     if (c.order2 !== undefined) waitingCount.set(c.order2, (waitingCount.get(c.order2) ?? 0) + 1);
   }
+  return waitingCount;
+};
+/* 定版規則②③④的 need；excluded 供主廚站扣掉本幀已吃掉/已合掉的菜。 */
+const autoMergeNeed = (
+  g: Game,
+  tier: number,
+  waitingCount: Map<number, number>,
+  excluded?: (id: number) => boolean,
+): number => {
+  void excluded;
+  if (tier < menuBaseTier(g)) return 2; // ④死菜往上合
+  const waiting = waitingCount.get(tier) ?? 0;
+  if (waiting > 0) return waiting + 2; // ②留夠客人份數，富餘 2 才合
+  return 3; // ③沒人等：合 2 留 1 賣
+};
+const autoMergePair = (g: Game): MergePair | null => {
+  const waitingCount = autoMergeWaitingCount(g);
   const wanted = new Set<number>([
     ...g.customers.filter((c) => c.state === "waiting").map((c) => c.order),
     ...g.specials.tiers,
@@ -7016,15 +7036,14 @@ const autoMergePair = (g: Game): MergePair | null => {
   ]);
   let best: MergePair | null = null;
   for (let tier = 1; tier < MAX_TIER; tier++) {
-    if (tier + 1 > menuCapTier(g)) continue; // 自動合成產出同樣夾菜單上限
+    if (tier + 1 > menuCapTier(g)) continue; // ⑤自動合成產出同樣夾菜單上限
     if (!isUnlocked(g, "sushi", tier + 1)) continue;
-    const belowFloor = tier < menuBaseTier(g); // 低於基礎菜的舊菜：死菜往上合，2份就合
+    const total = g.sushi.filter((x) => !x.kind && x.tier === tier && !x.golden).length;
+    if (total < autoMergeNeed(g, tier, waitingCount)) continue;
     const same = g.sushi
-      .filter((x) => !x.kind && x.tier === tier && !x.golden && g.time - x.bornAt >= lap)
+      .filter((x) => !x.kind && x.tier === tier && !x.golden && g.time - x.bornAt >= AUTO_MERGE_MIN_AGE_SEC)
       .sort((a, b) => Number(a.reservedFor !== undefined) - Number(b.reservedFor !== undefined) || a.bornAt - b.bornAt);
-    // 只合富余：留夠等該級的客人份數再多留1份，富余>=3才合2；低於下限死菜2份就合
-    const need = belowFloor ? 2 : (waitingCount.get(tier) ?? 0) + 3;
-    if (same.length >= need) {
+    if (same.length >= 2) {
       const cand: MergePair = { kind: "sushi", tier, a: same[0] as Sushi, b: same[1] as Sushi };
       if (wanted.has(tier + 1)) return cand; // 優先合客人/特餐要的下一級
       if (!best) best = cand;
@@ -10277,8 +10296,8 @@ function tickGame(g: Game, dt: number) {
     if (mergeActive) {
       g.autoTimers.merge -= dt;
       if (g.autoTimers.merge <= 0) {
-        /* 自動合成節制：同級至少 3 貫合 2 留 1、客人正在等的等級不合、
-           剛出餐先轉一圈、產出夾菜單上限、冷卻約 2~3 秒（見 autoMergePair）。
+        /* 自動合成照定版規則（見 AUTO_MERGE_MIN_AGE_SEC 註解全文）：
+           留夠等該級客人份數、富餘才合，產出夾菜單上限、冷卻約 2~3 秒。
            沒東西合就暫停等待：短間隔重查、不扣錢不硬合，有得合才走完整冷卻 */
         const best = autoMergePair(g);
         g.autoTimers.merge = best ? autoMergeInterval() : 0.8;
@@ -10297,7 +10316,7 @@ function tickGame(g: Game, dt: number) {
             keep.tier = newTier;
             keep.fresh = 100;
             keep.warned = false;
-            keep.bornAt = g.time; // 合成產出也要先轉一圈才可再自動合
+            keep.bornAt = g.time; // 合成產出滿 AUTO_MERGE_MIN_AGE_SEC 秒才可再自動合（定版規則①）
             const pos = posAt(belt, keep.t);
             playSfx("merge");
             if (best.kind === "sushi") unlockTier(g, keep.tier, pos.x, pos.y);
@@ -10512,12 +10531,12 @@ function tickGame(g: Game, dt: number) {
           addPopup(g, gatePos.x, gatePos.y - 4, S().keepFresh(Math.round(s.fresh - before)), "#3ec6a7");
         }
       } else if (gate.type === "merge") {
-        /* 主廚站也是自動合成，照節制規則：只合富余（留夠等該級的客人份數+1）、
-           剛出餐先轉一圈、產出夾菜單上限（可經未上架中間等級）；
-           低於基礎菜的舊菜放久了主廚順手升級一等（同樣夾上限），不再占軌道。 */
+        /* 主廚站也是自動合成，照定版規則（見 AUTO_MERGE_MIN_AGE_SEC 註解全文）：
+           年齡門檻與 need 與自動拼盤同一條，產出夾菜單上限（可經未上架中間等級）；
+           低於基礎菜的舊菜主廚順手升級一等（同樣夾上限），不再占軌道。 */
         const belowFloor = !s.kind && s.tier < menuBaseTier(g);
         if (!s.golden && belowFloor && s.tier + 1 <= menuCapTier(g) && isUnlocked(g, "sushi", s.tier + 1) &&
-            g.time - s.bornAt > lapSecondsOf(g) * 3 &&
+            g.time - s.bornAt >= AUTO_MERGE_MIN_AGE_SEC &&
             g.time >= gate.cooldownUntil) {
           s.tier += 1;
           s.fresh = 100;
@@ -10529,18 +10548,17 @@ function tickGame(g: Game, dt: number) {
         } else if (
           !s.golden &&
           !s.kind && // 舊飲料小菜不合成，只等客人拿走或清除退款
-          g.time - s.bornAt >= lapSecondsOf(g) &&
+          g.time - s.bornAt >= AUTO_MERGE_MIN_AGE_SEC &&
           s.tier + 1 <= menuCapTier(g) && // 主廚站合成產出夾菜單上限
           isUnlocked(g, "sushi", s.tier + 1) &&
           g.time >= gate.cooldownUntil &&
           Math.random() < mergeGateChance(gate.level)
         ) {
-          const waitingThisCount = g.customers.filter((c) =>
-            c.state === "waiting" && (c.order === s.tier || c.order2 === s.tier)).length;
-          const sameTierLeft = g.sushi.filter((o) => !o.kind && o.tier === s.tier && !o.golden && !eaten.has(o.id) && !mergedAway.has(o.id) && g.time - o.bornAt >= lapSecondsOf(g)).length;
-          const need = belowFloor ? 2 : waitingThisCount + 3;
+          const waitingCount = autoMergeWaitingCount(g);
+          const sameTierLeft = g.sushi.filter((o) => !o.kind && o.tier === s.tier && !o.golden && !eaten.has(o.id) && !mergedAway.has(o.id)).length;
+          const need = autoMergeNeed(g, s.tier, waitingCount, (id) => eaten.has(id) || mergedAway.has(id));
           const partner = sameTierLeft >= need ? g.sushi
-            .filter((o) => o.id !== s.id && !o.kind && o.tier === s.tier && !o.golden && !eaten.has(o.id) && !mergedAway.has(o.id) && g.time - o.bornAt >= lapSecondsOf(g))
+            .filter((o) => o.id !== s.id && !o.kind && o.tier === s.tier && !o.golden && !eaten.has(o.id) && !mergedAway.has(o.id) && g.time - o.bornAt >= AUTO_MERGE_MIN_AGE_SEC)
             .sort((a, b) => Number(a.reservedFor !== undefined) - Number(b.reservedFor !== undefined) || a.bornAt - b.bornAt)[0]
             : undefined;
           if (partner) {
@@ -12133,7 +12151,7 @@ function GameApp() {
     keep.tier = newTier;
     keep.fresh = 100;
     keep.warned = false;
-    keep.bornAt = g.time; // 產出先轉一圈，自動合成才接手
+    keep.bornAt = g.time; // 產出滿 AUTO_MERGE_MIN_AGE_SEC 秒，自動合成才接手（定版規則①）
     const pos = posAt(belt, keep.t);
     playSfx("merge");
     if (current.kind === "sushi") unlockTier(g, keep.tier, pos.x, pos.y);

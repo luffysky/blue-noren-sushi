@@ -201,7 +201,7 @@ const tierDef = (tier: number): TierDef =>
   TIERS[Math.min(MAX_TIER, Math.max(1, tier)) - 1] ?? (TIERS[0] as TierDef);
 const tierName = (tier: number) => lt(tierDef(tier).names);
 
-/* 飲料/小菜：正式菜品目錄（各 12 級，跟壽司一樣上軌道、被點、拼盤、進圖鑑）。
+/* 飲料/小菜：正式菜品目錄（各 12 級，客人會點、服務員專送不上軌道、不拼盤、進圖鑑）。
    等級是菜品自己的 Lv.1~12；售價以「同關壽司」為錨（見 dishValue），
    不會因為關卡推進就變成零頭，也不會壓過壽司主菜。 */
 type DishKind = "sushi" | "drink" | "side";
@@ -989,7 +989,7 @@ const STR_ZH_TW = {
   spawnCrit: (name: string) => `出餐暴擊！${name}`,
   spawnFee: (fee: string) => `食材費 -${fee}`,
   buyTitle: "進貨",
-  buyIntro: "出餐多半會出客人正在等的菜（自動出餐一定先補沒被覆蓋的需求），其餘隨機出上架食材，擴建後還會出飲料/小菜；所有新餐都從頂部的出餐口出現；也可以在圖鑑直接進貨指定等級，貴一點但不用等合成。拼盤合成有 8% 暴擊跳兩級。出餐要買食材，每份約售價 35%，賣不掉的餐不會被回收、會留在帶上越來越不新鮮；圖鑑直接進貨指定菜價格明示、比出餐貴。",
+  buyIntro: "出餐多半會出客人正在等的菜（自動出餐一定先補沒被覆蓋的需求），其餘隨機出上架食材；飲料小菜不上軌道，由服務員從茶水間專送；所有新餐都從頂部的出餐口出現；也可以在圖鑑直接進貨指定等級，貴一點但不用等合成。拼盤合成有 8% 暴擊跳兩級。出餐要買食材，每份約售價 35%，賣不掉的餐不會被回收、會留在帶上越來越不新鮮；圖鑑直接進貨指定菜價格明示、比出餐貴。",
   buyBtn: (cost: string) => `進貨 ${cost}`,
   mergeCrit: (name: string) => `暴擊合成！${name}`,
   pathAltNote: "不想慢慢合成？出餐有機會隨機出到，或到圖鑑直接進貨這一貫。",
@@ -1020,22 +1020,22 @@ const STR_ZH_TW = {
   autoPopup: "自動",
   helpAuto: "自動化：自動出餐與自動拼盤都只靠廣告（服務滿60位後，每天看一次廣告，當天全天自動出餐每1.2秒一次、自動拼盤約每3.2秒一次，兩邊都沒有站點可買，底部按鈕各自點一下暫停／恢復、不用重看廣告）。出餐保底就是本關起始菜品等級，還有小機率暴擊跳級。",
   expandTitle: "軌道擴建",
-  expandIntro: "就一條軌道，簡單一個樂趣：擴建不開新頁面，全部升級都在軌道上。加寬軌道座位、飲料上軌道、小菜上軌道、軌道旁座位、裝飾升級、旗艦裝潢，逐階讓同一屏變豐富。飲料小菜是正式菜品：出餐會出、客人會點、能拼盤、進圖鑑。擴建與服務員開新店後保留。",
+  expandIntro: "就一條軌道，簡單一個樂趣：擴建不開新頁面，全部升級都在軌道上。加寬軌道座位、飲料專送、小菜專送、軌道旁座位、裝飾升級、旗艦裝潢，逐階讓同一屏變豐富。飲料小菜是正式菜品：客人會點、服務員專送、不上軌道也不拼盤、進圖鑑。擴建與服務員開新店後保留。",
   expandStage: (lv: number) => `擴建 ${lv}/6`,
   expandNext: (name: string, cost: string) => `下一階：${name}・${cost} 金幣`,
   expandBuy: (cost: string) => `擴建 ${cost}`,
   expandMax: "已擴建到最豪華",
   expandNeed: (n: string) => `還差 ${n} 金幣`,
-  expandNames: ["加寬軌道座位：軌道變寬、同時等候客人上限提高（最多 6 位）", "飲料上軌道：出餐會出飲料，客人會點，可雇服務員從茶水間送餐（12 種飲料進圖鑑）", "小菜上軌道：出餐會出小菜，服務員也會送小菜（12 種小菜進圖鑑）", "軌道旁座位：VIP/評論家更常來", "軌道裝飾升級：合成暴擊率 12% → 18%", "旗艦裝潢：整條軌道升級（全店收益 +15%）"],
+  expandNames: ["加寬軌道座位：軌道變寬、同時等候客人上限提高（最多 6 位）", "飲料專送：客人會點飲料，雇服務員從茶水間端送，不上軌道（12 種飲料進圖鑑）", "小菜專送：客人會點小菜，服務員從茶水間端送，不上軌道（12 種小菜進圖鑑）", "軌道旁座位：VIP/評論家更常來", "軌道裝飾升級：合成暴擊率 12% → 18%", "旗艦裝潢：整條軌道升級（全店收益 +15%）"],
   waiterTitle: "服務員",
-  waiterDesc: (n: number, lv: number, sec: number) => `服務員 ${n}/3 位・Lv.${lv}：服務員從茶水間把飲料小菜遞給客人，人越多送得越快。升級走更快，一趟約 ${sec} 秒。`,
+  waiterDesc: (n: number, lv: number, sec: number) => `服務員 ${n}/5 位・Lv.${lv}：多位服務員同時各送一份飲料小菜，人越多同時送得越多。升級走更快，一趟約 ${sec} 秒。`,
   waiterHire: (cost: string) => `雇服務員 ${cost}`,
   waiterUpgrade: (cost: string) => `服務員升級 ${cost}`,
   teaRoom: "茶水間",
   staffConverted: (n: number, coins: string) => `舊員工已換算：+${n} 位服務員、退回 ${coins} 金幣`,
   addonPopup: (name: string, amt: string) => `${name} +${amt}`,
   expandDone: (name: string) => `擴建完成：${name}`,
-  helpExpand: "軌道擴建：就一條軌道一屏，擴建全部在軌道上——加寬軌道座位、飲料上軌道、小菜上軌道、軌道旁座位、裝飾升級、旗艦裝潢。飲料小菜是正式菜品，出餐會出、客人會點、能拼盤、進圖鑑；內圈中央有茶水間，服務員從茶水間把飲料小菜遞給客人，人越多送得越快。沒雇服務員時，軌道上轉到的飲料小菜一樣能滿足客人。擴建與服務員開新店後保留。",
+  helpExpand: "軌道擴建：就一條軌道一屏，擴建全部在軌道上——加寬軌道座位、飲料專送、小菜專送、軌道旁座位、裝飾升級、旗艦裝潢。飲料小菜是正式菜品，客人會點、服務員專送不上軌道、不拼盤、進圖鑑；內圈中央有茶水間，服務員從茶水間把飲料小菜遞給客人，多位服務員會同時各送一份。沒雇服務員時客人暫時不會點飲料小菜，不會卡住。擴建與服務員開新店後保留。",
   stageTitle: "關卡",
   stageLevel: (n: number) => `第 ${n}/50 關`,
   stageCapDone: (amt: string) => `第 50 關完成！第一階段完成，後續關卡下個版本開放。先繼續賺金幣、集圖鑑吧 +${amt} 金幣`,
@@ -1143,6 +1143,9 @@ const STR_ZH_TW = {
   mergedTo: (name: string) => `拼成 ${name}！`,
   mergePartner: "拼盤合成",
   reservedTag: "預留中",
+  needWaiterHint: "還沒雇服務員，客人暫不點飲料小菜・點茶水間雇人",
+  dishWaiterOnly: "服務員專送・不上軌道",
+  legacyDishRefund: (n: number, coins: string) => `舊飲料小菜清除 ${n} 份，退回食材費 ${coins} 金幣`,
   menuDelisted: (name: string) => `已下架 ${name}：客人不再點它，帶上已有的會繼續轉，不會被回收`,
   tipSuffix: " 小費",
   unlock: (name: string) => `圖鑑解鎖 ${name}！`,
@@ -1226,15 +1229,15 @@ const STR_ZH_TW = {
   helpIntro: "歡迎來到壽司疊疊疊！你經營一間深夜迴轉壽司店：把壽司放上輸送帶，滿足客人點的餐，賺金幣把店越做越大。這份說明照順序看完，就知道每個按鈕和系統在做什麼；也可以只看你想查的那一段。",
   helpClose: "關閉說明",
   helpSections: [
-    ["先懂目標：怎麼賺錢", "客人坐在輸送帶旁，頭上泡泡是他想吃的壽司，下面是耐心條。壽司轉到他面前，他就會吃掉並付一大筆錢；連續滿足客人會累積連擊，收益越來越高。壽司在帶上每經過一個站點，也會入帳或得到效果。耐心條歸零客人就離開、連擊減半，所以優先做客人正在等的餐。同一道菜好幾位客人在點時，帶上的菜會預留給等最久的那位（泡泡上有「預留中」標記），新客人不會搶吃，他吃到或離開後自動輪到下一位。壽司繞圈會慢慢不新鮮、售價下降，快不新鮮時畫面會先提醒你。客人點的等級會隨你服務的人數慢慢提高：開局只點 1 到 3 級，服務越多人、關卡越高，才會點到更高等級，不會一開始就點你做不出來的。"],
+    ["先懂目標：怎麼賺錢", "客人坐在輸送帶旁，頭上泡泡是他想吃的壽司，下面是耐心條。壽司轉到他面前，他就會吃掉並付一大筆錢；連續滿足客人會累積連擊，收益越來越高。壽司在帶上每經過一個站點，也會入帳或得到效果。耐心條歸零客人就離開、連擊減半，所以優先做客人正在等的餐。同一道菜好幾位客人在點時，帶上的菜會按心情值預留給心情最低的那位（泡泡上有「預留中」標記，心情條低於一半會變色提醒），新客人心情滿排後面、不會搶吃，他吃到或離開後自動輪到下一位。壽司繞圈會慢慢不新鮮、售價下降，快不新鮮時畫面會先提醒你。客人點的等級會隨你服務的人數慢慢提高：開局只點 1 到 3 級，服務越多人、關卡越高，才會點到更高等級，不會一開始就點你做不出來的。"],
     ["四個操作按鈕", "出餐：花金幣放一貫壽司上帶，食材隨機，玩越後期越容易出高級食材。拼盤升級：把兩貫同級拼成一貫更高級，有 12% 機會暴擊直接跳兩級；在圖鑑裡也能直接進貨指定等級，貴一點但不用等合成。增設站點：在輸送帶內圈的空位放新站點。強化站點：把現有站點升級，效果更強。後期可以批次 ×10 一次做十次；金額很大時會先跳確認，不會誤花。"],
     ["點客人泡泡看合成路徑", "不知道客人點的壽司怎麼做，點他頭上的餐點泡泡：會顯示從玉子燒一路拼到目標的路徑、帶上還差多少材料、預估花費，還能直接出餐或拼盤。貓客人會給小費，VIP 點高級壽司付更多但耐心最短；美食評論家和熟客招待好，有額外好處。"],
     ["站點與自動化", "站點放在輸送帶內圈，壽司經過就觸發。收銀站：經過就入帳，約售價六成多，升級更高。急行站：讓壽司加速衝向客人。冷藏站：回復新鮮度，本來就新鮮還能拿小費。主廚站：有機會自動把兩貫同級拼成更高級。茶水站：奉茶回復所有等候客人的耐心，沒人等候時改收茶資。自動出餐與自動拼盤都沒有站點可買：服務滿 60 位後每天看一次廣告，當天全天自動出餐（每 1.2 秒一次）與自動拼盤（約每 3.2 秒一次），底部兩顆按鈕各自點一下暫停／恢復、不用重看廣告。出餐保底就是本關起始菜品等級，還有小機率暴擊跳級，不用永遠從 1 級開始合。8 字型分店的中央交會點放站點，每圈觸發兩次。"],
-    ["茶水間和服務員", "服務員只做一件事：客人點飲料或小菜時，空閒的服務員從軌道內圈中央的茶水間拿一份，端著托盤走過去遞給那位客人，送到付款、客人耐心回補，再走回茶水間待命。一個服務員一次送一份，人數就是同時送餐的人數，客人多就多雇幾位；升級讓他們走更快。沒雇服務員也不會卡住：出餐偶爾會出飲料小菜，轉到客人面前一樣能滿足他。出餐與合成靠每日廣告自動、客人耐心靠茶水站。老闆縮小站在內圈左上看店，不用點。"],
+    ["茶水間和服務員", "服務員只做一件事：客人點飲料或小菜時，空閒的服務員從軌道內圈中央的茶水間拿一份，端著托盤走過去遞給那位客人，送到付款、客人耐心回補，再走回茶水間待命。一個服務員一次送一份，人數就是同時送餐的人數，客人多就多雇幾位；升級讓他們走更快。飲料小菜一律由服務員專送、不上軌道。沒雇服務員也不會卡住：客人暫時不會點飲料小菜，雇了才開始點。出餐與合成靠每日廣告自動、客人耐心靠茶水站。老闆縮小站在內圈左上看店，不用點。"],
     ["今日特餐、稀有金盤、限時急單", "每天選 3 種今日特餐（從頂欄或選單進入）：客人更常點、售價 +40%，跟普通菜沒區別，客人吃普通的那貫就成交。輸送帶上偶爾出現金光閃閃的稀有金盤，點到拿一大筆金幣和 5 壽司幣，客人吃掉也三倍價，沒吃到收銀台補一半。限時急單出現時，在時間內讓客人吃到指定壽司有額外獎勵，點急單也能看合成路徑。"],
     ["任務、成就和領獎", "經營任務鏈有 12 步，照著做就懂遊戲節奏，完成領金幣。每日任務每天 3 個、午夜重置，全部領完再送一張加速券。成就達成里程碑領金幣，進度一直累積。選單頂部有「一鍵領取」，把所有能領的獎勵一次領完；紅點數字就是待領的數量。"],
     ["客人點評、口碑和熟客聊天", "客人吃完或等太久離開後會留下點評，星等看等待時間、新鮮度、特餐和服務；平均星等影響收益和客人耐心。選單「客人點評牆」可以接評語任務、回覆低星評語挽回星等、累積口碑點數換壽司幣、加速券和免費生成外觀；口碑等級越高，收益越高、VIP 和評論家越常來，星等掉太多會降級。好評多次提到的壽司會認證成招牌菜，售價和點餐率永久提升；好評偶爾爆紅，限時客流暴增、收益加倍。在「客人故事」點熟客聊天，推薦特餐或他的最愛能提升好感、拿到小費，還可能接到專屬訂單，他會記得你上次推薦什麼。"],
-    ["軌道擴建、商城和外觀", "後期金幣可以花在軌道的六階擴建：就一條軌道一屏，不開新頁面——加寬軌道座位、飲料上軌道、小菜上軌道、軌道旁座位、裝飾升級、旗艦裝潢（全店收益 +15%）。飲料小菜是正式菜品：出餐會出、客人會點、兩份同種同級能拼高一級、進圖鑑還能進貨。還能雇最多 3 位服務員，從內圈中央的茶水間把飲料小菜遞給客人。選單「商店與裝潢」用金幣和活動壽司幣換老闆、壽司、客人、貓客人和店面外觀，也能取自己的店名，會顯示在頂欄和招牌上。「外觀工坊」輸入一句描述就能生成專屬外觀，同一句永遠同一款，預覽免費、保存才收費，裝備後畫面真的會變。外觀只賣可愛、不賣強度。"],
+    ["軌道擴建、商城和外觀", "後期金幣可以花在軌道的六階擴建：就一條軌道一屏，不開新頁面——加寬軌道座位、飲料專送、小菜專送、軌道旁座位、裝飾升級、旗艦裝潢（全店收益 +15%）。飲料小菜是正式菜品：客人會點、服務員專送不上軌道、不拼盤、圖鑑只看不進貨上帶。還能雇最多 5 位服務員，多位同時各送一份，從內圈中央的茶水間把飲料小菜遞給客人。選單「商店與裝潢」用金幣和活動壽司幣換老闆、壽司、客人、貓客人和店面外觀，也能取自己的店名，會顯示在頂欄和招牌上。「外觀工坊」輸入一句描述就能生成專屬外觀，同一句永遠同一款，預覽免費、保存才收費，裝備後畫面真的會變。外觀只賣可愛、不賣強度。"],
     ["圖鑑、關卡和增益", "食材共 99 級，從玉子燒一路拼到最高級；圖鑑集滿套裝（例如經典三貫、傳說三貫）有永久收益加成。關卡一關接一關、本版先封頂 50 關，升關雙條件：服務指定人數＋付升關費，沒有失敗倒計時；原輪換目標變成本關小任務，只給獎勵不擋升關。菜單上架位預設 6 格、花金幣買到 12 格，客人只點本關範圍（本關到本關+4級）的菜、出餐也只出本關範圍、合成只在上架菜之間。每過 5 關可以三選一本店增益（收益、耐心、新鮮度、暴擊率、茶水效果），開新店時重置、之後再重新選。"],
     ["廣告和付費說明", "目前版本不收真錢。每天看一次廣告，當天全天自動出餐加自動合成，第二天要重新看一次；自動出餐與自動拼盤都固定廣告速度，沒有站點可買；底部按鈕可各自暫停／恢復自動出餐與自動拼盤，暫停不用重看廣告。現在的廣告是遊戲內模擬短片，不用付錢。商店裡的新手禮包、店長月卡、去廣告也都是遊戲內模擬，用金幣或壽司幣運作，不會扣真錢。加速券讓 10 分鐘收益 x2，也能讓離線收益翻倍領。"],
     ["開新店重新挑戰（可選）", "存夠錢可以開分店，輸送帶形狀會變（橢圓、U 型、六邊形、8 字型）。開新店是自願的重新挑戰：金幣、站點、帶上壽司和連擊重新算，從小店做起；圖鑑、成就、已開分店、客人故事、外觀、擴建和服務員都保留，還多 1 顆聲望星，全店收益永久 x1.6。不想開也可以，繼續把這間店做大完全沒問題。切換已開的分店只是換輸送帶形狀，不會重置。"],
@@ -1673,7 +1676,7 @@ const STR_ZH_CN: Strings = {
   spawnCrit: (name) => `出餐暴击！${name}`,
   spawnFee: (fee) => `食材费 -${fee}`,
   buyTitle: "进货",
-  buyIntro: "出餐大多会出客人正在等的菜（自动出餐一定先补没被覆盖的需求），其余随机出上架食材，扩建后还会出饮料/小菜；所有新餐都从顶部的出餐口出现；也可以在图鉴直接进货指定等级，贵一点但不用等合成。拼盘合成有 8% 暴击跳两级。出餐要买食材，每份约售价 35%，卖不掉的餐不会被回收、会留在轨道上越来越不新鲜；图鉴直接进货指定菜价格明示、比出餐贵。",
+  buyIntro: "出餐大多会出客人正在等的菜（自动出餐一定先补没被覆盖的需求），其余随机出上架食材；饮料小菜不上轨道，由服务员从茶水间专送；所有新餐都从顶部的出餐口出现；也可以在图鉴直接进货指定等级，贵一点但不用等合成。拼盘合成有 8% 暴击跳两级。出餐要买食材，每份约售价 35%，卖不掉的餐不会被回收、会留在轨道上越来越不新鲜；图鉴直接进货指定菜价格明示、比出餐贵。",
   buyBtn: (cost) => `进货 ${cost}`,
   mergeCrit: (name) => `暴击合成！${name}`,
   pathAltNote: "不想慢慢合成？出餐有机会随机出到，或到图鉴直接进货这一贯。",
@@ -1704,22 +1707,22 @@ const STR_ZH_CN: Strings = {
   autoPopup: "自动",
   helpAuto: "自动化：自动出餐与自动拼盘都只靠广告（服务满60位后，每天看一次广告，当天全天自动出餐每1.2秒一次、自动拼盘约每3.2秒一次，两边都没有站点可买，底部按钮各自点一下暂停／恢复、不用重看广告）。出餐保底就是本关起始菜品等级，还有小机会暴击跳级。",
   expandTitle: "轨道扩建",
-  expandIntro: "就一条轨道，简单一个乐趣：扩建不开新页面，全部升级都在轨道上。加宽轨道座位、饮料上轨道、小菜上轨道、轨道旁座位、装饰升级、旗舰店装潢，逐级让同一屏变丰富。饮料小菜是正式菜品：出餐会出、客人会点、能拼盘、进图鉴。扩建与服务员开新店后保留。",
+  expandIntro: "就一条轨道，简单一个乐趣：扩建不开新页面，全部升级都在轨道上。加宽轨道座位、饮料专送、小菜专送、轨道旁座位、装饰升级、旗舰店装潢，逐级让同一屏变丰富。饮料小菜是正式菜品：客人会点、服务员专送、不上轨道也不拼盘、进图鉴。扩建与服务员开新店后保留。",
   expandStage: (lv) => `扩建 ${lv}/6`,
   expandNext: (name, cost) => `下一阶：${name}・${cost} 金币`,
   expandBuy: (cost) => `扩建 ${cost}`,
   expandMax: "已扩建到最豪华",
   expandNeed: (n) => `还差 ${n} 金币`,
-  expandNames: ["加宽轨道座位：轨道变宽、同时等候客人上限提高（最多 6 位）", "饮料上轨道：出餐会出饮料，客人会点，可雇服务员从茶水间送餐（12 种饮料进图鉴）", "小菜上轨道：出餐会出小菜，服务员也会送小菜（12 种小菜进图鉴）", "轨道旁座位：VIP/评论家更常来", "轨道装饰升级：合成暴击率 12% → 18%", "旗舰店装潢：整条轨道升级（全店收益 +15%）"],
+  expandNames: ["加宽轨道座位：轨道变宽、同时等候客人上限提高（最多 6 位）", "饮料专送：客人会点饮料，雇服务员从茶水间端送，不上轨道（12 种饮料进图鉴）", "小菜专送：客人会点小菜，服务员从茶水间端送，不上轨道（12 种小菜进图鉴）", "轨道旁座位：VIP/评论家更常来", "轨道装饰升级：合成暴击率 12% → 18%", "旗舰店装潢：整条轨道升级（全店收益 +15%）"],
   waiterTitle: "服务员",
-  waiterDesc: (n, lv, sec) => `服务员 ${n}/3 位・Lv.${lv}：服务员从茶水间把饮料小菜递给客人，人越多送得越快。升级走更快，一趟约 ${sec} 秒。`,
+  waiterDesc: (n, lv, sec) => `服务员 ${n}/5 位・Lv.${lv}：多位服务员同时各送一份饮料小菜，人越多同时送得越多。升级走更快，一趟约 ${sec} 秒。`,
   waiterHire: (cost) => `雇服务员 ${cost}`,
   waiterUpgrade: (cost) => `服务员升级 ${cost}`,
   teaRoom: "茶水间",
   staffConverted: (n, coins) => `旧员工已换算：+${n} 位服务员、退回 ${coins} 金币`,
   addonPopup: (name, amt) => `${name} +${amt}`,
   expandDone: (name) => `扩建完成：${name}`,
-  helpExpand: "轨道扩建：就一条轨道一屏，扩建全部在轨道上——加宽轨道座位、饮料上轨道、小菜上轨道、轨道旁座位、装饰升级、旗舰店装潢。饮料小菜是正式菜品，出餐会出、客人会点、能拼盘、进图鉴；内圈中央有茶水间，服务员从茶水间把饮料小菜递给客人，人越多送得越快。没雇服务员时，轨道上转到的饮料小菜一样能满足客人。扩建与服务员开新店后保留。",
+  helpExpand: "轨道扩建：就一条轨道一屏，扩建全部在轨道上——加宽轨道座位、饮料专送、小菜专送、轨道旁座位、装饰升级、旗舰店装潢。饮料小菜是正式菜品，客人会点、服务员专送不上轨道、不拼盘、进图鉴；内圈中央有茶水间，服务员从茶水间把饮料小菜递给客人，多位服务员会同时各送一份。没雇服务员时客人暂时不会点饮料小菜，不会卡住。扩建与服务员开新店后保留。",
   stageTitle: "关卡",
   stageLevel: (n) => `第 ${n}/50 关`,
   stageCapDone: (amt) => `第 50 关完成！第一阶段完成，后续关卡下个版本开放。先继续赚钱、集图鉴吧 +${amt} 金币`,
@@ -1813,6 +1816,9 @@ const STR_ZH_CN: Strings = {
   mergedTo: (name) => `拼成 ${name}！`,
   mergePartner: "拼盘合成",
   reservedTag: "预留中",
+  needWaiterHint: "还没雇服务员，客人暂不点饮料小菜・点茶水间雇人",
+  dishWaiterOnly: "服务员专送・不上轨道",
+  legacyDishRefund: (n, coins) => `旧饮料小菜清除 ${n} 份，退回食材费 ${coins} 金币`,
   menuDelisted: (name) => `已下架 ${name}：客人不再点它，轨道上已有的会继续转，不会被回收`,
   tipSuffix: " 小费",
   unlock: (name) => `图鉴解锁 ${name}！`,
@@ -1847,15 +1853,15 @@ const STR_ZH_CN: Strings = {
   helpIntro: "欢迎来到寿司叠叠叠！你经营一家深夜回转寿司店：把寿司放到输送带上，满足客人点的餐，赚金币把店越做越大。这份说明按顺序看完，就知道每个按钮和系统是干什么的；也可以只看你想查的那一段。",
   helpClose: "关闭说明",
   helpSections: [
-    ["先懂目标：怎么赚钱", "客人坐在输送带旁，头上的气泡是他想吃的寿司，下面是耐心条。寿司转到他面前，他就会吃掉并付一大笔钱；连续满足客人会积累连击，收益越来越高。寿司在带上每经过一个站点，也会入账或得到效果。耐心条归零客人就离开、连击减半，所以优先做客人正在等的餐。同一道菜好几位客人在点时，带上的菜会预留给等最久的那位（泡泡上有「预留中」标记），新客人不会抢吃，他吃到或离开后自动轮到下一位。寿司绕圈会慢慢不新鲜、售价下降，快不新鲜时画面会先提醒你。客人点的等级会随你服务的人数慢慢提高：开局只点 1 到 3 级，服务越多人、关卡越高，才会点到更高等级，不会一开始就点你做不出来的。"],
+    ["先懂目标：怎么赚钱", "客人坐在输送带旁，头上的气泡是他想吃的寿司，下面是耐心条。寿司转到他面前，他就会吃掉并付一大笔钱；连续满足客人会积累连击，收益越来越高。寿司在带上每经过一个站点，也会入账或得到效果。耐心条归零客人就离开、连击减半，所以优先做客人正在等的餐。同一道菜好几位客人在点时，带上的菜会按心情值预留给心情最低的那位（泡泡上有「预留中」标记，心情条低于一半会变色提醒），新客人心情满排后面、不会抢吃，他吃到或离开后自动轮到下一位。寿司绕圈会慢慢不新鲜、售价下降，快不新鲜时画面会先提醒你。客人点的等级会随你服务的人数慢慢提高：开局只点 1 到 3 级，服务越多人、关卡越高，才会点到更高等级，不会一开始就点你做不出来的。"],
     ["四个操作按钮", "出餐：花金币放一贯寿司上带，食材随机，玩越后期越容易出高级食材。拼盘升级：把两贯同级拼成一贯更高级，有 12% 机会暴击直接跳两级；在图鉴里也能直接进货指定等级，贵一点但不用等合成。增设站点：在输送带内圈的空位放新站点。强化站点：把现有站点升级，效果更强。后期可以批量 ×10 一次做十次；金额很大时会先跳确认，不会误花。"],
     ["点客人气泡看合成路径", "不知道客人点的寿司怎么做，点他头上的餐点气泡：会显示从玉子烧一路拼到目标的路径、带上还差多少材料、预估花费，还能直接出餐或拼盘。猫客人会给小费，VIP 点高级寿司付更多但耐心最短；美食评论家和熟客招待好，有额外好处。"],
     ["站点与自动化", "站点放在输送带内圈，寿司经过就触发。收银站：经过就入账，约售价六成多，升级更高。急行站：让寿司加速冲向客人。冷藏站：回复新鲜度，本来就新鲜还能拿小费。主厨站：有机会自动把两贯同级拼成更高级。茶水站：奉茶回复所有等候客人的耐心，没人等候时改收茶资。自动出餐与自动拼盘都没有站点可买：服务满 60 位后每天看一次广告，当天全天自动出餐（每 1.2 秒一次）与自动拼盘（约每 3.2 秒一次），底部两颗按钮各自点一下暂停／恢复、不用重看广告。出餐保底就是本关起始菜品等级，还有小机会暴击跳级，不用永远从1级开始合。8 字型分店的中央交会点放站点，每圈触发两次。"],
-    ["茶水间和服务员", "服务员只做一件事：客人点饮料或小菜时，空闲的服务员从轨道内圈中央的茶水间拿一份，端着托盘走过去递给那位客人，送到付款、客人耐心回补，再走回茶水间待命。一个服务员一次送一份，人数就是同时送餐的人数，客人多就多雇几位；升级让他们走更快。没雇服务员也不会卡住：出餐偶尔会出饮料小菜，转到客人面前一样能满足他。出餐与合成靠每日广告自动、客人耐心靠茶水站。老板缩小站在内圈左上看店，不用点。"],
+    ["茶水间和服务员", "服务员只做一件事：客人点饮料或小菜时，空闲的服务员从轨道内圈中央的茶水间拿一份，端着托盘走过去递给那位客人，送到付款、客人耐心回补，再走回茶水间待命。一个服务员一次送一份，人数就是同时送餐的人数，客人多就多雇几位；升级让他们走更快。饮料小菜一律由服务员专送、不上轨道。没雇服务员也不会卡住：客人暂时不会点饮料小菜，雇了才开始点。出餐与合成靠每日广告自动、客人耐心靠茶水站。老板缩小站在内圈左上看店，不用点。"],
     ["今日特餐、稀有金盘、限时急单", "每天选 3 种今日特餐（从顶栏或菜单进入）：客人更常点、售价 +40%，跟普通菜没区别，客人吃普通的那贯就成交。输送带上偶尔出现金光闪闪的稀有金盘，点到拿一大笔金币和 5 寿司币，客人吃掉也三倍价，没吃到收银台补一半。限时急单出现时，在时间内让客人吃到指定寿司有额外奖励，点急单也能看合成路径。"],
     ["任务、成就和领奖", "经营任务链有 12 步，照着做就懂游戏节奏，完成领金币。每日任务每天 3 个、午夜重置，全部领完再送一张加速券。成就达成里程碑领金币，进度一直积累。菜单顶部有「一键领取」，把所有能领的奖励一次领完；红点数字就是待领的数量。"],
     ["客人点评、口碑和熟客聊天", "客人吃完或等太久离开后会留下点评，星等看等待时间、新鲜度、特餐和服务；平均星等影响收益和客人耐心。菜单「客人点评墙」可以接评语任务、回复低星评语挽回星等、积累口碑点数换寿司币、加速券和免费生成外观；口碑等级越高，收益越高、VIP 和评论家越常来，星等掉太多会降级。好评多次提到的寿司会认证成招牌菜，售价和点餐率永久提升；好评偶尔爆红，限时客流暴增、收益加倍。在「客人故事」点熟客聊天，推荐特餐或他的最爱能提升好感、拿到小费，还可能接到专属订单，他会记得你上次推荐什么。"],
-    ["轨道扩建、商城和外观", "后期金币可以花在轨道的六阶扩建：就一条轨道一屏，不开新页面——加宽轨道座位、饮料上轨道、小菜上轨道、轨道旁座位、装饰升级、旗舰店装潢（全店收益 +15%）。饮料小菜是正式菜品：出餐会出、客人会点、两份同种同级能拼高一级、进图鉴还能进货。还能雇最多 3 位服务员，从内圈中央的茶水间把饮料小菜递给客人。菜单「商店与装潢」用金币和活动寿司币换老板、寿司、客人、猫客人和店面外观，也能取自己的店名，会显示在顶栏和招牌上。「外观工坊」输入一句话就能生成专属外观，同一句话永远同一款，预览免费、保存才收费，装备后画面真的会变。外观只卖可爱、不卖强度。"],
+    ["轨道扩建、商城和外观", "后期金币可以花在轨道的六阶扩建：就一条轨道一屏，不开新页面——加宽轨道座位、饮料专送、小菜专送、轨道旁座位、装饰升级、旗舰店装潢（全店收益 +15%）。饮料小菜是正式菜品：客人会点、服务员专送不上轨道、不拼盘、图鉴只看不进货上带。还能雇最多 5 位服务员，多位同时各送一份，从内圈中央的茶水间把饮料小菜递给客人。菜单「商店与装潢」用金币和活动寿司币换老板、寿司、客人、猫客人和店面外观，也能取自己的店名，会显示在顶栏和招牌上。「外观工坊」输入一句话就能生成专属外观，同一句话永远同一款，预览免费、保存才收费，装备后画面真的会变。外观只卖可爱、不卖强度。"],
     ["图鉴、关卡和增益", "食材共 99 级，从玉子烧一路拼到最高级；图鉴集满套装（比如经典三贯、传说三贯）有永久收益加成。关卡一关接一关、本版先封顶 50 关，升关双条件：服务指定人数＋付升关费，没有失败倒计时；原轮换目标变成本关小任务，只给奖励不挡升关。菜单上架位默认 6 格、花金币买到 12 格，客人只点本关范围（本关到本关+4级）的菜、出餐也只出本关范围、合成只在上架菜之间。每过 5 关可以三选一本店增益（收益、耐心、新鲜度、暴击率、茶水效果），开新店时重置、之后再重新选。"],
     ["广告和付费说明", "目前版本不收真钱。每天看一次广告，当天全天自动出餐加自动合成，第二天要重新看一次；自动出餐与自动拼盘都固定广告速度，没有站点可买；底部按钮可各自暂停／恢复自动出餐与自动拼盘，暂停不用重看广告。现在的广告是游戏内模拟短片，不用付钱。商店里的新手礼包、店长月卡、去广告也都是游戏内模拟，用金币或寿司币运作，不会扣真钱。加速券让 10 分钟收益 x2，也能让离线收益翻倍领。"],
     ["开新店重新挑战（可选）", "存够钱可以开分店，输送带形状会变（椭圆、U 型、六边形、8 字型）。开新店是自愿的重新挑战：金币、站点、带上寿司和连击重新算，从小店做起；图鉴、成就、已开分店、客人故事、外观、扩建和服务员都保留，还多 1 颗声望星，全店收益永久 x1.6。不想开也可以，继续把这家店做大完全没问题。切换已开的分店只是换输送带形状，不会重置。"],
@@ -2344,7 +2350,7 @@ const STR_EN: Strings = {
   spawnCrit: (name) => `Serve crit! ${name}`,
   spawnFee: (fee) => `Ingredient fee -${fee}`,
   buyTitle: "Buy ingredients",
-  buyIntro: "Serving mostly produces what guests are waiting for (auto-serve always fills uncovered demand first); otherwise it rolls a listed ingredient, and after expanding it can also produce drinks/sides. Every new plate appears at the serve hatch at the top. Or buy a specific tier in the collection — pricier, but no merging. Merges have an 8% crit chance to jump two tiers. Serving buys ingredients at about 35% of sale price; unsold plates are never recycled and keep going stale on the belt. Buying a specific dish in the dex is pricier than serving, with the price shown.",
+  buyIntro: "Serving mostly produces what guests are waiting for (auto-serve always fills uncovered demand first); otherwise it rolls a listed ingredient; drinks and sides never ride the belt — waiters deliver them from the tea room. Every new plate appears at the serve hatch at the top. Or buy a specific tier in the collection — pricier, but no merging. Merges have an 8% crit chance to jump two tiers. Serving buys ingredients at about 35% of sale price; unsold plates are never recycled and keep going stale on the belt. Buying a specific dish in the dex is pricier than serving, with the price shown.",
   buyBtn: (cost) => `Buy ${cost}`,
   mergeCrit: (name) => `Crit merge! ${name}`,
   pathAltNote: "Don't want to merge slowly? Serving may roll it, or buy this piece in the collection.",
@@ -2375,22 +2381,22 @@ const STR_EN: Strings = {
   autoPopup: "Auto",
   helpAuto: "Automation: auto-serve and auto-merge are both ad-only (after 60 guests, one ad a day gives all-day auto-serve every 1.2s and auto-merge about every 3.2s; neither has a station to buy; tap each bottom button to pause/resume it, no new ad needed). Serve floor rises with progress and serves can crit to higher tiers.",
   expandTitle: "Belt expansion",
-  expandIntro: "One belt, one screen, simple fun: expansion adds no new pages — every upgrade happens on the belt. Wider belt and seats, drinks on the belt, sides on the belt, seats beside the belt, decor upgrades, flagship decor. Drinks and sides are real dishes: they come out when you serve, guests order them, they merge and enter the dex. Expansion and waiters are kept after prestige.",
+  expandIntro: "One belt, one screen, simple fun: expansion adds no new pages — every upgrade happens on the belt. Wider belt and seats, drink delivery, side delivery, seats beside the belt, decor upgrades, flagship decor. Drinks and sides are real dishes: guests order them, waiters deliver them (never on the belt, no merging), and they enter the dex. Expansion and waiters are kept after prestige.",
   expandStage: (lv) => `Expansion ${lv}/6`,
   expandNext: (name, cost) => `Next: ${name} · ${cost} coins`,
   expandBuy: (cost) => `Expand ${cost}`,
   expandMax: "Fully expanded",
   expandNeed: (n) => `${n} more coins needed`,
-  expandNames: ["Wider belt & seats: belt widens, more guests can wait at once (up to 6)", "Drinks on the belt: serving can produce drinks guests order; hire waiters to deliver from the tea room (12 drinks in the dex)", "Sides on the belt: serving can produce sides; waiters deliver those too (12 sides in the dex)", "Seats beside the belt: more VIPs/critics", "Belt decor upgrade: merge crit chance 12% → 18%", "Flagship decor: whole belt upgraded (+15% earnings)"],
+  expandNames: ["Wider belt & seats: belt widens, more guests can wait at once (up to 6)", "Drink delivery: guests order drinks; hire waiters to carry them from the tea room, never on the belt (12 drinks in the dex)", "Side delivery: guests order sides; waiters carry them from the tea room, never on the belt (12 sides in the dex)", "Seats beside the belt: more VIPs/critics", "Belt decor upgrade: merge crit chance 12% → 18%", "Flagship decor: whole belt upgraded (+15% earnings)"],
   waiterTitle: "Waiters",
-  waiterDesc: (n, lv, sec) => `${n}/3 waiters · Lv.${lv}: Waiters carry drinks and sides from the tea room to guests — more waiters, faster service. Upgrades walk faster; a round trip takes about ${sec}s.`,
+  waiterDesc: (n, lv, sec) => `${n}/5 waiters · Lv.${lv}: Waiters carry drinks and sides from the tea room to guests in parallel, one order each — more waiters, more simultaneous deliveries. Upgrades walk faster; a round trip takes about ${sec}s.`,
   waiterHire: (cost) => `Hire waiter ${cost}`,
   waiterUpgrade: (cost) => `Waiter upgrade ${cost}`,
   teaRoom: "Tea Room",
   staffConverted: (n, coins) => `Old staff converted: +${n} waiters and ${coins} coins refunded`,
   addonPopup: (name, amt) => `${name} +${amt}`,
   expandDone: (name) => `Expansion complete: ${name}`,
-  helpExpand: "Belt expansion: one belt, one screen — wider belt and seats, drinks on the belt, sides on the belt, seats beside the belt, decor upgrades, flagship decor. Drinks and sides are real dishes that come out when you serve, get ordered, merge and enter the dex. The tea room sits in the middle of the belt: waiters carry drinks and sides from there to guests, and more waiters means faster service. With no waiters, drinks and sides riding the belt can still satisfy guests. Expansion and waiters are kept after prestige.",
+  helpExpand: "Belt expansion: one belt, one screen — wider belt and seats, drink delivery, side delivery, seats beside the belt, decor upgrades, flagship decor. Drinks and sides are real dishes that guests order and waiters deliver — never on the belt, no merging — and they enter the dex. The tea room sits in the middle of the belt: waiters carry drinks and sides from there to guests, several at once, one order each. With no waiters, guests simply do not order drinks or sides yet, so nothing gets stuck. Expansion and waiters are kept after prestige.",
   stageTitle: "Stages",
   stageLevel: (n) => `Stage ${n}/50`,
   stageCapDone: (amt) => `Stage 50 clear! Phase 1 complete — later stages open in the next version. Keep earning and collecting +${amt} coins`,
@@ -2495,6 +2501,9 @@ const STR_EN: Strings = {
   mergedTo: (name) => `Merged into ${name}!`,
   mergePartner: "Merged",
   reservedTag: "Reserved",
+  needWaiterHint: "No waiter yet — no drink/side orders. Tap the tea room to hire",
+  dishWaiterOnly: "Waiter delivery only · never on the belt",
+  legacyDishRefund: (n, coins) => `Cleared ${n} old drink/side plates, refunded ${coins} coins of ingredient cost`,
   menuDelisted: (name) => `${name} unlisted: guests stop ordering it; plates on the belt keep riding and are never recycled`,
   tipSuffix: " tip",
   unlock: (name) => `Dex unlocked: ${name}!`,
@@ -2578,15 +2587,15 @@ const STR_EN: Strings = {
   helpIntro: "Welcome to Sushi Stack Stack Stack! You run a late-night conveyor-belt sushi shop: put sushi on the belt, serve what guests order, and earn coins to grow the shop. Read this guide in order to learn every button and system, or jump to the part you need.",
   helpClose: "Close guide",
   helpSections: [
-    ["The goal: how you earn", "Guests sit by the belt with the sushi they want in a bubble overhead and a patience bar below it. When that plate reaches them, they eat it and pay a lot; serving guests in a row builds a combo that raises earnings. Plates also earn coins or effects each time they pass a station. If patience runs out, the guest leaves and your combo is halved, so make what guests are waiting for first. When several guests order the same dish, belt plates are reserved for whoever has waited longest (a 'Reserved' tag on their bubble), so newcomers cannot snatch it; once they eat or leave, the next guest in line gets it. Plates slowly go stale as they loop and their price drops; the game warns you before that happens. The tiers guests order rise gradually with how many guests you have served: at the start they only order tiers 1-3, and higher tiers unlock as you serve more guests and clear more stages, so nobody orders something you cannot make yet."],
+    ["The goal: how you earn", "Guests sit by the belt with the sushi they want in a bubble overhead and a patience bar below it. When that plate reaches them, they eat it and pay a lot; serving guests in a row builds a combo that raises earnings. Plates also earn coins or effects each time they pass a station. If patience runs out, the guest leaves and your combo is halved, so make what guests are waiting for first. When several guests order the same dish, belt plates are reserved by mood for the guest whose mood bar is lowest (a 'Reserved' tag on their bubble; the bar changes color below half), so newcomers at full mood queue behind and cannot snatch it; once they eat or leave, the next guest in line gets it. Plates slowly go stale as they loop and their price drops; the game warns you before that happens. The tiers guests order rise gradually with how many guests you have served: at the start they only order tiers 1-3, and higher tiers unlock as you serve more guests and clear more stages, so nobody orders something you cannot make yet."],
     ["The four action buttons", "Serve: spend coins to put a plate on the belt. The ingredient is random, with better odds of premium ingredients later on. Merge: combine two same-tier plates into one higher tier, with a 12% crit chance to jump two tiers. You can also buy a specific tier directly in the collection — pricier, but no merging. Add Station: place a new station on an empty slot inside the belt. Upgrade Station: level up a station to strengthen its effect. Later you can batch ×10 to do ten at once; large amounts ask for confirmation first, so you won't overspend by accident."],
     ["Tap a guest bubble for the merge path", "Not sure how to make what a guest ordered? Tap the dish bubble over their head to see the full merge path from Tamago to the target, how much material is still missing, and the estimated cost — you can serve or merge right from there. Cat guests leave tips, VIPs order premium sushi and pay more but have the shortest patience, and food critics and regulars reward good service."],
     ["Stations and automation", "Stations sit inside the belt and trigger when a plate passes. Cashier: pays out about two-thirds of the plate's price, more when upgraded. Express: speeds plates toward guests. Chiller: restores freshness, and already-fresh plates earn a tip. Chef: may automatically merge two same-tier plates into a higher tier. Tea House: serves tea to restore every waiting guest's patience, or earns a tea tip when nobody is waiting. Auto-serve and auto-merge have no station to buy: after serving 60 guests, watch one ad a day for all-day auto-serve (every 1.2s) and auto-merge (about every 3.2s); tap each bottom button to pause/resume it independently, no new ad needed. Serve floor rises with progress and serves can crit upward. On the figure-8 shop, a station on the center crossing triggers twice per loop."],
-    ["Tea room and waiters", "Waiters do one job only: when a guest orders a drink or a side, a free waiter picks one up at the tea room in the middle of the belt, carries it over on a tray, hands it to that guest (they pay and regain patience), then walks back to wait. One waiter carries one item at a time, so headcount is how many deliveries happen at once — hire more when guests pile up. Upgrades make them walk faster. With no waiters you are not stuck: serving sometimes produces drinks and sides, and those riding the belt can still satisfy guests. Daily ads handle auto-serving and auto-merging, and the tea station looks after patience. The boss stands small at the inner upper-left — no tapping needed."],
+    ["Tea room and waiters", "Waiters do one job only: when a guest orders a drink or a side, a free waiter picks one up at the tea room in the middle of the belt, carries it over on a tray, hands it to that guest (they pay and regain patience), then walks back to wait. One waiter carries one item at a time, so headcount is how many deliveries happen at once — hire more when guests pile up. Upgrades make them walk faster. Drinks and sides are always waiter-delivered, never on the belt. With no waiters you are not stuck: guests simply do not order them until you hire one. Daily ads handle auto-serving and auto-merging, and the tea station looks after patience. The boss stands small at the inner upper-left — no tapping needed."],
     ["Daily specials, golden plates, rush orders", "Pick 3 daily specials each day (from the top bar or the menu): guests order them more often and they sell for +40%, marked with a special tag. A glittering golden plate sometimes rides the belt — tap it within 30 seconds for a big coin reward and 5 sushi coins. Guests can't eat it in the first 15 seconds; after that, a guest may eat it first at triple price. Rush orders appear without warning: get the named sushi eaten in time for a bonus, and tap the order to see its merge path."],
     ["Quests, achievements and claiming", "The 12-step management quest chain teaches the game's rhythm and pays coins as you go. Daily tasks give 3 goals a day, reset at midnight, and award a boost ticket when all are claimed. Achievements pay coins at milestones and keep accumulating. The Claim All button at the top of the menu collects every ready reward at once; the red badge shows how many are waiting."],
     ["Reviews, reputation and regulars", "Guests leave reviews after eating or leaving, based on wait time, freshness, specials and service; your average stars affect earnings and guest patience. On the Review Wall you can take review quests, reply to low-star reviews to win stars back, and spend reputation points on sushi coins, boost tickets and free atelier looks. Higher reputation levels raise earnings and bring more VIPs and critics; dropping stars demotes you. Sushi praised again and again becomes a signature dish with permanently higher price and order rate, and a glowing review may go viral for a timed crowd rush at double earnings. In Guest Stories, chat with regulars: recommending a special or their favorite raises affinity, earns tips and may bring an exclusive order — and they remember what you recommended last time."],
-    ["Belt expansion, the store and looks", "Late-game coins go into six stages of belt expansion: one belt, one screen, no new pages — wider belt and seats, drinks on the belt, sides on the belt, seats beside the belt, decor upgrades, flagship decor (+15% earnings). Drinks and sides are real dishes: serving produces them, guests order them, two of a kind merge up a level, and they enter the dex where you can buy them. Plus up to 3 waiters delivering drinks and sides from the tea room in the middle of the belt. In Menu → Shop & Decor, spend coins and event sushi coins on boss, sushi, guest, cat and shop looks, and set your own shop name, shown in the top bar and on the sign. The Look Atelier generates a custom look from one sentence you type — the same sentence always makes the same look, preview is free, saving costs coins or sushi coins, and equipping really changes the scene. Looks are cosmetic only, never power."],
+    ["Belt expansion, the store and looks", "Late-game coins go into six stages of belt expansion: one belt, one screen, no new pages — wider belt and seats, drink delivery, side delivery, seats beside the belt, decor upgrades, flagship decor (+15% earnings). Drinks and sides are real dishes: guests order them and waiters deliver them — never on the belt, no merging, and the dex is for viewing, not stocking the belt. Plus up to 5 waiters delivering drinks and sides in parallel from the tea room in the middle of the belt. In Menu → Shop & Decor, spend coins and event sushi coins on boss, sushi, guest, cat and shop looks, and set your own shop name, shown in the top bar and on the sign. The Look Atelier generates a custom look from one sentence you type — the same sentence always makes the same look, preview is free, saving costs coins or sushi coins, and equipping really changes the scene. Looks are cosmetic only, never power."],
     ["Collection, stages and buffs", "There are 99 ingredient tiers, from Tamago all the way to the top. Completing collection sets (such as the Classic Trio or Legendary Trio) grants permanent earnings bonuses. Stages run one after another for hundreds of levels, two stage-up conditions: serve the required guests and pay the fee, with no failing or timer; the old rotating goals are now a side quest that only pays a reward. Your menu has 6 slots by default (buy up to 12): guests only order listed dishes, serving only produces listed dishes, and merging only happens between listed dishes. Every 5 stages you pick 1 of 3 shop buffs (earnings, patience, freshness, crit rate, tea effect); they reset when you open a new shop and can be picked again."],
     ["Ads and payments", "This version charges no real money. Watch one ad a day for all-day auto-serve plus auto-merge; the next day you watch again. Auto-serve and auto-merge always run at ad speed; there is no station to buy; tap each bottom button to pause/resume auto-serve or auto-merge independently, with no new ad needed to resume. The current ads are simulated clips inside the game and cost nothing. The starter pack, monthly card and ad-free option in the shop are also in-game simulations that run on coins or sushi coins — no real money is ever charged. A boost ticket doubles earnings for 10 minutes and can double your offline earnings when you claim them."],
     ["Opening a new shop (optional)", "Save enough to open branch shops with different belt shapes (oval, U shape, hexagon, figure-8). Opening a new shop is a voluntary fresh challenge: coins, stations, belt sushi and combo start over from a small shop, while your collection, achievements, opened shops, guest stories, looks, expansion and waiters all stay — plus a prestige star that permanently multiplies earnings by 1.6. You never have to: growing this shop instead is completely fine. Switching between opened shops only changes the belt shape and resets nothing."],
@@ -3047,22 +3056,22 @@ const STR_JA: Strings = {
   autoPopup: "自動",
   helpAuto: "自動化：自動配膳も自動合成も広告のみ（60人接客後、1日1回広告でその日ずっと自動配膳1.2秒ごと・自動合成約3.2秒ごと、どちらも買えるステーションはなく、下部ボタンでそれぞれ一時停止／再開でき、広告の見直しは不要）。",
   expandTitle: "ベルト拡張",
-  expandIntro: "ベルトは一本、一画面でシンプルに。拡張で新しいページは増えず、全部ベルトの上でアップグレード：ベルトと席を広く、飲み物がベルトに、小鉢がベルトに、ベルト脇の席、内装アップグレード、旗艦店の内装。飲み物と小鉢は正式な料理で、配膳で出て、客が注文し、合体でき、図鑑に入ります。拡張と店員は転生後も保持。",
+  expandIntro: "ベルトは一本、一画面でシンプルに。拡張で新しいページは増えず、全部ベルトの上でアップグレード：ベルトと席を広く、飲み物配達、小鉢配達、ベルト脇の席、内装アップグレード、旗艦店の内装。飲み物と小鉢は正式な料理で、客が注文し店員が配達します（ベルトに乗らず合体もなし）、図鑑に入ります。拡張と店員は転生後も保持。",
   expandStage: (lv) => `拡張 ${lv}/6`,
   expandNext: (name, cost) => `次：${name}・${cost}コイン`,
   expandBuy: (cost) => `拡張 ${cost}`,
   expandMax: "最大まで拡張済み",
   expandNeed: (n) => `あと${n}コイン`,
-  expandNames: ["ベルトと席を広く：ベルトが広がり、待てる客の上限が増える（最大6人）", "飲み物がベルトに：配膳で飲み物が出て客が注文。お茶処から運ぶ店員を雇える（飲み物12種が図鑑に）", "小鉢がベルトに：配膳で小鉢が出て、店員が小鉢も運ぶ（小鉢12種が図鑑に）", "ベルト脇の席：VIP/評論家増加", "ベルト内装アップグレード：合成クリ率 12% → 18%", "旗艦店の内装：ベルト全体アップグレード（収益+15%）"],
+  expandNames: ["ベルトと席を広く：ベルトが広がり、待てる客の上限が増える（最大6人）", "飲み物配達：客が飲み物を注文。お茶処から運ぶ店員を雇いましょう、ベルトには乗りません（飲み物12種が図鑑に）", "小鉢配達：客が小鉢を注文。店員がお茶処から運びます、ベルトには乗りません（小鉢12種が図鑑に）", "ベルト脇の席：VIP/評論家増加", "ベルト内装アップグレード：合成クリ率 12% → 18%", "旗艦店の内装：ベルト全体アップグレード（収益+15%）"],
   waiterTitle: "ホール店員",
-  waiterDesc: (n, lv, sec) => `店員 ${n}/3人・Lv.${lv}：ホール店員がお茶処から飲み物と小鉢を客へ運びます。人数が多いほど速く届きます。強化で歩く速度が上がり、往復約${sec}秒です。`,
+  waiterDesc: (n, lv, sec) => `店員 ${n}/5人・Lv.${lv}：ホール店員がお茶処から飲み物と小鉢を客へ並行して運びます。一人一つ、人数が多いほど同時に運べます。強化で歩く速度が上がり、往復約${sec}秒です。`,
   waiterHire: (cost) => `店員を雇う ${cost}`,
   waiterUpgrade: (cost) => `店員強化 ${cost}`,
   teaRoom: "お茶処",
   staffConverted: (n, coins) => `旧スタッフを換算：店員+${n}人、${coins}コイン返金`,
   addonPopup: (name, amt) => `${name} +${amt}`,
   expandDone: (name) => `拡張完了：${name}`,
-  helpExpand: "ベルト拡張：ベルト一本一画面、拡張は全部ベルトの上。ベルトと席を広く、飲み物がベルトに、小鉢がベルトに、ベルト脇の席、内装アップグレード、旗艦店の内装。飲み物と小鉢は正式な料理で配膳で出て注文・合体・図鑑入り。ベルト中央にお茶処があり、店員が飲み物と小鉢を客へ運びます。人数が多いほど速く届きます。店員がいなくても、ベルトを回る飲み物と小鉢で客を満足させられます。転生後も保持。",
+  helpExpand: "ベルト拡張：ベルト一本一画面、拡張は全部ベルトの上。ベルトと席を広く、飲み物配達、小鉢配達、ベルト脇の席、内装アップグレード、旗艦店の内装。飲み物と小鉢は正式な料理で、客が注文し店員が配達します（ベルトに乗らず合体もなし）、図鑑に入ります。ベルト中央にお茶処があり、複数の店員が同時に一つずつ運びます。店員がいない間は客は飲み物・小鉢を注文しないので詰みません。転生後も保持。",
   stageTitle: "ステージ",
   stageLevel: (n) => `第${n}/50ステージ`,
   stageCapDone: (amt) => `第50ステージ完了！第1区切り完了、続きは次バージョンで開放。稼いで図鑑を集めよう +${amt}コイン`,
@@ -3167,6 +3176,9 @@ const STR_JA: Strings = {
   mergedTo: (name) => `${name}に合体！`,
   mergePartner: "合体",
   reservedTag: "予約中",
+  needWaiterHint: "店員がいない間は飲み物・小鉢の注文なし。お茶処をタップして雇いましょう",
+  dishWaiterOnly: "店員専用配達・ベルトに乗りません",
+  legacyDishRefund: (n, coins) => `古い飲み物・小鉢を${n}個片付け、材料費${coins}コイン返金`,
   menuDelisted: (name) => `${name} を掲載終了：客は注文せず、ベルト上の皿は回収されず回り続けます`,
   tipSuffix: " チップ",
   unlock: (name) => `図鑑解放 ${name}！`,
@@ -3254,11 +3266,11 @@ const STR_JA: Strings = {
     ["4つの操作ボタン", "配膳：コインを使って皿をベルトに乗せます。食材はランダムで、進むほど高級食材が出やすくなります。合体：同じ級の皿2枚を1級上に合体し、12%の確率でクリティカルして2級跳びます。図鑑で指定ランクを直接仕入れることもでき、少し高い代わりに合体待ちがありません。ステーション追加：ベルト内側の空きに新しいステーションを置きます。ステーション強化：既存のステーションを上げて効果を強くします。後半は×10の一括操作もでき、大きな金額では確認が出るので誤って使いすぎる心配はありません。"],
     ["客の吹き出しで合体ルートを見る", "客の注文の作り方が分からないときは、頭上の料理吹き出しをタップしてください。玉子から目標までの合体ルート、不足している材料、予想費用が表示され、その場で配膳や合体もできます。猫の客はチップをくれ、VIPは高級寿司を注文して多く払いますが忍耐は最短です。美食評論家と常連を大切にすると特典があります。"],
     ["ステーションと自動化", "ステーションはベルトの内側に置き、皿が通るたびに発動します。レジ：売値の約3分の2を入金し、強化で増えます。急行：皿を加速して客へ急がせます。冷蔵：鮮度を回復し、もともと新鮮ならチップももらえます。職人：同じ級の皿2枚を自動で合体することがあります。お茶処：お茶を出して待っている客全員の忍耐を回復し、誰も待っていなければ茶代チップになります。自動配膳にも自動合成にも買えるステーションはなく、客60人接客後に1日1回広告を見ると、その日ずっと自動配膳（1.2秒ごと）と自動合成（約3.2秒ごと）が動き、下部の2つのボタンでそれぞれ一時停止／再開でき、広告の見直しは不要です。8字型店舗の中央交差点に置くと1周で2回発動します。"],
-    ["お茶処とホール店員", "店員の仕事は一つだけ。客が飲み物や小鉢を注文すると、手の空いた店員がベルト中央のお茶処で一つ受け取り、トレイで運んでその客へ渡します。渡すと支払いと忍耐回復があり、店員はお茶処へ戻って待機します。一人が一度に運べるのは一つだけなので、人数が同時配達数です。客が多いときは増やしましょう。強化で歩く速度が上がります。店員がいなくても詰みません。配膳で飲み物や小鉢が出ることがあり、ベルトを回って客に届けば満足させられます。配膳と合体は毎日の広告自動、忍耐はお茶処ステーションが担当します。店主は内側左上に小さく立っています。タップ不要です。"],
+    ["お茶処とホール店員", "店員の仕事は一つだけ。客が飲み物や小鉢を注文すると、手の空いた店員がベルト中央のお茶処で一つ受け取り、トレイで運んでその客へ渡します。渡すと支払いと忍耐回復があり、店員はお茶処へ戻って待機します。一人が一度に運べるのは一つだけなので、人数が同時配達数です。客が多いときは増やしましょう。強化で歩く速度が上がります。飲み物と小鉢はすべて店員配達で、ベルトには乗りません。店員がいなくても詰みません。雇うまで客は飲み物・小鉢を注文しません。配膳と合体は毎日の広告自動、忍耐はお茶処ステーションが担当します。店主は内側左上に小さく立っています。タップ不要です。"],
     ["今日のおすすめ、金皿、急ぎ注文", "毎日3種の今日のおすすめを選べます（上部バーかメニューから）。客が注文しやすくなり売値+40%で、目印が付きます。ベルトには時々金色のレア皿が現れます。30秒以内にタップすると大量のコインと寿司コイン5個がもらえます。最初の15秒は客が食べられず、それを過ぎると客に食べられてしまうことがあります（売値は3倍）。急ぎ注文が出たら、時間内に指定の寿司を食べてもらうとボーナスがあり、注文をタップすると合体ルートも見られます。"],
     ["任務、実績、受け取り", "経営任務は12ステップあり、順に進めるとゲームのリズムが分かり、コインももらえます。デイリー任務は毎日3つで深夜にリセットされ、全て受け取ると加速券がもらえます。実績はマイルストーンごとにコインがもらえ、進捗は累積します。メニュー上部の「一括受け取り」で受け取れる報酬をまとめて回収でき、赤い数字が待機中の数です。"],
     ["口コミ、評判、常連トーク", "客は食べた後や待ちきれず帰った後に口コミを残します。星は待ち時間、鮮度、おすすめ、接客で決まり、平均星が収益と客の忍耐に影響します。メニュー「口コミ掲示板」では口コミ任務、低い星への返信での挽回、評判ポイントと寿司コイン・加速券・無料の見た目生成との交換ができます。評判レベルが上がると収益が増え、VIPと評論家が来やすくなり、星が下がりすぎると降格します。何度も褒められた寿司は看板メニューに認定され、売値と注文率が永久に上がります。高評価がバズると限時で客が殺到し収益が2倍になります。「客の物語」で常連と話し、おすすめや好物を勧めると好感度が上がり、チップや特別注文がもらえます。前回のおすすめも覚えています。"],
-    ["ベルト拡張、ショップ、見た目", "後半のコインはベルトの6段階拡張に使えます。ベルト一本一画面、新しいページは増えません：ベルトと席を広く、飲み物がベルトに、小鉢がベルトに、ベルト脇の席、内装アップグレード、旗艦店の内装（収益+15%）。飲み物と小鉢は正式な料理で、配膳で出て、客が注文し、同じ種類同じランク2つで合体でき、図鑑で仕入れもできます。ベルト中央のお茶処から飲み物と小鉢を運ぶ店員も最大3人雇えます。メニュー「ショップと内装」ではコインとイベント寿司コインで店主・寿司・客・猫客・店内の見た目を交換でき、自分の店名も付けられます（上部バーと看板に表示）。「見た目工房」では一文入力するだけで専用の見た目を生成でき、同じ文はいつも同じ見た目、プレビュー無料、保存は有料、装備すると画面が本当に変わります。見た目は可愛さだけで、強さは売りません。"],
+    ["ベルト拡張、ショップ、見た目", "後半のコインはベルトの6段階拡張に使えます。ベルト一本一画面、新しいページは増えません：ベルトと席を広く、飲み物配達、小鉢配達、ベルト脇の席、内装アップグレード、旗艦店の内装（収益+15%）。飲み物と小鉢は正式な料理で、配膳で出て、客が注文し、同じ種類同じランク2つで合体でき、図鑑で仕入れもできます。ベルト中央のお茶処から飲み物と小鉢を運ぶ店員も最大3人雇えます。メニュー「ショップと内装」ではコインとイベント寿司コインで店主・寿司・客・猫客・店内の見た目を交換でき、自分の店名も付けられます（上部バーと看板に表示）。「見た目工房」では一文入力するだけで専用の見た目を生成でき、同じ文はいつも同じ見た目、プレビュー無料、保存は有料、装備すると画面が本当に変わります。見た目は可愛さだけで、強さは売りません。"],
     ["図鑑、ステージ、バフ", "食材は全99ランクで、玉子から最高ランクまで合体していきます。図鑑のセット（定番三貫、伝説三貫など）を揃えると永久の収益ボーナスがあります。ステージは何百も続き、目標は客の接客、コイン稼ぎ、飲み物・小鉢の販売、星5口コミ、新食材作りと入れ替わります。5ステージごとに店のバフを3つから1つ選べます（収益、忍耐、鮮度、クリティカル率、お茶効果）。新店舗ではリセットされ、また選び直せます。ステージアップは接客人数と費用の2条件で、失敗も制限時間もありません。旧目標は小任務になり報酬のみ。メニューは初期6枠から12枠まで購入でき、客は掲載料理だけ注文します。"],
     ["広告と課金について", "現在のバージョンでは本物のお金はかかりません。広告を1日1回見ると、その日ずっと自動配膳と自動合成が有効になり、翌日また見る必要があります。自動配膳も自動合成も広告速度固定で、買えるステーションはなく、下部ボタンで自動配膳と自動合成をそれぞれ一時停止／再開でき、再開に広告は不要です。現在の広告はゲーム内の模擬短編で無料です。ショップのスターターパック、月額カード、広告なしもゲーム内の模擬で、コインや寿司コインで動くため本物のお金が引かれることはありません。加速券は10分間収益2倍で、オフライン収益の受け取りも2倍にできます。"],
     ["新店舗で再挑戦（任意）", "お金が貯まるとベルトの形が違う分店（楕円、U字、六角形、8字型）を開けます。新店舗は任意の再挑戦で、コイン、ステーション、ベルトの寿司、コンボは小さな店からやり直しになりますが、図鑑、実績、開いた店舗、客の物語、見た目、拡張、店員は保持され、名声の星で収益が永久にx1.6になります。開かずにこの店を大きくし続けても全く問題ありません。開いた店舗同士の切り替えはベルトの形が変わるだけで、何もリセットされません。"],
@@ -3719,22 +3731,22 @@ const STR_KO: Strings = {
   autoPopup: "자동",
   helpAuto: "자동화: 자동 서빙과 자동 합성은 모두 광고 전용(60명 서빙 후 하루 1번 광고로 그날 하루 자동 서빙 1.2초마다·자동 합성 약 3.2초마다, 둘 다 살 수 있는 스테이션은 없고, 아래 버튼으로 각각 일시정지／재개할 수 있으며 광고를 다시 보지 않아도 됨).",
   expandTitle: "벨트 확장",
-  expandIntro: "벨트는 하나, 한 화면으로 간단하게. 확장해도 새 페이지는 없고 전부 벨트 위에서 업그레이드: 벨트와 좌석 넓히기, 음료가 벨트로, 사이드가 벨트로, 벨트 옆 좌석, 인테리어 업그레이드, 플래그십 인테리어. 음료와 사이드는 정식 메뉴라 서빙으로 나오고, 손님이 주문하고, 합칠 수 있고, 도감에 들어갑니다. 확장과 직원은 전생 후에도 유지됩니다.",
+  expandIntro: "벨트는 하나, 한 화면으로 간단하게. 확장해도 새 페이지는 없고 전부 벨트 위에서 업그레이드: 벨트와 좌석 넓히기, 음료 배달, 사이드 배달, 벨트 옆 좌석, 인테리어 업그레이드, 플래그십 인테리어. 음료와 사이드는 정식 메뉴로 손님이 주문하고 직원이 배달해요(벨트에 올리지 않고 합성도 없음), 도감에 들어갑니다. 확장과 직원은 전생 후에도 유지됩니다.",
   expandStage: (lv) => `확장 ${lv}/6`,
   expandNext: (name, cost) => `다음: ${name} · ${cost}코인`,
   expandBuy: (cost) => `확장 ${cost}`,
   expandMax: "최대 확장 완료",
   expandNeed: (n) => `${n}코인 더 필요`,
-  expandNames: ["벨트와 좌석 넓히기: 벨트가 넓어지고 대기 손님 상한 증가(최대 6명)", "음료가 벨트로: 서빙으로 음료가 나오고 손님이 주문. 찻집에서 배달할 직원 고용 가능(음료 12종 도감)", "사이드가 벨트로: 서빙으로 사이드가 나오고 직원이 사이드도 배달(사이드 12종 도감)", "벨트 옆 좌석: VIP/평론가 증가", "벨트 인테리어 업그레이드: 합성 크리 확률 12% → 18%", "플래그십 인테리어: 벨트 전체 업그레이드(수익 +15%)"],
+  expandNames: ["벨트와 좌석 넓히기: 벨트가 넓어지고 대기 손님 상한 증가(최대 6명)", "음료 배달: 손님이 음료를 주문해요. 찻집에서 배달할 직원을 고용하세요, 벨트에는 올리지 않아요(음료 12종 도감)", "사이드 배달: 손님이 사이드를 주문해요. 직원이 찻집에서 배달해요, 벨트에는 올리지 않아요(사이드 12종 도감)", "벨트 옆 좌석: VIP/평론가 증가", "벨트 인테리어 업그레이드: 합성 크리 확률 12% → 18%", "플래그십 인테리어: 벨트 전체 업그레이드(수익 +15%)"],
   waiterTitle: "서빙 직원",
-  waiterDesc: (n, lv, sec) => `직원 ${n}/3명 · Lv.${lv}: 서빙 직원이 찻집에서 음료와 사이드를 손님에게 가져다줍니다. 인원이 많을수록 더 빨리 배달해요. 업그레이드하면 더 빨리 걷고, 왕복 약 ${sec}초 걸려요.`,
+  waiterDesc: (n, lv, sec) => `직원 ${n}/5명 · Lv.${lv}: 서빙 직원들이 찻집에서 음료와 사이드를 동시에 하나씩 배달해요. 인원이 많을수록 동시 배달이 늘어요. 업그레이드하면 더 빨리 걷고, 왕복 약 ${sec}초 걸려요.`,
   waiterHire: (cost) => `직원 고용 ${cost}`,
   waiterUpgrade: (cost) => `직원 업그레이드 ${cost}`,
   teaRoom: "찻집",
   staffConverted: (n, coins) => `기존 직원 환산: 직원 +${n}명, ${coins}코인 환급`,
   addonPopup: (name, amt) => `${name} +${amt}`,
   expandDone: (name) => `확장 완료: ${name}`,
-  helpExpand: "벨트 확장: 벨트 하나 한 화면, 확장은 전부 벨트 위에서. 벨트와 좌석 넓히기, 음료가 벨트로, 사이드가 벨트로, 벨트 옆 좌석, 인테리어 업그레이드, 플래그십 인테리어. 음료와 사이드는 정식 메뉴로 서빙으로 나오고 주문·합체·도감 등록 가능. 벨트 중앙에 찻집이 있고 직원이 음료와 사이드를 손님에게 가져다줍니다. 인원이 많을수록 더 빨리 배달해요. 직원이 없어도 벨트를 도는 음료와 사이드로 손님을 만족시킬 수 있어요. 전생 후 유지.",
+  helpExpand: "벨트 확장: 벨트 하나 한 화면, 확장은 전부 벨트 위에서. 벨트와 좌석 넓히기, 음료 배달, 사이드 배달, 벨트 옆 좌석, 인테리어 업그레이드, 플래그십 인테리어. 음료와 사이드는 정식 메뉴로 손님이 주문하고 직원이 배달해요(벨트에 올리지 않고 합성도 없음), 도감에 등록돼요. 벨트 중앙에 찻집이 있고 여러 직원이 동시에 하나씩 배달해요. 직원이 없는 동안에는 손님이 음료·사이드를 주문하지 않아 막히지 않아요. 전생 후 유지.",
   stageTitle: "스테이지",
   stageLevel: (n) => `${n}/50단계`,
   stageCapDone: (amt) => `50단계 완료! 1구간 완료, 이후 단계는 다음 버전에서 열려요. 계속 벌고 도감을 모아보세요 +${amt}코인`,
@@ -3839,6 +3851,9 @@ const STR_KO: Strings = {
   mergedTo: (name) => `${name}(으)로 합체!`,
   mergePartner: "합체",
   reservedTag: "예약중",
+  needWaiterHint: "직원이 없어 음료·사이드 주문이 없어요. 찻집을 눌러 고용하세요",
+  dishWaiterOnly: "직원 전용 배달 · 벨트에 올리지 않음",
+  legacyDishRefund: (n, coins) => `오래된 음료·사이드 ${n}개 정리, 재료비 ${coins}코인 환급`,
   menuDelisted: (name) => `${name} 등록 해제: 손님이 주문하지 않고, 벨트 위 접시는 회수되지 않고 계속 돌아요`,
   tipSuffix: " 팁",
   unlock: (name) => `도감 해금 ${name}!`,
@@ -3926,11 +3941,11 @@ const STR_KO: Strings = {
     ["네 가지 조작 버튼", "서빙: 코인을 써서 접시를 벨트에 올립니다. 재료는 무작위이며 진행할수록 고급 재료가 잘 나옵니다. 합체: 같은 등급 접시 두 개를 한 등급 위로 합치고, 12% 확률로 치명타가 터져 두 등급을 뜁니다. 도감에서 원하는 등급을 바로 살 수도 있는데, 조금 비싼 대신 합체를 기다리지 않아도 됩니다. 스테이션 추가: 벨트 안쪽 빈자리에 새 스테이션을 놓습니다. 스테이션 강화: 기존 스테이션을 올려 효과를 강하게 합니다. 후반에는 ×10 일괄 작업도 가능하고, 큰 금액은 먼저 확인 창이 떠서 실수로 많이 쓰는 일이 없습니다."],
     ["손님 말풍선으로 합체 경로 보기", "손님이 주문한 초밥을 어떻게 만드는지 모르겠다면 머리 위 음식 말풍선을 누르세요. 계란말이부터 목표까지의 합체 경로, 부족한 재료, 예상 비용이 표시되고 그 자리에서 서빙이나 합체도 할 수 있습니다. 고양이 손님은 팁을 주고, VIP는 고급 초밥을 주문하며 더 많이 내지만 인내심이 가장 짧습니다. 음식 평론가와 단골을 잘 대접하면 추가 혜택이 있습니다."],
     ["스테이션과 자동화", "스테이션은 벨트 안쪽에 놓고 접시가 지날 때마다 발동합니다. 계산대: 판매가의 약 3분의 2를 입금하고 강화하면 늘어납니다. 급행: 접시를 가속해 손님에게 서두르게 합니다. 냉장: 신선도를 회복하고, 원래 신선하면 팁도 받습니다. 셰프: 같은 등급 접시 두 개를 자동으로 합칠 수 있습니다. 찻집: 차를 대접해 기다리는 손님 전원의 인내심을 회복하고, 기다리는 손님이 없으면 찻값 팁을 받습니다. 자동 서빙과 자동 합성은 살 수 있는 스테이션이 없고, 손님 60명 서빙 후 하루에 한 번 광고를 보면 그날 하루 자동 서빙(1.2초마다)과 자동 합성(약 3.2초마다)이 켜지며, 아래 두 버튼으로 각각 일시정지／재개할 수 있고 광고를 다시 보지 않아도 돼요. 8자형 가게의 중앙 교차점에 놓으면 한 바퀴에 두 번 발동합니다."],
-    ["찻집과 서빙 직원", "직원은 한 가지 일만 해요. 손님이 음료나 사이드를 주문하면 한가한 직원이 벨트 중앙 찻집에서 하나를 받아 트레이로 그 손님에게 가져다줍니다. 건네면 손님이 돈을 내고 인내심이 회복되며, 직원은 찻집으로 돌아가 대기해요. 한 명이 한 번에 하나만 나르므로 인원수가 동시 배달 수예요. 손님이 많으면 더 고용하세요. 업그레이드하면 더 빨리 걸어요. 직원이 없어도 막히지 않아요. 서빙으로 음료와 사이드가 나올 때가 있고, 벨트를 돌아 손님 앞에 오면 만족시킬 수 있어요. 서빙과 합성은 매일 광고 자동, 인내심은 찻집 스테이션이 맡아요. 사장님은 안쪽 왼쪽 위에 작게 서 있어요. 누를 필요 없어요."],
+    ["찻집과 서빙 직원", "직원은 한 가지 일만 해요. 손님이 음료나 사이드를 주문하면 한가한 직원이 벨트 중앙 찻집에서 하나를 받아 트레이로 그 손님에게 가져다줍니다. 건네면 손님이 돈을 내고 인내심이 회복되며, 직원은 찻집으로 돌아가 대기해요. 한 명이 한 번에 하나만 나르므로 인원수가 동시 배달 수예요. 손님이 많으면 더 고용하세요. 업그레이드하면 더 빨리 걸어요. 음료와 사이드는 모두 직원 배달이며 벨트에 올리지 않아요. 직원이 없어도 막히지 않아요. 고용하기 전에는 손님이 음료·사이드를 주문하지 않아요. 서빙과 합성은 매일 광고 자동, 인내심은 찻집 스테이션이 맡아요. 사장님은 안쪽 왼쪽 위에 작게 서 있어요. 누를 필요 없어요."],
     ["오늘의 특선, 황금 접시, 긴급 주문", "매일 오늘의 특선 3종을 고를 수 있습니다(상단 바나 메뉴에서). 손님이 더 자주 주문하고 가격이 +40%이며 표시가 붙습니다. 벨트에는 가끔 반짝이는 황금 접시가 나타납니다. 30초 안에 누르면 큰 코인과 스시 코인 5개를 받습니다. 처음 15초는 손님이 먹을 수 없고, 그 뒤에는 손님이 먼저 먹어 버릴 수 있습니다(가격은 3배). 긴급 주문이 나타나면 시간 안에 지정 초밥을 먹이면 보너스를 받고, 주문을 누르면 합체 경로도 볼 수 있습니다."],
     ["임무, 업적, 보상 받기", "경영 임무는 12단계로, 순서대로 하면 게임 흐름을 익히고 코인도 받습니다. 일일 임무는 매일 3개, 자정에 초기화되며 모두 받으면 가속권을 줍니다. 업적은 이정표마다 코인을 주고 진행도가 계속 쌓입니다. 메뉴 상단의 '한 번에 받기'로 받을 수 있는 보상을 한꺼번에 회수할 수 있고, 빨간 숫자가 대기 중인 개수입니다."],
     ["손님 리뷰, 입소문, 단골 대화", "손님은 먹은 뒤나 너무 기다려 떠난 뒤 리뷰를 남깁니다. 별점은 대기 시간, 신선도, 특선, 서비스로 정해지고 평균 별점이 수익과 손님 인내심에 영향을 줍니다. 메뉴 '손님 리뷰 벽'에서는 리뷰 임무, 낮은 별점에 답글로 만회하기, 입소문 포인트를 스시 코인·가속권·무료 외관 생성으로 바꾸기가 가능합니다. 입소문 등급이 오르면 수익이 늘고 VIP와 평론가가 자주 오며, 별점이 너무 떨어지면 강등됩니다. 여러 번 칭찬받은 초밥은 대표 메뉴로 인증되어 가격과 주문률이 영구히 오릅니다. 호평이 폭발하면 한동안 손님이 몰리고 수익이 두 배가 됩니다. '손님 이야기'에서 단골과 대화해 특선이나 좋아하는 메뉴를 추천하면 호감도가 오르고 팁과 전용 주문을 받을 수 있으며, 지난 추천도 기억합니다."],
-    ["벨트 확장, 상점, 외관", "후반 코인은 벨트 6단계 확장에 쓸 수 있습니다. 벨트 하나 한 화면, 새 페이지는 없습니다: 벨트와 좌석 넓히기, 음료가 벨트로, 사이드가 벨트로, 벨트 옆 좌석, 인테리어 업그레이드, 플래그십 인테리어(수익 +15%). 음료와 사이드는 정식 메뉴라 서빙으로 나오고, 손님이 주문하고, 같은 종류 같은 등급 두 개를 합칠 수 있고, 도감에서 살 수도 있습니다. 벨트 중앙 찻집에서 음료와 사이드를 배달하는 직원도 최대 3명 고용할 수 있습니다. 메뉴 '상점과 인테리어'에서는 코인과 이벤트 스시 코인으로 사장님·초밥·손님·고양이 손님·가게 외관을 바꾸고, 자기 가게 이름도 지을 수 있습니다(상단 바와 간판에 표시). '외관 공방'에서는 한 문장만 입력하면 전용 외관을 생성하는데, 같은 문장은 언제나 같은 외관이고 미리보기는 무료, 저장은 유료이며 장착하면 화면이 실제로 바뀝니다. 외관은 귀여움만 팔고 강함은 팔지 않습니다."],
+    ["벨트 확장, 상점, 외관", "후반 코인은 벨트 6단계 확장에 쓸 수 있습니다. 벨트 하나 한 화면, 새 페이지는 없습니다: 벨트와 좌석 넓히기, 음료 배달, 사이드 배달, 벨트 옆 좌석, 인테리어 업그레이드, 플래그십 인테리어(수익 +15%). 음료와 사이드는 정식 메뉴라 서빙으로 나오고, 손님이 주문하고, 같은 종류 같은 등급 두 개를 합칠 수 있고, 도감에서 살 수도 있습니다. 벨트 중앙 찻집에서 음료와 사이드를 배달하는 직원도 최대 3명 고용할 수 있습니다. 메뉴 '상점과 인테리어'에서는 코인과 이벤트 스시 코인으로 사장님·초밥·손님·고양이 손님·가게 외관을 바꾸고, 자기 가게 이름도 지을 수 있습니다(상단 바와 간판에 표시). '외관 공방'에서는 한 문장만 입력하면 전용 외관을 생성하는데, 같은 문장은 언제나 같은 외관이고 미리보기는 무료, 저장은 유료이며 장착하면 화면이 실제로 바뀝니다. 외관은 귀여움만 팔고 강함은 팔지 않습니다."],
     ["도감, 스테이지, 부스트", "재료는 총 99등급으로 계란말이부터 최고 등급까지 합쳐 나갑니다. 도감 세트(클래식 3종, 전설 3종 등)를 모으면 영구 수익 보너스가 있습니다. 스테이지는 수백 개가 이어지고 목표는 손님 서빙, 코인 벌기, 음료·사이드 판매, 별 5개 리뷰, 새 재료 만들기로 바뀝니다. 5스테이지마다 가게 부스트를 3개 중 1개 고를 수 있습니다(수익, 인내심, 신선도, 치명타율, 차 효과). 새 가게를 열면 초기화되고 다시 고를 수 있습니다.단계 상승은 접대 인원과 비용 두 가지 조건이며 실패도 제한 시간도 없어요. 옛 목표는 작은 임무가 되어 보상만 줘요. 메뉴는 기본 6칸에서 12칸까지 살 수 있고 손님은 등록 메뉴만 주문해요."],
     ["광고와 결제 안내", "현재 버전은 실제 돈을 받지 않습니다. 하루에 한 번 광고를 보면 그날 하루 자동 서빙과 자동 합성이 켜지고, 다음 날 다시 봐야 합니다. 자동 서빙과 자동 합성은 광고 속도 고정이며 살 수 있는 스테이션은 없고, 아래 버튼으로 자동 서빙과 자동 합성을 각각 일시정지／재개할 수 있으며 재개할 때 광고를 다시 보지 않아도 돼요. 현재 광고는 게임 안의 모의 영상으로 무료입니다. 상점의 스타터 팩, 월정액 카드, 광고 제거도 게임 안 모의로 코인이나 스시 코인으로 작동해 실제 돈이 빠져나가지 않습니다. 가속권은 10분 동안 수익을 두 배로 하고, 오프라인 수익을 받을 때도 두 배로 만들 수 있습니다."],
     ["새 가게로 다시 도전(선택)", "돈이 모이면 벨트 모양이 다른 지점(타원형, U자형, 육각형, 8자형)을 열 수 있습니다. 새 가게는 자발적인 재도전으로, 코인·스테이션·벨트 위 초밥·콤보는 작은 가게부터 다시 시작하지만 도감, 업적, 연 지점, 손님 이야기, 외관, 확장, 서빙 직원은 유지되고 명성 별로 수익이 영구히 x1.6 됩니다. 열지 않고 이 가게를 계속 키워도 전혀 문제없습니다. 연 지점끼리 전환하면 벨트 모양만 바뀌고 아무것도 초기화되지 않습니다."],
@@ -5105,6 +5120,20 @@ function crossed(prev: number, next: number, target: number): boolean {
   const rel = (((target - prev) % 1) + 1) % 1;
   return rel > 0 && rel <= span;
 }
+
+/* 心情值 = 耐心比例（0~1）：內部一律按心情值排序（最低優先），
+   畫面只顯示心情條、不用數字；低於一半變色提醒（見客人泡泡）。
+   新客人心情滿（1）自然排在後面，不搶心情低的客人。 */
+const moodFrac = (c: Customer) =>
+  Math.max(0, Math.min(1, c.patience / Math.max(1, c.maxPatience)));
+const byMood = (a: Customer, b: Customer) =>
+  moodFrac(a) - moodFrac(b) || (a.spawnedAt ?? 0) - (b.spawnedAt ?? 0) || a.id - b.id;
+/* 餐在客人面前：跨過座位點、或剛好停在座位點/座位點後一小段都算。
+   修「面前很多同級菜卻吃不到」：出餐口正對上方座位，新餐一出生就停在
+   那位客人面前（rel=0），舊 crossed 判定永遠不成立，要等繞一整圈；
+   客人剛入座/訂單剛刷新時餐已在面前同理。窗口約 1.2% 圈長。 */
+const inFrontOfSeat = (prev: number, next: number, cur: number, seat: number) =>
+  crossed(prev, next, seat) || (((cur - seat) % 1) + 1) % 1 <= 0.012;
 
 /* 座位：顯示位置（輸送帶外）+ 觸發點由最近的帶上位置決定 */
 const SEAT_POS: Record<ShapeKind, Pt[]> = {
@@ -6599,18 +6628,7 @@ const mergePair = (g: Game, protect = false): MergePair | null => {
     const same = g.sushi.filter((s) => !s.kind && s.tier === tier && !s.golden);
     if (same.length >= (waiting?.has(tier) ? 3 : 2)) return { kind: "sushi", tier, a: same[0] as Sushi, b: same[1] as Sushi };
   }
-  // 飲料/小菜同種同級拼高一級；客人正在等的等級要留一份給他
-  for (const kind of ["drink", "side"] as const) {
-    for (let lv = 1; lv < DISH_MAX_LV; lv++) {
-      if (!isUnlocked(g, kind, lv + 1)) continue;
-      if (!isOnMenu(g, kind, lv) || !isOnMenu(g, kind, lv + 1)) continue;
-      const same = g.sushi.filter((x) => x.kind === kind && x.tier === lv);
-      const need = protect && g.customers.some(
-        (c) => c.state === "waiting" && (kind === "drink" ? c.drinkOrder : c.sideOrder) === lv,
-      ) ? 3 : 2;
-      if (same.length >= need) return { kind, tier: lv, a: same[0] as Sushi, b: same[1] as Sushi };
-    }
-  }
+  // 飲料小菜由服務員專送、不上軌道，也不合成（帶上舊菜只等客人拿走或清除退款）
   return null;
 };
 /* 自動合成節制（老闆娘：不要一級菜一出來就合掉，客人還沒需求就合高級了）：
@@ -6642,19 +6660,7 @@ const autoMergePair = (g: Game): MergePair | null => {
       if (!best) best = cand;
     }
   }
-  if (best) return best;
-  for (const kind of ["drink", "side"] as const) {
-    for (let lv = 1; lv < DISH_MAX_LV; lv++) {
-      if (g.customers.some((c) => c.state === "waiting" && (kind === "drink" ? c.drinkOrder : c.sideOrder) === lv)) continue;
-      if (!isUnlocked(g, kind, lv + 1)) continue;
-      if (!isOnMenu(g, kind, lv) || !isOnMenu(g, kind, lv + 1)) continue;
-      const same = g.sushi
-        .filter((x) => x.kind === kind && x.tier === lv && g.time - x.bornAt >= lap)
-        .sort((a, b) => a.bornAt - b.bornAt);
-      if (same.length >= 3) return { kind, tier: lv, a: same[0] as Sushi, b: same[1] as Sushi };
-    }
-  }
-  return null;
+  return best; // 飲料小菜不上軌道，自動合成只合壽司
 };
 /* 合成暴擊只跳上架菜：+2 級沒上架（或沒解鎖）就只 +1 */
 const mergeResultTier = (g: Game, kind: DishKind, tier: number, crit: boolean): number => {
@@ -6674,17 +6680,7 @@ const blockedMergePair = (g: Game): MergePair | null => {
     if (same.length >= 2)
       return { kind: "sushi", tier, a: same[0] as Sushi, b: same[1] as Sushi, blockedBy: locked ? "locked" : "menu" };
   }
-  for (const kind of ["drink", "side"] as const) {
-    for (let lv = 1; lv < DISH_MAX_LV; lv++) {
-      const locked = !isUnlocked(g, kind, lv + 1);
-      const offMenu = !isOnMenu(g, kind, lv) || !isOnMenu(g, kind, lv + 1);
-      if (!locked && !offMenu) continue;
-      const same = g.sushi.filter((x) => x.kind === kind && x.tier === lv);
-      if (same.length >= 2)
-        return { kind, tier: lv, a: same[0] as Sushi, b: same[1] as Sushi, blockedBy: locked ? "locked" : "menu" };
-    }
-  }
-  return null;
+  return null; // 飲料小菜不合成，不擋拼盤提示
 };
 const mergeCost = (tier: number) => tier <= 20 ? Math.round(45 * Math.pow(1.55, tier - 1)) : Math.round(tierDef(tier).value * 0.25); // 對齊微信版 mergeCost
 /* 出餐隨機食材：進度越後（分店/聲望/圖鑑）機率與上限越高；
@@ -6780,41 +6776,11 @@ function rollDishLv(cap: number = DISH_MAX_LV): number {
   }
   return Math.min(cap, DISH_MAX_LV);
 }
-/* 出餐出飲料/小菜：擴建 Lv2 解鎖飲料、Lv3 解鎖小菜；8% 機率，
-   偏向客人正在等的種類/等級。沒雇服務員時靠這條上軌道滿足客人，
-   有服務員時則由茶水間直接遞送。帶上菜品太多就先出壽司不塞帶。 */
-function rollDishSpawn(g: Game): { kind: "drink" | "side"; lv: number } | null {
-  const canDrink = addonUnlocked(g, "drink");
-  const canSide = addonUnlocked(g, "side");
-  if (!canDrink && !canSide) return null;
-  const waiting: { kind: "drink" | "side"; lv: number }[] = [];
-  for (const c of g.customers) {
-    if (c.state !== "waiting") continue;
-    if (canDrink && c.drinkOrder !== undefined && addonServePool(g, "drink").includes(c.drinkOrder) && spawnCostOf(g, "drink", c.drinkOrder) <= g.coins && !g.sushi.some((x) => x.kind === "drink" && x.tier === c.drinkOrder))
-      waiting.push({ kind: "drink", lv: c.drinkOrder });
-    if (canSide && c.sideOrder !== undefined && addonServePool(g, "side").includes(c.sideOrder) && spawnCostOf(g, "side", c.sideOrder) <= g.coins && !g.sushi.some((x) => x.kind === "side" && x.tier === c.sideOrder))
-      waiting.push({ kind: "side", lv: c.sideOrder });
-  }
-  const dishCount = g.sushi.filter((x) => x.kind).length;
-  // 對齊微信版：有人等飲料小菜 22%、沒人等 5% 出餐出飲料小菜；有人等時 80% 出等的
-  if (Math.random() >= (waiting.length > 0 ? 0.22 : 0.10)) return null;
-  if (waiting.length > 0 && Math.random() < 0.8)
-    return waiting[Math.floor(Math.random() * waiting.length)] as { kind: "drink" | "side"; lv: number };
-  if (dishCount >= 5) return null;
-  // 只出上架的飲料/小菜；上架清單裡沒有該種類就不出
-  const kinds = (["drink", "side"] as const).filter(
-    (k) => (k === "drink" ? canDrink : canSide) &&
-      addonServePool(g, k).some((lv) => spawnCostOf(g, k, lv) <= g.coins),
-  );
-  if (kinds.length === 0) return null;
-  const kind = kinds[Math.floor(Math.random() * kinds.length)] as "drink" | "side";
-  const lv = rollMenuDishLv(g, kind, true);
-  return lv === null ? null : { kind, lv };
-}
-/* 未滿足需求：等候客人的壽司訂單（order/order2）與飲料小菜訂單，
-   扣掉帶上已有菜的覆蓋（同種同級一份覆蓋一份需求）後剩下的。
-   依客人耐心比例由低到高排（最急的先補）；只算已上架的菜，
-   服務員正在送的那份飲料小菜視為已覆蓋，不重複出餐。 */
+/* 出餐只出壽司：飲料小菜一律由服務員從茶水間專送，不再上軌道
+   （帶上舊飲料小菜的處理見 tickGame 的舊菜清除）。 */
+/* 未滿足需求：只算等候客人的壽司訂單（order/order2），扣掉帶上已有菜的
+   覆蓋（同級一份覆蓋一份需求）後剩下的。依心情值由低到高排（心情最低
+   的先補）；只算已上架的菜。飲料小菜副單不進出餐需求，服務員專送。 */
 interface ServeDemand { kind: DishKind; tier: number }
 function unmetDemands(g: Game, affordableOnly = false): ServeDemand[] {
   const cover = new Map<string, number>();
@@ -6824,24 +6790,14 @@ function unmetDemands(g: Game, affordableOnly = false): ServeDemand[] {
   }
   const waiting = g.customers
     .filter((c) => c.state === "waiting")
-    .sort((a, b) => a.patience / a.maxPatience - b.patience / b.maxPatience);
+    .sort(byMood);
   const out: ServeDemand[] = [];
   for (const c of waiting) {
     const wants: ServeDemand[] = [{ kind: "sushi", tier: c.order }];
     if (c.order2 !== undefined) wants.push({ kind: "sushi", tier: c.order2 });
-    if (c.drinkOrder !== undefined) wants.push({ kind: "drink", tier: c.drinkOrder });
-    if (c.sideOrder !== undefined) wants.push({ kind: "side", tier: c.sideOrder });
     for (const want of wants) {
       // 硬規則：低於本關下限的舊需求不補餐（refreshCustomerOrders 會刷新成合規等級）
-      if (want.kind === "sushi" ? !servePoolTiers(g).includes(want.tier)
-        : !addonServePool(g, want.kind).includes(want.tier)) continue;
-      if (
-        want.kind !== "sushi" &&
-        g.waiters.some(
-          (w) => w.customerId === c.id && w.kind === want.kind && w.lv === want.tier &&
-            w.state !== "idle" && w.state !== "return",
-        )
-      ) continue; // 服務員正在送，算已覆蓋
+      if (!servePoolTiers(g).includes(want.tier)) continue;
       const key = `${want.kind}:${want.tier}`;
       const covered = cover.get(key) ?? 0;
       if (covered > 0) {
@@ -6854,9 +6810,10 @@ function unmetDemands(g: Game, affordableOnly = false): ServeDemand[] {
   }
   return out;
 }
-/* 出餐需求導向：有未滿足需求時，自動出餐必出其中一份（耐心比例最低的客人優先），
-   手動出餐（單次/批量）60% 出未滿足需求、40% 照常隨機（飲料小菜機率 + 壽司分布）。
-   需求菜買不起時不硬出，退回照常隨機抽買得起的菜。 */
+/* 出餐需求導向（只出壽司）：有未滿足需求時，自動出餐必出其中一份
+   （心情值最低的客人優先），手動出餐（單次/批量）60% 出未滿足需求、
+   40% 照常隨機壽司分布。需求菜買不起時不硬出，退回照常隨機抽買得起的菜。
+   飲料小菜永遠不出餐上軌道，副單由服務員專送。 */
 interface ServeRoll { kind: DishKind; tier: number; crit: number }
 function rollServeDish(g: Game, mode: "manual" | "auto"): ServeRoll {
   const unmet = unmetDemands(g, true);
@@ -6864,8 +6821,6 @@ function rollServeDish(g: Game, mode: "manual" | "auto"): ServeRoll {
     const demand = unmet[0] as ServeDemand;
     return { kind: demand.kind, tier: demand.tier, crit: 0 };
   }
-  const dish = rollDishSpawn(g);
-  if (dish) return { kind: dish.kind, tier: dish.lv, crit: 0 };
   const { tier, crit } = rollSpawn(g);
   return { kind: "sushi", tier, crit };
 }
@@ -7127,7 +7082,7 @@ function applyStageUp(g: Game): boolean {
   /* 升關不回收沒上架的舊菜：餐留在帶上繼續轉；現有訂單刷新成已上架菜 */
   refreshCustomerOrders(g);
   for (const c of g.customers) {
-    if (g.stage.level >= 10 && g.expand.level >= 2 && c.drinkOrder === undefined && (c.wantsDrink || Math.random() < 0.55))
+    if (g.expand.waiters > 0 && g.stage.level >= 10 && g.expand.level >= 2 && c.drinkOrder === undefined && (c.wantsDrink || Math.random() < 0.55))
       c.drinkOrder = rollMenuDishLv(g, "drink") ?? undefined;
     c.wantsDrink = undefined;
   }
@@ -7358,7 +7313,7 @@ function recommend(g: Game): Rec {
   const waiting = g.customers.filter((c) => c.state === "waiting");
   const missing = waiting
     .filter((c) => !g.sushi.some((s) => !s.kind && s.tier === c.order))
-    .sort((a, b) => a.patience / a.maxPatience - b.patience / b.maxPatience)[0];
+    .sort(byMood)[0];
   if (missing) {
     const name = tierName(missing.order);
     const who = missing.kind === "vip" ? S().whoVip : missing.kind === "critic" ? S().whoCritic : missing.kind === "regular" ? S().whoRegular : missing.kind === "cat" ? S().whoCat : S().whoGuest;
@@ -7721,13 +7676,11 @@ function batchPlan(g: Game, kind: BatchKind): BatchPlan {
     }
     preview = S().batchPreviewAdd(g.sushi.length, count);
   } else if (kind === "merge") {
-    /* 模擬連續拼最低級一對（與拼盤按鈕一致：壽司優先、再飲料小菜），不含暴擊跳級 */
+    /* 模擬連續拼最低級一對（與拼盤按鈕一致，只合壽司），不含暴擊跳級 */
     const counts: Record<number, number> = {};
-    const dishCounts: Record<string, number> = {};
     for (const s of g.sushi) {
-      if (s.golden) continue;
-      if (!s.kind) counts[s.tier] = (counts[s.tier] ?? 0) + 1;
-      else dishCounts[`${s.kind}:${s.tier}`] = (dishCounts[`${s.kind}:${s.tier}`] ?? 0) + 1;
+      if (s.golden || s.kind) continue; // 舊飲料小菜不合成
+      counts[s.tier] = (counts[s.tier] ?? 0) + 1;
     }
     const waiting = waitingTiers(g);
     let spent = 0;
@@ -7744,25 +7697,7 @@ function batchPlan(g: Game, kind: BatchKind): BatchPlan {
         counts[tier] = (counts[tier] ?? 0) - 2;
         counts[tier + 1] = (counts[tier + 1] ?? 0) + 1;
       } else {
-        let found = false;
-        for (const kind of ["drink", "side"] as const) {
-          for (let lv = 1; lv < DISH_MAX_LV && !found; lv++) {
-            if (!isUnlocked(g, kind, lv + 1)) continue;
-            if (!isOnMenu(g, kind, lv) || !isOnMenu(g, kind, lv + 1)) continue;
-            const key = `${kind}:${lv}`;
-            const need = g.customers.some(
-              (c) => c.state === "waiting" && (kind === "drink" ? c.drinkOrder : c.sideOrder) === lv,
-            ) ? 3 : 2;
-            if ((dishCounts[key] ?? 0) >= need) {
-              cost = dishMergeCost(g, kind, lv);
-              dishCounts[key] = (dishCounts[key] ?? 0) - 2;
-              dishCounts[`${kind}:${lv + 1}`] = (dishCounts[`${kind}:${lv + 1}`] ?? 0) + 1;
-              found = true;
-            }
-          }
-          if (found) break;
-        }
-        if (!found) break;
+        break; // 沒有可合的壽司就停（飲料小菜不合成）
       }
       fullCost += cost;
       if (spent + cost <= g.coins) {
@@ -8315,10 +8250,11 @@ const HAIR = ["#4a2f23", "#7a4a21", "#22223b", "#b5654d", "#5b7a5e", "#8e6cc8"];
 const CLOTHES = ["#e4572e", "#2fae9c", "#5aa9e6", "#e08a3c", "#8e6cc8", "#d96a8a"];
 
 function CustomerShape({
-  c, guestSkin, catSkin, gen,
+  c, guestSkin, catSkin, gen, shadow = true,
 }: {
   c: Customer; guestSkin?: string; catSkin?: string;
   gen?: GeneratedLook | null;
+  shadow?: boolean; // 主畫面把影子畫在地面，急躁跳動時身體離地、影子不跟著跳
 }) {
   const guestSkinId = guestSkin ?? GUEST_SKIN;
   const catSkinId = catSkin ?? CAT_SKIN;
@@ -8329,8 +8265,8 @@ function CustomerShape({
   const impatient = c.state === "waiting" && c.patience / c.maxPatience < 0.3;
   const eating = c.state === "eating";
   return (
-    <g opacity={c.state === "leaving" ? Math.max(0, c.stateTimer / 0.9) : 1}>
-      <ellipse cx="0" cy="5.5" rx="3.9" ry="1" fill="rgba(0,0,0,0.3)" />
+    <g>
+      {shadow && <ellipse cx="0" cy="5.5" rx="3.9" ry="1" fill="rgba(0,0,0,0.3)" />}
       {(c.kind === "cat" || c.guestId === "catboss") && (
         <g>
           <path d="M-3.4,-2.6 L-4,-5.6 L-1.1,-4.1 Z" fill="#f4a259" stroke="#d97f36" strokeWidth="0.3" strokeLinejoin="round" />
@@ -9304,7 +9240,6 @@ function spawnCustomer(g: Game) {
   const free = [0, 1, 2, 3, 4, 5].filter((s) => !taken.has(s));
   if (free.length === 0) return;
   const seat = free[Math.floor(Math.random() * free.length)] as number;
-  const maxTierOnBelt = Math.max(1, ...g.sushi.filter((x) => !x.kind).map((s) => s.tier));
   // 開局節奏：第 3 位客人保證是貓客人，讓人很快看到小費與不同客人
   const isEarlyCat = g.spawned === 2;
   g.spawned += 1;
@@ -9322,7 +9257,6 @@ function spawnCustomer(g: Game) {
     : roll < vipAt ? "vip"
     : roll < vipAt + 0.18 ? "regular"
     : "normal";
-  void maxTierOnBelt;
   let guestId: string | undefined;
   if (kind === "critic") {
     if (g.served >= 15) guestId = "critic";
@@ -9369,24 +9303,19 @@ function spawnCustomer(g: Game) {
   let drinkOrder: number | undefined;
   let sideOrder: number | undefined;
   {
-    const addonKinds = (["drink", "side"] as const).filter(
-      (k) => addonUnlocked(g, k) && menuTiersOf(g, k).length > 0,
-    );
+    /* 副單只由服務員專送：沒雇服務員就不生成副單（不卡死、主單照常），
+       主畫面茶水間會提示雇人；菜單上架決定副單種類/等級。 */
+    const addonKinds = g.expand.waiters > 0
+      ? (["drink", "side"] as const).filter(
+          (k) => addonUnlocked(g, k) && menuTiersOf(g, k).length > 0,
+        )
+      : [];
     if (addonKinds.length > 0 && Math.random() < (addonKinds.length > 1 ? 0.70 : 0.55)) {
-      const beltAddons = g.sushi.filter(
-        (x) => (x.kind === "drink" || x.kind === "side") && addonKinds.includes(x.kind) && addonServePool(g, x.kind).includes(x.tier),
-      );
-      if (beltAddons.length > 0 && Math.random() < 0.55) {
-        const pick = beltAddons[Math.floor(Math.random() * beltAddons.length)] as Sushi;
-        if (pick.kind === "drink") drinkOrder = pick.tier;
-        else sideOrder = pick.tier;
-      } else {
-        const k = addonKinds[Math.floor(Math.random() * addonKinds.length)] as "drink" | "side";
-        let lv = rollMenuDishLv(g, k) ?? undefined;
-        if (lv !== undefined && (kind === "vip" || kind === "critic") && Math.random() < 0.3 && addonServePool(g, k).includes(lv + 1)) lv += 1;
-        if (k === "drink") drinkOrder = lv;
-        else sideOrder = lv;
-      }
+      const k = addonKinds[Math.floor(Math.random() * addonKinds.length)] as "drink" | "side";
+      let lv = rollMenuDishLv(g, k) ?? undefined;
+      if (lv !== undefined && (kind === "vip" || kind === "critic") && Math.random() < 0.3 && addonServePool(g, k).includes(lv + 1)) lv += 1;
+      if (k === "drink") drinkOrder = lv;
+      else sideOrder = lv;
     }
   }
   // 耐心跟著輸送帶一圈的時間走：帶上有他要的，至少等得到繞過來；
@@ -9523,7 +9452,7 @@ function moveWaiter(w: WaiterAgent, dt: number, speed: number): boolean {
 
 function tickWaiters(
   g: Game, dt: number, shape: ShapeKind,
-  seatPos: Pt[], seatT: number[], belt: Belt, mult: number,
+  seatPos: Pt[], _seatT: number[], _belt: Belt, mult: number,
 ) {
   syncWaiters(g, shape);
   if (g.waiters.length === 0) return;
@@ -9544,9 +9473,10 @@ function tickWaiters(
     w.carrying = carryingBack;
   };
 
-  /* 派單：空閒服務員接最沒耐心的客人，一人一份、同一單不重複派。
-     軌道上已有同款且會比服務員更早轉到客人面前時，先讓軌道滿足，
-     服務員去送別單（沒服務員時軌道路徑本來就能滿足，不卡死）。 */
+  /* 派單（多服務員並行）：每一位空閒服務員各自接一單、同時出發，
+     按心情值最低優先派，同一單不重複派（targeted 擋重複）。
+     飲料小菜不上軌道，派單不再被帶上舊菜的 ETA 擋下；舊菜若先被
+     客人拿走，validTarget 會讓在途服務員端回茶水間、不收錢。 */
   const targeted = new Set(
     g.waiters
       .filter((w) => w.state !== "idle" && w.state !== "return" && w.customerId !== undefined && w.kind)
@@ -9555,7 +9485,7 @@ function tickWaiters(
   const orders: { c: Customer; kind: "drink" | "side"; lv: number }[] = [];
   const waiting = g.customers
     .filter((c) => c.state === "waiting" || c.state === "eating")
-    .sort((a, b) => a.patience / a.maxPatience - b.patience / b.maxPatience);
+    .sort(byMood); // 心情最低的副單先派
   for (const c of waiting) {
     if (addonUnlocked(g, "drink") && c.drinkOrder !== undefined && addonServePool(g, "drink").includes(c.drinkOrder))
       orders.push({ c, kind: "drink", lv: c.drinkOrder });
@@ -9576,16 +9506,8 @@ function tickWaiters(
       const key = `${order.c.id}:${order.kind}`;
       if (targeted.has(key)) continue;
       const target = deliveryTarget(seatPos[order.c.seat] as Pt);
-      const waiterEta = 0.7 + Math.hypot(target.x - w.x, target.y - w.y) / speed;
-      let beltEta = Infinity;
-      for (const dish of g.sushi) {
-        if (dish.kind !== order.kind || dish.tier !== order.lv) continue;
-        const delta = (((seatT[order.c.seat] as number) - dish.t) % 1 + 1) % 1;
-        beltEta = Math.min(beltEta, (delta * belt.length) / BELT_SPEED);
-      }
-      if (beltEta < waiterEta + 0.5) continue;
       const orderCost = spawnCostOf(g, order.kind, order.lv);
-      if (availableCoins < orderCost) continue; // 錢不夠就不派單，客人等軌道或之後再送
+      if (availableCoins < orderCost) continue; // 錢不夠就不派單，之後有錢再送（副單不擋主單）
       /* 正上方座位直線會穿過茶水間櫃檯，改走右側走道繞過去 */
       const via: Pt[] =
         target.y < tea.y - 10 && Math.abs(target.x - 50) < 12
@@ -9644,19 +9566,20 @@ function tickWaiters(
   }
 }
 
-/* 同菜預留（對齊微信版，老闆回饋：前面新客人一直點同一道高級菜，後面客人等不到就走）：
-   同一種菜的需求按耐心比例最低（等最久）→先到排隊，帶上每份菜預留給排隊靠前的客人，
-   預留菜轉過其他同需求客人面前不被搶吃；他吃到/離開/訂單變化後立刻釋放給下一位。
-   雙菜品兩道、飲料小菜各自算一份需求。富餘的菜不預留；金盤是限時獎勵不預留。 */
+/* 同菜預留（心情值優先，老闆回饋：前面新客人一直點同一道高級菜，後面客人等不到就走）：
+   同一種菜的需求按心情值最低→先到排隊（新客人心情滿排後面），帶上每份菜
+   預留給排隊靠前的客人，預留菜轉過其他同需求客人面前不被搶吃；他吃到/
+   離開/訂單變化後立刻釋放給下一位。心情低於一半是硬優先：只要佇列裡有人
+   心情 <50%，同級菜全部預留給低心情佇列（輪流分配），心情高的客人一份
+   都不能搶，他面前轉到的同級菜必吃；沒人低於一半時富餘的菜不預留。
+   雙菜品兩道、舊飲料小菜各自算一份需求。金盤是限時獎勵不預留。 */
 function refreshReservations(g: Game, seatT: number[], gone?: Set<number>) {
   for (const x of g.sushi) x.reservedFor = undefined;
   for (const c of g.customers) c.reservedCount = 0;
   const byKey = new Map<string, Customer[]>();
   const waiting = g.customers
     .filter((c) => c.state === "waiting")
-    .sort((a, b) =>
-      a.patience / Math.max(1, a.maxPatience) - b.patience / Math.max(1, b.maxPatience)
-      || (a.spawnedAt ?? 0) - (b.spawnedAt ?? 0) || a.id - b.id);
+    .sort(byMood);
   for (const c of waiting) {
     const keys = [`s:${c.order}`];
     if (c.order2 !== undefined) keys.push(`s:${c.order2}`);
@@ -9675,6 +9598,24 @@ function refreshReservations(g: Game, seatT: number[], gone?: Set<number>) {
     for (const c of queue) {
       if (pool.length === 0) break;
       // 排隊靠前的先挑離自己最近（最先轉到面前）的那份，等待最短
+      const seat = seatT[c.seat] ?? 0;
+      let best = 0;
+      let bestDist = Infinity;
+      pool.forEach((x, i) => {
+        const d = (((seat - x.t) % 1) + 1) % 1;
+        if (d < bestDist) { bestDist = d; best = i; }
+      });
+      const item = pool.splice(best, 1)[0] as Sushi;
+      item.reservedFor = c.id;
+      c.reservedCount = (c.reservedCount ?? 0) + 1;
+    }
+    /* 心情 <50% 硬優先：富餘的同級菜也不開放搶吃，輪流預留給低心情佇列，
+       直到他們吃到/離開才釋放。沒人低於一半時富餘菜維持不預留。 */
+    const lowMood = queue.filter((c) => moodFrac(c) < 0.5);
+    let turn = 0;
+    while (pool.length > 0 && lowMood.length > 0) {
+      const c = lowMood[turn % lowMood.length] as Customer;
+      turn += 1;
       const seat = seatT[c.seat] ?? 0;
       let best = 0;
       let bestDist = Infinity;
@@ -9978,8 +9919,39 @@ function tickGame(g: Game, dt: number) {
     g.sushi = g.sushi.filter((x) => !goldGone.includes(x));
   }
 
-  /* 服務員送餐：先送到再扣耐心，趕在客人走掉前遞到能救回來。
-     沒雇服務員時飲料小菜仍可由軌道上轉到的菜品滿足（見下方客人拿餐）。 */
+  /* 舊飲料小菜（改版前上軌道的存量）：有人點同種同級就留著讓他拿走吃完；
+     沒人點的直接清除並退回食材費（出餐成本），不再新出、不佔軌道位置。
+     沒雇服務員時，沒有舊菜可拿的副單直接取消，不讓客人乾等卡死。 */
+  {
+    const wantedAddon = (kind: "drink" | "side", lv: number) =>
+      g.customers.some(
+        (c) => (c.state === "waiting" || c.state === "eating") &&
+          (kind === "drink" ? c.drinkOrder : c.sideOrder) === lv,
+      );
+    const legacyGone = g.sushi.filter(
+      (x) => (x.kind === "drink" || x.kind === "side") && !wantedAddon(x.kind, x.tier),
+    );
+    if (legacyGone.length > 0) {
+      const refund = legacyGone.reduce(
+        (sum, x) => sum + spawnCostOf(g, x.kind as "drink" | "side", x.tier), 0,
+      );
+      g.coins += refund; // 退食材費，不是收益，不進 totalEarned
+      g.sushi = g.sushi.filter((x) => !legacyGone.includes(x));
+      const tea = teaRoomPos(branch.shape);
+      addPopup(g, tea.x, tea.y - 10, S().legacyDishRefund(legacyGone.length, fmt(refund)), "#a3b3d6", true);
+    }
+    if (g.expand.waiters === 0) {
+      for (const c of g.customers) {
+        if (c.drinkOrder !== undefined && !g.sushi.some((x) => x.kind === "drink" && x.tier === c.drinkOrder))
+          c.drinkOrder = undefined;
+        if (c.sideOrder !== undefined && !g.sushi.some((x) => x.kind === "side" && x.tier === c.sideOrder))
+          c.sideOrder = undefined;
+      }
+    }
+  }
+
+  /* 服務員送餐（多位並行）：先送到再扣耐心，趕在客人走掉前遞到能救回來。
+     飲料小菜一律專送不上軌道；沒服務員時副單不生成（見 spawnCustomer）。 */
   tickWaiters(g, dt, branch.shape, seatPos, seatT, belt, mult);
 
   // 客人耐心（茶水站奉茶回復，見站點觸發）
@@ -10093,6 +10065,7 @@ function tickGame(g: Game, dt: number) {
           : waitingTiers(g).has(s.tier);
         if (
           !s.golden &&
+          !s.kind && // 舊飲料小菜不合成，只等客人拿走或清除退款
           !waitingThis &&
           g.time - s.bornAt >= lapSecondsOf(g) &&
           s.tier < cap &&
@@ -10145,15 +10118,15 @@ function tickGame(g: Game, dt: number) {
       }
     }
 
-    // 客人拿飲料/小菜：點了哪種哪級，轉到面前就拿走付錢，耐心小回補
-    // （沒雇服務員時靠這條；有服務員時茶水間直送，結算共用 settleAddon）
+    // 客人拿舊飲料/小菜（改版前存量）：點了哪種哪級，轉到面前就拿走付錢，
+    // 心情小回補。新副單一律服務員專送，這條只消化舊菜，結算共用 settleAddon。
     if (s.kind === "drink" || s.kind === "side") {
-      for (const c of g.customers) {
-        if (c.state !== "waiting") continue;
+      for (const c of [...g.customers].sort(byMood)) {
+        if (c.state !== "waiting" && c.state !== "eating") continue;
         const ordered = s.kind === "drink" ? c.drinkOrder : c.sideOrder;
         if (ordered !== s.tier) continue;
-        if (!canTakeReserved(g, c, s)) continue; // 預留給等更久的客人，不搶
-        if (!crossed(prev, next, seatT[c.seat] as number)) continue;
+        if (!canTakeReserved(g, c, s)) continue; // 預留給心情更低的客人，不搶
+        if (!inFrontOfSeat(prev, next, s.t, seatT[c.seat] as number)) continue;
         eaten.add(s.id);
         settleAddon(g, c, s.kind, s.tier, seatPos[c.seat] as Pt, mult, freshFactor(g, s.fresh));
         refreshReservations(g, seatT, eaten); // 拿到就釋放，他名下其他預留轉給下一位
@@ -10162,11 +10135,11 @@ function tickGame(g: Game, dt: number) {
       continue;
     }
 
-    // 客人吃壽司
-    for (const c of g.customers) {
+    // 客人吃壽司：候選按心情值最低優先，面前窗口內必吃（見 inFrontOfSeat）
+    for (const c of [...g.customers].sort(byMood)) {
       if (c.state !== "waiting" || (c.order !== s.tier && c.order2 !== s.tier)) continue;
-      if (!canTakeReserved(g, c, s)) continue; // 預留給等更久的客人，不搶
-      if (!crossed(prev, next, seatT[c.seat] as number)) continue;
+      if (!canTakeReserved(g, c, s)) continue; // 預留給心情更低的客人，不搶
+      if (!inFrontOfSeat(prev, next, s.t, seatT[c.seat] as number)) continue;
       eaten.add(s.id);
       const dualPartial = c.order2 !== undefined;
       if (dualPartial) {
@@ -10273,7 +10246,7 @@ function RecBadge() {
 /* ============================== 軌道一屏裝飾 ============================== */
 /* 簡單一個樂趣：整個店就是一屏軌道（112x112 世界，軌道區 100x100 置中），
    沒有分區頁面、沒有相機縮放平移。擴建不長出新區，只讓同一屏變豐富：
-   Lv1 加寬軌道+座位、Lv2 飲料上軌道（旁邊小飲料櫃檯裝飾）、Lv3 小菜上軌道
+   Lv1 加寬軌道+座位、Lv2 飲料專送（旁邊小飲料櫃檯裝飾）、Lv3 小菜專送
    （小菜櫃檯裝飾）、Lv4 軌道旁座位、Lv5 軌道裝飾升級、Lv6 旗艦裝潢。 */
 
 function ShopFloor({ level }: { level: number }) {
@@ -10366,7 +10339,7 @@ function ShopFloor({ level }: { level: number }) {
         </g>
       )}
 
-      {/* Lv2 飲料上軌道：左上小飲料櫃檯（裝飾，飲料本體在軌道上轉） */}
+      {/* Lv2 飲料專送：左上小飲料櫃檯（裝飾，飲料由服務員端送） */}
       {level >= 2 && (
         <g className="shop-decor-in">
           <rect x={13} y={4.6} width={19} height={7.6} rx={1.8} fill="#4a2f18" stroke="#8a5a3b" strokeWidth={0.5} />
@@ -10382,7 +10355,7 @@ function ShopFloor({ level }: { level: number }) {
         </g>
       )}
 
-      {/* Lv3 小菜上軌道：右上小菜櫃檯（裝飾，小菜本體在軌道上轉） */}
+      {/* Lv3 小菜專送：右上小菜櫃檯（裝飾，小菜由服務員端送） */}
       {level >= 3 && (
         <g className="shop-decor-in">
           <rect x={80} y={4.6} width={19} height={7.6} rx={1.8} fill="#4a2f18" stroke="#8a5a3b" strokeWidth={0.5} />
@@ -11710,27 +11683,7 @@ function GameApp() {
     bump();
   }
 
-  function doBuyDish(kind: "drink" | "side", lv: number) {
-    if (!addonUnlocked(g, kind)) return errToast(S().addonLocked);
-    if (!isUnlocked(g, kind, lv)) return errToast(S().unlockFirst(dishName(kind, lv)));
-    if (!isOnMenu(g, kind, lv)) {
-      showToast(S().menuMergeFirst(dishName(kind, lv)));
-      setPanel("menuItems");
-      return;
-    }
-    if (g.sushi.length >= beltCap(g)) return errToast(S().beltFull);
-    const cost = dishBuyCost(g, kind, lv);
-    if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
-    g.coins -= cost;
-    const tPos = serveProgressOf(g); // 圖鑑進貨也從固定出餐口出現
-    g.sushi.push({ id: g.nextId++, kind, tier: lv, t: tPos, fresh: 100, boostUntil: 0, boostMult: 1, bornAt: g.time });
-    const pos = posAt(belt, tPos);
-    playSfx("claim");
-    recordDish(g, kind, lv, pos.x, pos.y);
-    servePopup(g, pos, kind, lv, kind === "drink" ? "#2a7fa8" : "#e0aa6e", { big: lv >= 6 });
-    saveNow();
-    bump();
-  }
+  /* 飲料小菜圖鑑只看不進貨：不上軌道、不合成，副單由服務員專送（見 tickWaiters） */
 
   function placeGate(slotIdx: number, type: GateType) {
     if (g.gates.some((gt) => gt.slot === slotIdx)) return;
@@ -12671,13 +12624,35 @@ function GameApp() {
                   <circle cx={p.x} cy={p.y} r="3.4" fill={decorLook ? decorLook.palette.secondary : "#b8402f"} />
                 </g>
               ))}
-              {/* 客人 */}
+              {/* 客人：心情低於 30% 急躁地一直跳（約 0.62 秒一跳、正常速度不太快），
+                  跳到吃到主菜（eating）或等太久離席為止；影子留在地面不跟著跳，
+                  心情條維持紅色、泡泡不再抖動 */}
               {g.customers.map((c) => {
                 const p = seatPos[c.seat] as Pt;
+                const jumping = c.state === "waiting" && moodFrac(c) < 0.3;
+                const jump = jumping
+                  ? -2.3 * Math.abs(Math.sin(Math.PI * (g.time / 0.62 + c.id * 0.37)))
+                  : 0;
                 return (
-                  <g key={c.id}>
-                    <g transform={`translate(${p.x},${p.y})`}>
-                      <CustomerShape c={c} />
+                  <g key={c.id} opacity={c.state === "leaving" ? Math.max(0, c.stateTimer / 0.9) : 1}>
+                    <ellipse
+                      cx={p.x} cy={p.y + 5.5}
+                      rx={3.9 * (1 - (Math.abs(jump) / 2.3) * 0.18)} ry="1"
+                      fill={`rgba(0,0,0,${0.3 - (Math.abs(jump) / 2.3) * 0.1})`}
+                    />
+                    <g transform={`translate(${p.x},${p.y + jump})`}>
+                      <CustomerShape c={c} shadow={false} />
+                      {jumping && (
+                        <g
+                          transform={`translate(5.1,-6.1) scale(${1 + Math.sin(g.time * 10 + c.id) * 0.12})`}
+                          stroke="#e4572e" strokeWidth="0.6" fill="none" strokeLinecap="round"
+                        >
+                          <path d="M-1.5,-1.5 Q-0.4,-0.9 -0.9,0.1" />
+                          <path d="M1.5,-1.5 Q0.4,-0.9 0.9,0.1" />
+                          <path d="M-1.5,1.5 Q-0.4,0.9 -0.9,-0.1" />
+                          <path d="M1.5,1.5 Q0.4,0.9 0.9,-0.1" />
+                        </g>
+                      )}
                     </g>
                     {c.state === "eating" && (
                       <text x={p.x} y={p.y - 7} textAnchor="middle" fontSize="4.4" fontWeight="900" fill="#f0b84a" stroke="rgba(13,21,38,0.65)" strokeWidth="0.35" paintOrder="stroke">
@@ -12778,6 +12753,21 @@ function GameApp() {
               }}
               className="absolute z-[5] h-[13%] w-[17%] -translate-x-1/2 -translate-y-1/2 rounded-2xl"
             />
+
+            {/* 沒雇服務員提示：副單暫不生成，點提示牌去雇人（雇了就消失） */}
+            {g.expand.waiters === 0 && g.stage.level >= 10 && g.expand.level >= 2 && (
+              <button
+                type="button"
+                onClick={() => setPanel("expand")}
+                style={{
+                  left: `${teaRoomPos(branch.shape).x}%`,
+                  top: `${teaRoomPos(branch.shape).y + 11}%`,
+                }}
+                className="absolute z-[6] w-[38%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e4572e] px-2 py-1 text-center text-[10px] font-black leading-tight text-white shadow ring-1 ring-[#f0b84a]"
+              >
+                {t.needWaiterHint}
+              </button>
+            )}
 
             {/* 稀有金盤可點：限時點到拿大獎勵 */}
             {g.sushi
@@ -12887,8 +12877,9 @@ function GameApp() {
               .map((c) => {
                 const seat = seatPos[c.seat] as Pt;
                 const pos = bubblePos(seat);
-                const patienceFrac = Math.max(0, Math.min(1, c.patience / c.maxPatience));
-                const impatient = patienceFrac < 0.3;
+                const mood = moodFrac(c); // 心情值只用條顯示，不顯示數字
+                const lowMood = mood < 0.5; // 低於一半變色提醒
+                const impatient = mood < 0.3;
                 const who =
                   c.kind === "vip" ? t.whoVip
                   : c.kind === "critic" ? t.whoCritic
@@ -12896,6 +12887,7 @@ function GameApp() {
                   : c.kind === "cat" ? t.whoCat : t.whoGuest;
                 const ring = impatient
                   ? "#e4572e"
+                  : lowMood ? "#d97f36"
                   : isSpecial(g, c.order) ? "#c98a1b"
                   : c.kind === "critic" ? "#8e6cc8"
                   : c.kind === "regular" ? "#2fae9c"
@@ -12911,7 +12903,7 @@ function GameApp() {
                       setPanel("path");
                     }}
                     style={{ left: `${pos.x}%`, top: `${pos.y}%`, width: c.order2 ? "17%" : "11.5%" }}
-                    className={`absolute z-[15] -translate-x-1/2 -translate-y-1/2 ${impatient ? "wiggle" : ""}`}
+                    className="absolute z-[15] -translate-x-1/2 -translate-y-1/2"
                   >
                     <span
                       className="chunky relative block rounded-xl bg-[#fffdf6] px-0.5 pb-1 pt-0.5"
@@ -12954,8 +12946,8 @@ function GameApp() {
                         <span
                           className="block h-full rounded-full"
                           style={{
-                            width: `${patienceFrac * 100}%`,
-                            background: impatient ? "#e4572e" : "#2fae9c",
+                            width: `${mood * 100}%`,
+                            background: impatient ? "#e4572e" : lowMood ? "#e8a13c" : "#2fae9c",
                           }}
                         />
                       </span>
@@ -13494,7 +13486,7 @@ function GameApp() {
                       false,
                     ],
                     ["auto", t.autoTitle, autoChipLabel, autoAdAvailable ? 1 : 0, (autoUnlocked(g) && !g.auto.seen) || autoAdAvailable],
-                    ["expand", t.expandTitle, `${t.expandStage(g.expand.level)}・${t.waiterTitle} ${g.expand.waiters}/3`, g.buffs.pending.length, g.buffs.pending.length > 0 || (expandCost(g) !== null && g.coins >= (expandCost(g) as number))],
+                    ["expand", t.expandTitle, `${t.expandStage(g.expand.level)}・${t.waiterTitle} ${g.expand.waiters}/${WAITER_MAX}`, g.buffs.pending.length, g.buffs.pending.length > 0 || (expandCost(g) !== null && g.coins >= (expandCost(g) as number))],
                     ["credits", t.creditsTitle, t.creditsSub, 0, false],
                     [
                       "language",
@@ -14249,6 +14241,7 @@ function GameApp() {
                   <p className="font-black">{t.teaRoom}・{t.waiterTitle}</p>
                   <p className="mt-0.5 text-xs font-bold text-[#a3b3d6]">{t.waiterDesc(g.expand.waiters, g.expand.waiterLv, Math.round(waiterCycleSec(g.expand.waiterLv) * 10) / 10)}</p>
                   {g.expand.level < 2 && <p className="mt-0.5 text-xs font-bold text-[#f0b84a]">{t.waiterIdle}</p>}
+                  {g.expand.level >= 2 && g.expand.waiters === 0 && <p className="mt-0.5 text-xs font-bold text-[#f0b84a]">{t.needWaiterHint}</p>}
                   <div className="mt-2 flex gap-2">
                     <button
                       type="button"
@@ -14459,7 +14452,7 @@ function GameApp() {
                     );
                   })}
                 </div>
-                {/* 飲料/小菜圖鑑：正式菜品，各 12 級，可進貨上軌道 */}
+                {/* 飲料/小菜圖鑑：正式菜品，各 12 級，服務員專送不上軌道（只解鎖/查看） */}
                 {([["drink", DRINKS], ["side", SIDES]] as const).map(([kind, defs]) => {
                   const col = dishCollectionOf(g, kind);
                   const got = defs.filter((_, i) => (col[i + 1] ?? 0) > 0).length;
@@ -14490,14 +14483,9 @@ function GameApp() {
                                 {unlocked ? t.dishMade(count) : ""}
                               </p>
                               {unlocked ? (
-                                <button
-                                  type="button"
-                                  aria-label={`${t.buyTitle} ${dishName(kind, lv)} Lv.${lv} ${fmt(dishBuyCost(g, kind, lv))}`}
-                                  onClick={() => doBuyDish(kind, lv)}
-                                  className="chunky mt-1.5 w-full rounded-lg bg-[#2fae9c] px-1 py-1 text-[11px] font-black text-white"
-                                >
-                                  {t.buyBtn(fmt(dishBuyCost(g, kind, lv)))}
-                                </button>
+                                <p className="mt-1.5 w-full rounded-lg bg-[#24365e] px-1 py-1 text-[11px] font-black leading-snug text-[#a3b3d6]">
+                                  {t.dishWaiterOnly}
+                                </p>
                               ) : (
                                 <button
                                   type="button"

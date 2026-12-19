@@ -862,7 +862,7 @@ const autoLookName = (look: GeneratedLook): string => {
 let GEN_LOOKS: Partial<Record<GenSlot, GeneratedLook>> = {};
 
 /* ============================== 服務員（茶水間送餐） ==============================
-   老闆娘定案：服務員只做一件事——客人點飲料/小菜時，從軌道內圈中央的
+   老闆定案：服務員只做一件事——客人點飲料/小菜時，從軌道內圈中央的
    茶水間拿一份，端著托盤走過去遞給那位客人，再走回茶水間待命。
    一人一次送一份；人數 = 同時送餐人數，升級 = 走更快。
    出餐與合成靠每日廣告自動、耐心靠茶水站，不再有第二套員工加成。 */
@@ -1404,10 +1404,11 @@ const STR_ZH_TW = {
   slotDecor: "店面裝潢",
   freeLabel: "免費",
   shopNameTitle: "店名",
-  shopNameDesc: "取一個自己的店名，會顯示在頂欄與老闆的招牌上；清空儲存就回到預設店名。",
+  shopNameDesc: "取一個自己的店名，會顯示在頂欄與老闆的招牌上；點骰子隨機換一個，之後也能再手動改；清空儲存就回到預設店名。",
   shopNamePlaceholder: "輸入店名（最多 12 字）",
   shopNameSave: "儲存店名",
   shopNameSaved: "店名已更新",
+  shopNameRandom: "隨機店名",
   buyCoins: (n: string) => `${n} 金幣`,
   buyTokens: (n: number) => `${n} 壽司幣`,
   equip: "裝備",
@@ -2106,10 +2107,11 @@ const STR_ZH_CN: Strings = {
   slotDecor: "店面装潢",
   freeLabel: "免费",
   shopNameTitle: "店名",
-  shopNameDesc: "取一个自己的店名，会显示在顶栏与老板的招牌上；清空保存就回到预设店名。",
+  shopNameDesc: "取一个自己的店名，会显示在顶栏与老板的招牌上；点骰子随机换一个，之后也能再手动改；清空保存就回到预设店名。",
   shopNamePlaceholder: "输入店名（最多 12 字）",
   shopNameSave: "保存店名",
   shopNameSaved: "店名已更新",
+  shopNameRandom: "随机店名",
   buyCoins: (n) => `${n} 金币`,
   buyTokens: (n) => `${n} 寿司币`,
   equip: "装备",
@@ -2804,10 +2806,11 @@ const STR_EN: Strings = {
   slotDecor: "Shop decor",
   freeLabel: "Free",
   shopNameTitle: "Shop name",
-  shopNameDesc: "Name your shop — it shows in the top bar and on the boss's sign. Save an empty name to restore the default.",
+  shopNameDesc: "Name your shop — it shows in the top bar and on the boss's sign. Tap the dice for a random name, then edit it by hand if you like. Save an empty name to restore the default.",
   shopNamePlaceholder: "Shop name (up to 12 characters)",
   shopNameSave: "Save name",
   shopNameSaved: "Shop name updated",
+  shopNameRandom: "Random shop name",
   buyCoins: (n) => `${n} coins`,
   buyTokens: (n) => `${n} sushi coins`,
   equip: "Equip",
@@ -3501,10 +3504,11 @@ const STR_JA: Strings = {
   slotDecor: "店の装飾",
   freeLabel: "無料",
   shopNameTitle: "店名",
-  shopNameDesc: "自分の店名を付けられます。上部と店主の看板に表示され、空で保存すると既定に戻ります。",
+  shopNameDesc: "自分の店名を付けられます。上部と店主の看板に表示されます。サイコロでランダムに変えて、あとから手で直すこともできます。空で保存すると既定に戻ります。",
   shopNamePlaceholder: "店名を入力（12文字まで）",
   shopNameSave: "店名を保存",
   shopNameSaved: "店名を更新しました",
+  shopNameRandom: "ランダムな店名",
   buyCoins: (n) => `${n} コイン`,
   buyTokens: (n) => `${n} コイン`,
   equip: "装備",
@@ -4198,10 +4202,11 @@ const STR_KO: Strings = {
   slotDecor: "가게 장식",
   freeLabel: "무료",
   shopNameTitle: "가게 이름",
-  shopNameDesc: "가게 이름을 지어보세요. 상단과 사장님 간판에 표시되고, 비워서 저장하면 기본 이름으로 돌아갑니다.",
+  shopNameDesc: "가게 이름을 지어보세요. 상단과 사장님 간판에 표시됩니다. 주사위를 눌러 무작위로 바꾸고 나중에 직접 고칠 수도 있어요. 비워서 저장하면 기본 이름으로 돌아갑니다.",
   shopNamePlaceholder: "가게 이름 입력 (최대 12자)",
   shopNameSave: "이름 저장",
   shopNameSaved: "가게 이름이 바뀌었어요",
+  shopNameRandom: "무작위 가게 이름",
   buyCoins: (n) => `${n} 코인`,
   buyTokens: (n) => `스시 코인 ${n}개`,
   equip: "장착",
@@ -4465,6 +4470,41 @@ const STR: Record<Lang, Strings> = {
   ko: STR_KO,
 };
 const S = () => STR[LANG];
+
+/* 隨機店名：前綴 + 後綴組合，各語系用各自慣用詞；點骰子換名，之後可再手動改 */
+const SHOP_NAME_PARTS: Record<Lang, { pre: string[]; post: string[] }> = {
+  "zh-TW": {
+    pre: ["月光", "深夜", "櫻花", "海風", "星空", "暖簾", "貓咪", "雪花", "燈籠", "潮汐", "山茶", "柚子", "抹茶", "黑糖", "白浪", "晚風"],
+    post: ["壽司", "食堂", "小館", "壽司屋", "壽司舖", "飯糰屋"],
+  },
+  "zh-CN": {
+    pre: ["月光", "深夜", "樱花", "海风", "星空", "暖帘", "猫咪", "雪花", "灯笼", "潮汐", "山茶", "柚子", "抹茶", "黑糖", "白浪", "晚风"],
+    post: ["寿司", "食堂", "小馆", "寿司屋", "寿司铺", "饭团屋"],
+  },
+  en: {
+    pre: ["Moon", "Sakura", "Star", "Snow", "Cozy", "Gold", "Wave", "Cat", "Yuzu", "Miso", "Pine", "Reef"],
+    post: ["Sushi", "Diner", "Sushi Bar"],
+  },
+  ja: {
+    pre: ["さくら", "ゆき", "ほし", "うみ", "よる", "ねこ", "ゆず", "まっちゃ", "つき", "かぜ"],
+    post: ["寿司", "食堂", "寿司屋"],
+  },
+  ko: {
+    pre: ["달빛", "벚꽃", "바다", "별빛", "고양이", "눈꽃", "유자", "말차", "바람", "소나무"],
+    post: ["초밥", "식당", "초밥집"],
+  },
+};
+
+function randomShopName(current: string): string {
+  const parts = SHOP_NAME_PARTS[LANG];
+  const pick = (arr: string[]) => arr[Math.floor(Math.random() * arr.length)] as string;
+  let name = current;
+  for (let i = 0; i < 12 && name === current; i++) {
+    const joined = LANG === "en" ? `${pick(parts.pre)} ${pick(parts.post)}` : `${pick(parts.pre)}${pick(parts.post)}`;
+    name = joined.slice(0, 12);
+  }
+  return name;
+}
 
 /* ============================== 客人點評與熟客聊天（本地演算法版） ==============================
    不接真 AI：點評由經營數據算星等，再從 JSON 模板庫依星等與客人類型組合文字；
@@ -6841,7 +6881,7 @@ const fmt = (n: number): string => {
   return `${(v / 1e21).toFixed(1)}Sx`;
 };
 
-/* 出餐成本做實（老闆娘：買食材肯定要花錢，不能一直出沒人要的菜浪費）：
+/* 出餐成本做實（老闆：買食材肯定要花錢，不能一直出沒人要的菜浪費）：
    每份食材費 = 該菜售價的 35%（與等級掛鉤），出餐當下扣、明示在按鈕上（約數）。
    賣掉賺售價扣成本的毛利；賣不掉的餐不回收、留在帶上越來越不新鮮，亂出餐會虧。
    錢不夠買最便宜的上架菜就不能出餐；買得起的範圍內才抽菜，不會抽到買不起的。 */
@@ -6904,7 +6944,7 @@ const mergePair = (g: Game, protect = false): MergePair | null => {
   // 飲料小菜由服務員專送、不上軌道，也不合成（帶上舊菜只等客人拿走或清除退款）
   return null;
 };
-/* 自動合成節制（老闆娘：不要一級菜一出來就合掉，客人還沒需求就合高級了）：
+/* 自動合成節制（老闆：不要一級菜一出來就合掉，客人還沒需求就合高級了）：
    ①同級至少 3 貫才合 2 留 1 ②客人正在等的等級整級不自動合
    ③剛出餐先轉一圈（age >= 一圈秒數）才可自動合 ④只合上架菜。
    冷卻在 autoMergeInterval（約 2~3 秒一次，廣告也不狂合）。
@@ -7000,7 +7040,7 @@ const stageExpectedValue = (g: Game, lv?: number) => {
   return sum;
 };
 const spawnTierCap = (g: Game) => demandCapTier(g); // 出餐窗口上限：本關+4
-/* 老闆娘分布：第N關需求N~N+4級，30/30/20/10/10；貴客/美食家偏高但不超N+4 */
+/* 老闆分布：第N關需求N~N+4級，30/30/20/10/10；貴客/美食家偏高但不超N+4 */
 /* 窗口內 5 級分布（lo~hi 對應 30/30/20/10/10，貴客/美食家偏高）；
    窗口不足 5 級或菜單只上架子集時，rollMenuTier 以權重和正規化。 */
 const stageWeights = (kind?: string) =>
@@ -7171,7 +7211,7 @@ const nearestUnlockedDown = (g: Game, kind: DishKind, tier: number) => {
 };
 
 /* ============================== 菜單上架位 ==============================
-   老闆娘設計：解鎖了那麼多菜，店家自己選上架哪些。預設 6 格，
+   老闆設計：解鎖了那麼多菜，店家自己選上架哪些。預設 6 格，
    花金幣買格（上限 12 格）。
    出餐只出上架菜、客人只點上架菜、服務員只送上架飲料小菜、
    特餐只能選上架菜、合成只在上架菜之間（產出未上架就不合）。
@@ -7344,7 +7384,7 @@ const shopLevel = (g: Game) => 1 + g.maxBranch * 2 + g.expand.level * 2 + g.pres
 const madeTotal = (g: Game) => Object.values(g.collection).reduce((a, b) => a + b, 0);
 const madeAtLeast = (g: Game, tier: number) =>
   Object.entries(g.collection).reduce((a, [k, v]) => a + (Number(k) >= tier ? v : 0), 0);
-/* 升關雙條件（老闆娘：不能讓玩家太有錢，要有升級難度；
+/* 升關雙條件（老闆：不能讓玩家太有錢，要有升級難度；
    沒有關卡失敗、沒有倒計時，就是這一關玩久一點、賺多一點）：
    ①服務 N 位客人（N 隨關卡漲）②升關費（stageUpCost，還差多少明示）。
    兩個都達成才能升。原輪換目標降為「本關小任務」，只給獎勵不擋升關。 */
@@ -13738,7 +13778,7 @@ function GameApp() {
           <div
             role="dialog"
             aria-label={t.buffTitle(buffPendingStage)}
-            className="sheet-up w-full max-w-md rounded-3xl bg-gradient-to-b from-[#24365e] to-[#1e2c4d] p-4 shadow-xl ring-1 ring-[#f0b84a]/60"
+            className="game-panel sheet-up w-full max-w-md rounded-3xl bg-gradient-to-b from-[#24365e] to-[#1e2c4d] p-4 shadow-xl ring-1 ring-[#f0b84a]/60"
           >
             <p className="text-base font-black text-[#f0b84a]">{t.buffTitle(buffPendingStage)}</p>
             <p className="mt-1 text-xs font-bold leading-relaxed text-[#a3b3d6]">{t.buffDesc}</p>
@@ -13771,7 +13811,7 @@ function GameApp() {
         if (!item || !canDiscardSushi(item)) return null;
         return (
           <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-6">
-            <div role="dialog" aria-label={t.discardTitle} className="sheet-up w-full max-w-xs rounded-3xl bg-[#1e2c4d] p-5 text-center shadow-xl">
+            <div role="dialog" aria-label={t.discardTitle} className="game-panel sheet-up w-full max-w-xs rounded-3xl bg-[#1e2c4d] p-5 text-center shadow-xl">
               <p className="text-lg font-black">{t.discardTitle}</p>
               <p className="mt-2 text-sm font-bold leading-relaxed text-[#a3b3d6]">
                 {t.discardBody(tierName(item.tier), item.tier, Math.round(item.fresh))}
@@ -13805,7 +13845,7 @@ function GameApp() {
           <div
             role="dialog"
             aria-label={t.claimAllTitle}
-            className="sheet-up max-h-[80dvh] w-full max-w-xs overflow-y-auto rounded-3xl bg-[#1e2c4d] p-5 shadow-xl"
+            className="game-panel sheet-up max-h-[80dvh] w-full max-w-xs overflow-y-auto rounded-3xl bg-[#1e2c4d] p-5 shadow-xl"
           >
             <p className="text-lg font-black">{t.claimAllTitle}</p>
             <div className="mt-2 space-y-1 text-sm font-bold text-[#c9d6f2]">
@@ -13830,7 +13870,7 @@ function GameApp() {
       {/* 舊存檔全部清掉通知 */}
       {wipeNotice && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-6">
-          <div className="sheet-up w-full max-w-xs rounded-3xl bg-[#1e2c4d] p-5 text-center shadow-xl">
+          <div className="game-panel sheet-up w-full max-w-xs rounded-3xl bg-[#1e2c4d] p-5 text-center shadow-xl">
             <p className="text-lg font-black">{t.wipeTitle}</p>
             <p className="mt-2 text-sm font-bold leading-relaxed text-[#a3b3d6]">{t.wipeDesc}</p>
             <button
@@ -13848,7 +13888,7 @@ function GameApp() {
       {/* 離線收益 */}
       {offlineGain > 0 && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-6">
-          <div className="sheet-up w-full max-w-xs rounded-3xl bg-[#1e2c4d] p-5 text-center shadow-xl">
+          <div className="game-panel sheet-up w-full max-w-xs rounded-3xl bg-[#1e2c4d] p-5 text-center shadow-xl">
             <p className="text-lg font-black">{t.offlineTitle}</p>
             <p className="mt-1 text-sm font-bold text-[#a3b3d6]">{t.offlineDesc}</p>
             <p className="my-3 text-3xl font-black text-[#f0b84a]">{t.coinsUnit(fmt(offlineGain))}</p>
@@ -13894,7 +13934,7 @@ function GameApp() {
           onClick={() => setPanel("none")}
         >
           <div
-            className="sheet-up max-h-[84dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-gradient-to-b from-[#24365e] to-[#1e2c4d] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_32px_rgba(0,0,0,0.5)] ring-1 ring-[#3d5a94]/60 landscape:max-h-[94dvh] landscape:rounded-3xl"
+            className="game-panel sheet-up max-h-[88dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-gradient-to-b from-[#24365e] to-[#1e2c4d] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_32px_rgba(0,0,0,0.5)] ring-1 ring-[#3d5a94]/60 landscape:max-h-[94dvh] landscape:rounded-3xl"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-label={
@@ -13925,8 +13965,8 @@ function GameApp() {
               : t.helpTitle
             }
           >
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-black">
+            <div className="game-panel-header mb-3 flex items-center justify-between">
+              <h2 className="game-panel-title text-lg font-black">
                 {panel === "batch" && t.batchTitle}
                 {panel === "menu" && shopDisplayName}
                 {panel === "collection" && t.collectionTitle(collectedCount)}
@@ -13957,7 +13997,7 @@ function GameApp() {
                 type="button"
                 aria-label={t.closePanel}
                 onClick={() => setPanel("none")}
-                className="chunky flex h-9 w-9 items-center justify-center rounded-full bg-[#2a3c66] font-black"
+                className="game-panel-close chunky flex h-9 w-9 items-center justify-center rounded-full bg-[#2a3c66] font-black"
               >
                 ✕
               </button>
@@ -15554,6 +15594,22 @@ function GameApp() {
                       aria-label={t.shopNameTitle}
                       className="min-w-0 flex-1 select-text rounded-full bg-[#16213a] px-3.5 py-2 text-sm font-bold text-[#f2ead9] ring-1 ring-[#33477a] placeholder:text-[#7d90ba] focus:outline-none focus:ring-[#f0b84a]"
                     />
+                    <button
+                      type="button"
+                      aria-label={t.shopNameRandom}
+                      title={t.shopNameRandom}
+                      onClick={() => doRenameShop(randomShopName(shopDisplayName))}
+                      className="chunky flex shrink-0 items-center justify-center rounded-full bg-[#2a3c66] px-3 py-2 text-[#f0b84a] ring-1 ring-[#33477a]"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="4" />
+                        <circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none" />
+                        <circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none" />
+                        <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+                        <circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none" />
+                        <circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none" />
+                      </svg>
+                    </button>
                     <button
                       type="submit"
                       aria-label={t.shopNameSave}

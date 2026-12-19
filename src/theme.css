@@ -243,3 +243,93 @@ body {
 .low-perf .shop-decor-in {
   animation: none;
 }
+
+/* 面板排版放大（只調字級與內距，不動玩法數值）：
+   所有面板共用 .game-panel，統一覆寫 Tailwind 小字級與小內距，
+   避免逐處改 class；主舞台（軌道/客人/頂欄）不在 .game-panel 內，不受影響。 */
+div.game-panel {
+  font-size: 17px;
+  line-height: 1.55;
+  padding: 20px 20px max(20px, env(safe-area-inset-bottom));
+}
+@media (max-width: 360px) {
+  div.game-panel {
+    padding-inline: 16px;
+  }
+}
+
+/* 字級：最小字 9px→11px、說明字 12px→14px、內文 14px→16px、標題 18px→20px */
+.game-panel .text-\[9px\] { font-size: 11px; line-height: 1.3; }
+.game-panel .text-\[10px\] { font-size: 12.5px; line-height: 1.35; }
+.game-panel .text-\[11px\] { font-size: 13.5px; line-height: 1.4; }
+.game-panel .text-xs { font-size: 14px; line-height: 1.45; }
+.game-panel .text-\[13px\] { font-size: 15px; line-height: 1.45; }
+.game-panel .text-sm { font-size: 16px; line-height: 1.5; }
+.game-panel .text-\[15px\] { font-size: 17px; line-height: 1.5; }
+.game-panel .text-base { font-size: 17.5px; line-height: 1.5; }
+.game-panel .text-lg { font-size: 20px; line-height: 1.4; }
+.game-panel .text-xl { font-size: 22px; line-height: 1.35; }
+/* 保留原本的行高意圖（蓋回上面的預設行高） */
+.game-panel .leading-tight { line-height: 1.3; }
+.game-panel .leading-snug { line-height: 1.4; }
+.game-panel .leading-relaxed { line-height: 1.65; }
+
+/* 內距：卡片與按鈕一律加大一階，手指好按、字不貼邊 */
+.game-panel .p-1\.5 { padding: 8px; }
+.game-panel .p-2 { padding: 12px; }
+.game-panel .p-3 { padding: 16px; }
+.game-panel .p-4 { padding: 20px; }
+.game-panel .px-1 { padding-inline: 6px; }
+.game-panel .px-1\.5 { padding-inline: 8px; }
+.game-panel .px-2 { padding-inline: 10px; }
+.game-panel .px-2\.5 { padding-inline: 12px; }
+.game-panel .px-3 { padding-inline: 16px; }
+.game-panel .px-3\.5 { padding-inline: 18px; }
+.game-panel .px-4 { padding-inline: 20px; }
+.game-panel .py-0\.5 { padding-block: 4px; }
+.game-panel .py-1 { padding-block: 6px; }
+.game-panel .py-1\.5 { padding-block: 8px; }
+.game-panel .py-2 { padding-block: 10px; }
+.game-panel .py-2\.5 { padding-block: 12px; }
+.game-panel .py-3 { padding-block: 14px; }
+.game-panel .pt-1 { padding-top: 6px; }
+
+/* 間距：列與列之間拉開 */
+.game-panel .gap-1 { gap: 6px; }
+.game-panel .gap-1\.5 { gap: 8px; }
+.game-panel .gap-2 { gap: 10px; }
+.game-panel .gap-3 { gap: 14px; }
+.game-panel .space-y-1 > :not(:last-child) { margin-block-end: 6px; }
+.game-panel .space-y-1\.5 > :not(:last-child) { margin-block-end: 8px; }
+.game-panel .space-y-2 > :not(:last-child) { margin-block-end: 10px; }
+.game-panel .space-y-3 > :not(:last-child) { margin-block-end: 14px; }
+
+/* 標題列：標題可換行不截斷，關閉鈕固定大小不被擠壓、不與標題重疊 */
+.game-panel .game-panel-header { gap: 12px; margin-bottom: 16px; }
+.game-panel .game-panel-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 21px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.game-panel .game-panel-close {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
+}
+
+/* 面板內原本用省略號截斷的名稱/副標改換行顯示，字放大後不截斷 */
+.game-panel .truncate {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 輸入框字級拉到 16px（也避免手機瀏覽器自動放大畫面） */
+.game-panel input:not([type="range"]),
+.game-panel textarea {
+  font-size: 16px;
+}

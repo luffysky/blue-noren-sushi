@@ -1104,6 +1104,9 @@ const STR_ZH_TW = {
   teaTip: (n: string) => `茶資 +${n}`,
   recTeaGate: "客人快等不住了，加一個茶水站奉茶顧耐心",
   mergedTo: (name: string) => `拼成 ${name}！`,
+  mergePartner: "拼盤合成",
+  stageRecycle: (n: number, amt: string) => `升關回收沒上架舊菜 ${n} 貫，退食材錢 +${amt}`,
+  menuDelisted: (name: string) => `已下架 ${name}：客人不再點它，帶上已有的轉太久會回收退一點食材錢`,
   staleRefund: (n: string) => `不新鮮撤下，回收成本一成 +${n}`,
   stale: "不新鮮撤下",
   tipSuffix: " 小費",
@@ -1759,6 +1762,9 @@ const STR_ZH_CN: Strings = {
   teaTip: (n) => `茶资 +${n}`,
   recTeaGate: "客人快等不住了，加一个茶水站奉茶顾耐心",
   mergedTo: (name) => `拼成 ${name}！`,
+  mergePartner: "拼盘合成",
+  stageRecycle: (n, amt) => `升关回收没上架旧菜 ${n} 贯，退食材钱 +${amt}`,
+  menuDelisted: (name) => `已下架 ${name}：客人不再点它，带上已有的转太久会回收退一点食材钱`,
   staleRefund: (n) => `不新鲜撤下，回收成本一成 +${n}`,
   stale: "不新鲜撤下",
   tipSuffix: " 小费",
@@ -2426,6 +2432,9 @@ const STR_EN: Strings = {
   teaTip: (n) => `Tea tip +${n}`,
   recTeaGate: "Guests are running out of patience — add a Tea House",
   mergedTo: (name) => `Merged into ${name}!`,
+  mergePartner: "Merged",
+  stageRecycle: (n, amt) => `Stage-up recycled ${n} unlisted plate(s), +${amt} back`,
+  menuDelisted: (name) => `${name} unlisted: guests stop ordering it; plates on the belt recycle later for a small refund`,
   staleRefund: (n) => `Stale, removed, 10% of cost back +${n}`,
   stale: "Stale, removed",
   tipSuffix: " tip",
@@ -3083,6 +3092,9 @@ const STR_JA: Strings = {
   teaTip: (n) => `茶代 +${n}`,
   recTeaGate: "客の忍耐が限界です。お茶処を追加しましょう",
   mergedTo: (name) => `${name}に合体！`,
+  mergePartner: "合体",
+  stageRecycle: (n, amt) => `昇格で未掲載の旧皿 ${n} 皿を回収、+${amt}`,
+  menuDelisted: (name) => `${name} を掲載終了：客は注文せず、ベルト上の皿は後で回収され少し返金`,
   staleRefund: (n) => `鮮度切れで撤去、原価の1割回収 +${n}`,
   stale: "鮮度切れで撤去",
   tipSuffix: " チップ",
@@ -3740,6 +3752,9 @@ const STR_KO: Strings = {
   teaTip: (n) => `찻값 +${n}`,
   recTeaGate: "손님 인내심이 한계입니다. 찻집을 추가하세요",
   mergedTo: (name) => `${name}(으)로 합체!`,
+  mergePartner: "합체",
+  stageRecycle: (n, amt) => `단계 상승으로 미등록 접시 ${n}개 회수, +${amt}`,
+  menuDelisted: (name) => `${name} 등록 해제: 손님이 주문하지 않고, 벨트 위 접시는 나중에 회수되어 조금 환불`,
   staleRefund: (n) => `신선도 만료로 회수, 원가 10% +${n}`,
   stale: "신선도 만료로 회수",
   tipSuffix: " 팁",
@@ -6907,12 +6922,14 @@ function applyStageUp(g: Game): boolean {
   }
   const keepFloor = orderFloorTier(g);
   let refund = 0;
+  let recycled = 0;
   g.sushi = g.sushi.filter((x) => {
     // 低於本關又沒上架的舊菜回收退錢；上架中的低級菜是玩家選的，保留
-    if (!x.kind && x.tier < keepFloor && !x.golden && !isOnMenu(g, "sushi", x.tier)) { refund += Math.floor(spawnCostOf(g, "sushi", x.tier) * 0.1); return false; }
+    if (!x.kind && x.tier < keepFloor && !x.golden && !isOnMenu(g, "sushi", x.tier)) { refund += Math.floor(spawnCostOf(g, "sushi", x.tier) * 0.1); recycled += 1; return false; }
     return true;
   });
   if (refund > 0) earn(g, refund);
+  if (recycled > 0) addPopup(g, 50, 36, S().stageRecycle(recycled, fmt(refund)), "#a3b3d6", true);
   for (const c of g.customers) {
     if (!isOnMenu(g, "sushi", c.order)) c.order = rollMenuTier(g, c.kind);
     if (c.order2 !== undefined) {
@@ -9594,6 +9611,8 @@ function tickGame(g: Game, dt: number) {
           if (g.coins >= cost) {
             g.coins -= cost;
             g.daily.merges += 1;
+            const partnerPos = posAt(belt, best.b.t);
+            addPopup(g, partnerPos.x, partnerPos.y - 5, S().mergePartner, "#a987dd");
             g.sushi = g.sushi.filter((x) => x.id !== best.b.id);
             const keep = best.a;
             const crit = Math.random() < critChance(g);
@@ -9804,6 +9823,8 @@ function tickGame(g: Game, dt: number) {
           ) : undefined;
           if (partner) {
             mergedAway.add(partner.id);
+            const partnerPos = posAt(belt, partner.t);
+            addPopup(g, partnerPos.x, partnerPos.y - 5, S().mergePartner, "#ff7a59");
             g.daily.merges += 1;
             s.tier += 1;
             s.fresh = 100;
@@ -11225,6 +11246,7 @@ function GameApp() {
       if (kind === "sushi" && menuTiersOf(g, "sushi").length <= 1)
         return errToast(S().menuLastSushi);
       g.menu.items = g.menu.items.filter((x) => x !== key);
+      showToast(S().menuDelisted(itemName(kind, tier)));
       if (kind === "sushi") {
         g.specials.tiers = g.specials.tiers.filter((t) => t !== tier);
         for (const c of g.customers) {
@@ -11375,6 +11397,8 @@ function GameApp() {
     recordFirstEvent("first_merge");
     g.daily.merges += 1;
     const keep = current.a;
+    const partnerPos = posAt(belt, current.b.t);
+    addPopup(g, partnerPos.x, partnerPos.y - 5, S().mergePartner, "#ff7a59");
     g.sushi = g.sushi.filter((s) => s.id !== current.b.id);
     const newTier = mergeResultTier(g, current.kind, keep.tier, Math.random() < critChance(g));
     const crit = newTier === keep.tier + 2;

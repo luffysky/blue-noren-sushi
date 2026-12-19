@@ -9,5 +9,5 @@
 ## 玩家指南與開發紀錄
 
 - [新手攻略](https://blue-noren-sushi.vercel.app/guide.html): 從餐點泡泡判斷缺少的材料，學會出餐、拼盤升級與站點配置。按客人耐心、新鮮度和金幣收入找出瓶頸，再決定先升級哪個站點。
-- [常見問題](https://blue-noren-sushi.vercel.app/faq.html): 整理壽司疊疊疊網頁版的存檔位置、備份碼匯入方式、語言與音效設定，以及訂單等級、客人連擊和自動站點的常見疑問。
+- [常見問題](https://blue-noren-sushi.vercel.app/faq.html): 整理壽司疊疊疊網頁版的存檔位置、備份碼匯入方式、語言與音效設定，以及訂單等級、客人連擊和自動化的常見疑問。
 - [更新日誌](https://blue-noren-sushi.vercel.app/updates.html): 依開發紀錄整理壽司疊疊疊網頁版近期的玩法和介面變動，包含店面切換、訂單難度、音樂試聽及存檔功能，並列出開發者資訊。

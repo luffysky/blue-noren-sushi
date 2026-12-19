@@ -848,7 +848,7 @@ let GEN_LOOKS: Partial<Record<GenSlot, GeneratedLook>> = {};
    老闆娘定案：服務員只做一件事——客人點飲料/小菜時，從軌道內圈中央的
    茶水間拿一份，端著托盤走過去遞給那位客人，再走回茶水間待命。
    一人一次送一份；人數 = 同時送餐人數，升級 = 走更快。
-   出餐/合成靠自動站點、耐心靠茶水站，不再有第二套員工加成。 */
+   出餐靠每日廣告自動、合成靠自動拼盤站、耐心靠茶水站，不再有第二套員工加成。 */
 const WAITER_MAX = 5; // 對齊微信版：服務員最多 5 人
 const GATE_MAX_LV = 20; // 對齊微信版：站點等級上限 20 // 站點等級上限（升級與存檔 normalize 共用）
 const WAITER_MAX_LV = 5; // 對齊微信版：服務員速度等級上限 Lv.5
@@ -994,28 +994,32 @@ const STR_ZH_TW = {
   mergeCrit: (name: string) => `暴擊合成！${name}`,
   pathAltNote: "不想慢慢合成？出餐有機會隨機出到，或到圖鑑直接進貨這一貫。",
   autoTitle: "自動化",
-  autoIntro: "玩到一定階段後，自動出餐站是出餐機器（服務60位，5萬金幣）、自動拼盤站是拼盤機器（服務100位，15萬金幣），等級決定速度，增設後直接開啟；主畫面底部按鈕就是機器開關，寫了等級與間隔。每天看一次廣告，當天全天自動、按鈕顯示廣告中；已增設機器看廣告加速。成本照常扣金幣，手動增設/升級站點、擴建、特餐仍由你決定。自動合成有節制：同級 3 貫才合 2 留 1、客人正在等的等級不合、剛出餐先轉一圈、約 2~3 秒合一次。自動出餐有客人等的菜沒被覆蓋就一定先出那份；需求夠了或占用太高就停，不浪費食材錢。",
+  autoIntro: "自動出餐只靠廣告：服務滿 60 位客人後，每天看一次廣告，當天全天自動出餐（每 1.2 秒一次），沒有站點可以買、也沒有開關。自動拼盤站是拼盤機器（服務100位，15萬金幣），等級決定速度，增設後直接開啟，底部按鈕可開關；看廣告時自動拼盤也會全天運作，已增設的拼盤站開著還會加速。成本照常扣金幣，手動增設/升級站點、擴建、特餐仍由你決定。自動合成有節制：同級 3 貫才合 2 留 1、客人正在等的等級不合、剛出餐先轉一圈、約 2~3 秒合一次。自動出餐有客人等的菜沒被覆蓋就一定先出那份；需求夠了或占用太高就停，不浪費食材錢。",
   autoLocked: (n: number) => `尚未解鎖：再服務 ${n} 位客人`,
   autoSpawn: "自動出餐",
   autoMerge: "自動拼盤",
   autoOn: "開",
   autoOff: "關",
   autoLv: (lv: number, sec: string) => `Lv.${lv}・每 ${sec} 秒`,
-  autoAdRunning: "廣告中",
+  autoAdRunning: "廣告自動中",
   autoBuyMachine: (label: string) => `增設${label}`,
   autoNoMachine: (sec: string) => `無站・每 ${sec} 秒`,
-  autoAdExplain: "廣告自動中：廣告保底全天運作，機器開關決定要不要再加速",
+  autoAdExplain: "廣告自動中：今天全天自動出餐與自動拼盤；自動拼盤站開著還會再加速",
   autoAdAccel: "廣告加速",
   autoFaster: (pct: number) => `快 ${pct}%`,
   autoNotAccel: "未加速・點開加速",
   autoUpgrade: (cost: string) => `升級 ${cost}`,
   autoAdBtn: "每天看一次廣告：今天全天自動",
+  autoSpawnAdBtn: "看廣告開啟自動出餐",
+  autoSpawnAdSub: (sec: string) => `今天全天自動・每 ${sec} 秒`,
+  autoSpawnAdOnSub: (sec: string) => `今日已自動・每 ${sec} 秒`,
+  autoSpawnRefund: (coins: string) => `自動出餐已改為看廣告開啟，舊自動出餐站全額退回 ${coins} 金幣`,
   autoAdLeft: (min: number, sec: number) => `廣告自動化 ${min}:${String(sec).padStart(2, "0")}`,
   autoAdDaily: (n: number) => `今天廣告自動化剩 ${n} 次`,
-  autoUnlockedToast: "自動化解鎖！到選單「自動化」開啟自動出餐/合成",
+  autoUnlockedToast: "自動化解鎖！看廣告開啟今天全天自動出餐",
   autoNoCoins: "金幣不足，自動化暫停",
   autoPopup: "自動",
-  helpAuto: "自動化：自動出餐站是出餐機器（服務60位）、自動拼盤站是拼盤機器（服務100位），等級決定速度，主畫面底部按鈕是機器開關；出餐保底就是本關起始菜品等級，還有小機率暴擊跳級。每天看一次廣告，當天全天自動，已買站看廣告加速。",
+  helpAuto: "自動化：自動出餐只靠廣告（服務滿60位後，每天看一次廣告，當天全天自動、每1.2秒一次，沒有站點可買）；自動拼盤站是拼盤機器（服務100位），等級決定速度，底部按鈕可開關。看廣告時自動拼盤也全天運作，已買拼盤站開著會加速。出餐保底就是本關起始菜品等級，還有小機率暴擊跳級。",
   expandTitle: "軌道擴建",
   expandIntro: "就一條軌道，簡單一個樂趣：擴建不開新頁面，全部升級都在軌道上。加寬軌道座位、飲料上軌道、小菜上軌道、軌道旁座位、裝飾升級、旗艦裝潢，逐階讓同一屏變豐富。飲料小菜是正式菜品：出餐會出、客人會點、能拼盤、進圖鑑。擴建與服務員開新店後保留。",
   expandStage: (lv: number) => `擴建 ${lv}/6`,
@@ -1225,15 +1229,15 @@ const STR_ZH_TW = {
     ["先懂目標：怎麼賺錢", "客人坐在輸送帶旁，頭上泡泡是他想吃的壽司，下面是耐心條。壽司轉到他面前，他就會吃掉並付一大筆錢；連續滿足客人會累積連擊，收益越來越高。壽司在帶上每經過一個站點，也會入帳或得到效果。耐心條歸零客人就離開、連擊減半，所以優先做客人正在等的餐。壽司繞圈會慢慢不新鮮、售價下降，快不新鮮時畫面會先提醒你。客人點的等級會隨你服務的人數慢慢提高：開局只點 1 到 3 級，服務越多人、關卡越高，才會點到更高等級，不會一開始就點你做不出來的。"],
     ["四個操作按鈕", "出餐：花金幣放一貫壽司上帶，食材隨機，玩越後期越容易出高級食材。拼盤升級：把兩貫同級拼成一貫更高級，有 12% 機會暴擊直接跳兩級；在圖鑑裡也能直接進貨指定等級，貴一點但不用等合成。增設站點：在輸送帶內圈的空位放新站點。強化站點：把現有站點升級，效果更強。後期可以批次 ×10 一次做十次；金額很大時會先跳確認，不會誤花。"],
     ["點客人泡泡看合成路徑", "不知道客人點的壽司怎麼做，點他頭上的餐點泡泡：會顯示從玉子燒一路拼到目標的路徑、帶上還差多少材料、預估花費，還能直接出餐或拼盤。貓客人會給小費，VIP 點高級壽司付更多但耐心最短；美食評論家和熟客招待好，有額外好處。"],
-    ["七種站點", "站點放在輸送帶內圈，壽司經過就觸發。收銀站：經過就入帳，約售價六成多，升級更高。急行站：讓壽司加速衝向客人。冷藏站：回復新鮮度，本來就新鮮還能拿小費。主廚站：有機會自動把兩貫同級拼成更高級。茶水站：奉茶回復所有等候客人的耐心，沒人等候時改收茶資。自動出餐站（服務滿 60 位客人後可買，5 萬金幣起）自動補貨；自動合成站（服務滿 100 位，15 萬金幣起）自動拼盤，兩個分開買、主畫面可開關、可以升級加速、開新店保留。出餐保底就是本關起始菜品等級，還有小機率暴擊跳級，不用永遠從 1 級開始合。8 字型分店的中央交會點放站點，每圈觸發兩次。"],
-    ["茶水間和服務員", "服務員只做一件事：客人點飲料或小菜時，空閒的服務員從軌道內圈中央的茶水間拿一份，端著托盤走過去遞給那位客人，送到付款、客人耐心回補，再走回茶水間待命。一個服務員一次送一份，人數就是同時送餐的人數，客人多就多雇幾位；升級讓他們走更快。沒雇服務員也不會卡住：出餐偶爾會出飲料小菜，轉到客人面前一樣能滿足他。出餐與合成靠自動站點、客人耐心靠茶水站。老闆縮小站在內圈左上看店，不用點。"],
+    ["站點與自動化", "站點放在輸送帶內圈，壽司經過就觸發。收銀站：經過就入帳，約售價六成多，升級更高。急行站：讓壽司加速衝向客人。冷藏站：回復新鮮度，本來就新鮮還能拿小費。主廚站：有機會自動把兩貫同級拼成更高級。茶水站：奉茶回復所有等候客人的耐心，沒人等候時改收茶資。自動拼盤站（服務滿 100 位，15 萬金幣起）自動拼盤，主畫面底部可開關、可以升級加速、開新店保留；自動出餐沒有站點可買，服務滿 60 位後每天看一次廣告，當天全天自動出餐。出餐保底就是本關起始菜品等級，還有小機率暴擊跳級，不用永遠從 1 級開始合。8 字型分店的中央交會點放站點，每圈觸發兩次。"],
+    ["茶水間和服務員", "服務員只做一件事：客人點飲料或小菜時，空閒的服務員從軌道內圈中央的茶水間拿一份，端著托盤走過去遞給那位客人，送到付款、客人耐心回補，再走回茶水間待命。一個服務員一次送一份，人數就是同時送餐的人數，客人多就多雇幾位；升級讓他們走更快。沒雇服務員也不會卡住：出餐偶爾會出飲料小菜，轉到客人面前一樣能滿足他。出餐靠每日廣告自動、合成靠自動拼盤站、客人耐心靠茶水站。老闆縮小站在內圈左上看店，不用點。"],
     ["今日特餐、稀有金盤、限時急單", "每天選 3 種今日特餐（從頂欄或選單進入）：客人更常點、售價 +40%，跟普通菜沒區別，客人吃普通的那貫就成交。輸送帶上偶爾出現金光閃閃的稀有金盤，點到拿一大筆金幣和 5 壽司幣，客人吃掉也三倍價，沒吃到收銀台補一半。限時急單出現時，在時間內讓客人吃到指定壽司有額外獎勵，點急單也能看合成路徑。"],
     ["任務、成就和領獎", "經營任務鏈有 12 步，照著做就懂遊戲節奏，完成領金幣。每日任務每天 3 個、午夜重置，全部領完再送一張加速券。成就達成里程碑領金幣，進度一直累積。選單頂部有「一鍵領取」，把所有能領的獎勵一次領完；紅點數字就是待領的數量。"],
     ["客人點評、口碑和熟客聊天", "客人吃完或等太久離開後會留下點評，星等看等待時間、新鮮度、特餐和服務；平均星等影響收益和客人耐心。選單「客人點評牆」可以接評語任務、回覆低星評語挽回星等、累積口碑點數換壽司幣、加速券和免費生成外觀；口碑等級越高，收益越高、VIP 和評論家越常來，星等掉太多會降級。好評多次提到的壽司會認證成招牌菜，售價和點餐率永久提升；好評偶爾爆紅，限時客流暴增、收益加倍。在「客人故事」點熟客聊天，推薦特餐或他的最愛能提升好感、拿到小費，還可能接到專屬訂單，他會記得你上次推薦什麼。"],
     ["軌道擴建、商城和外觀", "後期金幣可以花在軌道的六階擴建：就一條軌道一屏，不開新頁面——加寬軌道座位、飲料上軌道、小菜上軌道、軌道旁座位、裝飾升級、旗艦裝潢（全店收益 +15%）。飲料小菜是正式菜品：出餐會出、客人會點、兩份同種同級能拼高一級、進圖鑑還能進貨。還能雇最多 3 位服務員，從內圈中央的茶水間把飲料小菜遞給客人。選單「商店與裝潢」用金幣和活動壽司幣換老闆、壽司、客人、貓客人和店面外觀，也能取自己的店名，會顯示在頂欄和招牌上。「外觀工坊」輸入一句描述就能生成專屬外觀，同一句永遠同一款，預覽免費、保存才收費，裝備後畫面真的會變。外觀只賣可愛、不賣強度。"],
     ["圖鑑、關卡和增益", "食材共 99 級，從玉子燒一路拼到最高級；圖鑑集滿套裝（例如經典三貫、傳說三貫）有永久收益加成。關卡一關接一關、本版先封頂 50 關，升關雙條件：服務指定人數＋付升關費，沒有失敗倒計時；原輪換目標變成本關小任務，只給獎勵不擋升關。菜單上架位預設 6 格、花金幣買到 12 格，客人只點本關範圍（本關到本關+4級）的菜、出餐也只出本關範圍、合成只在上架菜之間。每過 5 關可以三選一本店增益（收益、耐心、新鮮度、暴擊率、茶水效果），開新店時重置、之後再重新選。"],
-    ["廣告和付費說明", "目前版本不收真錢。每天看一次廣告，當天全天自動出餐加自動合成，第二天要重新看一次；已經買了自動站的話，看廣告改成速度加倍。現在的廣告是遊戲內模擬短片，不用付錢。商店裡的新手禮包、店長月卡、去廣告也都是遊戲內模擬，用金幣或壽司幣運作，不會扣真錢。加速券讓 10 分鐘收益 x2，也能讓離線收益翻倍領。"],
-    ["開新店重新挑戰（可選）", "存夠錢可以開分店，輸送帶形狀會變（橢圓、U 型、六邊形、8 字型）。開新店是自願的重新挑戰：金幣、站點、帶上壽司和連擊重新算，從小店做起；圖鑑、成就、已開分店、客人故事、外觀、擴建、服務員和自動站都保留，還多 1 顆聲望星，全店收益永久 x1.6。不想開也可以，繼續把這間店做大完全沒問題。切換已開的分店只是換輸送帶形狀，不會重置。"],
+    ["廣告和付費說明", "目前版本不收真錢。每天看一次廣告，當天全天自動出餐加自動合成，第二天要重新看一次；已經買了自動拼盤站的話，看廣告還會讓它速度加倍（自動出餐固定廣告速度，沒有站點可買）。現在的廣告是遊戲內模擬短片，不用付錢。商店裡的新手禮包、店長月卡、去廣告也都是遊戲內模擬，用金幣或壽司幣運作，不會扣真錢。加速券讓 10 分鐘收益 x2，也能讓離線收益翻倍領。"],
+    ["開新店重新挑戰（可選）", "存夠錢可以開分店，輸送帶形狀會變（橢圓、U 型、六邊形、8 字型）。開新店是自願的重新挑戰：金幣、站點、帶上壽司和連擊重新算，從小店做起；圖鑑、成就、已開分店、客人故事、外觀、擴建、服務員和自動拼盤站都保留，還多 1 顆聲望星，全店收益永久 x1.6。不想開也可以，繼續把這間店做大完全沒問題。切換已開的分店只是換輸送帶形狀，不會重置。"],
     ["離線收益、存檔和設定", "離線時店裡照常營業，下次開啟時領收益，最多計算 8 小時。進度自動存檔；選單裡的存檔備份可以產生備份碼，換裝置或搬到網站版時貼上就能帶走進度。語言（五種）、音樂曲目、音效、音量、低效能模式都在選單裡調整，設定會記住。整條軌道固定一屏看完，不用拖曳縮放；直式橫式都能玩。"],
     ["新手小提示", "先跟著畫面上方的「下一步」提示走，發光的按鈕就是現在最值得按的。優先滿足客人正在等的餐，連擊不要斷。錢先花在出餐補貨和拼盤升級，帶上熱鬧起來再增設站點；站點放客人前面或長路段效果更好。今日主推每天自動選好，記得領每日任務和店長禮包。卡關時看經營任務鏈的下一步目標，通常就是最划算的投資。"],
   ],
@@ -1541,7 +1545,7 @@ const STR_ZH_TW = {
   guideDex: (n: number) => `圖鑑解鎖 ${n} 種壽司`,
   guideStage: (n: number) => `打到第 ${n} 關`,
   guideExpand: "完成 1 次軌道擴建",
-  guideAuto: "買下 1 個自動站點",
+  guideAuto: "看廣告開啟自動出餐",
   guideWaiter: "雇用 1 位服務員",
   guideReview: (n: number) => `收到 ${n} 則評語`,
   claimAll: (n: number) => `一鍵領取 ${n} 項`,
@@ -1580,7 +1584,7 @@ const STR_ZH_TW = {
   autoChipAd: "自動・今日廣告中",
   autoChipOn: "自動・運作中",
   autoChipOff: "自動・已關閉",
-  autoChipBuy: "自動・可買站點",
+  autoChipBuy: "自動・看廣告開啟",
   autoChipLocked: (n: number) => `自動・再服務 ${n} 位解鎖`,
   saveRecovered: "主存檔損壞，已用備份存檔恢復進度",
   saveSettingsNote: "語言、聲音、視角、低效能與本地資料存在這台裝置，不跟著備份碼走；備份碼帶遊戲進度與軌道餐品上限設定。主存檔損壞時會自動用備份槽恢復。",
@@ -1602,7 +1606,7 @@ const STR_ZH_TW = {
   analyticsEventNames: {
     first_add: "首次出餐", first_merge: "首次合成", first_gate: "首次增設站點",
     first_serve: "首次服務客人", stage_reached: "關卡到達", ad_click: "廣告入口點擊",
-    ad_complete: "廣告看完（模擬）", expand_buy: "擴建購買", auto_buy: "自動站點購買",
+    ad_complete: "廣告看完（模擬）", expand_buy: "擴建購買", auto_buy: "自動拼盤站購買",
     offline_return: "離線回來", claim_all: "一鍵領取", batch: "批次操作",
     buff_pick: "增益選擇", guide_claim: "經營任務領取",
   },
@@ -1674,28 +1678,32 @@ const STR_ZH_CN: Strings = {
   mergeCrit: (name) => `暴击合成！${name}`,
   pathAltNote: "不想慢慢合成？出餐有机会随机出到，或到图鉴直接进货这一贯。",
   autoTitle: "自动化",
-  autoIntro: "玩到一定阶段后，自动出餐站是出餐机器（服务60位，5万金币）、自动拼盘站是拼盘机器（服务100位，15万金币），等级决定速度，增设后直接开启；主画面底部按钮就是机器开关，写了等级与间隔。每天看一次广告，当天全天自动、按钮显示广告中；已增设机器看广告加速。成本照常扣金币，手动增设/升级站点、扩建、特餐仍由你决定。自动合成有节制：同级 3 贯才合 2 留 1、客人正在等的等级不合、刚出餐先转一圈、约 2~3 秒合一次。自动出餐有客人等的菜没被覆盖就一定先出那份；需求够了或占用太高就停，不浪费食材钱。",
+  autoIntro: "自动出餐只靠广告：服务满 60 位客人后，每天看一次广告，当天全天自动出餐（每 1.2 秒一次），没有站点可以买、也没有开关。自动拼盘站是拼盘机器（服务100位，15万金币），等级决定速度，增设后直接开启，底部按钮可开关；看广告时自动拼盘也会全天运作，已增设的拼盘站开着还会加速。成本照常扣金币，手动增设/升级站点、扩建、特餐仍由你决定。自动合成有节制：同级 3 贯才合 2 留 1、客人正在等的等级不合、刚出餐先转一圈、约 2~3 秒合一次。自动出餐有客人等的菜没被覆盖就一定先出那份；需求够了或占用太高就停，不浪费食材钱。",
   autoLocked: (n) => `尚未解锁：再服务 ${n} 位客人`,
   autoSpawn: "自动出餐",
   autoMerge: "自动拼盘",
   autoOn: "开",
   autoOff: "关",
   autoLv: (lv, sec) => `Lv.${lv}・每 ${sec} 秒`,
-  autoAdRunning: "广告中",
+  autoAdRunning: "广告自动中",
   autoBuyMachine: (label) => `增设${label}`,
   autoNoMachine: (sec) => `无站・每 ${sec} 秒`,
-  autoAdExplain: "广告自动中：广告保底全天运作，机器开关决定要不要再加速",
+  autoAdExplain: "广告自动中：今天全天自动出餐与自动拼盘；自动拼盘站开着还会再加速",
   autoAdAccel: "广告加速",
   autoFaster: (pct) => `快 ${pct}%`,
   autoNotAccel: "未加速・点开加速",
   autoUpgrade: (cost) => `升级 ${cost}`,
   autoAdBtn: "每天看一次广告：今天全天自动",
+  autoSpawnAdBtn: "看广告开启自动出餐",
+  autoSpawnAdSub: (sec) => `今天全天自动・每 ${sec} 秒`,
+  autoSpawnAdOnSub: (sec) => `今日已自动・每 ${sec} 秒`,
+  autoSpawnRefund: (coins) => `自动出餐已改为看广告开启，旧自动出餐站全额退回 ${coins} 金币`,
   autoAdLeft: (min, sec) => `广告自动化 ${min}:${String(sec).padStart(2, "0")}`,
   autoAdDaily: (n) => `今天广告自动化剩 ${n} 次`,
-  autoUnlockedToast: "自动化解锁！到菜单「自动化」开启自动出餐/合成",
+  autoUnlockedToast: "自动化解锁！看广告开启今天全天自动出餐",
   autoNoCoins: "金币不足，自动化暂停",
   autoPopup: "自动",
-  helpAuto: "自动化：自动出餐站是出餐机器（服务60位）、自动拼盘站是拼盘机器（服务100位），等级决定速度，主画面底部按钮是机器开关、菜单可升级速度，开新店后保留；出餐保底就是本关起始菜品等级，还有小机会暴击跳级。每天看一次广告，当天全天自动，已买站看广告加速。",
+  helpAuto: "自动化：自动出餐只靠广告（服务满60位后，每天看一次广告，当天全天自动、每1.2秒一次，没有站点可买）；自动拼盘站是拼盘机器（服务100位），等级决定速度，底部按钮可开关、菜单可升级速度，开新店后保留。看广告时自动拼盘也全天运作，已买拼盘站开着会加速。出餐保底就是本关起始菜品等级，还有小机会暴击跳级。",
   expandTitle: "轨道扩建",
   expandIntro: "就一条轨道，简单一个乐趣：扩建不开新页面，全部升级都在轨道上。加宽轨道座位、饮料上轨道、小菜上轨道、轨道旁座位、装饰升级、旗舰店装潢，逐级让同一屏变丰富。饮料小菜是正式菜品：出餐会出、客人会点、能拼盘、进图鉴。扩建与服务员开新店后保留。",
   expandStage: (lv) => `扩建 ${lv}/6`,
@@ -1842,15 +1850,15 @@ const STR_ZH_CN: Strings = {
     ["先懂目标：怎么赚钱", "客人坐在输送带旁，头上的气泡是他想吃的寿司，下面是耐心条。寿司转到他面前，他就会吃掉并付一大笔钱；连续满足客人会积累连击，收益越来越高。寿司在带上每经过一个站点，也会入账或得到效果。耐心条归零客人就离开、连击减半，所以优先做客人正在等的餐。寿司绕圈会慢慢不新鲜、售价下降，快不新鲜时画面会先提醒你。客人点的等级会随你服务的人数慢慢提高：开局只点 1 到 3 级，服务越多人、关卡越高，才会点到更高等级，不会一开始就点你做不出来的。"],
     ["四个操作按钮", "出餐：花金币放一贯寿司上带，食材随机，玩越后期越容易出高级食材。拼盘升级：把两贯同级拼成一贯更高级，有 12% 机会暴击直接跳两级；在图鉴里也能直接进货指定等级，贵一点但不用等合成。增设站点：在输送带内圈的空位放新站点。强化站点：把现有站点升级，效果更强。后期可以批量 ×10 一次做十次；金额很大时会先跳确认，不会误花。"],
     ["点客人气泡看合成路径", "不知道客人点的寿司怎么做，点他头上的餐点气泡：会显示从玉子烧一路拼到目标的路径、带上还差多少材料、预估花费，还能直接出餐或拼盘。猫客人会给小费，VIP 点高级寿司付更多但耐心最短；美食评论家和熟客招待好，有额外好处。"],
-    ["七种站点", "站点放在输送带内圈，寿司经过就触发。收银站：经过就入账，约售价六成多，升级更高。急行站：让寿司加速冲向客人。冷藏站：回复新鲜度，本来就新鲜还能拿小费。主厨站：有机会自动把两贯同级拼成更高级。茶水站：奉茶回复所有等候客人的耐心，没人等候时改收茶资。自动出餐站（服务满 60 位客人后可买，5 万金币起）自动补货；自动合成站（服务满 100 位，15 万金币起）自动拼盘，两个分开买、主画面可开关、可以升级加速、开新店保留。出餐保底就是本关起始菜品等级，还有小机会暴击跳级，不用永远从1级开始合。8 字型分店的中央交会点放站点，每圈触发两次。"],
-    ["茶水间和服务员", "服务员只做一件事：客人点饮料或小菜时，空闲的服务员从轨道内圈中央的茶水间拿一份，端着托盘走过去递给那位客人，送到付款、客人耐心回补，再走回茶水间待命。一个服务员一次送一份，人数就是同时送餐的人数，客人多就多雇几位；升级让他们走更快。没雇服务员也不会卡住：出餐偶尔会出饮料小菜，转到客人面前一样能满足他。出餐与合成靠自动站点、客人耐心靠茶水站。老板缩小站在内圈左上看店，不用点。"],
+    ["站点与自动化", "站点放在输送带内圈，寿司经过就触发。收银站：经过就入账，约售价六成多，升级更高。急行站：让寿司加速冲向客人。冷藏站：回复新鲜度，本来就新鲜还能拿小费。主厨站：有机会自动把两贯同级拼成更高级。茶水站：奉茶回复所有等候客人的耐心，没人等候时改收茶资。自动拼盘站（服务满 100 位，15 万金币起）自动拼盘，主画面底部可开关、可以升级加速、开新店保留；自动出餐没有站点可买，服务满 60 位后每天看一次广告，当天全天自动出餐。出餐保底就是本关起始菜品等级，还有小机会暴击跳级，不用永远从1级开始合。8 字型分店的中央交会点放站点，每圈触发两次。"],
+    ["茶水间和服务员", "服务员只做一件事：客人点饮料或小菜时，空闲的服务员从轨道内圈中央的茶水间拿一份，端着托盘走过去递给那位客人，送到付款、客人耐心回补，再走回茶水间待命。一个服务员一次送一份，人数就是同时送餐的人数，客人多就多雇几位；升级让他们走更快。没雇服务员也不会卡住：出餐偶尔会出饮料小菜，转到客人面前一样能满足他。出餐靠每日广告自动、合成靠自动拼盘站、客人耐心靠茶水站。老板缩小站在内圈左上看店，不用点。"],
     ["今日特餐、稀有金盘、限时急单", "每天选 3 种今日特餐（从顶栏或菜单进入）：客人更常点、售价 +40%，跟普通菜没区别，客人吃普通的那贯就成交。输送带上偶尔出现金光闪闪的稀有金盘，点到拿一大笔金币和 5 寿司币，客人吃掉也三倍价，没吃到收银台补一半。限时急单出现时，在时间内让客人吃到指定寿司有额外奖励，点急单也能看合成路径。"],
     ["任务、成就和领奖", "经营任务链有 12 步，照着做就懂游戏节奏，完成领金币。每日任务每天 3 个、午夜重置，全部领完再送一张加速券。成就达成里程碑领金币，进度一直积累。菜单顶部有「一键领取」，把所有能领的奖励一次领完；红点数字就是待领的数量。"],
     ["客人点评、口碑和熟客聊天", "客人吃完或等太久离开后会留下点评，星等看等待时间、新鲜度、特餐和服务；平均星等影响收益和客人耐心。菜单「客人点评墙」可以接评语任务、回复低星评语挽回星等、积累口碑点数换寿司币、加速券和免费生成外观；口碑等级越高，收益越高、VIP 和评论家越常来，星等掉太多会降级。好评多次提到的寿司会认证成招牌菜，售价和点餐率永久提升；好评偶尔爆红，限时客流暴增、收益加倍。在「客人故事」点熟客聊天，推荐特餐或他的最爱能提升好感、拿到小费，还可能接到专属订单，他会记得你上次推荐什么。"],
     ["轨道扩建、商城和外观", "后期金币可以花在轨道的六阶扩建：就一条轨道一屏，不开新页面——加宽轨道座位、饮料上轨道、小菜上轨道、轨道旁座位、装饰升级、旗舰店装潢（全店收益 +15%）。饮料小菜是正式菜品：出餐会出、客人会点、两份同种同级能拼高一级、进图鉴还能进货。还能雇最多 3 位服务员，从内圈中央的茶水间把饮料小菜递给客人。菜单「商店与装潢」用金币和活动寿司币换老板、寿司、客人、猫客人和店面外观，也能取自己的店名，会显示在顶栏和招牌上。「外观工坊」输入一句话就能生成专属外观，同一句话永远同一款，预览免费、保存才收费，装备后画面真的会变。外观只卖可爱、不卖强度。"],
     ["图鉴、关卡和增益", "食材共 99 级，从玉子烧一路拼到最高级；图鉴集满套装（比如经典三贯、传说三贯）有永久收益加成。关卡一关接一关、本版先封顶 50 关，升关双条件：服务指定人数＋付升关费，没有失败倒计时；原轮换目标变成本关小任务，只给奖励不挡升关。菜单上架位默认 6 格、花金币买到 12 格，客人只点本关范围（本关到本关+4级）的菜、出餐也只出本关范围、合成只在上架菜之间。每过 5 关可以三选一本店增益（收益、耐心、新鲜度、暴击率、茶水效果），开新店时重置、之后再重新选。"],
-    ["广告和付费说明", "目前版本不收真钱。每天看一次广告，当天全天自动出餐加自动合成，第二天要重新看一次；已经买了自动站的话，看广告改成速度加倍。现在的广告是游戏内模拟短片，不用付钱。商店里的新手礼包、店长月卡、去广告也都是游戏内模拟，用金币或寿司币运作，不会扣真钱。加速券让 10 分钟收益 x2，也能让离线收益翻倍领。"],
-    ["开新店重新挑战（可选）", "存够钱可以开分店，输送带形状会变（椭圆、U 型、六边形、8 字型）。开新店是自愿的重新挑战：金币、站点、带上寿司和连击重新算，从小店做起；图鉴、成就、已开分店、客人故事、外观、扩建、服务员和自动站都保留，还多 1 颗声望星，全店收益永久 x1.6。不想开也可以，继续把这家店做大完全没问题。切换已开的分店只是换输送带形状，不会重置。"],
+    ["广告和付费说明", "目前版本不收真钱。每天看一次广告，当天全天自动出餐加自动合成，第二天要重新看一次；已经买了自动拼盘站的话，看广告还会让它速度加倍（自动出餐固定广告速度，没有站点可买）。现在的广告是游戏内模拟短片，不用付钱。商店里的新手礼包、店长月卡、去广告也都是游戏内模拟，用金币或寿司币运作，不会扣真钱。加速券让 10 分钟收益 x2，也能让离线收益翻倍领。"],
+    ["开新店重新挑战（可选）", "存够钱可以开分店，输送带形状会变（椭圆、U 型、六边形、8 字型）。开新店是自愿的重新挑战：金币、站点、带上寿司和连击重新算，从小店做起；图鉴、成就、已开分店、客人故事、外观、扩建、服务员和自动拼盘站都保留，还多 1 颗声望星，全店收益永久 x1.6。不想开也可以，继续把这家店做大完全没问题。切换已开的分店只是换输送带形状，不会重置。"],
     ["离线收益、存档和设置", "离线时店里照常营业（挂机收益），下次打开就能领，最多计算 8 小时。进度自动存档；菜单里的存档备份可以生成备份码，换设备或搬到网站版时粘贴就能带走进度。语言（五种）、音乐曲目、音效、音量、低性能模式都在菜单里调整，设置会记住。整条轨道固定一屏看完，不用拖动缩放；竖屏横屏都能玩。"],
     ["新手小提示", "先跟着画面上方的「下一步」提示走，发光的按钮就是现在最值得按的。优先满足客人正在等的餐，连击不要断。钱先花在出餐补货和拼盘升级，带上热闹起来再增设站点；站点放客人前面或长路段效果更好。今日主推每天自动选好，记得领每日任务和店长礼包。卡关时看经营任务链的下一步目标，通常就是最划算的投资。"],
   ],
@@ -2037,7 +2045,7 @@ const STR_ZH_CN: Strings = {
   equipped: "使用中",
   owned: "已拥有",
   prestigeStars: (n) => `声望 ★${n}`,
-  prestigeDesc: "开新店重新挑战（完全自愿，不开也能继续把这间店做大）：金币、站点、带上寿司与连击重新算，从小店做起；图鉴、成就、已开分店、客人故事、外观、扩建、服务员和自动站都保留，并多 1 颗声望星，全店收益永久 x1.6。",
+  prestigeDesc: "开新店重新挑战（完全自愿，不开也能继续把这间店做大）：金币、站点、带上寿司与连击重新算，从小店做起；图鉴、成就、已开分店、客人故事、外观、扩建、服务员和自动拼盘站都保留，并多 1 颗声望星，全店收益永久 x1.6。",
   prestigeResetList: "重置：金币、站点、寿司、连击",
   prestigeKeepList: "保留：图鉴、成就、分店、故事、外观、扩建、服务员",
   prestigeConfirm: (name, cost) => `确定开新店：${name}？花 ${cost} 金币，其余金币与站点重置`,
@@ -2210,7 +2218,7 @@ const STR_ZH_CN: Strings = {
   guideDex: (n) => `图鉴解锁 ${n} 种寿司`,
   guideStage: (n) => `打到第 ${n} 关`,
   guideExpand: "完成 1 次轨道扩建",
-  guideAuto: "买下 1 个自动站点",
+  guideAuto: "看广告开启自动出餐",
   guideWaiter: "雇用 1 位服务员",
   guideReview: (n) => `收到 ${n} 则评语`,
   claimAll: (n) => `一键领取 ${n} 项`,
@@ -2249,7 +2257,7 @@ const STR_ZH_CN: Strings = {
   autoChipAd: "自动・今日广告中",
   autoChipOn: "自动・运作中",
   autoChipOff: "自动・已关闭",
-  autoChipBuy: "自动・可买站点",
+  autoChipBuy: "自动・看广告开启",
   autoChipLocked: (n) => `自动・再服务 ${n} 位解锁`,
   saveRecovered: "主存档损坏，已用备份存档恢复进度",
   saveSettingsNote: "语言、声音、视角、低性能与本地数据存在这台设备，不跟着备份码走；备份码带游戏进度与轨道餐品上限设置。主存档损坏时会自动用备份槽恢复。",
@@ -2271,7 +2279,7 @@ const STR_ZH_CN: Strings = {
   analyticsEventNames: {
     first_add: "首次出餐", first_merge: "首次合成", first_gate: "首次增设站点",
     first_serve: "首次服务客人", stage_reached: "关卡到达", ad_click: "广告入口点击",
-    ad_complete: "广告看完（模拟）", expand_buy: "扩建购买", auto_buy: "自动站点购买",
+    ad_complete: "广告看完（模拟）", expand_buy: "扩建购买", auto_buy: "自动拼盘站购买",
     offline_return: "离线回来", claim_all: "一键领取", batch: "批量操作",
     buff_pick: "增益选择", guide_claim: "经营任务领取",
   },
@@ -2341,28 +2349,32 @@ const STR_EN: Strings = {
   mergeCrit: (name) => `Crit merge! ${name}`,
   pathAltNote: "Don't want to merge slowly? Serving may roll it, or buy this piece in the collection.",
   autoTitle: "Automation",
-  autoIntro: "Later in the game, buy the auto-serve station (60 guests, 50,000 coins) and auto-merge station (100 guests, 150,000 coins) separately, toggles on the main screen. One ad per day gives all-day automation; owners get a speed boost. Costs still apply. Auto-merge is restrained: 3 of a tier to merge 2 and keep 1, never a tier a guest waits for, fresh plates ride a lap first, about every 2-3 seconds. Auto-serve always fills uncovered guest demand first, and stops when demand is covered or the belt is crowded, so ingredient money is not wasted.",
+  autoIntro: "Auto-serve is ad-only: after serving 60 guests, watch one ad a day for all-day auto-serve (every 1.2s) — there is no station to buy and no switch. The auto-merge station (100 guests, 150,000 coins) is a machine whose level sets its speed; it starts on and toggles from the bottom button. The daily ad also runs auto-merge all day, and an owned merge station left on gets a speed boost. Costs still apply. Auto-merge is restrained: 3 of a tier to merge 2 and keep 1, never a tier a guest waits for, fresh plates ride a lap first, about every 2-3 seconds. Auto-serve always fills uncovered guest demand first, and stops when demand is covered or the belt is crowded, so ingredient money is not wasted.",
   autoLocked: (n) => `Locked: serve ${n} more guests`,
   autoSpawn: "Auto-serve",
   autoMerge: "Auto-merge",
   autoOn: "On",
   autoOff: "Off",
   autoLv: (lv, sec) => `Lv.${lv} · every ${sec}s`,
-  autoAdRunning: "Ad active",
+  autoAdRunning: "Ad auto on",
   autoBuyMachine: (label) => `Buy ${label}`,
   autoNoMachine: (sec) => `No station · every ${sec}s`,
-  autoAdExplain: "Ad automation active: running all day; the switch applies after it ends",
+  autoAdExplain: "Ad automation on: auto-serve and auto-merge run all day today; an owned auto-merge station left on also speeds up",
   autoAdAccel: "Ad boost",
   autoFaster: (pct) => `${pct}% faster`,
   autoNotAccel: "No boost · tap to boost",
   autoUpgrade: (cost) => `Upgrade ${cost}`,
   autoAdBtn: "One ad a day: all-day automation",
+  autoSpawnAdBtn: "Watch an ad for auto-serve",
+  autoSpawnAdSub: (sec) => `All day today · every ${sec}s`,
+  autoSpawnAdOnSub: (sec) => `On for today · every ${sec}s`,
+  autoSpawnRefund: (coins) => `Auto-serve is now ad-only; your old auto-serve station was fully refunded: ${coins} coins`,
   autoAdLeft: (min, sec) => `Ad automation ${min}:${String(sec).padStart(2, "0")}`,
   autoAdDaily: (n) => `${n} ad automation uses left today`,
-  autoUnlockedToast: "Automation unlocked! Toggle it in Menu > Automation",
+  autoUnlockedToast: "Automation unlocked! Watch an ad for all-day auto-serve",
   autoNoCoins: "Not enough coins — automation paused",
   autoPopup: "Auto",
-  helpAuto: "Automation: buy auto-serve (60 guests) and auto-merge (100 guests) stations separately; serve floor rises with progress and serves can crit to higher tiers. One ad a day gives all-day automation; owners get speed boost.",
+  helpAuto: "Automation: auto-serve is ad-only (after 60 guests, one ad a day gives all-day auto-serve every 1.2s; no station to buy). The auto-merge station (100 guests) toggles from the bottom button, and the daily ad also runs auto-merge all day, boosting an owned merge station left on. Serve floor rises with progress and serves can crit to higher tiers.",
   expandTitle: "Belt expansion",
   expandIntro: "One belt, one screen, simple fun: expansion adds no new pages — every upgrade happens on the belt. Wider belt and seats, drinks on the belt, sides on the belt, seats beside the belt, decor upgrades, flagship decor. Drinks and sides are real dishes: they come out when you serve, guests order them, they merge and enter the dex. Expansion and waiters are kept after prestige.",
   expandStage: (lv) => `Expansion ${lv}/6`,
@@ -2569,15 +2581,15 @@ const STR_EN: Strings = {
     ["The goal: how you earn", "Guests sit by the belt with the sushi they want in a bubble overhead and a patience bar below it. When that plate reaches them, they eat it and pay a lot; serving guests in a row builds a combo that raises earnings. Plates also earn coins or effects each time they pass a station. If patience runs out, the guest leaves and your combo is halved, so make what guests are waiting for first. Plates slowly go stale as they loop and their price drops; the game warns you before that happens. The tiers guests order rise gradually with how many guests you have served: at the start they only order tiers 1-3, and higher tiers unlock as you serve more guests and clear more stages, so nobody orders something you cannot make yet."],
     ["The four action buttons", "Serve: spend coins to put a plate on the belt. The ingredient is random, with better odds of premium ingredients later on. Merge: combine two same-tier plates into one higher tier, with a 12% crit chance to jump two tiers. You can also buy a specific tier directly in the collection — pricier, but no merging. Add Station: place a new station on an empty slot inside the belt. Upgrade Station: level up a station to strengthen its effect. Later you can batch ×10 to do ten at once; large amounts ask for confirmation first, so you won't overspend by accident."],
     ["Tap a guest bubble for the merge path", "Not sure how to make what a guest ordered? Tap the dish bubble over their head to see the full merge path from Tamago to the target, how much material is still missing, and the estimated cost — you can serve or merge right from there. Cat guests leave tips, VIPs order premium sushi and pay more but have the shortest patience, and food critics and regulars reward good service."],
-    ["The seven stations", "Stations sit inside the belt and trigger when a plate passes. Cashier: pays out about two-thirds of the plate's price, more when upgraded. Express: speeds plates toward guests. Chiller: restores freshness, and already-fresh plates earn a tip. Chef: may automatically merge two same-tier plates into a higher tier. Tea House: serves tea to restore every waiting guest's patience, or earns a tea tip when nobody is waiting. The Auto-Serve station (buy after serving 60 guests, from 50,000 coins) restocks automatically; the Auto-Merge station (100 guests, from 150,000 coins) merges automatically. Serve floor rises with progress and serves can crit upward. They are bought separately, can be upgraded for speed, and stay when you open a new shop. On the figure-8 shop, a station on the center crossing triggers twice per loop."],
-    ["Tea room and waiters", "Waiters do one job only: when a guest orders a drink or a side, a free waiter picks one up at the tea room in the middle of the belt, carries it over on a tray, hands it to that guest (they pay and regain patience), then walks back to wait. One waiter carries one item at a time, so headcount is how many deliveries happen at once — hire more when guests pile up. Upgrades make them walk faster. With no waiters you are not stuck: serving sometimes produces drinks and sides, and those riding the belt can still satisfy guests. Auto stations handle serving and merging; the tea station looks after patience. The boss stands small at the inner upper-left — no tapping needed."],
+    ["Stations and automation", "Stations sit inside the belt and trigger when a plate passes. Cashier: pays out about two-thirds of the plate's price, more when upgraded. Express: speeds plates toward guests. Chiller: restores freshness, and already-fresh plates earn a tip. Chef: may automatically merge two same-tier plates into a higher tier. Tea House: serves tea to restore every waiting guest's patience, or earns a tea tip when nobody is waiting. The Auto-Merge station (100 guests, from 150,000 coins) merges automatically; it can be toggled on the main screen, upgraded for speed, and stays when you open a new shop. Auto-serve has no station to buy: after serving 60 guests, watch one ad a day for all-day auto-serve. Serve floor rises with progress and serves can crit upward. On the figure-8 shop, a station on the center crossing triggers twice per loop."],
+    ["Tea room and waiters", "Waiters do one job only: when a guest orders a drink or a side, a free waiter picks one up at the tea room in the middle of the belt, carries it over on a tray, hands it to that guest (they pay and regain patience), then walks back to wait. One waiter carries one item at a time, so headcount is how many deliveries happen at once — hire more when guests pile up. Upgrades make them walk faster. With no waiters you are not stuck: serving sometimes produces drinks and sides, and those riding the belt can still satisfy guests. Daily ads handle auto-serving, the auto-merge station handles merging, and the tea station looks after patience. The boss stands small at the inner upper-left — no tapping needed."],
     ["Daily specials, golden plates, rush orders", "Pick 3 daily specials each day (from the top bar or the menu): guests order them more often and they sell for +40%, marked with a special tag. A glittering golden plate sometimes rides the belt — tap it within 30 seconds for a big coin reward and 5 sushi coins. Guests can't eat it in the first 15 seconds; after that, a guest may eat it first at triple price. Rush orders appear without warning: get the named sushi eaten in time for a bonus, and tap the order to see its merge path."],
     ["Quests, achievements and claiming", "The 12-step management quest chain teaches the game's rhythm and pays coins as you go. Daily tasks give 3 goals a day, reset at midnight, and award a boost ticket when all are claimed. Achievements pay coins at milestones and keep accumulating. The Claim All button at the top of the menu collects every ready reward at once; the red badge shows how many are waiting."],
     ["Reviews, reputation and regulars", "Guests leave reviews after eating or leaving, based on wait time, freshness, specials and service; your average stars affect earnings and guest patience. On the Review Wall you can take review quests, reply to low-star reviews to win stars back, and spend reputation points on sushi coins, boost tickets and free atelier looks. Higher reputation levels raise earnings and bring more VIPs and critics; dropping stars demotes you. Sushi praised again and again becomes a signature dish with permanently higher price and order rate, and a glowing review may go viral for a timed crowd rush at double earnings. In Guest Stories, chat with regulars: recommending a special or their favorite raises affinity, earns tips and may bring an exclusive order — and they remember what you recommended last time."],
     ["Belt expansion, the store and looks", "Late-game coins go into six stages of belt expansion: one belt, one screen, no new pages — wider belt and seats, drinks on the belt, sides on the belt, seats beside the belt, decor upgrades, flagship decor (+15% earnings). Drinks and sides are real dishes: serving produces them, guests order them, two of a kind merge up a level, and they enter the dex where you can buy them. Plus up to 3 waiters delivering drinks and sides from the tea room in the middle of the belt. In Menu → Shop & Decor, spend coins and event sushi coins on boss, sushi, guest, cat and shop looks, and set your own shop name, shown in the top bar and on the sign. The Look Atelier generates a custom look from one sentence you type — the same sentence always makes the same look, preview is free, saving costs coins or sushi coins, and equipping really changes the scene. Looks are cosmetic only, never power."],
     ["Collection, stages and buffs", "There are 99 ingredient tiers, from Tamago all the way to the top. Completing collection sets (such as the Classic Trio or Legendary Trio) grants permanent earnings bonuses. Stages run one after another for hundreds of levels, two stage-up conditions: serve the required guests and pay the fee, with no failing or timer; the old rotating goals are now a side quest that only pays a reward. Your menu has 6 slots by default (buy up to 12): guests only order listed dishes, serving only produces listed dishes, and merging only happens between listed dishes. Every 5 stages you pick 1 of 3 shop buffs (earnings, patience, freshness, crit rate, tea effect); they reset when you open a new shop and can be picked again."],
-    ["Ads and payments", "This version charges no real money. Watch one ad a day for all-day auto-serve plus auto-merge; the next day you watch again. If you already own the auto stations, the ad doubles their speed instead. The current ads are simulated clips inside the game and cost nothing. The starter pack, monthly card and ad-free option in the shop are also in-game simulations that run on coins or sushi coins — no real money is ever charged. A boost ticket doubles earnings for 10 minutes and can double your offline earnings when you claim them."],
-    ["Opening a new shop (optional)", "Save enough to open branch shops with different belt shapes (oval, U shape, hexagon, figure-8). Opening a new shop is a voluntary fresh challenge: coins, stations, belt sushi and combo start over from a small shop, while your collection, achievements, opened shops, guest stories, looks, expansion, waiters and auto stations all stay — plus a prestige star that permanently multiplies earnings by 1.6. You never have to: growing this shop instead is completely fine. Switching between opened shops only changes the belt shape and resets nothing."],
+    ["Ads and payments", "This version charges no real money. Watch one ad a day for all-day auto-serve plus auto-merge; the next day you watch again. If you already own the auto-merge station, the ad also doubles its speed (auto-serve always runs at ad speed; there is no station to buy). The current ads are simulated clips inside the game and cost nothing. The starter pack, monthly card and ad-free option in the shop are also in-game simulations that run on coins or sushi coins — no real money is ever charged. A boost ticket doubles earnings for 10 minutes and can double your offline earnings when you claim them."],
+    ["Opening a new shop (optional)", "Save enough to open branch shops with different belt shapes (oval, U shape, hexagon, figure-8). Opening a new shop is a voluntary fresh challenge: coins, stations, belt sushi and combo start over from a small shop, while your collection, achievements, opened shops, guest stories, looks, expansion, waiters and the auto-merge station all stay — plus a prestige star that permanently multiplies earnings by 1.6. You never have to: growing this shop instead is completely fine. Switching between opened shops only changes the belt shape and resets nothing."],
     ["Offline earnings, saves and settings", "The shop keeps running while you're away; claim the earnings next time you open the game, counted for up to 8 hours. Progress saves automatically, and the save backup in the menu creates a backup code you can paste on another device or the web version to carry your progress over. Language (five options), music track, sound effects, volume and low-performance mode are all in the menu and are remembered. The whole belt fits on one fixed screen — no dragging or zooming needed. Portrait and landscape both work."],
     ["Tips for new players", "Follow the Next hint at the top of the screen — the glowing button is the best move right now. Serve what guests are waiting for first and keep the combo alive. Spend early coins on serving and merging; add stations once the belt is busy, and place them in front of guests or on long stretches for the best effect. Each day, pick your specials and claim daily tasks and the manager's gift. When stuck, check the next management quest goal — it is usually the best investment."],
   ],
@@ -2878,7 +2890,7 @@ const STR_EN: Strings = {
   guideDex: (n) => `Unlock ${n} dex entries`,
   guideStage: (n) => `Reach stage ${n}`,
   guideExpand: "Expand the belt once",
-  guideAuto: "Buy 1 auto station",
+  guideAuto: "Watch an ad for auto-serve",
   guideWaiter: "Hire 1 waiter",
   guideReview: (n) => `Receive ${n} reviews`,
   claimAll: (n) => `Claim all (${n})`,
@@ -2917,7 +2929,7 @@ const STR_EN: Strings = {
   autoChipAd: "Auto · ad day active",
   autoChipOn: "Auto · running",
   autoChipOff: "Auto · off",
-  autoChipBuy: "Auto · station available",
+  autoChipBuy: "Auto · watch an ad",
   autoChipLocked: (n) => `Auto · serve ${n} more to unlock`,
   saveRecovered: "Main save was damaged — progress restored from the backup slot",
   saveSettingsNote: "Language, sound, view, low-performance mode and local data stay on this device and do not travel with the backup code; the code carries game progress and your belt plate limit. A damaged main save auto-restores from the backup slot.",
@@ -2939,7 +2951,7 @@ const STR_EN: Strings = {
   analyticsEventNames: {
     first_add: "First serve", first_merge: "First merge", first_gate: "First station",
     first_serve: "First guest served", stage_reached: "Stage reached", ad_click: "Ad entry tapped",
-    ad_complete: "Ad finished (simulated)", expand_buy: "Expansion bought", auto_buy: "Auto station bought",
+    ad_complete: "Ad finished (simulated)", expand_buy: "Expansion bought", auto_buy: "Auto-merge station bought",
     offline_return: "Offline return", claim_all: "Claim all", batch: "Batch action",
     buff_pick: "Boost picked", guide_claim: "Shop goal claimed",
   },
@@ -3009,28 +3021,32 @@ const STR_JA: Strings = {
   mergeCrit: (name) => `クリティカル合成！${name}`,
   pathAltNote: "合成が面倒なら、配膳のランダムか図鑑の仕入れでも手に入ります。",
   autoTitle: "自動化",
-  autoIntro: "進んでから自動配膳ステーション（60人）と自動合成ステーション（100人）を別々に購入。広告は1日1回でその日ずっと自動、購入済みは加速。自動合体は控えめ：同ランク3貫で2貫合体し1貫残す、客が待つランクは合体しない、出したては1周回ってから、約2〜3秒に1回。自動配膳は客が待つ不足分を必ず先に補い、需要が足りているかベルトが混んでいれば止まります。",
+  autoIntro: "自動配膳は広告のみ：客60人接客後、1日1回広告を見るとその日ずっと自動配膳（1.2秒ごと）。買えるステーションもスイッチもありません。自動合成ステーション（100人、15万コイン）はレベルで速度が決まり、設置後すぐオン、下部ボタンで切り替え可能。広告中は自動合成も一日中動き、設置済みの合成ステーションがオンならさらに加速します。自動合体は控えめ：同ランク3貫で2貫合体し1貫残す、客が待つランクは合体しない、出したては1周回ってから、約2〜3秒に1回。自動配膳は客が待つ不足分を必ず先に補い、需要が足りているかベルトが混んでいれば止まります。",
   autoLocked: (n) => `未解放：あと${n}人接客`,
   autoSpawn: "自動配膳",
   autoMerge: "自動拼盤",
   autoOn: "オン",
   autoOff: "オフ",
   autoLv: (lv, sec) => `Lv.${lv}・${sec}秒ごと`,
-  autoAdRunning: "広告中",
+  autoAdRunning: "広告自動中",
   autoBuyMachine: (label) => `${label}を設置`,
   autoNoMachine: (sec) => `未設置・${sec}秒ごと`,
-  autoAdExplain: "広告自動中：今日ずっと稼働、スイッチは終了後に有効",
+  autoAdExplain: "広告自動中：今日ずっと自動配膳と自動合成。自動合成ステーションがオンならさらに加速します",
   autoAdAccel: "広告加速",
   autoFaster: (pct) => `${pct}%速い`,
   autoNotAccel: "未加速・タップで加速",
   autoUpgrade: (cost) => `強化 ${cost}`,
   autoAdBtn: "1日1回広告：今日ずっと自動",
+  autoSpawnAdBtn: "広告で自動配膳をオン",
+  autoSpawnAdSub: (sec) => `今日ずっと自動・${sec}秒ごと`,
+  autoSpawnAdOnSub: (sec) => `今日は自動中・${sec}秒ごと`,
+  autoSpawnRefund: (coins) => `自動配膳は広告のみになりました。旧自動配膳ステーションの費用 ${coins} コインを全額返金しました`,
   autoAdLeft: (min, sec) => `広告自動化 ${min}:${String(sec).padStart(2, "0")}`,
   autoAdDaily: (n) => `今日の広告自動化 残り${n}回`,
-  autoUnlockedToast: "自動化解放！メニュー「自動化」でオンに",
+  autoUnlockedToast: "自動化解放！広告で今日ずっと自動配膳をオンに",
   autoNoCoins: "コイン不足で自動化停止",
   autoPopup: "自動",
-  helpAuto: "自動化：自動配膳（60人）と自動合成（100人）ステーションを別々に購入。広告は1日1回でその日ずっと自動。",
+  helpAuto: "自動化：自動配膳は広告のみ（60人接客後、1日1回広告でその日ずっと自動・1.2秒ごと、買えるステーションなし）。自動合成ステーション（100人）は下部ボタンで切り替え可能で、広告中は自動合成も一日中動き、オンなら加速します。",
   expandTitle: "ベルト拡張",
   expandIntro: "ベルトは一本、一画面でシンプルに。拡張で新しいページは増えず、全部ベルトの上でアップグレード：ベルトと席を広く、飲み物がベルトに、小鉢がベルトに、ベルト脇の席、内装アップグレード、旗艦店の内装。飲み物と小鉢は正式な料理で、配膳で出て、客が注文し、合体でき、図鑑に入ります。拡張と店員は転生後も保持。",
   expandStage: (lv) => `拡張 ${lv}/6`,
@@ -3237,15 +3253,15 @@ const STR_JA: Strings = {
     ["目標：どう稼ぐか", "客はベルトの横に座り、頭上の吹き出しに食べたい寿司、下に忍耐バーが表示されます。その皿が客の前に来ると食べて大金を払います。連続で客を満足させるとコンボが伸びて収益が上がります。皿はステーションを通るたびにも入金や効果があります。忍耐が尽きると客は帰り、コンボは半分になるので、待っている客の注文を優先しましょう。皿は周回で少しずつ鮮度が落ちて売値も下がりますが、事前に警告が出ます。客が注文するランクは接客した人数に応じて少しずつ上がります。序盤は1〜3ランクだけで、接客数とステージが進むほど高いランクを注文するようになるので、作れないものをいきなり注文されることはありません。"],
     ["4つの操作ボタン", "配膳：コインを使って皿をベルトに乗せます。食材はランダムで、進むほど高級食材が出やすくなります。合体：同じ級の皿2枚を1級上に合体し、12%の確率でクリティカルして2級跳びます。図鑑で指定ランクを直接仕入れることもでき、少し高い代わりに合体待ちがありません。ステーション追加：ベルト内側の空きに新しいステーションを置きます。ステーション強化：既存のステーションを上げて効果を強くします。後半は×10の一括操作もでき、大きな金額では確認が出るので誤って使いすぎる心配はありません。"],
     ["客の吹き出しで合体ルートを見る", "客の注文の作り方が分からないときは、頭上の料理吹き出しをタップしてください。玉子から目標までの合体ルート、不足している材料、予想費用が表示され、その場で配膳や合体もできます。猫の客はチップをくれ、VIPは高級寿司を注文して多く払いますが忍耐は最短です。美食評論家と常連を大切にすると特典があります。"],
-    ["7種類のステーション", "ステーションはベルトの内側に置き、皿が通るたびに発動します。レジ：売値の約3分の2を入金し、強化で増えます。急行：皿を加速して客へ急がせます。冷蔵：鮮度を回復し、もともと新鮮ならチップももらえます。職人：同じ級の皿2枚を自動で合体することがあります。お茶処：お茶を出して待っている客全員の忍耐を回復し、誰も待っていなければ茶代チップになります。自動配膳ステーション（客60人接客後に購入可、5万コインから）は自動で補充し、自動合成ステーション（100人、15万コインから）は自動で合体します。別々に購入でき、速度アップの強化も可能で、新店舗でも保持されます。8字型店舗の中央交差点に置くと1周で2回発動します。"],
-    ["お茶処とホール店員", "店員の仕事は一つだけ。客が飲み物や小鉢を注文すると、手の空いた店員がベルト中央のお茶処で一つ受け取り、トレイで運んでその客へ渡します。渡すと支払いと忍耐回復があり、店員はお茶処へ戻って待機します。一人が一度に運べるのは一つだけなので、人数が同時配達数です。客が多いときは増やしましょう。強化で歩く速度が上がります。店員がいなくても詰みません。配膳で飲み物や小鉢が出ることがあり、ベルトを回って客に届けば満足させられます。配膳と合体は自動ステーション、忍耐はお茶処ステーションが担当します。店主は内側左上に小さく立っています。タップ不要です。"],
+    ["ステーションと自動化", "ステーションはベルトの内側に置き、皿が通るたびに発動します。レジ：売値の約3分の2を入金し、強化で増えます。急行：皿を加速して客へ急がせます。冷蔵：鮮度を回復し、もともと新鮮ならチップももらえます。職人：同じ級の皿2枚を自動で合体することがあります。お茶処：お茶を出して待っている客全員の忍耐を回復し、誰も待っていなければ茶代チップになります。自動合成ステーション（100人、15万コインから）は自動で合体し、メイン画面でオン・オフでき、速度アップの強化も可能で、新店舗でも保持されます。自動配膳に買えるステーションはなく、客60人接客後に1日1回広告を見ると、その日ずっと自動配膳になります。8字型店舗の中央交差点に置くと1周で2回発動します。"],
+    ["お茶処とホール店員", "店員の仕事は一つだけ。客が飲み物や小鉢を注文すると、手の空いた店員がベルト中央のお茶処で一つ受け取り、トレイで運んでその客へ渡します。渡すと支払いと忍耐回復があり、店員はお茶処へ戻って待機します。一人が一度に運べるのは一つだけなので、人数が同時配達数です。客が多いときは増やしましょう。強化で歩く速度が上がります。店員がいなくても詰みません。配膳で飲み物や小鉢が出ることがあり、ベルトを回って客に届けば満足させられます。配膳は毎日の広告自動、合体は自動合成ステーション、忍耐はお茶処ステーションが担当します。店主は内側左上に小さく立っています。タップ不要です。"],
     ["今日のおすすめ、金皿、急ぎ注文", "毎日3種の今日のおすすめを選べます（上部バーかメニューから）。客が注文しやすくなり売値+40%で、目印が付きます。ベルトには時々金色のレア皿が現れます。30秒以内にタップすると大量のコインと寿司コイン5個がもらえます。最初の15秒は客が食べられず、それを過ぎると客に食べられてしまうことがあります（売値は3倍）。急ぎ注文が出たら、時間内に指定の寿司を食べてもらうとボーナスがあり、注文をタップすると合体ルートも見られます。"],
     ["任務、実績、受け取り", "経営任務は12ステップあり、順に進めるとゲームのリズムが分かり、コインももらえます。デイリー任務は毎日3つで深夜にリセットされ、全て受け取ると加速券がもらえます。実績はマイルストーンごとにコインがもらえ、進捗は累積します。メニュー上部の「一括受け取り」で受け取れる報酬をまとめて回収でき、赤い数字が待機中の数です。"],
     ["口コミ、評判、常連トーク", "客は食べた後や待ちきれず帰った後に口コミを残します。星は待ち時間、鮮度、おすすめ、接客で決まり、平均星が収益と客の忍耐に影響します。メニュー「口コミ掲示板」では口コミ任務、低い星への返信での挽回、評判ポイントと寿司コイン・加速券・無料の見た目生成との交換ができます。評判レベルが上がると収益が増え、VIPと評論家が来やすくなり、星が下がりすぎると降格します。何度も褒められた寿司は看板メニューに認定され、売値と注文率が永久に上がります。高評価がバズると限時で客が殺到し収益が2倍になります。「客の物語」で常連と話し、おすすめや好物を勧めると好感度が上がり、チップや特別注文がもらえます。前回のおすすめも覚えています。"],
     ["ベルト拡張、ショップ、見た目", "後半のコインはベルトの6段階拡張に使えます。ベルト一本一画面、新しいページは増えません：ベルトと席を広く、飲み物がベルトに、小鉢がベルトに、ベルト脇の席、内装アップグレード、旗艦店の内装（収益+15%）。飲み物と小鉢は正式な料理で、配膳で出て、客が注文し、同じ種類同じランク2つで合体でき、図鑑で仕入れもできます。ベルト中央のお茶処から飲み物と小鉢を運ぶ店員も最大3人雇えます。メニュー「ショップと内装」ではコインとイベント寿司コインで店主・寿司・客・猫客・店内の見た目を交換でき、自分の店名も付けられます（上部バーと看板に表示）。「見た目工房」では一文入力するだけで専用の見た目を生成でき、同じ文はいつも同じ見た目、プレビュー無料、保存は有料、装備すると画面が本当に変わります。見た目は可愛さだけで、強さは売りません。"],
     ["図鑑、ステージ、バフ", "食材は全99ランクで、玉子から最高ランクまで合体していきます。図鑑のセット（定番三貫、伝説三貫など）を揃えると永久の収益ボーナスがあります。ステージは何百も続き、目標は客の接客、コイン稼ぎ、飲み物・小鉢の販売、星5口コミ、新食材作りと入れ替わります。5ステージごとに店のバフを3つから1つ選べます（収益、忍耐、鮮度、クリティカル率、お茶効果）。新店舗ではリセットされ、また選び直せます。ステージアップは接客人数と費用の2条件で、失敗も制限時間もありません。旧目標は小任務になり報酬のみ。メニューは初期6枠から12枠まで購入でき、客は掲載料理だけ注文します。"],
-    ["広告と課金について", "現在のバージョンでは本物のお金はかかりません。広告を1日1回見ると、その日ずっと自動配膳と自動合成が有効になり、翌日また見る必要があります。自動ステーションを購入済みの場合は、代わりに速度が2倍になります。現在の広告はゲーム内の模擬短編で無料です。ショップのスターターパック、月額カード、広告なしもゲーム内の模擬で、コインや寿司コインで動くため本物のお金が引かれることはありません。加速券は10分間収益2倍で、オフライン収益の受け取りも2倍にできます。"],
-    ["新店舗で再挑戦（任意）", "お金が貯まるとベルトの形が違う分店（楕円、U字、六角形、8字型）を開けます。新店舗は任意の再挑戦で、コイン、ステーション、ベルトの寿司、コンボは小さな店からやり直しになりますが、図鑑、実績、開いた店舗、客の物語、見た目、拡張、店員、自動ステーションは保持され、名声の星で収益が永久にx1.6になります。開かずにこの店を大きくし続けても全く問題ありません。開いた店舗同士の切り替えはベルトの形が変わるだけで、何もリセットされません。"],
+    ["広告と課金について", "現在のバージョンでは本物のお金はかかりません。広告を1日1回見ると、その日ずっと自動配膳と自動合成が有効になり、翌日また見る必要があります。自動合成ステーションを購入済みの場合は、その速度も2倍になります（自動配膳は広告速度固定で、買えるステーションはありません）。現在の広告はゲーム内の模擬短編で無料です。ショップのスターターパック、月額カード、広告なしもゲーム内の模擬で、コインや寿司コインで動くため本物のお金が引かれることはありません。加速券は10分間収益2倍で、オフライン収益の受け取りも2倍にできます。"],
+    ["新店舗で再挑戦（任意）", "お金が貯まるとベルトの形が違う分店（楕円、U字、六角形、8字型）を開けます。新店舗は任意の再挑戦で、コイン、ステーション、ベルトの寿司、コンボは小さな店からやり直しになりますが、図鑑、実績、開いた店舗、客の物語、見た目、拡張、店員、自動合成ステーションは保持され、名声の星で収益が永久にx1.6になります。開かずにこの店を大きくし続けても全く問題ありません。開いた店舗同士の切り替えはベルトの形が変わるだけで、何もリセットされません。"],
     ["オフライン収益、セーブ、設定", "離れている間も店は営業し、次に開いたときに最大8時間分の収益を受け取れます。進捗は自動保存され、メニューのセーブバックアップでバックアップコードを作れば、別の端末やWeb版に貼って進捗を持ち運べます。言語（5種類）、音楽の曲、効果音、音量、低パフォーマンスモードはメニューで変更でき、設定は記憶されます。ベルト全体が固定の一画面に収まるので、ドラッグや拡大は不要です。縦でも横でも遊べます。"],
     ["初心者へのヒント", "まずは画面上部の「次の一手」に従いましょう。光っているボタンが今いちばん価値のある操作です。待っている客の注文を優先し、コンボを切らさないようにしましょう。序盤のコインは配膳と合体に使い、ベルトが賑わってきたらステーションを追加します。ステーションは客の前や長い区間に置くと効果的です。毎日おすすめを選び、デイリー任務と店長ギフトを受け取りましょう。行き詰まったら経営任務の次の目標を見てください。たいていそれが一番割のいい投資です。"],
   ],
@@ -3546,7 +3562,7 @@ const STR_JA: Strings = {
   guideDex: (n) => `図鑑を${n}種解放`,
   guideStage: (n) => `第${n}ステージに到達`,
   guideExpand: "ベルトを1回拡張する",
-  guideAuto: "自動駅を1つ買う",
+  guideAuto: "広告で自動配膳をオンにする",
   guideWaiter: "店員を1人雇う",
   guideReview: (n) => `口コミを${n}件もらう`,
   claimAll: (n) => `一括受取（${n}件）`,
@@ -3585,7 +3601,7 @@ const STR_JA: Strings = {
   autoChipAd: "自動・今日の広告中",
   autoChipOn: "自動・稼働中",
   autoChipOff: "自動・オフ",
-  autoChipBuy: "自動・駅を買えます",
+  autoChipBuy: "自動・広告でオン",
   autoChipLocked: (n) => `自動・あと${n}人接客で解放`,
   saveRecovered: "メインセーブが壊れていたため、バックアップから復旧しました",
   saveSettingsNote: "言語・サウンド・視点・低パフォーマンス・ローカルデータはこの端末に残り、バックアップコードには含まれません。コードはゲーム進行とベルトの皿上限設定を含みます。メインセーブ破損時はバックアップから自動復旧します。",
@@ -3607,7 +3623,7 @@ const STR_JA: Strings = {
   analyticsEventNames: {
     first_add: "初回出餐", first_merge: "初回合体", first_gate: "初回駅設置",
     first_serve: "初回接客", stage_reached: "ステージ到達", ad_click: "広告入口タップ",
-    ad_complete: "広告完了（シミュレーション）", expand_buy: "拡張購入", auto_buy: "自動駅購入",
+    ad_complete: "広告完了（シミュレーション）", expand_buy: "拡張購入", auto_buy: "自動合成ステーション購入",
     offline_return: "オフライン復帰", claim_all: "一括受取", batch: "一括操作",
     buff_pick: "ブースト選択", guide_claim: "経営任務受取",
   },
@@ -3677,28 +3693,32 @@ const STR_KO: Strings = {
   mergeCrit: (name) => `크리티컬 합성! ${name}`,
   pathAltNote: "합성이 느리다면 서빙 랜덤이나 도감 구매로도 얻을 수 있습니다.",
   autoTitle: "자동화",
-  autoIntro: "진행 후 자동 서빙 스테이션(60명)과 자동 합성 스테이션(100명)을 따로 구매. 광고는 하루 1번, 그날 하루 종일 자동; 구매자는 속도 부스트. 자동 합치기는 절제돼요: 같은 등급 3개일 때 2개를 합치고 1개를 남기고, 손님이 기다리는 등급은 합치지 않고, 갓 나온 접시는 한 바퀴 돈 뒤 약 2~3초에 한 번 합쳐요. 자동 서빙은 손님이 기다리는 부족한 메뉴를 꼭 먼저 채우고, 수요가 충분하거나 벨트가 붐비면 멈춰 재료비를 낭비하지 않아요.",
+  autoIntro: "자동 서빙은 광고로만 켜져요: 손님 60명 서빙 후 하루에 한 번 광고를 보면 그날 하루 자동 서빙(1.2초마다)이 켜지고, 살 수 있는 스테이션도 스위치도 없어요. 자동 합성 스테이션(100명, 15만 코인)은 레벨이 속도를 정하고 설치하면 바로 켜지며 아래 버튼으로 켜고 끌 수 있어요. 광고 중에는 자동 합성도 하루 종일 작동하고, 설치한 합성 스테이션이 켜져 있으면 더 빨라져요. 자동 합치기는 절제돼요: 같은 등급 3개일 때 2개를 합치고 1개를 남기고, 손님이 기다리는 등급은 합치지 않고, 갓 나온 접시는 한 바퀴 돈 뒤 약 2~3초에 한 번 합쳐요. 자동 서빙은 손님이 기다리는 부족한 메뉴를 꼭 먼저 채우고, 수요가 충분하거나 벨트가 붐비면 멈춰 재료비를 낭비하지 않아요.",
   autoLocked: (n) => `잠김: 손님 ${n}명 더 서빙`,
   autoSpawn: "자동 서빙",
   autoMerge: "자동 합성",
   autoOn: "켜짐",
   autoOff: "꺼짐",
   autoLv: (lv, sec) => `Lv.${lv} · ${sec}초마다`,
-  autoAdRunning: "광고 중",
+  autoAdRunning: "광고 자동 중",
   autoBuyMachine: (label) => `${label} 설치`,
   autoNoMachine: (sec) => `미설치 · ${sec}초마다`,
-  autoAdExplain: "광고 자동 중: 오늘 하루 작동, 스위치는 종료 후 적용",
+  autoAdExplain: "광고 자동 중: 오늘 하루 자동 서빙과 자동 합성이 작동해요. 자동 합성 스테이션이 켜져 있으면 더 빨라져요",
   autoAdAccel: "광고 가속",
   autoFaster: (pct) => `${pct}% 빠름`,
   autoNotAccel: "미가속 · 눌러 가속",
   autoUpgrade: (cost) => `업그레이드 ${cost}`,
   autoAdBtn: "하루 1번 광고: 오늘 하루 자동",
+  autoSpawnAdBtn: "광고 보고 자동 서빙 켜기",
+  autoSpawnAdSub: (sec) => `오늘 하루 자동 · ${sec}초마다`,
+  autoSpawnAdOnSub: (sec) => `오늘 자동 켜짐 · ${sec}초마다`,
+  autoSpawnRefund: (coins) => `자동 서빙은 이제 광고로만 켜져요. 기존 자동 서빙 스테이션 비용 ${coins}코인을 전액 환급했어요`,
   autoAdLeft: (min, sec) => `광고 자동화 ${min}:${String(sec).padStart(2, "0")}`,
   autoAdDaily: (n) => `오늘 광고 자동화 ${n}회 남음`,
-  autoUnlockedToast: "자동화 해제! 메뉴 > 자동화에서 켜세요",
+  autoUnlockedToast: "자동화 해제! 광고 보고 오늘 하루 자동 서빙을 켜세요",
   autoNoCoins: "코인 부족으로 자동화 일시정지",
   autoPopup: "자동",
-  helpAuto: "자동화: 자동 서빙(60명)과 자동 합성(100명) 스테이션을 따로 구매. 광고는 하루 1번, 그날 하루 자동.",
+  helpAuto: "자동화: 자동 서빙은 광고 전용(60명 서빙 후 하루 1번 광고로 그날 하루 자동, 1.2초마다, 살 수 있는 스테이션 없음). 자동 합성 스테이션(100명)은 아래 버튼으로 켜고 끌 수 있고, 광고 중에는 자동 합성도 하루 종일 작동하며 켜져 있으면 빨라져요.",
   expandTitle: "벨트 확장",
   expandIntro: "벨트는 하나, 한 화면으로 간단하게. 확장해도 새 페이지는 없고 전부 벨트 위에서 업그레이드: 벨트와 좌석 넓히기, 음료가 벨트로, 사이드가 벨트로, 벨트 옆 좌석, 인테리어 업그레이드, 플래그십 인테리어. 음료와 사이드는 정식 메뉴라 서빙으로 나오고, 손님이 주문하고, 합칠 수 있고, 도감에 들어갑니다. 확장과 직원은 전생 후에도 유지됩니다.",
   expandStage: (lv) => `확장 ${lv}/6`,
@@ -3905,15 +3925,15 @@ const STR_KO: Strings = {
     ["목표: 어떻게 버나요", "손님은 벨트 옆에 앉아 있고, 머리 위 말풍선에는 먹고 싶은 초밥, 아래에는 인내심 바가 표시됩니다. 그 접시가 손님 앞에 오면 먹고 큰돈을 냅니다. 손님을 연속으로 만족시키면 콤보가 쌓여 수익이 오릅니다. 접시는 스테이션을 지날 때마다 입금이나 효과를 받습니다. 인내심이 다하면 손님이 떠나고 콤보가 절반이 되니, 기다리는 손님의 주문을 먼저 만드세요. 접시는 돌수록 조금씩 신선도가 떨어지고 가격도 내려가지만, 미리 경고가 나옵니다. 손님이 주문하는 등급은 서빙한 손님 수에 따라 조금씩 오릅니다. 초반에는 1~3등급만 주문하고, 서빙 수와 스테이지가 진행될수록 높은 등급을 주문하므로 만들 수 없는 것을 갑자기 주문하지 않습니다."],
     ["네 가지 조작 버튼", "서빙: 코인을 써서 접시를 벨트에 올립니다. 재료는 무작위이며 진행할수록 고급 재료가 잘 나옵니다. 합체: 같은 등급 접시 두 개를 한 등급 위로 합치고, 12% 확률로 치명타가 터져 두 등급을 뜁니다. 도감에서 원하는 등급을 바로 살 수도 있는데, 조금 비싼 대신 합체를 기다리지 않아도 됩니다. 스테이션 추가: 벨트 안쪽 빈자리에 새 스테이션을 놓습니다. 스테이션 강화: 기존 스테이션을 올려 효과를 강하게 합니다. 후반에는 ×10 일괄 작업도 가능하고, 큰 금액은 먼저 확인 창이 떠서 실수로 많이 쓰는 일이 없습니다."],
     ["손님 말풍선으로 합체 경로 보기", "손님이 주문한 초밥을 어떻게 만드는지 모르겠다면 머리 위 음식 말풍선을 누르세요. 계란말이부터 목표까지의 합체 경로, 부족한 재료, 예상 비용이 표시되고 그 자리에서 서빙이나 합체도 할 수 있습니다. 고양이 손님은 팁을 주고, VIP는 고급 초밥을 주문하며 더 많이 내지만 인내심이 가장 짧습니다. 음식 평론가와 단골을 잘 대접하면 추가 혜택이 있습니다."],
-    ["일곱 가지 스테이션", "스테이션은 벨트 안쪽에 놓고 접시가 지날 때마다 발동합니다. 계산대: 판매가의 약 3분의 2를 입금하고 강화하면 늘어납니다. 급행: 접시를 가속해 손님에게 서두르게 합니다. 냉장: 신선도를 회복하고, 원래 신선하면 팁도 받습니다. 셰프: 같은 등급 접시 두 개를 자동으로 합칠 수 있습니다. 찻집: 차를 대접해 기다리는 손님 전원의 인내심을 회복하고, 기다리는 손님이 없으면 찻값 팁을 받습니다. 자동 서빙 스테이션(손님 60명 서빙 후 구매 가능, 5만 코인부터)은 자동으로 보충하고, 자동 합성 스테이션(100명, 15만 코인부터)은 자동으로 합칩니다. 따로따로 사고, 속도 업그레이드도 가능하며, 새 가게를 열어도 유지됩니다. 8자형 가게의 중앙 교차점에 놓으면 한 바퀴에 두 번 발동합니다."],
-    ["찻집과 서빙 직원", "직원은 한 가지 일만 해요. 손님이 음료나 사이드를 주문하면 한가한 직원이 벨트 중앙 찻집에서 하나를 받아 트레이로 그 손님에게 가져다줍니다. 건네면 손님이 돈을 내고 인내심이 회복되며, 직원은 찻집으로 돌아가 대기해요. 한 명이 한 번에 하나만 나르므로 인원수가 동시 배달 수예요. 손님이 많으면 더 고용하세요. 업그레이드하면 더 빨리 걸어요. 직원이 없어도 막히지 않아요. 서빙으로 음료와 사이드가 나올 때가 있고, 벨트를 돌아 손님 앞에 오면 만족시킬 수 있어요. 서빙과 합성은 자동 스테이션, 인내심은 찻집 스테이션이 맡아요. 사장님은 안쪽 왼쪽 위에 작게 서 있어요. 누를 필요 없어요."],
+    ["스테이션과 자동화", "스테이션은 벨트 안쪽에 놓고 접시가 지날 때마다 발동합니다. 계산대: 판매가의 약 3분의 2를 입금하고 강화하면 늘어납니다. 급행: 접시를 가속해 손님에게 서두르게 합니다. 냉장: 신선도를 회복하고, 원래 신선하면 팁도 받습니다. 셰프: 같은 등급 접시 두 개를 자동으로 합칠 수 있습니다. 찻집: 차를 대접해 기다리는 손님 전원의 인내심을 회복하고, 기다리는 손님이 없으면 찻값 팁을 받습니다. 자동 합성 스테이션(100명, 15만 코인부터)은 자동으로 합치고, 메인 화면에서 켜고 끌 수 있으며, 속도 업그레이드도 가능하고, 새 가게를 열어도 유지됩니다. 자동 서빙은 살 수 있는 스테이션이 없고, 손님 60명 서빙 후 하루에 한 번 광고를 보면 그날 하루 자동 서빙이 켜집니다. 8자형 가게의 중앙 교차점에 놓으면 한 바퀴에 두 번 발동합니다."],
+    ["찻집과 서빙 직원", "직원은 한 가지 일만 해요. 손님이 음료나 사이드를 주문하면 한가한 직원이 벨트 중앙 찻집에서 하나를 받아 트레이로 그 손님에게 가져다줍니다. 건네면 손님이 돈을 내고 인내심이 회복되며, 직원은 찻집으로 돌아가 대기해요. 한 명이 한 번에 하나만 나르므로 인원수가 동시 배달 수예요. 손님이 많으면 더 고용하세요. 업그레이드하면 더 빨리 걸어요. 직원이 없어도 막히지 않아요. 서빙으로 음료와 사이드가 나올 때가 있고, 벨트를 돌아 손님 앞에 오면 만족시킬 수 있어요. 서빙은 매일 광고 자동, 합성은 자동 합성 스테이션, 인내심은 찻집 스테이션이 맡아요. 사장님은 안쪽 왼쪽 위에 작게 서 있어요. 누를 필요 없어요."],
     ["오늘의 특선, 황금 접시, 긴급 주문", "매일 오늘의 특선 3종을 고를 수 있습니다(상단 바나 메뉴에서). 손님이 더 자주 주문하고 가격이 +40%이며 표시가 붙습니다. 벨트에는 가끔 반짝이는 황금 접시가 나타납니다. 30초 안에 누르면 큰 코인과 스시 코인 5개를 받습니다. 처음 15초는 손님이 먹을 수 없고, 그 뒤에는 손님이 먼저 먹어 버릴 수 있습니다(가격은 3배). 긴급 주문이 나타나면 시간 안에 지정 초밥을 먹이면 보너스를 받고, 주문을 누르면 합체 경로도 볼 수 있습니다."],
     ["임무, 업적, 보상 받기", "경영 임무는 12단계로, 순서대로 하면 게임 흐름을 익히고 코인도 받습니다. 일일 임무는 매일 3개, 자정에 초기화되며 모두 받으면 가속권을 줍니다. 업적은 이정표마다 코인을 주고 진행도가 계속 쌓입니다. 메뉴 상단의 '한 번에 받기'로 받을 수 있는 보상을 한꺼번에 회수할 수 있고, 빨간 숫자가 대기 중인 개수입니다."],
     ["손님 리뷰, 입소문, 단골 대화", "손님은 먹은 뒤나 너무 기다려 떠난 뒤 리뷰를 남깁니다. 별점은 대기 시간, 신선도, 특선, 서비스로 정해지고 평균 별점이 수익과 손님 인내심에 영향을 줍니다. 메뉴 '손님 리뷰 벽'에서는 리뷰 임무, 낮은 별점에 답글로 만회하기, 입소문 포인트를 스시 코인·가속권·무료 외관 생성으로 바꾸기가 가능합니다. 입소문 등급이 오르면 수익이 늘고 VIP와 평론가가 자주 오며, 별점이 너무 떨어지면 강등됩니다. 여러 번 칭찬받은 초밥은 대표 메뉴로 인증되어 가격과 주문률이 영구히 오릅니다. 호평이 폭발하면 한동안 손님이 몰리고 수익이 두 배가 됩니다. '손님 이야기'에서 단골과 대화해 특선이나 좋아하는 메뉴를 추천하면 호감도가 오르고 팁과 전용 주문을 받을 수 있으며, 지난 추천도 기억합니다."],
     ["벨트 확장, 상점, 외관", "후반 코인은 벨트 6단계 확장에 쓸 수 있습니다. 벨트 하나 한 화면, 새 페이지는 없습니다: 벨트와 좌석 넓히기, 음료가 벨트로, 사이드가 벨트로, 벨트 옆 좌석, 인테리어 업그레이드, 플래그십 인테리어(수익 +15%). 음료와 사이드는 정식 메뉴라 서빙으로 나오고, 손님이 주문하고, 같은 종류 같은 등급 두 개를 합칠 수 있고, 도감에서 살 수도 있습니다. 벨트 중앙 찻집에서 음료와 사이드를 배달하는 직원도 최대 3명 고용할 수 있습니다. 메뉴 '상점과 인테리어'에서는 코인과 이벤트 스시 코인으로 사장님·초밥·손님·고양이 손님·가게 외관을 바꾸고, 자기 가게 이름도 지을 수 있습니다(상단 바와 간판에 표시). '외관 공방'에서는 한 문장만 입력하면 전용 외관을 생성하는데, 같은 문장은 언제나 같은 외관이고 미리보기는 무료, 저장은 유료이며 장착하면 화면이 실제로 바뀝니다. 외관은 귀여움만 팔고 강함은 팔지 않습니다."],
     ["도감, 스테이지, 부스트", "재료는 총 99등급으로 계란말이부터 최고 등급까지 합쳐 나갑니다. 도감 세트(클래식 3종, 전설 3종 등)를 모으면 영구 수익 보너스가 있습니다. 스테이지는 수백 개가 이어지고 목표는 손님 서빙, 코인 벌기, 음료·사이드 판매, 별 5개 리뷰, 새 재료 만들기로 바뀝니다. 5스테이지마다 가게 부스트를 3개 중 1개 고를 수 있습니다(수익, 인내심, 신선도, 치명타율, 차 효과). 새 가게를 열면 초기화되고 다시 고를 수 있습니다.단계 상승은 접대 인원과 비용 두 가지 조건이며 실패도 제한 시간도 없어요. 옛 목표는 작은 임무가 되어 보상만 줘요. 메뉴는 기본 6칸에서 12칸까지 살 수 있고 손님은 등록 메뉴만 주문해요."],
-    ["광고와 결제 안내", "현재 버전은 실제 돈을 받지 않습니다. 하루에 한 번 광고를 보면 그날 하루 자동 서빙과 자동 합성이 켜지고, 다음 날 다시 봐야 합니다. 자동 스테이션을 이미 샀다면 대신 속도가 두 배가 됩니다. 현재 광고는 게임 안의 모의 영상으로 무료입니다. 상점의 스타터 팩, 월정액 카드, 광고 제거도 게임 안 모의로 코인이나 스시 코인으로 작동해 실제 돈이 빠져나가지 않습니다. 가속권은 10분 동안 수익을 두 배로 하고, 오프라인 수익을 받을 때도 두 배로 만들 수 있습니다."],
-    ["새 가게로 다시 도전(선택)", "돈이 모이면 벨트 모양이 다른 지점(타원형, U자형, 육각형, 8자형)을 열 수 있습니다. 새 가게는 자발적인 재도전으로, 코인·스테이션·벨트 위 초밥·콤보는 작은 가게부터 다시 시작하지만 도감, 업적, 연 지점, 손님 이야기, 외관, 확장, 서빙 직원, 자동 스테이션은 유지되고 명성 별로 수익이 영구히 x1.6 됩니다. 열지 않고 이 가게를 계속 키워도 전혀 문제없습니다. 연 지점끼리 전환하면 벨트 모양만 바뀌고 아무것도 초기화되지 않습니다."],
+    ["광고와 결제 안내", "현재 버전은 실제 돈을 받지 않습니다. 하루에 한 번 광고를 보면 그날 하루 자동 서빙과 자동 합성이 켜지고, 다음 날 다시 봐야 합니다. 자동 합성 스테이션을 이미 샀다면 그 속도도 두 배가 됩니다(자동 서빙은 광고 속도 고정이며 살 수 있는 스테이션이 없어요). 현재 광고는 게임 안의 모의 영상으로 무료입니다. 상점의 스타터 팩, 월정액 카드, 광고 제거도 게임 안 모의로 코인이나 스시 코인으로 작동해 실제 돈이 빠져나가지 않습니다. 가속권은 10분 동안 수익을 두 배로 하고, 오프라인 수익을 받을 때도 두 배로 만들 수 있습니다."],
+    ["새 가게로 다시 도전(선택)", "돈이 모이면 벨트 모양이 다른 지점(타원형, U자형, 육각형, 8자형)을 열 수 있습니다. 새 가게는 자발적인 재도전으로, 코인·스테이션·벨트 위 초밥·콤보는 작은 가게부터 다시 시작하지만 도감, 업적, 연 지점, 손님 이야기, 외관, 확장, 서빙 직원, 자동 합성 스테이션은 유지되고 명성 별로 수익이 영구히 x1.6 됩니다. 열지 않고 이 가게를 계속 키워도 전혀 문제없습니다. 연 지점끼리 전환하면 벨트 모양만 바뀌고 아무것도 초기화되지 않습니다."],
     ["오프라인 수익, 저장, 설정", "자리를 비운 동안에도 가게는 영업하고, 다음에 열 때 최대 8시간분 수익을 받습니다. 진행도는 자동 저장되며, 메뉴의 저장 백업으로 백업 코드를 만들면 다른 기기나 웹 버전에 붙여 넣어 진행도를 옮길 수 있습니다. 언어(다섯 가지), 음악 곡, 효과음, 음량, 저성능 모드는 메뉴에서 바꿀 수 있고 설정은 기억됩니다. 벨트 전체가 고정된 한 화면에 들어와 드래그나 확대가 필요 없습니다. 세로와 가로 모두 플레이할 수 있습니다."],
     ["초보자 팁", "먼저 화면 상단의 '다음 수' 안내를 따르세요. 빛나는 버튼이 지금 가장 가치 있는 조작입니다. 기다리는 손님의 주문을 먼저 만족시키고 콤보를 끊지 마세요. 초반 코인은 서빙과 합체에 쓰고, 벨트가 붐비기 시작하면 스테이션을 추가하세요. 스테이션은 손님 앞이나 긴 구간에 놓으면 효과적입니다. 매일 특선을 고르고 일일 임무와 점장 선물을 받으세요. 막히면 경영 임무의 다음 목표를 보세요. 보통 그게 가장 가성비 좋은 투자입니다."],
   ],
@@ -4214,7 +4234,7 @@ const STR_KO: Strings = {
   guideDex: (n) => `도감 ${n}종 해금`,
   guideStage: (n) => `${n}스테이지 도달`,
   guideExpand: "벨트 1회 확장",
-  guideAuto: "자동 스테이션 1개 구매",
+  guideAuto: "광고 보고 자동 서빙 켜기",
   guideWaiter: "직원 1명 고용",
   guideReview: (n) => `리뷰 ${n}개 받기`,
   claimAll: (n) => `한 번에 받기 (${n}개)`,
@@ -4253,7 +4273,7 @@ const STR_KO: Strings = {
   autoChipAd: "자동 · 오늘 광고 중",
   autoChipOn: "자동 · 작동 중",
   autoChipOff: "자동 · 꺼짐",
-  autoChipBuy: "자동 · 스테이션 구매 가능",
+  autoChipBuy: "자동 · 광고 보고 켜기",
   autoChipLocked: (n) => `자동 · ${n}명 더 서빙하면 해금`,
   saveRecovered: "메인 저장이 손상돼 백업 슬롯에서 진행을 복구했어요",
   saveSettingsNote: "언어·소리·시점·저성능 모드·로컬 데이터는 이 기기에 남고 백업 코드에는 포함되지 않아요. 코드는 게임 진행과 벨트 접시 상한 설정을 담아요. 메인 저장 손상 시 백업 슬롯에서 자동 복구해요.",
@@ -4275,7 +4295,7 @@ const STR_KO: Strings = {
   analyticsEventNames: {
     first_add: "첫 서빙", first_merge: "첫 합치기", first_gate: "첫 스테이션",
     first_serve: "첫 손님 서빙", stage_reached: "스테이지 도달", ad_click: "광고 입구 클릭",
-    ad_complete: "광고 완료(시뮬레이션)", expand_buy: "확장 구매", auto_buy: "자동 스테이션 구매",
+    ad_complete: "광고 완료(시뮬레이션)", expand_buy: "확장 구매", auto_buy: "자동 합성 스테이션 구매",
     offline_return: "오프라인 복귀", claim_all: "한 번에 받기", batch: "일괄 작업",
     buff_pick: "부스트 선택", guide_claim: "경영 임무 받기",
   },
@@ -5311,11 +5331,12 @@ interface Game {
   regulars: Record<string, RegularMemory>; // 熟客好感度與記憶
   chatsTotal: number; // 累計聊天次數（成就用）
   rep: ReviewMeta; // 評語系統：口碑等級/任務/回覆/爆紅/招牌菜/口碑點數
-  auto: { seen: boolean; spawnOn: boolean; mergeOn: boolean; spawnLv: number; mergeLv: number; adUntilTs: number; adDate: string; adCount: number; spawnOwned: boolean; mergeOwned: boolean };
+  auto: { seen: boolean; mergeOn: boolean; mergeLv: number; adUntilTs: number; adDate: string; adCount: number; mergeOwned: boolean; adEver: boolean }; // 自動出餐只靠每日廣告（無站點/開關）；adEver=曾開啟廣告自動（成就用）
   autoTimers: { spawn: number; merge: number; warnAt: number }; // 不存檔
   expand: { level: number; waiters: number; waiterLv: number; addons: number }; // 店面擴建（開新店保留）
   waiters: WaiterAgent[]; // 服務員送餐狀態（不存檔；人數/等級在 expand）
   staffConverted?: { waiters: number; coins: number }; // 舊員工換算通知（不存檔）
+  autoSpawnRefunded?: number; // 舊自動出餐站移除退款通知（不存檔）
   stage: { level: number; served0: number; earned0: number; addons0: number; five0: number; made0: number; high0: number; v2: number; cappedDone: number; sideDone: number };
   menu: { slots: number; items: string[]; custom: boolean }; // 菜單上架位：items 為 "sushi:5"/"drink:3"/"side:2"，custom=玩家改過（升關不自動換）
   settings: { beltLimit: number }; // 玩家設定：軌道餐品上限（15/20/25/30/40，預設 30）；清除紀錄保留
@@ -5375,7 +5396,7 @@ function freshGame(): Game {
     adFree: false,
     adCooldownUntilTs: 0,
     cheers: 0,
-    auto: { seen: false, spawnOn: false, mergeOn: false, spawnLv: 1, mergeLv: 1, adUntilTs: 0, adDate: "", adCount: 0, spawnOwned: false, mergeOwned: false },
+    auto: { seen: false, mergeOn: false, mergeLv: 1, adUntilTs: 0, adDate: "", adCount: 0, mergeOwned: false, adEver: false },
     autoTimers: { spawn: 2, merge: 3, warnAt: 0 },
     expand: { level: 0, waiters: 0, waiterLv: 1, addons: 0 },
     waiters: [],
@@ -5690,8 +5711,8 @@ const ACHIEVEMENTS: Achievement[] = [
   {
     id: "auto-1", reward: 100000,
     names: { "zh-TW": "自動化起步", "zh-CN": "自动化起步", en: "Automation Begins", ja: "自動化の第一歩", ko: "자동화 시작" },
-    descs: { "zh-TW": "買下 1 個自動站點", "zh-CN": "买下 1 个自动站点", en: "Buy 1 auto station", ja: "自動駅を1つ買う", ko: "자동 스테이션 1개 구매" },
-    progress: (g) => [g.auto.spawnOwned || g.auto.mergeOwned ? 1 : 0, 1],
+    descs: { "zh-TW": "看廣告開啟自動出餐，或買下自動拼盤站", "zh-CN": "看广告开启自动出餐，或买下自动拼盘站", en: "Turn on ad auto-serve or buy the auto-merge station", ja: "広告で自動配膳をオンにするか、自動合成ステーションを買う", ko: "광고로 자동 서빙을 켜거나 자동 합성 스테이션 구매" },
+    progress: (g) => [g.auto.adEver || g.auto.mergeOwned ? 1 : 0, 1],
   },
   {
     id: "stage-20", reward: 50000,
@@ -5803,7 +5824,8 @@ interface SaveData {
   genLooks?: GeneratedLook[];
   genEquipped?: Partial<Record<GenSlot, string>>;
   genCount?: number;
-  auto?: Game["auto"];
+  // 舊存檔可能帶 spawnOwned/spawnOn/spawnLv（已移除的自動出餐站）：只讀來退款，不再寫入
+  auto?: Game["auto"] & { spawnOwned?: boolean; spawnOn?: boolean; spawnLv?: number };
   expand?: Game["expand"];
   stage?: Game["stage"];
   menu?: Game["menu"];
@@ -6235,16 +6257,30 @@ function deserialize(raw: string): Game | null {
   if (d.auto && typeof d.auto === "object") {
     g.auto = {
       seen: d.auto.seen === true,
-      spawnOn: d.auto.spawnOn === true,
       mergeOn: d.auto.mergeOn === true,
-      spawnLv: Math.min(20, Math.max(1, Math.floor(fin(d.auto.spawnLv, 1)))), // 對齊微信版自動站等級上限 20
-      mergeLv: Math.min(20, Math.max(1, Math.floor(fin(d.auto.mergeLv, 1)))),
+      mergeLv: Math.min(20, Math.max(1, Math.floor(fin(d.auto.mergeLv, 1)))), // 對齊微信版自動拼盤站等級上限 20
       adUntilTs: Math.max(0, fin(d.auto.adUntilTs, 0)),
       adDate: typeof d.auto.adDate === "string" ? d.auto.adDate : "",
       adCount: Math.max(0, Math.floor(fin(d.auto.adCount, 0))),
-      spawnOwned: d.auto.spawnOwned === true,
       mergeOwned: d.auto.mergeOwned === true,
+      // 曾看廣告自動、或曾有舊自動出餐站，都算達成過自動化（成就不倒退）
+      adEver: d.auto.adEver === true
+        || (typeof d.auto.adDate === "string" && d.auto.adDate !== "")
+        || d.auto.spawnOwned === true,
     };
+    /* 舊自動出餐站已移除（改只靠每日廣告）：已買的讀檔時全額退回
+       購買費 + 每一級升級費（公式同當年 autoStationCost/autoUpgradeCost，
+       聲望倍率用目前聲望，同其他舊制退款）。寫回存檔後不再有 spawnOwned，
+       重讀不會重複退款（冪等）。 */
+    if (d.auto.spawnOwned === true) {
+      const legacySpawnLv = Math.min(20, Math.max(1, Math.floor(fin(d.auto.spawnLv, 1))));
+      const prestigeMult = Math.pow(1.6, g.prestige);
+      let refund = Math.round(50_000 * prestigeMult);
+      for (let lv = 1; lv < legacySpawnLv; lv++)
+        refund += Math.round(5_000 * Math.pow(2.2, lv - 1) * prestigeMult);
+      g.coins += refund;
+      g.autoSpawnRefunded = refund;
+    }
   }
   if (d.expand && typeof d.expand === "object") {
     const rawWaiterLv = Math.max(1, Math.floor(fin(d.expand.waiterLv, 1)));
@@ -6311,7 +6347,7 @@ function deserialize(raw: string): Game | null {
        6~10 級=2 位、11~15 級=3 位）；已雇滿服務員時，溢出的每位
        換服務員 +3 級（滿級再溢出換金幣）。另外全額退回當初雇用/升級
        花費（基價 800/1600/1000、每級 x2.6，乘目前聲望倍率），
-       可轉買自動站點接住原本的出餐/合成。換算後存檔不再寫 staff，
+       可轉買自動拼盤站接住合成，出餐改看廣告自動。換算後存檔不再寫 staff，
        只會發生一次。 */
     if (d.staff && typeof d.staff === "object") {
       let totalLv = 0;
@@ -6671,24 +6707,19 @@ function rollSpawnTier(g: Game, luckBonus = 0): number {
 }
 /* 圖鑑直接進貨指定菜：對齊微信版 buyCost（20 級內 90*2.05^(級-1)，之後價值 x2.2） */
 const buyCost = (tier: number) => tier <= 20 ? Math.round(90 * Math.pow(2.05, tier - 1)) : Math.round(tierDef(tier).value * 2.2);
-/* 自動化：服務 100 位（或分店/聲望）解鎖永久版；廣告給 10 分鐘限時版，
-   已解鎖時廣告改為速度加倍。轉生保留解鎖與等級。 */
+/* 自動化：自動出餐只靠每日廣告（服務 60 位解鎖廣告入口，無站點、無開關）；
+   自動拼盤站服務 100 位可買，轉生保留解鎖與等級。 */
 const AUTO_SPAWN_UNLOCK_SERVED = 60;
 const AUTO_MERGE_UNLOCK_SERVED = 100;
 const autoSpawnUnlocked = (g: Game) => g.served >= AUTO_SPAWN_UNLOCK_SERVED || g.maxBranch >= 1 || g.prestige >= 1;
 const autoMergeUnlocked = (g: Game) => g.served >= AUTO_MERGE_UNLOCK_SERVED || g.maxBranch >= 2 || g.prestige >= 1;
 const autoUnlocked = (g: Game) => autoSpawnUnlocked(g);
-const autoStationCost = (g: Game, kind: "spawn" | "merge") =>
-  Math.round((kind === "spawn" ? 50_000 : 150_000) * Math.pow(1.6, g.prestige));
+const autoStationCost = (g: Game) =>
+  Math.round(150_000 * Math.pow(1.6, g.prestige)); // 自動拼盤站購買費
 const autoAdActive = (g: Game) => g.auto.adDate === todayKey();
-/* 自動出餐間隔：2.0 秒起、每級 -0.15 秒、最低 0.7 秒；
-   廣告自動但沒買自動出餐站 = 1.2 秒；有站 + 廣告 = 間隔減半。 */
-const autoSpawnInterval = (g: Game) => {
-  const base = Math.max(0.7, 2.0 - 0.15 * (g.auto.spawnLv - 1));
-  if (!autoAdActive(g)) return base;
-  // 廣告保底 1.2 秒；機器開關開著才在廣告基礎上加速，關著只有廣告速度
-  return g.auto.spawnOwned && g.auto.spawnOn ? base * 0.5 : 1.2;
-};
+/* 自動出餐間隔固定用廣告保底速度 1.2 秒，不再有站點加速。 */
+const AUTO_AD_SPAWN_INTERVAL = 1.2;
+const autoSpawnInterval = () => AUTO_AD_SPAWN_INTERVAL;
 /* 自動合成冷卻約 2~3 秒一次（升級略快、下限 2.2 秒）；
    廣告自動只小幅加速，不再出餐快就合得快 */
 const autoMergeInterval = (g: Game) => {
@@ -6696,26 +6727,26 @@ const autoMergeInterval = (g: Game) => {
   if (!g.auto.mergeOwned) return 5.0;
   return Math.max(1.5, 5 - 0.4 * (g.auto.mergeLv - 1)) * (autoAdActive(g) ? 0.5 : 1);
 };
-/* 統一狀態（唯一真相）：站點=機器（等級決定速度），底部按鈕=它的開關，廣告=當天全天運作。
+/* 自動拼盤站狀態（唯一真相）：站點=機器（等級決定速度），底部按鈕=它的開關，
+   廣告=當天全天運作、開著再加速。自動出餐沒有站點，狀態只看廣告（autoAdActive）。
    mode: ad 廣告自動中 / on 開 / off 關 / buy 可增設 / locked 未解鎖 */
-const autoMachineStatus = (g: Game, kind: "spawn" | "merge") => {
-  const owned = kind === "spawn" ? g.auto.spawnOwned : g.auto.mergeOwned;
-  const switchOn = kind === "spawn" ? g.auto.spawnOn : g.auto.mergeOn;
-  const unlocked = kind === "spawn" ? autoSpawnUnlocked(g) : autoMergeUnlocked(g);
-  const need = kind === "spawn" ? AUTO_SPAWN_UNLOCK_SERVED : AUTO_MERGE_UNLOCK_SERVED;
+const autoMergeStatus = (g: Game) => {
+  const owned = g.auto.mergeOwned;
+  const switchOn = g.auto.mergeOn;
+  const unlocked = autoMergeUnlocked(g);
   const adAuto = autoAdActive(g);
   const mode = adAuto ? "ad" : owned ? (switchOn ? "on" : "off") : unlocked ? "buy" : "locked";
-  const adBase = kind === "spawn" ? 1.2 : 3.2;
-  const interval = kind === "spawn" ? autoSpawnInterval(g) : autoMergeInterval(g);
+  const adBase = 3.2;
+  const interval = autoMergeInterval(g);
   const accelOn = owned && switchOn;
   return {
-    kind, owned, switchOn, unlocked, need, adAuto, mode, adBase, accelOn,
+    owned, switchOn, unlocked, adAuto, mode, adBase, accelOn,
     speedupPct: adAuto && accelOn ? Math.round((adBase / interval - 1) * 100) : 0,
-    level: kind === "spawn" ? g.auto.spawnLv : g.auto.mergeLv,
+    level: g.auto.mergeLv,
     interval,
-    remaining: Math.max(0, need - g.served),
+    remaining: Math.max(0, AUTO_MERGE_UNLOCK_SERVED - g.served),
     running: adAuto || (owned && switchOn),
-    cost: autoStationCost(g, kind),
+    cost: autoStationCost(g),
   };
 };
 const autoUpgradeCost = (g: Game, lv: number) =>
@@ -9742,15 +9773,15 @@ function tickGame(g: Game, dt: number) {
     }
   }
 
-  // 自動化：永久版（解鎖+開關）或廣告限時版；成本照扣，金幣不足暫停提示
+  // 自動化：自動出餐只靠今日廣告；自動拼盤靠站點開關或廣告。成本照扣，金幣不足暫停提示
   {
     const adOn = autoAdActive(g);
-    const spawnActive = autoMachineStatus(g, "spawn").running;
-    const mergeActive = autoMachineStatus(g, "merge").running;
+    const spawnActive = adOn;
+    const mergeActive = autoMergeStatus(g).running;
     if (spawnActive) {
       g.autoTimers.spawn -= dt;
       if (g.autoTimers.spawn <= 0) {
-        g.autoTimers.spawn = autoSpawnInterval(g);
+        g.autoTimers.spawn = autoSpawnInterval();
         /* 自動出餐節制：客人要的菜夠了或帶上佔用過高就停，
            只在需求未滿足或帶上菜太少時出，不浪費食材錢 */
         if (autoSpawnWanted(g)) {
@@ -10461,7 +10492,7 @@ function GameApp() {
         saveNow(true);
       } else if (loaded.rateEma > 0.05) {
         const elapsed = (Date.now() - new Date(local.updatedAt).getTime()) / 1000;
-        const capped = Math.min(elapsed, 8 * 3600); // 對齊微信版：離線封頂 8 小時、收益 x0.5，無自動站加成
+        const capped = Math.min(elapsed, 8 * 3600); // 對齊微信版：離線封頂 8 小時、收益 x0.5，無自動加成
         const gain = Math.floor(loaded.rateEma * capped * 0.5);
         if (elapsed > 120 && gain >= 50) setOfflineGain(gain);
       }
@@ -10476,10 +10507,14 @@ function GameApp() {
       loaded.auto.seen = true;
       showToast(S().autoUnlockedToast);
     }
-    if (loaded?.staffConverted) {
-      showToast(S().staffConverted(loaded.staffConverted.waiters, fmt(loaded.staffConverted.coins)));
+    if (loaded?.autoSpawnRefunded || loaded?.staffConverted) {
+      showToast([
+        loaded.autoSpawnRefunded ? S().autoSpawnRefund(fmt(loaded.autoSpawnRefunded)) : null,
+        loaded.staffConverted ? S().staffConverted(loaded.staffConverted.waiters, fmt(loaded.staffConverted.coins)) : null,
+      ].filter(Boolean).join("；"));
+      loaded.autoSpawnRefunded = undefined;
       loaded.staffConverted = undefined;
-      saveNow(true); // 立刻寫回，換算只發生一次
+      saveNow(true); // 立刻寫回，退款/換算只發生一次
     }
     setLangState(LANG);
     setReady(true);
@@ -10614,8 +10649,7 @@ function GameApp() {
   const guideReady = guideClaimable(g);
   const buffPendingStage = g.buffs.pending[0] ?? null;
   const specialMissing = g.served >= 8 && g.specials.tiers.length === 0;
-  const autoAdAvailable =
-    autoUnlocked(g) && !autoAdActive(g) && g.auto.adCount < AUTO_AD_DAILY_MAX;
+  const autoAdAvailable = autoUnlocked(g) && !autoAdActive(g);
   const menuBadge =
     claimableTotal +
     newReviews +
@@ -10775,13 +10809,16 @@ function GameApp() {
   }
 
   function doWatchAutoAd() {
-    const today = todayKey();
-    if (g.auto.adDate !== today) { g.auto.adDate = today; g.auto.adCount = 0; }
-    if (adWaitSec > 0 || g.auto.adCount >= AUTO_AD_DAILY_MAX) return;
+    if (!autoUnlocked(g))
+      return errToast(t.autoLocked(Math.max(0, AUTO_SPAWN_UNLOCK_SERVED - g.served)));
+    if (adWaitSec > 0 || autoAdActive(g)) return;
     recordEvent("ad_click");
     const finish = () => {
       recordEvent("ad_complete");
-      g.auto.adCount = 1;
+      // 看完才開啟今日廣告自動（播放中不先算已開）
+      g.auto.adDate = todayKey();
+      g.auto.adCount = AUTO_AD_DAILY_MAX;
+      g.auto.adEver = true;
       g.auto.adUntilTs = new Date(new Date().setHours(23, 59, 59, 999)).getTime();
       playSfx("claim");
       showToast(t.autoAdBtn);
@@ -10797,39 +10834,36 @@ function GameApp() {
       });
   }
 
-  function doBuyAutoStation(kind: "spawn" | "merge") {
-    const unlocked = kind === "spawn" ? autoSpawnUnlocked(g) : autoMergeUnlocked(g);
-    if (!unlocked) return;
-    if (kind === "spawn" ? g.auto.spawnOwned : g.auto.mergeOwned) return;
-    const cost = autoStationCost(g, kind);
+  /* 自動拼盤站：增設/開關/升級（自動出餐沒有站點，只靠每日廣告） */
+  function doBuyAutoMergeStation() {
+    if (!autoMergeUnlocked(g) || g.auto.mergeOwned) return;
+    const cost = autoStationCost(g);
     if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
     g.coins -= cost;
     recordEvent("auto_buy");
-    if (kind === "spawn") { g.auto.spawnOwned = true; g.auto.spawnOn = true; }
-    else { g.auto.mergeOwned = true; g.auto.mergeOn = true; }
+    g.auto.mergeOwned = true;
+    g.auto.mergeOn = true;
     playSfx("fanfare");
     saveNow();
     bump();
   }
 
-  function doToggleAuto(kind: "spawn" | "merge") {
-    if (!(kind === "spawn" ? g.auto.spawnOwned : g.auto.mergeOwned)) return;
-    if (kind === "spawn") g.auto.spawnOn = !g.auto.spawnOn;
-    else g.auto.mergeOn = !g.auto.mergeOn;
+  function doToggleAutoMerge() {
+    if (!g.auto.mergeOwned) return;
+    g.auto.mergeOn = !g.auto.mergeOn;
     g.auto.seen = true;
     playSfx("click");
     saveNow();
     bump();
   }
 
-  function doUpgradeAuto(kind: "spawn" | "merge") {
-    const lv = kind === "spawn" ? g.auto.spawnLv : g.auto.mergeLv;
-    if (lv >= 20) return; // 對齊微信版自動站等級上限
+  function doUpgradeAutoMerge() {
+    const lv = g.auto.mergeLv;
+    if (lv >= 20) return; // 對齊微信版自動拼盤站等級上限
     const cost = autoUpgradeCost(g, lv);
     if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
     g.coins -= cost;
-    if (kind === "spawn") g.auto.spawnLv += 1;
-    else g.auto.mergeLv += 1;
+    g.auto.mergeLv += 1;
     playSfx("upgrade");
     saveNow();
     bump();
@@ -11815,10 +11849,14 @@ function GameApp() {
     setPanel("none");
     playSfx("fanfare");
     showToast(
-      loaded.staffConverted
-        ? S().staffConverted(loaded.staffConverted.waiters, fmt(loaded.staffConverted.coins))
+      loaded.autoSpawnRefunded || loaded.staffConverted
+        ? [
+            loaded.autoSpawnRefunded ? S().autoSpawnRefund(fmt(loaded.autoSpawnRefunded)) : null,
+            loaded.staffConverted ? S().staffConverted(loaded.staffConverted.waiters, fmt(loaded.staffConverted.coins)) : null,
+          ].filter(Boolean).join("；")
         : S().importDone,
     );
+    loaded.autoSpawnRefunded = undefined;
     loaded.staffConverted = undefined;
     saveNow(true);
     bump();
@@ -12261,16 +12299,16 @@ function GameApp() {
                   aria-label={t.autoTitle}
                   onClick={() => { playSfx("click"); setPanel("auto"); }}
                   className={`chunky flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black ring-1 ${
-                    autoAdActive(g) || ((g.auto.spawnOwned && g.auto.spawnOn) || (g.auto.mergeOwned && g.auto.mergeOn))
+                    autoAdActive(g) || (g.auto.mergeOwned && g.auto.mergeOn)
                       ? "bg-[#1e7d6f] text-white ring-[#3ec6a7]/60"
                       : "bg-[#24365e] text-[#a3b3d6] ring-[#33477a]"
                   }`}
                 >
                   {autoAdActive(g)
                     ? t.autoChipAd
-                    : (g.auto.spawnOwned && g.auto.spawnOn) || (g.auto.mergeOwned && g.auto.mergeOn)
+                    : g.auto.mergeOwned && g.auto.mergeOn
                       ? t.autoChipOn
-                      : g.auto.spawnOwned || g.auto.mergeOwned
+                      : g.auto.mergeOwned
                         ? t.autoChipOff
                         : autoUnlocked(g)
                           ? t.autoChipBuy
@@ -12547,24 +12585,15 @@ function GameApp() {
                   </g>
                 );
               })}
-              {/* 自動站機器（軌道區內兩側） */}
-              {g.auto.spawnOwned && (
-                <g transform="translate(16 50)" opacity={autoMachineStatus(g, "spawn").running ? 1 : 0.55}>
-                  <rect x="-5" y="-6" width="10" height="12" rx="2" fill="#2fae9c" stroke="#1e7d6f" strokeWidth="0.5" />
-                  <rect x="-3.4" y="-4.4" width="6.8" height="4" rx="1" fill="#dff7f1" />
-                  <circle cx="0" cy="2.6" r="1.7" fill="#f0b84a" stroke="#c98a1b" strokeWidth="0.35" />
-                  <path d="M-2.6,5.2 L2.6,5.2" stroke="#dff7f1" strokeWidth="0.7" strokeLinecap="round" />
-                  <text x="0" y="9.5" textAnchor="middle" fontSize="2.6" fontWeight="900" fill="#dff7f1">{`${t.autoSpawn} Lv.${g.auto.spawnLv}・${autoMachineStatus(g, "spawn").mode === "ad" ? (autoMachineStatus(g, "spawn").accelOn ? t.autoAdAccel : t.autoAdRunning) : g.auto.spawnOn ? t.autoOn : t.autoOff}`}</text>
-                </g>
-              )}
+              {/* 自動拼盤站機器（軌道區右側；自動出餐只靠廣告，軌道上不顯示機器） */}
               {g.auto.mergeOwned && (
-                <g transform="translate(84 50)" opacity={autoMachineStatus(g, "merge").running ? 1 : 0.55}>
+                <g transform="translate(84 50)" opacity={autoMergeStatus(g).running ? 1 : 0.55}>
                   <rect x="-5" y="-6" width="10" height="12" rx="2" fill="#8e6cc8" stroke="#6d4da8" strokeWidth="0.5" />
                   <circle cx="-1.8" cy="-2.4" r="1.9" fill="#f2ead9" />
                   <circle cx="1.8" cy="-2.4" r="1.9" fill="#f2ead9" />
                   <path d="M-1.8,-0.2 L0,1.8 L1.8,-0.2" stroke="#f0b84a" strokeWidth="0.8" fill="none" strokeLinecap="round" />
                   <circle cx="0" cy="4" r="1.6" fill="#ff7a59" />
-                  <text x="0" y="9.5" textAnchor="middle" fontSize="2.6" fontWeight="900" fill="#efe7ff">{`${t.autoMerge} Lv.${g.auto.mergeLv}・${autoMachineStatus(g, "merge").mode === "ad" ? (autoMachineStatus(g, "merge").accelOn ? t.autoAdAccel : t.autoAdRunning) : g.auto.mergeOn ? t.autoOn : t.autoOff}`}</text>
+                  <text x="0" y="9.5" textAnchor="middle" fontSize="2.6" fontWeight="900" fill="#efe7ff">{`${t.autoMerge} Lv.${g.auto.mergeLv}・${autoMergeStatus(g).mode === "ad" ? (autoMergeStatus(g).accelOn ? t.autoAdAccel : t.autoAdRunning) : g.auto.mergeOn ? t.autoOn : t.autoOff}`}</text>
                 </g>
               )}
               {/* 茶水間：內圈中央小站台，服務員待命處（點開雇人/升級） */}
@@ -12948,13 +12977,42 @@ function GameApp() {
           </div>
         </div>
 
-        {/* 底部按鈕=機器開關：第一行名稱+開/關/廣告中，第二行等級+間隔；沒機器顯示增設/解鎖條件 */}
+        {/* 底部按鈕：左=自動出餐廣告狀態（未開看廣告開啟、已開顯示廣告自動中，無開關無增設）；
+            右=自動拼盤站開關（沒機器顯示增設/解鎖條件） */}
         <div className="mx-auto grid w-full max-w-[42rem] grid-cols-2 gap-1.5 pb-1.5 landscape:col-start-2 landscape:mx-0 landscape:max-w-none">
-          {([
-            ["spawn", t.autoSpawn],
-            ["merge", t.autoMerge],
-          ] as const).map(([kind, label]) => {
-            const st = autoMachineStatus(g, kind);
+          {(() => {
+            const adOn = autoAdActive(g);
+            const unlocked = autoSpawnUnlocked(g);
+            const remaining = Math.max(0, AUTO_SPAWN_UNLOCK_SERVED - g.served);
+            const sec = String(autoSpawnInterval());
+            const line1 = adWaitSec > 0 ? t.adWaiting(adWaitSec)
+              : adOn ? `${t.autoSpawn}・${t.autoAdRunning}`
+              : unlocked ? t.autoSpawnAdBtn
+              : `${t.autoSpawn}・${t.autoLocked(remaining)}`;
+            const line2 = adOn ? t.autoSpawnAdOnSub(sec)
+              : unlocked ? t.autoSpawnAdSub(sec)
+              : t.autoLocked(remaining);
+            return (
+            <button
+              type="button"
+              aria-label={`${line1} ${line2}`}
+              aria-pressed={adOn}
+              disabled={adWaitSec > 0}
+              onClick={() => {
+                if (adOn) showToast(t.autoAdExplain);
+                else if (unlocked) doWatchAutoAd();
+                else showToast(t.autoLocked(remaining));
+              }}
+              className={`chunky rounded-2xl px-2 py-1 text-white disabled:opacity-70 ${adOn ? "bg-[#2d6a4f]" : unlocked ? "bg-[#148f77]" : "bg-[#5a6b7a]/60"}`}
+            >
+              <span className="block truncate text-[11px] font-black leading-tight">{line1}</span>
+              <span className="block truncate text-[10px] font-bold leading-tight opacity-90">{line2}</span>
+            </button>
+            );
+          })()}
+          {(() => {
+            const st = autoMergeStatus(g);
+            const label = t.autoMerge;
             const sec = String(Math.round(st.interval * 100) / 100);
             const line1 = st.mode === "ad" && st.accelOn ? `${label}・${t.autoAdAccel}`
               : st.mode === "ad" ? `${label}・${t.autoAdRunning}`
@@ -12970,14 +13028,13 @@ function GameApp() {
               : t.autoLocked(st.remaining);
             return (
             <button
-              key={kind}
               type="button"
               aria-label={`${line1} ${line2}`}
               aria-pressed={st.mode === "on" || st.mode === "ad"}
               onClick={() => {
                 if (st.mode === "ad") showToast(t.autoAdExplain);
-                else if (st.owned) doToggleAuto(kind);
-                else if (st.unlocked) doBuyAutoStation(kind);
+                else if (st.owned) doToggleAutoMerge();
+                else if (st.unlocked) doBuyAutoMergeStation();
                 else showToast(t.autoLocked(st.remaining));
               }}
               className={`chunky rounded-2xl px-2 py-1 text-white ${st.running ? "bg-[#2d6a4f]" : st.owned ? "bg-[#5a6b7a]" : st.unlocked ? "bg-[#148f77]" : "bg-[#5a6b7a]/60"}`}
@@ -12986,7 +13043,7 @@ function GameApp() {
               <span className="block truncate text-[10px] font-bold leading-tight opacity-90">{line2}</span>
             </button>
             );
-          })}
+          })()}
         </div>
 
         {/* 櫃檯操作列：直式一列四顆；橫式收進右欄排 2x2，靠下方便拇指按 */}
@@ -13392,7 +13449,7 @@ function GameApp() {
                       0,
                       false,
                     ],
-                    ["auto", t.autoTitle, autoAdActive(g) ? t.autoChipAd : (g.auto.spawnOwned || g.auto.mergeOwned) ? [g.auto.spawnOwned ? `${t.autoSpawn} ${g.auto.spawnOn ? t.autoOn : t.autoOff}` : null, g.auto.mergeOwned ? `${t.autoMerge} ${g.auto.mergeOn ? t.autoOn : t.autoOff}` : null].filter(Boolean).join("・") : autoUnlocked(g) ? t.autoChipBuy : t.autoLocked(Math.max(0, AUTO_SPAWN_UNLOCK_SERVED - g.served)), autoAdAvailable ? 1 : 0, (autoUnlocked(g) && !g.auto.seen) || autoAdAvailable],
+                    ["auto", t.autoTitle, autoAdActive(g) ? t.autoChipAd : g.auto.mergeOwned ? `${t.autoMerge} ${g.auto.mergeOn ? t.autoOn : t.autoOff}` : autoUnlocked(g) ? t.autoChipBuy : t.autoLocked(Math.max(0, AUTO_SPAWN_UNLOCK_SERVED - g.served)), autoAdAvailable ? 1 : 0, (autoUnlocked(g) && !g.auto.seen) || autoAdAvailable],
                     ["expand", t.expandTitle, `${t.expandStage(g.expand.level)}・${t.waiterTitle} ${g.expand.waiters}/3`, g.buffs.pending.length, g.buffs.pending.length > 0 || (expandCost(g) !== null && g.coins >= (expandCost(g) as number))],
                     ["credits", t.creditsTitle, t.creditsSub, 0, false],
                     [
@@ -14109,12 +14166,10 @@ function GameApp() {
                     {t.nextUnlock(
                       !autoSpawnUnlocked(g)
                         ? `${t.autoSpawn}（${t.autoChipLocked(AUTO_SPAWN_UNLOCK_SERVED - g.served)}）`
-                        : !g.auto.spawnOwned
-                          ? `${t.autoSpawn}（${fmt(autoStationCost(g, "spawn"))}）`
-                          : !autoMergeUnlocked(g)
-                            ? `${t.autoMerge}（${t.autoChipLocked(AUTO_MERGE_UNLOCK_SERVED - g.served)}）`
-                            : !g.auto.mergeOwned
-                              ? `${t.autoMerge}（${fmt(autoStationCost(g, "merge"))}）`
+                        : !autoMergeUnlocked(g)
+                          ? `${t.autoMerge}（${t.autoChipLocked(AUTO_MERGE_UNLOCK_SERVED - g.served)}）`
+                          : !g.auto.mergeOwned
+                            ? `${t.autoMerge}（${fmt(autoStationCost(g))}）`
                               : expandCost(g) !== null
                                 ? `${t.expandNames[g.expand.level] as string}（${fmt(expandCost(g) as number)}）`
                                 : nextBranch
@@ -14184,7 +14239,7 @@ function GameApp() {
                 <p className="rounded-2xl bg-[#24365e] px-3.5 py-2.5 text-xs font-bold leading-relaxed text-[#a3b3d6] ring-1 ring-[#33477a]/60">{t.autoMergeRule}</p>
                 {!autoUnlocked(g) && (
                   <p className="rounded-2xl bg-[#24365e] px-3.5 py-3 font-black text-[#f0b84a] ring-1 ring-[#33477a]/60">
-                    {t.autoLocked(Math.max(0, 100 - g.served))}
+                    {t.autoLocked(Math.max(0, AUTO_SPAWN_UNLOCK_SERVED - g.served))}
                   </p>
                 )}
                 {autoAdActive(g) && (
@@ -14192,16 +14247,51 @@ function GameApp() {
                     {t.autoAdLeft(Math.floor((g.auto.adUntilTs - Date.now()) / 60000), Math.floor(((g.auto.adUntilTs - Date.now()) / 1000) % 60))}
                   </p>
                 )}
-                {([
-                  ["spawn", t.autoSpawn],
-                  ["merge", t.autoMerge],
-                ] as const).map(([kind, label]) => {
-                  const st = autoMachineStatus(g, kind);
+                {/* 自動出餐：只顯示廣告狀態（未開看廣告開啟、已開廣告自動中），無開關無增設無升級 */}
+                {(() => {
+                  const adOn = autoAdActive(g);
+                  const unlocked = autoSpawnUnlocked(g);
+                  const remaining = Math.max(0, AUTO_SPAWN_UNLOCK_SERVED - g.served);
+                  const sec = String(autoSpawnInterval());
+                  return (
+                  <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-2 rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
+                    <div className="min-w-[7rem] flex-1">
+                      <p className="font-black">{t.autoSpawn}{adOn ? `・${t.autoAdRunning}` : ""}</p>
+                      <p className="text-xs font-bold text-[#a3b3d6]">{adOn ? t.autoSpawnAdOnSub(sec) : unlocked ? t.autoSpawnAdSub(sec) : t.autoLocked(remaining)}</p>
+                    </div>
+                    {adOn ? (
+                    <button
+                      type="button"
+                      aria-label={`${t.autoSpawn} ${t.autoAdRunning}`}
+                      aria-pressed={true}
+                      onClick={() => showToast(t.autoAdExplain)}
+                      className="chunky max-w-full shrink-0 rounded-xl bg-[#2fae9c] px-3.5 py-2 text-center font-black leading-snug text-white"
+                    >
+                      {t.autoAdRunning}
+                    </button>
+                    ) : (
+                    <button
+                      type="button"
+                      aria-label={t.autoSpawnAdBtn}
+                      disabled={!unlocked || adWaitSec > 0}
+                      onClick={doWatchAutoAd}
+                      className="chunky max-w-full shrink-0 rounded-xl bg-[#f0b84a] px-3.5 py-2 text-center font-black leading-snug text-[#3a2a05] disabled:opacity-50"
+                    >
+                      {adWaitSec > 0 ? t.adWaiting(adWaitSec) : unlocked ? t.autoSpawnAdBtn : t.autoLocked(remaining)}
+                    </button>
+                    )}
+                  </div>
+                  );
+                })()}
+                {/* 自動拼盤站：增設/開關/升級保留不動 */}
+                {(() => {
+                  const st = autoMergeStatus(g);
+                  const label = t.autoMerge;
                   const lv = st.level, owned = st.owned, unlocked = st.unlocked;
                   const sec = String(Math.round(st.interval * 100) / 100);
                   const stateText = st.mode === "ad" && st.accelOn ? `${t.autoAdAccel}・${t.autoFaster(st.speedupPct)}` : st.mode === "ad" ? t.autoAdRunning : st.mode === "on" ? t.autoOn : st.mode === "off" ? t.autoOff : null;
                   return (
-                  <div key={kind} className="flex flex-wrap items-center justify-end gap-x-2 gap-y-2 rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
+                  <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-2 rounded-2xl bg-[#24365e] px-3.5 py-3 ring-1 ring-[#33477a]/60">
                     <div className="min-w-[7rem] flex-1">
                       <p className="font-black">{label}{stateText ? `・${stateText}` : ""}</p>
                       <p className="text-xs font-bold text-[#a3b3d6]">{st.mode === "ad" && owned && !st.accelOn ? `Lv.${lv}・${t.autoNotAccel}・${t.autoLv(lv, sec)}` : owned ? t.autoLv(lv, sec) : st.mode === "ad" ? t.autoNoMachine(sec) : unlocked ? fmt(st.cost) : t.autoLocked(st.remaining)}</p>
@@ -14211,7 +14301,7 @@ function GameApp() {
                       type="button"
                       aria-label={`${label} ${stateText}`}
                       aria-pressed={st.running}
-                      onClick={() => doToggleAuto(kind)}
+                      onClick={doToggleAutoMerge}
                       className={`chunky max-w-full shrink-0 rounded-xl px-3.5 py-2 text-center font-black leading-snug text-white ${st.running ? "bg-[#2fae9c]" : "bg-[#33477a]"}`}
                     >
                       {stateText}
@@ -14230,7 +14320,7 @@ function GameApp() {
                       type="button"
                       aria-label={`${t.autoBuyMachine(label)} ${fmt(st.cost)}`}
                       disabled={!unlocked || g.coins < st.cost}
-                      onClick={() => doBuyAutoStation(kind)}
+                      onClick={doBuyAutoMergeStation}
                       className="chunky max-w-full shrink-0 rounded-xl bg-[#f0b84a] px-3.5 py-2 text-center font-black leading-snug text-[#3a2a05] disabled:opacity-50"
                     >
                       {t.autoBuyMachine(label)} {fmt(st.cost)}
@@ -14241,7 +14331,7 @@ function GameApp() {
                       type="button"
                       aria-label={`${label} ${t.autoUpgrade(fmt(autoUpgradeCost(g, lv)))}`}
                       disabled={lv >= 20}
-                      onClick={() => doUpgradeAuto(kind)}
+                      onClick={doUpgradeAutoMerge}
                       className="chunky max-w-full shrink-0 rounded-xl bg-[#e4572e] px-3 py-2 text-center text-xs font-black leading-snug text-white disabled:opacity-50"
                     >
                       {lv >= 20 ? "MAX" : t.autoUpgrade(fmt(autoUpgradeCost(g, lv)))}
@@ -14249,16 +14339,7 @@ function GameApp() {
                     )}
                   </div>
                   );
-                })}
-                <button
-                  type="button"
-                  aria-label={t.autoAdBtn}
-                  disabled={adWaitSec > 0 || (g.auto.adDate === todayKey() && g.auto.adCount >= AUTO_AD_DAILY_MAX)}
-                  onClick={doWatchAutoAd}
-                  className="chunky w-full rounded-2xl bg-[#f0b84a] px-3.5 py-3 font-black text-[#3a2a05] disabled:opacity-50"
-                >
-                  {adWaitSec > 0 ? t.adWaiting(adWaitSec) : t.autoAdBtn}
-                </button>
+                })()}
                 <p className="text-xs font-bold text-[#a3b3d6]">
                   {t.autoAdDaily(Math.max(0, AUTO_AD_DAILY_MAX - (g.auto.adDate === todayKey() ? g.auto.adCount : 0)))}
                 </p>

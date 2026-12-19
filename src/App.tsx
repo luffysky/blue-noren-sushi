@@ -1174,7 +1174,7 @@ const STR_ZH_TW = {
   stageUpBtn: (next: number, cost: string) => `升到第 ${next} 關・${cost}`,
   stageUpShort: (short: string) => `升關還差 ${short}`,
   menuListBtn: "菜單上架",
-  menuIntro: "店家自己選上架哪些菜：預設 6 格，花金幣買格最多 12 格。出餐只出上架菜、客人只點上架菜、服務員只送上架飲料小菜、特餐只能選上架菜，合成也只在上架菜之間（產出沒上架就不合、不吞菜）。預設自動上架本關 5 級壽司，飲料小菜第 10 關擴建後才上架，新手不用選；自己改過升關會保留，想跟換按一鍵上架本關菜。",
+  menuIntro: "店家自己選上架哪些菜：預設 6 格，花金幣買格最多 12 格。出餐和客人點單只在本關範圍（本關到本關+4級）已上架的菜裡選，上架低級菜客人也不會點；服務員只送本關對應等級以上的飲料小菜、特餐只能選本關範圍的菜，合成也只在上架菜之間（產出沒上架就不合、不吞菜）。預設自動上架本關 5 級壽司，飲料小菜第 10 關擴建後才上架，新手不用選；自己改過升關會保留，想跟換按一鍵上架本關菜。",
   menuSlots: (x: number, y: number) => `上架 ${x}/${y} 格`,
   menuBuySlot: (cost: string) => `買一格 ${cost}`,
   menuSlotMax: "菜單格已滿（12 格）",
@@ -1224,7 +1224,7 @@ const STR_ZH_TW = {
     ["任務、成就和領獎", "經營任務鏈有 12 步，照著做就懂遊戲節奏，完成領金幣。每日任務每天 3 個、午夜重置，全部領完再送一張加速券。成就達成里程碑領金幣，進度一直累積。選單頂部有「一鍵領取」，把所有能領的獎勵一次領完；紅點數字就是待領的數量。"],
     ["客人點評、口碑和熟客聊天", "客人吃完或等太久離開後會留下點評，星等看等待時間、新鮮度、特餐和服務；平均星等影響收益和客人耐心。選單「客人點評牆」可以接評語任務、回覆低星評語挽回星等、累積口碑點數換壽司幣、加速券和免費生成外觀；口碑等級越高，收益越高、VIP 和評論家越常來，星等掉太多會降級。好評多次提到的壽司會認證成招牌菜，售價和點餐率永久提升；好評偶爾爆紅，限時客流暴增、收益加倍。在「客人故事」點熟客聊天，推薦特餐或他的最愛能提升好感、拿到小費，還可能接到專屬訂單，他會記得你上次推薦什麼。"],
     ["軌道擴建、商城和外觀", "後期金幣可以花在軌道的六階擴建：就一條軌道一屏，不開新頁面——加寬軌道座位、飲料上軌道、小菜上軌道、軌道旁座位、裝飾升級、旗艦裝潢（全店收益 +15%）。飲料小菜是正式菜品：出餐會出、客人會點、兩份同種同級能拼高一級、進圖鑑還能進貨。還能雇最多 3 位服務員，從內圈中央的茶水間把飲料小菜遞給客人。選單「商店與裝潢」用金幣和活動壽司幣換老闆、壽司、客人、貓客人和店面外觀，也能取自己的店名，會顯示在頂欄和招牌上。「外觀工坊」輸入一句描述就能生成專屬外觀，同一句永遠同一款，預覽免費、保存才收費，裝備後畫面真的會變。外觀只賣可愛、不賣強度。"],
-    ["圖鑑、關卡和增益", "食材共 99 級，從玉子燒一路拼到最高級；圖鑑集滿套裝（例如經典三貫、傳說三貫）有永久收益加成。關卡一關接一關、本版先封頂 50 關，升關雙條件：服務指定人數＋付升關費，沒有失敗倒計時；原輪換目標變成本關小任務，只給獎勵不擋升關。菜單上架位預設 6 格、花金幣買到 12 格，客人只點上架菜、出餐只出上架菜、合成只在上架菜之間。每過 5 關可以三選一本店增益（收益、耐心、新鮮度、暴擊率、茶水效果），開新店時重置、之後再重新選。"],
+    ["圖鑑、關卡和增益", "食材共 99 級，從玉子燒一路拼到最高級；圖鑑集滿套裝（例如經典三貫、傳說三貫）有永久收益加成。關卡一關接一關、本版先封頂 50 關，升關雙條件：服務指定人數＋付升關費，沒有失敗倒計時；原輪換目標變成本關小任務，只給獎勵不擋升關。菜單上架位預設 6 格、花金幣買到 12 格，客人只點本關範圍（本關到本關+4級）的菜、出餐也只出本關範圍、合成只在上架菜之間。每過 5 關可以三選一本店增益（收益、耐心、新鮮度、暴擊率、茶水效果），開新店時重置、之後再重新選。"],
     ["廣告和付費說明", "目前版本不收真錢。每天看一次廣告，當天全天自動出餐加自動合成，第二天要重新看一次；已經買了自動站的話，看廣告改成速度加倍。現在的廣告是遊戲內模擬短片，不用付錢。商店裡的新手禮包、店長月卡、去廣告也都是遊戲內模擬，用金幣或壽司幣運作，不會扣真錢。加速券讓 10 分鐘收益 x2，也能讓離線收益翻倍領。"],
     ["開新店重新挑戰（可選）", "存夠錢可以開分店，輸送帶形狀會變（橢圓、U 型、六邊形、8 字型）。開新店是自願的重新挑戰：金幣、站點、帶上壽司和連擊重新算，從小店做起；圖鑑、成就、已開分店、客人故事、外觀、擴建、服務員和自動站都保留，還多 1 顆聲望星，全店收益永久 x1.6。不想開也可以，繼續把這間店做大完全沒問題。切換已開的分店只是換輸送帶形狀，不會重置。"],
     ["離線收益、存檔和設定", "離線時店裡照常營業，下次開啟時領收益，最多計算 8 小時。進度自動存檔；選單裡的存檔備份可以產生備份碼，換裝置或搬到網站版時貼上就能帶走進度。語言（五種）、音樂曲目、音效、音量、低效能模式都在選單裡調整，設定會記住。整條軌道固定一屏看完，不用拖曳縮放；直式橫式都能玩。"],
@@ -1834,7 +1834,7 @@ const STR_ZH_CN: Strings = {
     ["任务、成就和领奖", "经营任务链有 12 步，照着做就懂游戏节奏，完成领金币。每日任务每天 3 个、午夜重置，全部领完再送一张加速券。成就达成里程碑领金币，进度一直积累。菜单顶部有「一键领取」，把所有能领的奖励一次领完；红点数字就是待领的数量。"],
     ["客人点评、口碑和熟客聊天", "客人吃完或等太久离开后会留下点评，星等看等待时间、新鲜度、特餐和服务；平均星等影响收益和客人耐心。菜单「客人点评墙」可以接评语任务、回复低星评语挽回星等、积累口碑点数换寿司币、加速券和免费生成外观；口碑等级越高，收益越高、VIP 和评论家越常来，星等掉太多会降级。好评多次提到的寿司会认证成招牌菜，售价和点餐率永久提升；好评偶尔爆红，限时客流暴增、收益加倍。在「客人故事」点熟客聊天，推荐特餐或他的最爱能提升好感、拿到小费，还可能接到专属订单，他会记得你上次推荐什么。"],
     ["轨道扩建、商城和外观", "后期金币可以花在轨道的六阶扩建：就一条轨道一屏，不开新页面——加宽轨道座位、饮料上轨道、小菜上轨道、轨道旁座位、装饰升级、旗舰店装潢（全店收益 +15%）。饮料小菜是正式菜品：出餐会出、客人会点、两份同种同级能拼高一级、进图鉴还能进货。还能雇最多 3 位服务员，从内圈中央的茶水间把饮料小菜递给客人。菜单「商店与装潢」用金币和活动寿司币换老板、寿司、客人、猫客人和店面外观，也能取自己的店名，会显示在顶栏和招牌上。「外观工坊」输入一句话就能生成专属外观，同一句话永远同一款，预览免费、保存才收费，装备后画面真的会变。外观只卖可爱、不卖强度。"],
-    ["图鉴、关卡和增益", "食材共 99 级，从玉子烧一路拼到最高级；图鉴集满套装（比如经典三贯、传说三贯）有永久收益加成。关卡一关接一关、本版先封顶 50 关，升关双条件：服务指定人数＋付升关费，没有失败倒计时；原轮换目标变成本关小任务，只给奖励不挡升关。菜单上架位默认 6 格、花金币买到 12 格，客人只点上架菜、出餐只出上架菜、合成只在上架菜之间。每过 5 关可以三选一本店增益（收益、耐心、新鲜度、暴击率、茶水效果），开新店时重置、之后再重新选。"],
+    ["图鉴、关卡和增益", "食材共 99 级，从玉子烧一路拼到最高级；图鉴集满套装（比如经典三贯、传说三贯）有永久收益加成。关卡一关接一关、本版先封顶 50 关，升关双条件：服务指定人数＋付升关费，没有失败倒计时；原轮换目标变成本关小任务，只给奖励不挡升关。菜单上架位默认 6 格、花金币买到 12 格，客人只点本关范围（本关到本关+4级）的菜、出餐也只出本关范围、合成只在上架菜之间。每过 5 关可以三选一本店增益（收益、耐心、新鲜度、暴击率、茶水效果），开新店时重置、之后再重新选。"],
     ["广告和付费说明", "目前版本不收真钱。每天看一次广告，当天全天自动出餐加自动合成，第二天要重新看一次；已经买了自动站的话，看广告改成速度加倍。现在的广告是游戏内模拟短片，不用付钱。商店里的新手礼包、店长月卡、去广告也都是游戏内模拟，用金币或寿司币运作，不会扣真钱。加速券让 10 分钟收益 x2，也能让离线收益翻倍领。"],
     ["开新店重新挑战（可选）", "存够钱可以开分店，输送带形状会变（椭圆、U 型、六边形、8 字型）。开新店是自愿的重新挑战：金币、站点、带上寿司和连击重新算，从小店做起；图鉴、成就、已开分店、客人故事、外观、扩建、服务员和自动站都保留，还多 1 颗声望星，全店收益永久 x1.6。不想开也可以，继续把这家店做大完全没问题。切换已开的分店只是换输送带形状，不会重置。"],
     ["离线收益、存档和设置", "离线时店里照常营业（挂机收益），下次打开就能领，最多计算 8 小时。进度自动存档；菜单里的存档备份可以生成备份码，换设备或搬到网站版时粘贴就能带走进度。语言（五种）、音乐曲目、音效、音量、低性能模式都在菜单里调整，设置会记住。整条轨道固定一屏看完，不用拖动缩放；竖屏横屏都能玩。"],
@@ -1865,7 +1865,7 @@ const STR_ZH_CN: Strings = {
   stageUpBtn: (next, cost) => `升到第 ${next} 关・${cost}`,
   stageUpShort: (short) => `升关还差 ${short}`,
   menuListBtn: "菜单上架",
-  menuIntro: "店家自己选上架哪些菜：默认 6 格，花金币买格最多 12 格。出餐只出上架菜、客人只点上架菜、服务员只送上架饮料小菜、特餐只能选上架菜，合成也只在上架菜之间（产出没上架就不合、不吞菜）。默认自动上架本关 5 级寿司，饮料小菜第 10 关扩建后才上架，新手不用选；自己改过升关会保留，想跟换按一键上架本关菜。",
+  menuIntro: "店家自己选上架哪些菜：默认 6 格，花金币买格最多 12 格。出餐和客人点单只在本关范围（本关到本关+4级）已上架的菜里选，上架低级菜客人也不会点；服务员只送本关对应等级以上的饮料小菜、特餐只能选本关范围的菜，合成也只在上架菜之间（产出没上架就不合、不吞菜）。默认自动上架本关 5 级寿司，饮料小菜第 10 关扩建后才上架，新手不用选；自己改过升关会保留，想跟换按一键上架本关菜。",
   menuSlots: (x, y) => `上架 ${x}/${y} 格`,
   menuBuySlot: (cost) => `买一格 ${cost}`,
   menuSlotMax: "菜单格已满（12 格）",
@@ -6476,7 +6476,7 @@ const spawnCostOf = (g: Game, kind: DishKind, tier: number) =>
   ));
 /* 出餐按鈕明示的約數：上架壽司照出餐分布加權的期望食材費 */
 const addCost = (g: Game) => {
-  const tiers = menuTiersOf(g, "sushi");
+  const tiers = servePoolTiers(g); // 出餐池只在本關範圍，期望成本照池子算
   if (tiers.length === 0) return spawnCostOf(g, "sushi", 1);
   const wSum = tiers.reduce((a, t) => a + menuTierWeight(g, t), 0);
   return Math.max(1, Math.round(
@@ -6484,7 +6484,7 @@ const addCost = (g: Game) => {
   ));
 };
 const cheapestSpawnCost = (g: Game) => {
-  const tiers = menuTiersOf(g, "sushi");
+  const tiers = servePoolTiers(g);
   return tiers.length ? Math.min(...tiers.map((t) => spawnCostOf(g, "sushi", t))) : spawnCostOf(g, "sushi", 1);
 };
 /* 自動出餐節制：需求夠了或占用達上限 75% 就停，不浪費食材錢；
@@ -6608,30 +6608,19 @@ const unlockedTierCount = (g: Game) =>
 const STAGE_MAX = 99;
 const STAGE_CAP = 50;
 const stageTier = (g: Game) => Math.min(MAX_TIER, Math.min(STAGE_MAX, Math.max(1, g.stage.level)));
-const spawnTierCap = (g: Game) => Math.min(MAX_TIER, stageTier(g) + 4, unlockedCap(g, "sushi"));
+const spawnTierCap = (g: Game) => Math.min(MAX_TIER, stageTier(g) + 4); // 硬規則上限：本關+4
 /* 老闆娘分布：第N關需求N~N+4級，30/30/20/10/10；貴客/美食家偏高但不超N+4 */
 const stageWeights = (kind?: string) =>
   kind === "critic" ? [10, 20, 25, 20, 25] : kind === "vip" || kind === "regular" ? [20, 25, 25, 15, 15] : [30, 30, 20, 10, 10];
-const rollStageTier = (g: Game, kind?: string) => {
-  const w = stageWeights(kind);
-  const floor = Math.min(stageTier(g), unlockedCap(g, "sushi"));
-  const cap = spawnTierCap(g);
-  let roll = Math.random() * 100;
-  for (let i = 0; i < 5; i++) {
-    if (roll < (w[i] as number)) return nearestUnlockedDown(g, "sushi", Math.min(cap, floor + i));
-    roll -= w[i] as number;
-  }
-  return nearestUnlockedDown(g, "sushi", cap);
-};
+const rollStageTier = (g: Game, kind?: string) => rollMenuTier(g, kind); // 只從出餐池（本關範圍）抽
 const expansionUnlocked = (g: Game) => g.stage.level >= 10 || g.expand.level > 0;
-/* 出餐保底：隨上限往上爬（上限的40%+開新店），後期不用永遠從1級開始合 */
-/* 出餐保底：已解鎖最高級與關卡級取較低者（還沒解鎖到關卡級就先出已解鎖的） */
-const spawnTierFloor = (g: Game) => Math.min(stageTier(g), unlockedCap(g, "sushi"));
+/* 出餐保底＝本關起始級（硬規則下限，菜單上架低級菜不拉低） */
+const spawnTierFloor = (g: Game) => stageTier(g);
 function rollSpawn(g: Game, luckBonus = 0): { tier: number; crit: number } {
-  /* 照常隨機出餐：只抽買得起的上架壽司（本關分布權重，含低於本關菜的權重下限）；
-     暴擊只跳上架菜（+1/+2 沒上架就不跳）。需求導向在 rollServeDish 先處理。 */
+  /* 照常隨機出餐：只抽買得起的出餐池壽司（本關 N~N+4，菜單低級菜不出）；
+     暴擊只跳池內菜。需求導向在 rollServeDish 先處理。 */
   void luckBonus;
-  const affordable = menuTiersOf(g, "sushi").filter((t) => spawnCostOf(g, "sushi", t) <= g.coins);
+  const affordable = servePoolTiers(g).filter((t) => spawnCostOf(g, "sushi", t) <= g.coins);
   let tier = rollMenuTier(g, undefined, undefined, affordable);
   let crit = 0;
   const cr = Math.random();
@@ -6719,9 +6708,9 @@ function rollDishSpawn(g: Game): { kind: "drink" | "side"; lv: number } | null {
   const waiting: { kind: "drink" | "side"; lv: number }[] = [];
   for (const c of g.customers) {
     if (c.state !== "waiting") continue;
-    if (canDrink && c.drinkOrder !== undefined && isOnMenu(g, "drink", c.drinkOrder) && spawnCostOf(g, "drink", c.drinkOrder) <= g.coins && !g.sushi.some((x) => x.kind === "drink" && x.tier === c.drinkOrder))
+    if (canDrink && c.drinkOrder !== undefined && addonServePool(g, "drink").includes(c.drinkOrder) && spawnCostOf(g, "drink", c.drinkOrder) <= g.coins && !g.sushi.some((x) => x.kind === "drink" && x.tier === c.drinkOrder))
       waiting.push({ kind: "drink", lv: c.drinkOrder });
-    if (canSide && c.sideOrder !== undefined && isOnMenu(g, "side", c.sideOrder) && spawnCostOf(g, "side", c.sideOrder) <= g.coins && !g.sushi.some((x) => x.kind === "side" && x.tier === c.sideOrder))
+    if (canSide && c.sideOrder !== undefined && addonServePool(g, "side").includes(c.sideOrder) && spawnCostOf(g, "side", c.sideOrder) <= g.coins && !g.sushi.some((x) => x.kind === "side" && x.tier === c.sideOrder))
       waiting.push({ kind: "side", lv: c.sideOrder });
   }
   const dishCount = g.sushi.filter((x) => x.kind).length;
@@ -6733,7 +6722,7 @@ function rollDishSpawn(g: Game): { kind: "drink" | "side"; lv: number } | null {
   // 只出上架的飲料/小菜；上架清單裡沒有該種類就不出
   const kinds = (["drink", "side"] as const).filter(
     (k) => (k === "drink" ? canDrink : canSide) &&
-      menuTiersOf(g, k).some((lv) => spawnCostOf(g, k, lv) <= g.coins),
+      addonServePool(g, k).some((lv) => spawnCostOf(g, k, lv) <= g.coins),
   );
   if (kinds.length === 0) return null;
   const kind = kinds[Math.floor(Math.random() * kinds.length)] as "drink" | "side";
@@ -6761,7 +6750,9 @@ function unmetDemands(g: Game, affordableOnly = false): ServeDemand[] {
     if (c.drinkOrder !== undefined) wants.push({ kind: "drink", tier: c.drinkOrder });
     if (c.sideOrder !== undefined) wants.push({ kind: "side", tier: c.sideOrder });
     for (const want of wants) {
-      if (!isOnMenu(g, want.kind, want.tier)) continue; // 客人只點已上架菜，防舊訂單殘留
+      // 硬規則：低於本關下限的舊需求不補餐（refreshCustomerOrders 會刷新成合規等級）
+      if (want.kind === "sushi" ? !servePoolTiers(g).includes(want.tier)
+        : !addonServePool(g, want.kind).includes(want.tier)) continue;
       if (
         want.kind !== "sushi" &&
         g.waiters.some(
@@ -6902,29 +6893,59 @@ const menuSlotCost = (g: Game): number | null =>
           Math.pow(2, g.menu.slots - MENU_BASE_SLOTS) *
           Math.pow(1.6, g.prestige),
       );
-/* 客人/出餐抽上架壽司：本關 5 級照老闆娘分布 30/30/20/10/10，
-   本關以下低級菜偶爾出（給合成材料），本關+5 以上稀有 */
+/* 硬規則（老闆真機回饋）：第N關客人需求與出餐池只在 N~N+4 級，
+   菜單上架低級菜不拉低需求下限——低級菜留給玩家自己合成/圖鑑進貨/帶上賣。
+   池子優先取「已上架∩本關範圍∩已解鎖」；菜單沒有本關菜時退回本關範圍已解鎖菜，
+   再沒有保底本關起始菜，不卡死且下限不破。 */
+const demandFloorTier = (g: Game) => stageTier(g);
+const demandCapTier = (g: Game) => Math.min(MAX_TIER, stageTier(g) + 4);
+const inDemandRange = (g: Game, tier: number) =>
+  tier >= demandFloorTier(g) && tier <= demandCapTier(g);
+function servePoolTiers(g: Game): number[] {
+  const lo = demandFloorTier(g);
+  const hi = demandCapTier(g);
+  const listed = menuTiersOf(g, "sushi").filter(
+    (t) => t >= lo && t <= hi && isUnlocked(g, "sushi", t),
+  );
+  if (listed.length > 0) return listed;
+  const unlocked: number[] = [];
+  for (let t = lo; t <= hi; t++) if (isUnlocked(g, "sushi", t)) unlocked.push(t);
+  return unlocked.length > 0 ? unlocked : [lo];
+}
+/* 飲料小菜對應下限：第10關開放 Lv.1 起，每升一關 +1，到 Lv.8 封頂（Lv.8~12 都有人點） */
+const addonFloorLv = (g: Game) => Math.min(8, Math.max(1, g.stage.level - 9));
+function addonServePool(g: Game, kind: "drink" | "side"): number[] {
+  const floor = addonFloorLv(g);
+  const listed = menuTiersOf(g, kind).filter(
+    (lv) => lv >= floor && isUnlocked(g, kind, lv),
+  );
+  if (listed.length > 0) return listed;
+  const unlocked: number[] = [];
+  for (let lv = floor; lv <= DISH_MAX_LV; lv++) if (isUnlocked(g, kind, lv)) unlocked.push(lv);
+  return unlocked.length > 0 ? unlocked : [floor];
+}
+/* 客人/出餐抽池內壽司：本關 5 級照老闆娘分布 30/30/20/10/10，範圍外權重 0 */
 const menuTierWeight = (g: Game, tier: number, kind?: string) => {
   const off = tier - stageTier(g);
-  if (off >= 0 && off <= 4) return stageWeights(kind)[off] as number;
-  // 菜單含低於本關的菜：負 offset 權重下限 18，低級菜也要出得來、點得到
-  if (off < 0) return Math.max(18, 30 + off * 5);
-  return Math.max(5, 30 - Math.abs(off) * 5); // 高於本關+4 的稀有菜
+  return off >= 0 && off <= 4 ? (stageWeights(kind)[off] as number) : 0;
 };
 function rollMenuTier(g: Game, kind?: string, exclude?: number, pool?: number[]): number {
-  let tiers = pool && pool.length > 0 ? [...pool] : menuTiersOf(g, "sushi");
+  let tiers = pool && pool.length > 0
+    ? pool.filter((t) => inDemandRange(g, t))
+    : servePoolTiers(g);
+  if (tiers.length === 0) tiers = servePoolTiers(g);
   if (exclude !== undefined && tiers.length > 1) tiers = tiers.filter((t) => t !== exclude);
-  if (tiers.length === 0) return orderFloorTier(g);
-  let roll = Math.random() * tiers.reduce((a, t) => a + menuTierWeight(g, t, kind), 0);
+  let roll = Math.random() * tiers.reduce((a, t) => a + (menuTierWeight(g, t, kind) || 1), 0);
   for (const t of tiers) {
-    roll -= menuTierWeight(g, t, kind);
+    roll -= menuTierWeight(g, t, kind) || 1;
     if (roll < 0) return t;
   }
   return tiers[tiers.length - 1] as number;
 }
-/* 客人點飲料/小菜：只點上架的，低級常見照原分布 */
+/* 客人點飲料/小菜：只點對應下限以上的池內等級 */
 function rollMenuDishLv(g: Game, kind: "drink" | "side", affordableOnly = false): number | null {
-  const lvs = menuTiersOf(g, kind).filter(
+  if (menuTiersOf(g, kind).length === 0) return null; // 店裡沒上架這種就不點
+  const lvs = addonServePool(g, kind).filter(
     (lv) => !affordableOnly || spawnCostOf(g, kind, lv) <= g.coins,
   );
   if (lvs.length === 0) return null;
@@ -6936,21 +6957,23 @@ function rollMenuDishLv(g: Game, kind: "drink" | "side", affordableOnly = false)
   return lvs[lvs.length - 1] as number;
 }
 
-/* 升關/改菜單後刷新現有訂單：沒上架的訂單換成已上架菜（飲料小菜沒上架可換就取消），
-   特餐有沒上架的也重選。客人永遠只點已上架菜。 */
+/* 升關/改菜單後刷新現有訂單：低於本關下限（或高於上限/已下架）的舊訂單
+   一律刷新成本關範圍內的菜；飲料小菜低於對應下限也刷新，店裡沒上架該種才取消。
+   特餐有不合規的也重選。 */
 function refreshCustomerOrders(g: Game) {
+  const pool = servePoolTiers(g);
   for (const c of g.customers) {
-    if (!isOnMenu(g, "sushi", c.order)) c.order = rollMenuTier(g, c.kind);
-    if (c.order2 !== undefined && (!isOnMenu(g, "sushi", c.order2) || c.order2 === c.order)) {
-      c.order2 = menuTiersOf(g, "sushi").length > 1 ? rollMenuTier(g, c.kind, c.order) : undefined;
+    if (!pool.includes(c.order)) c.order = rollMenuTier(g, c.kind);
+    if (c.order2 !== undefined && (!pool.includes(c.order2) || c.order2 === c.order)) {
+      c.order2 = pool.length > 1 ? rollMenuTier(g, c.kind, c.order) : undefined;
       if (c.order2 === c.order) c.order2 = undefined;
     }
-    if (c.drinkOrder !== undefined && !isOnMenu(g, "drink", c.drinkOrder))
+    if (c.drinkOrder !== undefined && !addonServePool(g, "drink").includes(c.drinkOrder))
       c.drinkOrder = rollMenuDishLv(g, "drink") ?? undefined;
-    if (c.sideOrder !== undefined && !isOnMenu(g, "side", c.sideOrder))
+    if (c.sideOrder !== undefined && !addonServePool(g, "side").includes(c.sideOrder))
       c.sideOrder = rollMenuDishLv(g, "side") ?? undefined;
   }
-  if (g.specials.tiers.some((t) => !isOnMenu(g, "sushi", t)))
+  if (g.specials.tiers.some((t) => !pool.includes(t)))
     g.specials = { date: todayKey(), tiers: recommendedSpecials(g) };
 }
 
@@ -9171,24 +9194,24 @@ function chatGreeting(g: Game, guest: GuestDef): string {
 }
 
 
-/* 訂單：第N關點N~N+4級，30/30/20/10/10；未解鎖的等級客人暫不點，
-   範圍封頂在已解鎖最高級，保底取已解鎖最高與關卡級較低者 */
-const orderFloorTier = (g: Game) => Math.min(stageTier(g), unlockedCap(g, "sushi"));
+/* 訂單硬規則：第N關只點 N~N+4 級，菜單低級菜不拉低 */
+const orderFloorTier = (g: Game) => demandFloorTier(g);
 function orderTierCap(g: Game, kind?: CustomerKind): number {
-  return Math.max(orderFloorTier(g), Math.min(MAX_TIER, stageTier(g) + 4, unlockedCap(g, "sushi")));
+  void kind;
+  return demandCapTier(g);
 }
 function centeredOrderTier(g: Game, kind?: CustomerKind): number {
   return rollStageTier(g, kind);
 }
-/* 特餐只能選上架菜：優先本關起始/+2/+4 級，沒上架就用其他上架壽司補 */
+/* 特餐只能選本關範圍池內菜：優先本關起始/+2/+4 級 */
 const recommendedSpecials = (g: Game): number[] => {
   const base = stageTier(g);
-  const menu = menuTiersOf(g, "sushi");
+  const pool = servePoolTiers(g);
   const picks: number[] = [];
   for (const t of [base, base + 2, base + 4, base + 1, base + 3]) {
-    if (picks.length < 3 && menu.includes(t) && !picks.includes(t)) picks.push(t);
+    if (picks.length < 3 && pool.includes(t) && !picks.includes(t)) picks.push(t);
   }
-  for (const t of [...menu].sort((a, b) => Math.abs(a - base) - Math.abs(b - base))) {
+  for (const t of pool) {
     if (picks.length >= 3) break;
     if (!picks.includes(t)) picks.push(t);
   }
@@ -9230,15 +9253,16 @@ function spawnCustomer(g: Game) {
       guestId = pick.id;
     } else kind = "normal";
   }
-  // 點餐：客人只點上架菜（預設上架本關 N~N+4 級，照 30/30/20/10/10）
+  // 點餐硬規則：客人只點本關 N~N+4 級池內菜，帶上低級舊菜/菜單低級菜都不點
   let order = rollMenuTier(g, kind);
+  const pool = servePoolTiers(g);
   const specialCandidates =
     kind === "normal" || kind === "cat" || kind === "vip"
       ? g.specials.tiers.filter(
-          (tier) => isSpecial(g, tier) && isOnMenu(g, "sushi", tier) && g.sushi.some((x) => !x.kind && x.tier === tier),
+          (tier) => isSpecial(g, tier) && pool.includes(tier) && g.sushi.some((x) => !x.kind && x.tier === tier),
         )
       : [];
-  const beltTiers = [...new Set(g.sushi.filter((x) => !x.kind && isOnMenu(g, "sushi", x.tier)).map((x) => x.tier))];
+  const beltTiers = [...new Set(g.sushi.filter((x) => !x.kind && pool.includes(x.tier)).map((x) => x.tier))];
   if (beltTiers.length > 0 && Math.random() < 0.7) {
     // 客人多半點帶上已經有的上架菜，餐才有人吃
     order = beltTiers[Math.floor(Math.random() * beltTiers.length)] as number;
@@ -9246,11 +9270,11 @@ function spawnCustomer(g: Game) {
     order = specialCandidates[Math.floor(Math.random() * specialCandidates.length)] as number;
   } else if (kind === "regular" && guestId) {
     const fav = (guestDef(guestId) as GuestDef).favorite;
-    if (isOnMenu(g, "sushi", fav) && Math.random() < 0.45) order = fav;
+    if (pool.includes(fav) && Math.random() < 0.45) order = fav; // 熟客最愛低於下限不點
   }
   // 第5關起可能要兩種菜品（都是上架菜）；第10關起可能既要壽司又要飲料
   let order2: number | undefined;
-  if (g.stage.level >= 5 && Math.random() < 0.35 && menuTiersOf(g, "sushi").length > 1) {
+  if (g.stage.level >= 5 && Math.random() < 0.35 && pool.length > 1) {
     order2 = rollMenuTier(g, kind, order);
     if (order2 === order) order2 = undefined;
   }
@@ -9263,7 +9287,7 @@ function spawnCustomer(g: Game) {
     );
     if (addonKinds.length > 0 && Math.random() < (addonKinds.length > 1 ? 0.42 : 0.35)) {
       const beltAddons = g.sushi.filter(
-        (x) => (x.kind === "drink" || x.kind === "side") && addonKinds.includes(x.kind) && isOnMenu(g, x.kind, x.tier),
+        (x) => (x.kind === "drink" || x.kind === "side") && addonKinds.includes(x.kind) && addonServePool(g, x.kind).includes(x.tier),
       );
       if (beltAddons.length > 0 && Math.random() < 0.55) {
         const pick = beltAddons[Math.floor(Math.random() * beltAddons.length)] as Sushi;
@@ -9272,7 +9296,7 @@ function spawnCustomer(g: Game) {
       } else {
         const k = addonKinds[Math.floor(Math.random() * addonKinds.length)] as "drink" | "side";
         let lv = rollMenuDishLv(g, k) ?? undefined;
-        if (lv !== undefined && (kind === "vip" || kind === "critic") && Math.random() < 0.3 && isOnMenu(g, k, lv + 1)) lv += 1;
+        if (lv !== undefined && (kind === "vip" || kind === "critic") && Math.random() < 0.3 && addonServePool(g, k).includes(lv + 1)) lv += 1;
         if (k === "drink") drinkOrder = lv;
         else sideOrder = lv;
       }
@@ -9304,10 +9328,8 @@ function seatReturnCustomer(
   orderIn: number,
   guestId?: string,
 ): boolean {
-  // 回來再吃的客人也只點上架且已解鎖的菜（最愛/舊評語菜沒上架就改點菜單菜）
-  const order = isOnMenu(g, "sushi", orderIn) && isUnlocked(g, "sushi", orderIn)
-    ? orderIn
-    : rollMenuTier(g, kind);
+  // 回來再吃的客人也只點本關範圍池內菜（最愛/舊評語菜低於下限就改點池內菜）
+  const order = servePoolTiers(g).includes(orderIn) ? orderIn : rollMenuTier(g, kind);
   const taken = new Set(g.customers.map((c) => c.seat));
   const freeSeat = [0, 1, 2, 3, 4, 5].find((seat) => !taken.has(seat));
   if (freeSeat === undefined) return false;
@@ -9318,7 +9340,7 @@ function seatReturnCustomer(
     id: g.nextId++,
     seat: freeSeat,
     kind,
-    order: isOnMenu(g, "sushi", order) ? order : rollMenuTier(g, kind),
+    order,
     patience,
     maxPatience: patience,
     state: "waiting",
@@ -9424,7 +9446,7 @@ function tickWaiters(
     kind === "drink" ? c.drinkOrder : c.sideOrder;
   const validTarget = (w: WaiterAgent): Customer | null => {
     if (w.customerId === undefined || !w.kind || w.lv === undefined) return null;
-    if (!isOnMenu(g, w.kind, w.lv)) return null; // 下架了就不再送（端回茶水間）
+    if (!addonServePool(g, w.kind).includes(w.lv)) return null; // 低於對應下限/下架了就不再送
     const c = g.customers.find((x) => x.id === w.customerId);
     if (!c || (c.state !== "waiting" && c.state !== "eating")) return null;
     return orderOf(c, w.kind) === w.lv ? c : null;
@@ -9448,9 +9470,9 @@ function tickWaiters(
     .filter((c) => c.state === "waiting" || c.state === "eating")
     .sort((a, b) => a.patience / a.maxPatience - b.patience / b.maxPatience);
   for (const c of waiting) {
-    if (addonUnlocked(g, "drink") && c.drinkOrder !== undefined && isOnMenu(g, "drink", c.drinkOrder))
+    if (addonUnlocked(g, "drink") && c.drinkOrder !== undefined && addonServePool(g, "drink").includes(c.drinkOrder))
       orders.push({ c, kind: "drink", lv: c.drinkOrder });
-    if (addonUnlocked(g, "side") && c.sideOrder !== undefined && isOnMenu(g, "side", c.sideOrder))
+    if (addonUnlocked(g, "side") && c.sideOrder !== undefined && addonServePool(g, "side").includes(c.sideOrder))
       orders.push({ c, kind: "side", lv: c.sideOrder });
   }
   /* 派單前先查餘額：扣掉已在途訂單預留的食材費，剩下的夠付才派新單 */
@@ -9545,7 +9567,7 @@ function tickGame(g: Game, dt: number) {
     g.daily = { date: todayKey(), served: 0, earned: 0, merges: 0, cats: 0, high: 0, combo: 0, reviews: 0, addons: 0, claimed: [] };
   }
   if (g.specials.date !== todayKey() || g.specials.tiers.length < 3 ||
-      g.specials.tiers.some((t) => !isOnMenu(g, "sushi", t))) {
+      g.specials.tiers.some((t) => !servePoolTiers(g).includes(t))) {
     // 每日特餐自動選好上架菜（特餐只能選上架菜），玩家可自己換
     g.specials = { date: todayKey(), tiers: recommendedSpecials(g) };
   }
@@ -9575,7 +9597,8 @@ function tickGame(g: Game, dt: number) {
       addPopup(g, 50, 26, S().viralFail, "#a3b3d6", true);
     }
   }
-  // 限時急單：偶爾出現，限時內賣出指定壽司拿額外獎勵
+  // 限時急單：偶爾出現，限時內賣出指定壽司拿額外獎勵；急單也不得低於本關下限
+  if (g.rush && !inDemandRange(g, g.rush.tier)) g.rush = null;
   if (g.rush && g.time > g.rush.until) {
     addPopup(g, 50, 40, S().rushExpired, "#a3b3d6", true);
     g.rush = null;
@@ -9631,7 +9654,7 @@ function tickGame(g: Game, dt: number) {
      已有一份保底菜在帶上就等客人點它，不重複免費補。 */
   {
     const broke = g.coins < cheapestSpawnCost(g);
-    const chefTier = menuTiersOf(g, "sushi")[0] ?? 1;
+    const chefTier = servePoolTiers(g)[0] ?? stageTier(g); // 保底菜也守本關下限
     const sellable = g.sushi.some(
       (x) => x.golden || g.customers.some(
         (c) => c.state === "waiting" &&
@@ -11120,8 +11143,8 @@ function GameApp() {
       ((choice === "special" && (favMatch || mem.affinity >= 40)) ||
         (choice === "favorite" && mem.affinity >= 30));
     if (wantsOrder) {
-      // 專屬訂單只在推薦菜已上架且已解鎖時才點那一貫，沒上架就改點菜單菜
-      const orderTierChat = isOnMenu(g, "sushi", recommendTier) && isUnlocked(g, "sushi", recommendTier)
+      // 專屬訂單只在推薦菜在本關範圍池內時才點那一貫，低於下限就改點池內菜
+      const orderTierChat = servePoolTiers(g).includes(recommendTier)
         ? recommendTier
         : rollMenuTier(g, "regular");
       const seated = g.customers.find((c) => c.guestId === guest.id && c.state === "waiting");
@@ -11309,7 +11332,7 @@ function GameApp() {
   };
 
   function doToggleSpecial(tier: number) {
-    if (!g.specials.tiers.includes(tier) && !isOnMenu(g, "sushi", tier)) {
+    if (!g.specials.tiers.includes(tier) && !servePoolTiers(g).includes(tier)) {
       showToast(S().menuSpecialFirst(tierName(tier)));
       setPanel("menuItems");
       return;

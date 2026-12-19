@@ -6616,12 +6616,22 @@ interface MergePair { kind: DishKind; tier: number; a: Sushi; b: Sushi; blockedB
 /* 合成只在上架菜之間：原料與產出都要上架，產出沒上架就不合（不吞菜）。
    protect（批量）時客人正在等的等級保留一份給他，要 3 貫才合 2 留 1。 */
 const mergePair = (g: Game, protect = false): MergePair | null => {
-  const waiting = protect ? waitingTiers(g) : null;
+  const waitingCount = new Map<number, number>();
+  if (protect) for (const c of g.customers) {
+    if (c.state !== "waiting") continue;
+    waitingCount.set(c.order, (waitingCount.get(c.order) ?? 0) + 1);
+    if (c.order2 !== undefined) waitingCount.set(c.order2, (waitingCount.get(c.order2) ?? 0) + 1);
+  }
   for (let tier = 1; tier < MAX_TIER; tier++) {
-    if (!isUnlocked(g, "sushi", tier + 1)) continue;
-    if (!isOnMenu(g, "sushi", tier) || !isOnMenu(g, "sushi", tier + 1)) continue;
-    const same = g.sushi.filter((s) => !s.kind && s.tier === tier && !s.golden);
-    if (same.length >= (waiting?.has(tier) ? 3 : 2)) return { kind: "sushi", tier, a: same[0] as Sushi, b: same[1] as Sushi };
+    // 低於本關下限的舊菜客人永遠不點：往本關合不看上架/解鎖，合上去才有人吃
+    const belowFloor = tier < demandFloorTier(g);
+    if (!belowFloor && !isUnlocked(g, "sushi", tier + 1)) continue;
+    if (!belowFloor && (!isOnMenu(g, "sushi", tier) || !isOnMenu(g, "sushi", tier + 1))) continue;
+    const same = g.sushi
+      .filter((s) => !s.kind && s.tier === tier && !s.golden)
+      .sort((a, b) => Number(a.reservedFor !== undefined) - Number(b.reservedFor !== undefined) || a.bornAt - b.bornAt);
+    if (same.length >= (waitingCount.get(tier) ?? 0) + 2)
+      return { kind: "sushi", tier, a: same[0] as Sushi, b: same[1] as Sushi };
   }
   // 飲料小菜由服務員專送、不上軌道，也不合成（帶上舊菜只等客人拿走或清除退款）
   return null;
@@ -6635,7 +6645,12 @@ const lapSecondsOf = (g: Game) =>
   BELTS[(BRANCHES[g.branch] as BranchDef).shape].length / BELT_SPEED;
 const autoMergePair = (g: Game): MergePair | null => {
   const lap = lapSecondsOf(g);
-  const waiting = waitingTiers(g);
+  const waitingCount = new Map<number, number>();
+  for (const c of g.customers) {
+    if (c.state !== "waiting") continue;
+    waitingCount.set(c.order, (waitingCount.get(c.order) ?? 0) + 1);
+    if (c.order2 !== undefined) waitingCount.set(c.order2, (waitingCount.get(c.order2) ?? 0) + 1);
+  }
   const wanted = new Set<number>([
     ...g.customers.filter((c) => c.state === "waiting").map((c) => c.order),
     ...g.specials.tiers,
@@ -6643,13 +6658,15 @@ const autoMergePair = (g: Game): MergePair | null => {
   ]);
   let best: MergePair | null = null;
   for (let tier = 1; tier < MAX_TIER; tier++) {
-    if (waiting.has(tier)) continue; // 客人正在等的等級絕不自動合
-    if (!isUnlocked(g, "sushi", tier + 1)) continue;
-    if (!isOnMenu(g, "sushi", tier) || !isOnMenu(g, "sushi", tier + 1)) continue;
+    const belowFloor = tier < demandFloorTier(g);
+    if (!belowFloor && !isUnlocked(g, "sushi", tier + 1)) continue;
+    if (!belowFloor && (!isOnMenu(g, "sushi", tier) || !isOnMenu(g, "sushi", tier + 1))) continue;
     const same = g.sushi
       .filter((x) => !x.kind && x.tier === tier && !x.golden && g.time - x.bornAt >= lap)
-      .sort((a, b) => a.bornAt - b.bornAt);
-    if (same.length >= 3) {
+      .sort((a, b) => Number(a.reservedFor !== undefined) - Number(b.reservedFor !== undefined) || a.bornAt - b.bornAt);
+    // 只合富余：留夠等該級的客人份數再多留1份，富余>=3才合2；低於下限死菜2份就合
+    const need = belowFloor ? 2 : (waitingCount.get(tier) ?? 0) + 3;
+    if (same.length >= need) {
       const cand: MergePair = { kind: "sushi", tier, a: same[0] as Sushi, b: same[1] as Sushi };
       if (wanted.has(tier + 1)) return cand; // 優先合客人/特餐要的下一級
       if (!best) best = cand;
@@ -9273,12 +9290,27 @@ function spawnCustomer(g: Game) {
         )
       : [];
   const beltTiers = [...new Set(g.sushi.filter((x) => !x.kind && pool.includes(x.tier)).map((x) => x.tier))];
-  // 帶上有本關菜卻沒人點（如18級轉一圈沒人吃）：新客人優先點沒人點的帶上菜
-  const orderedTiers = new Set<number>();
-  g.customers.forEach((c) => { orderedTiers.add(c.order); if (c.order2 !== undefined) orderedTiers.add(c.order2); });
-  const uncovered = beltTiers.filter((t) => !orderedTiers.has(t));
-  if (uncovered.length > 0 && Math.random() < 0.65) {
-    order = uncovered[Math.floor(Math.random() * uncovered.length)] as number;
+  // 新客人優先點帶上富余的菜（富余=帶上份數-已有人點的份數，越多/越久越優先；
+  // 舊版只看有沒有人點過該等級，同級堆很多份也沒人接，一直轉沒人吃）
+  const demandCount = new Map<number, number>();
+  g.customers.forEach((c) => {
+    demandCount.set(c.order, (demandCount.get(c.order) ?? 0) + 1);
+    if (c.order2 !== undefined) demandCount.set(c.order2, (demandCount.get(c.order2) ?? 0) + 1);
+  });
+  const beltCount = new Map<number, number>();
+  const oldestAge = new Map<number, number>();
+  g.sushi.forEach((x) => {
+    if (x.kind || x.golden || !pool.includes(x.tier)) return;
+    beltCount.set(x.tier, (beltCount.get(x.tier) ?? 0) + 1);
+    oldestAge.set(x.tier, Math.max(oldestAge.get(x.tier) ?? 0, g.time - x.bornAt));
+  });
+  const surplusTiers = beltTiers
+    .filter((tier) => (beltCount.get(tier) ?? 0) > (demandCount.get(tier) ?? 0))
+    .sort((a, b) =>
+      ((beltCount.get(b) ?? 0) - (demandCount.get(b) ?? 0)) - ((beltCount.get(a) ?? 0) - (demandCount.get(a) ?? 0)) ||
+      (oldestAge.get(b) ?? 0) - (oldestAge.get(a) ?? 0));
+  if (surplusTiers.length > 0 && Math.random() < 0.85) {
+    order = surplusTiers[0] as number;
   } else if (beltTiers.length > 0 && Math.random() < 0.7) {
     // 客人多半點帶上已經有的上架菜，餐才有人吃
     order = beltTiers[Math.floor(Math.random() * beltTiers.length)] as number;
@@ -9291,7 +9323,10 @@ function spawnCustomer(g: Game) {
   // 第5關起可能要兩種菜品（都是上架菜）；第10關起可能既要壽司又要飲料
   let order2: number | undefined;
   if (g.stage.level >= 5 && Math.random() < 0.35 && pool.length > 1) {
-    order2 = rollMenuTier(g, kind, order);
+    const surplus2 = surplusTiers.filter((tier) => tier !== order);
+    order2 = surplus2.length > 0 && Math.random() < 0.85
+      ? surplus2[0]
+      : rollMenuTier(g, kind, order);
     if (order2 === order) order2 = undefined;
   }
   // 第10關起、擴建解鎖後，客人另外點一份上架的飲料或小菜（對齊微信版：單種 55%、兩種都有 70%（飲料/小菜各約35%），只點一份）
@@ -9569,6 +9604,12 @@ function tickWaiters(
    都不能搶，他面前轉到的同級菜必吃；沒人低於一半時富餘的菜不預留。
    雙菜品兩道、舊飲料小菜各自算一份需求。金盤是限時獎勵不預留。 */
 function refreshReservations(g: Game, seatT: number[], gone?: Set<number>) {
+  /* 粘性預留（深挖模擬根因）：舊版每幀按「離誰最近」全量重排，菜一轉過預留
+     客人面前就被改派給下一位，下一位面前又改派回去，一份菜換主上千次、
+     轉很多圈誰都吃不到。現在預留定下就粘住，主人還在場且還點這道就不換人；
+     只有吃到/離開/訂單變化才釋放。唯一例外：心情<50%的客人沒菜時，
+     可從心情>=50%的客人手裡接過一份（心情硬優先）。 */
+  const prev = new Map(g.sushi.map((x) => [x.id, x.reservedFor]));
   for (const x of g.sushi) x.reservedFor = undefined;
   for (const c of g.customers) c.reservedCount = 0;
   const byKey = new Map<string, Customer[]>();
@@ -9590,37 +9631,52 @@ function refreshReservations(g: Game, seatT: number[], gone?: Set<number>) {
     const pool = g.sushi.filter(
       (x) => !x.golden && !(gone?.has(x.id)) && `${x.kind ?? "s"}:${x.tier}` === key,
     );
-    for (const c of queue) {
-      if (pool.length === 0) break;
-      // 排隊靠前的先挑離自己最近（最先轉到面前）的那份，等待最短
-      const seat = seatT[c.seat] ?? 0;
-      let best = 0;
-      let bestDist = Infinity;
-      pool.forEach((x, i) => {
-        const d = (((seat - x.t) % 1) + 1) % 1;
-        if (d < bestDist) { bestDist = d; best = i; }
-      });
-      const item = pool.splice(best, 1)[0] as Sushi;
+    const assigned = new Set<Sushi>();
+    const got = new Set<Customer>();
+    const distTo = (c: Customer, x: Sushi) => (((seatT[c.seat] ?? 0) - x.t) % 1 + 1) % 1;
+    const nearest = (c: Customer, list: Sushi[]) =>
+      list.slice().sort((a, b) => distTo(c, a) - distTo(c, b))[0] as Sushi;
+    const assign = (c: Customer, item: Sushi) => {
       item.reservedFor = c.id;
       c.reservedCount = (c.reservedCount ?? 0) + 1;
+      assigned.add(item);
+      got.add(c);
+    };
+    // 1) 粘住舊預留
+    for (const c of queue) {
+      const mine = pool.find((x) => !assigned.has(x) && prev.get(x.id) === c.id);
+      if (mine) assign(c, mine);
     }
-    /* 心情 <50% 硬優先：富餘的同級菜也不開放搶吃，輪流預留給低心情佇列，
-       直到他們吃到/離開才釋放。沒人低於一半時富餘菜維持不預留。 */
+    // 2) 沒預留的按心情佇列補；低心情沒菜時從高心情客人接過
+    for (const c of queue) {
+      if (got.has(c)) continue;
+      const free = pool.filter((x) => !assigned.has(x));
+      if (free.length > 0) { assign(c, nearest(c, free)); continue; }
+      if (moodFrac(c) < 0.5) {
+        const stealable = pool.filter((x) => {
+          const o = queue.find((q) => q.id === x.reservedFor);
+          return o !== undefined && moodFrac(o) >= 0.5;
+        });
+        if (stealable.length > 0) {
+          const item = nearest(c, stealable);
+          const owner = queue.find((q) => q.id === item.reservedFor) as Customer;
+          owner.reservedCount = Math.max(0, (owner.reservedCount ?? 0) - 1);
+          got.delete(owner);
+          assigned.delete(item);
+          assign(c, item);
+        }
+      }
+    }
+    /* 心情 <50% 硬優先：富餘的同級菜也輪流預留給低心情佇列，不開放搶吃；
+       沒人低於一半時富餘菜維持不預留，誰轉到誰吃。 */
     const lowMood = queue.filter((c) => moodFrac(c) < 0.5);
     let turn = 0;
-    while (pool.length > 0 && lowMood.length > 0) {
+    for (;;) {
+      const free = pool.filter((x) => !assigned.has(x));
+      if (free.length === 0 || lowMood.length === 0) break;
       const c = lowMood[turn % lowMood.length] as Customer;
       turn += 1;
-      const seat = seatT[c.seat] ?? 0;
-      let best = 0;
-      let bestDist = Infinity;
-      pool.forEach((x, i) => {
-        const d = (((seat - x.t) % 1) + 1) % 1;
-        if (d < bestDist) { bestDist = d; best = i; }
-      });
-      const item = pool.splice(best, 1)[0] as Sushi;
-      item.reservedFor = c.id;
-      c.reservedCount = (c.reservedCount ?? 0) + 1;
+      assign(c, nearest(c, free));
     }
   }
 }
@@ -10052,28 +10108,38 @@ function tickGame(g: Game, dt: number) {
           addPopup(g, gatePos.x, gatePos.y - 4, S().keepFresh, "#3ec6a7");
         }
       } else if (gate.type === "merge") {
-        /* 合成站也是自動合成，照節制規則：同級至少 3 貫合 2 留 1、
-           客人正在等的等級不合、剛出餐先轉一圈、只合上架菜 */
+        /* 合成站也是自動合成，照節制規則：只合富余（留夠等該級的客人份數+1）、
+           剛出餐先轉一圈、只合上架菜；低於本關下限的舊菜往上合不看上架，
+           放久的單份舊菜主廚順手升級一等（對齊微信版），不再永遠占軌道。 */
         const cap = s.kind ? DISH_MAX_LV : MAX_TIER;
-        const waitingThis = s.kind !== undefined
-          ? g.customers.some((c) => c.state === "waiting" && (s.kind === "drink" ? c.drinkOrder : c.sideOrder) === s.tier)
-          : waitingTiers(g).has(s.tier);
-        if (
+        const belowFloor = !s.kind && s.tier < demandFloorTier(g);
+        if (!s.golden && belowFloor && g.time - s.bornAt > lapSecondsOf(g) * 3 &&
+            g.time >= gate.cooldownUntil) {
+          s.tier += 1;
+          s.fresh = 100;
+          s.warned = false;
+          gate.cooldownUntil = g.time + 2.5;
+          playSfx("merge");
+          unlockTier(g, s.tier, pos.x, pos.y);
+          addPopup(g, gatePos.x, gatePos.y - 5, S().mergedTo(itemName(s.kind, s.tier)), "#ff7a59", true);
+        } else if (
           !s.golden &&
           !s.kind && // 舊飲料小菜不合成，只等客人拿走或清除退款
-          !waitingThis &&
           g.time - s.bornAt >= lapSecondsOf(g) &&
           s.tier < cap &&
-          isUnlocked(g, s.kind ?? "sushi", s.tier + 1) &&
-          isOnMenu(g, s.kind ?? "sushi", s.tier) &&
-          isOnMenu(g, s.kind ?? "sushi", s.tier + 1) &&
+          (belowFloor || (isUnlocked(g, "sushi", s.tier + 1) &&
+            isOnMenu(g, "sushi", s.tier) && isOnMenu(g, "sushi", s.tier + 1))) &&
           g.time >= gate.cooldownUntil &&
           Math.random() < Math.min(0.75, 0.2 + 0.08 * gate.level)
         ) {
-          const sameTierLeft = g.sushi.filter((o) => (o.kind ?? "sushi") === (s.kind ?? "sushi") && o.tier === s.tier && !o.golden && !eaten.has(o.id) && !mergedAway.has(o.id) && g.time - o.bornAt >= lapSecondsOf(g)).length;
-          const partner = sameTierLeft >= 3 ? g.sushi.find(
-            (o) => o.id !== s.id && (o.kind ?? "sushi") === (s.kind ?? "sushi") && o.tier === s.tier && !o.golden && !eaten.has(o.id) && !mergedAway.has(o.id) && g.time - o.bornAt >= lapSecondsOf(g),
-          ) : undefined;
+          const waitingThisCount = g.customers.filter((c) =>
+            c.state === "waiting" && (c.order === s.tier || c.order2 === s.tier)).length;
+          const sameTierLeft = g.sushi.filter((o) => !o.kind && o.tier === s.tier && !o.golden && !eaten.has(o.id) && !mergedAway.has(o.id) && g.time - o.bornAt >= lapSecondsOf(g)).length;
+          const need = belowFloor ? 2 : waitingThisCount + 3;
+          const partner = sameTierLeft >= need ? g.sushi
+            .filter((o) => o.id !== s.id && !o.kind && o.tier === s.tier && !o.golden && !eaten.has(o.id) && !mergedAway.has(o.id) && g.time - o.bornAt >= lapSecondsOf(g))
+            .sort((a, b) => Number(a.reservedFor !== undefined) - Number(b.reservedFor !== undefined) || a.bornAt - b.bornAt)[0]
+            : undefined;
           if (partner) {
             mergedAway.add(partner.id);
             const partnerPos = posAt(belt, partner.t);
@@ -10096,8 +10162,9 @@ function tickGame(g: Game, dt: number) {
           gate.cooldownUntil = g.time + 6;
           let helped = false;
           for (const c of g.customers) {
-            if (c.state === "waiting" && c.patience < c.maxPatience) {
-              c.patience = Math.min(c.maxPatience, c.patience + 0.7 * gate.level * (1 + CONFIG.buffTea * buffCount(g, "tea"))); // 對齊微信版茶水站
+            // 茶水只補到心情一半（對齊微信版）：回滿會讓心情優先永遠不觸發
+            if (c.state === "waiting" && c.patience < c.maxPatience * 0.5) {
+              c.patience = Math.min(c.maxPatience * 0.5, c.patience + 0.7 * gate.level * (1 + CONFIG.buffTea * buffCount(g, "tea")));
               helped = true;
             }
           }

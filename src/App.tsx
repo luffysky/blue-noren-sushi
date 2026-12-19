@@ -1303,6 +1303,11 @@ const STR_ZH_TW = {
   statServed: "已服務客人",
   statCombo: "最佳連擊",
   statEarned: "累計賺取",
+  incomeBoardTitle: "收入榜",
+  incomeBoardSub: (n: string) => `本局收入 ${n}`,
+  incomeBoardIntro: "這是這台裝置的本機紀錄，不是全服排行。開新店（轉生）時，舊店的本局總收入會入榜；目前進行中的一局即時列入排名。",
+  incomeBoardCurrent: "本局",
+  incomeBoardEmpty: "還沒有入榜紀錄。開新店轉生後，舊店紀錄會出現在這裡；本局收入會即時排名。",
   resetBtn: "清除所有紀錄，重新開始",
   resetConfirm: "金幣關卡圖鑑裝備全清，無法復原，確認清除？",
   resetAria: "重新開店",
@@ -1987,6 +1992,11 @@ const STR_ZH_CN: Strings = {
   statServed: "已服务客人",
   statCombo: "最佳连击",
   statEarned: "累计赚取",
+  incomeBoardTitle: "收入榜",
+  incomeBoardSub: (n) => `本局收入 ${n}`,
+  incomeBoardIntro: "这是这台设备的本机记录，不是全服排行榜。开新店时，旧店的本局总收入会入榜；当前进行中的一局实时列入排名。",
+  incomeBoardCurrent: "本局",
+  incomeBoardEmpty: "还没有入榜记录。开新店后，旧店记录会出现在这里；本局收入会实时排名。",
   resetBtn: "清除所有记录，重新开始",
   resetConfirm: "金币关卡图鉴装备全清，无法恢复，确认清除？",
   resetAria: "重新开店",
@@ -2664,6 +2674,11 @@ const STR_EN: Strings = {
   statServed: "Guests served",
   statCombo: "Best combo",
   statEarned: "Total earned",
+  incomeBoardTitle: "Income board",
+  incomeBoardSub: (n) => `This run: ${n}`,
+  incomeBoardIntro: "Local records on this device only — not a global leaderboard. When you open a new shop (prestige), the old shop's run income is recorded here; your current run is ranked live.",
+  incomeBoardCurrent: "Current run",
+  incomeBoardEmpty: "No past records yet. Prestige into a new shop and the old shop's record will appear here; your current run is ranked live.",
   resetBtn: "Erase all records and start over",
   resetConfirm: "Coins, stages, dex and gear all erased, cannot undo. Confirm?",
   resetAria: "Start over",
@@ -3341,6 +3356,11 @@ const STR_JA: Strings = {
   statServed: "接客数",
   statCombo: "最高コンボ",
   statEarned: "累計収益",
+  incomeBoardTitle: "収益ランキング",
+  incomeBoardSub: (n) => `今回の収益 ${n}`,
+  incomeBoardIntro: "これはこの端末だけのローカル記録で、全プレイヤーのランキングではありません。新店舗（転生）時に旧店舗の今回収益が記録され、進行中の店舗もリアルタイムで順位に入ります。",
+  incomeBoardCurrent: "進行中",
+  incomeBoardEmpty: "過去の記録はまだありません。新店舗へ転生すると旧店舗の記録がここに表示されます。進行中の収益はリアルタイムで順位に入ります。",
   resetBtn: "全記録を消去して最初から",
   resetConfirm: "コイン・ステージ・図鑑・装備を全消去、復元不可。確認？",
   resetAria: "最初から始める",
@@ -4018,6 +4038,11 @@ const STR_KO: Strings = {
   statServed: "접대한 손님",
   statCombo: "최고 콤보",
   statEarned: "누적 수익",
+  incomeBoardTitle: "수익 순위",
+  incomeBoardSub: (n) => `이번 판 수익 ${n}`,
+  incomeBoardIntro: "이 기기에만 저장되는 로컬 기록이며 전체 서버 순위가 아닙니다. 새 지점을 열면(환생) 이전 가게의 이번 판 수익이 기록되고, 진행 중인 판도 실시간으로 순위에 들어갑니다.",
+  incomeBoardCurrent: "진행 중",
+  incomeBoardEmpty: "아직 지난 기록이 없어요. 새 지점을 열면 이전 가게 기록이 여기에 표시되고, 진행 중인 수익은 실시간으로 순위에 들어갑니다.",
   resetBtn: "모든 기록 삭제하고 처음부터",
   resetConfirm: "코인·스테이지·도감·장비 전부 삭제, 복구 불가. 확인?",
   resetAria: "처음부터 시작",
@@ -6593,6 +6618,102 @@ function clearLocalSave() {
   clearSaveSlot(platform.storage, LOCAL_SAVE_KEY);
 }
 
+/* 本機收入紀錄榜（誠實標示：只存這台裝置，不是全服排行、不造假玩家）。
+   totalEarned 是生涯累計、轉生不清，所以另外記本局起點 runStartEarned，
+   本局收入 = totalEarned - runStartEarned。開新店（轉生）時把舊局入榜並重設起點；
+   進行中的一局即時列入排名。舊存檔首次啟用：從未轉生者起點 0（本局=生涯，精確）；
+   已轉生者無從得知本局起點，起點設為當下累計、從現在起算，不灌水。 */
+const INCOME_BOARD_KEY = "ao-noren-income-board-v1";
+const INCOME_BOARD_MAX = 50;
+interface IncomeRecord {
+  name: string; // 自取店名（空 = 顯示時用預設店名，不凍結語言）
+  income: number; // 該局總收入
+  stage: number; // 入榜當下關卡
+  date: string; // 入榜日期 todayKey()
+}
+interface IncomeBoard {
+  runStartEarned: number | null;
+  records: IncomeRecord[];
+}
+function readIncomeBoard(): IncomeBoard {
+  try {
+    const raw = platform.storage.get(INCOME_BOARD_KEY);
+    if (!raw) return { runStartEarned: null, records: [] };
+    const parsed = JSON.parse(raw) as Partial<IncomeBoard>;
+    const records = Array.isArray(parsed.records)
+      ? parsed.records
+          .filter(
+            (r): r is IncomeRecord =>
+              !!r &&
+              typeof r.name === "string" &&
+              typeof r.income === "number" &&
+              Number.isFinite(r.income) &&
+              typeof r.stage === "number" &&
+              typeof r.date === "string",
+          )
+          .map((r) => ({
+            name: r.name.slice(0, 24),
+            income: Math.max(0, Math.floor(r.income)),
+            stage: Math.max(1, Math.floor(r.stage)),
+            date: r.date,
+          }))
+          .sort((a, b) => b.income - a.income)
+          .slice(0, INCOME_BOARD_MAX)
+      : [];
+    return {
+      runStartEarned:
+        typeof parsed.runStartEarned === "number" && Number.isFinite(parsed.runStartEarned)
+          ? Math.max(0, Math.floor(parsed.runStartEarned))
+          : null,
+      records,
+    };
+  } catch {
+    return { runStartEarned: null, records: [] };
+  }
+}
+function writeIncomeBoard(board: IncomeBoard) {
+  platform.storage.set(INCOME_BOARD_KEY, JSON.stringify(board));
+}
+function clearIncomeBoard() {
+  platform.storage.remove(INCOME_BOARD_KEY);
+}
+/* 確保本局起點存在且不超過生涯累計（匯入較舊存檔時修正），回傳起點 */
+function ensureRunStart(g: Game): number {
+  const board = readIncomeBoard();
+  const total = Math.max(0, Math.floor(g.totalEarned));
+  if (board.runStartEarned === null || board.runStartEarned > total) {
+    board.runStartEarned = g.prestige === 0 ? 0 : total;
+    writeIncomeBoard(board);
+  }
+  return board.runStartEarned;
+}
+const currentRunIncome = (g: Game) =>
+  Math.max(0, Math.floor(g.totalEarned) - ensureRunStart(g));
+/* 開新店（轉生）結算前呼叫：舊局入榜、本局起點重設為當下累計 */
+function recordRunOnPrestige(g: Game) {
+  const board = readIncomeBoard();
+  const total = Math.max(0, Math.floor(g.totalEarned));
+  const start =
+    board.runStartEarned === null || board.runStartEarned > total
+      ? g.prestige === 0
+        ? 0
+        : total
+      : board.runStartEarned;
+  board.records = [
+    ...board.records,
+    {
+      name: g.shopName.trim(),
+      income: Math.max(0, total - start),
+      stage: g.stage.level,
+      date: todayKey(),
+    },
+  ]
+    .sort((a, b) => b.income - a.income)
+    .slice(0, INCOME_BOARD_MAX);
+  board.runStartEarned = total;
+  writeIncomeBoard(board);
+}
+
 /* ============================== 經濟公式 ============================== */
 
 const fmt = (n: number): string => {
@@ -6872,7 +6993,10 @@ const dishCollectionOf = (g: Game, kind: "drink" | "side") =>
   kind === "drink" ? g.drinkCollection : g.sideCollection;
 
 /* 菜品解鎖：1-3 級免費，4 級以上每級首次解鎖花金幣（圖鑑裡點）。
-   解鎖費 = 該級售價 x12（對齊微信版），未解鎖的等級出餐不出、客人暫不點、拼盤拼不上去。 */
+   解鎖費 = 該級售價 x12 再乘等級放慢係數（對齊微信版同一曲線）：
+   壽司 x(1+級/6)、飲料小菜 x(1+級/3)。tier 參數是目標等級（1 起算，
+   呼叫處傳 nextLockedTier／圖鑑 lv／blocked.tier+1），不是 0 起算索引。
+   未解鎖的等級出餐不出、客人暫不點、拼盤拼不上去；已解鎖的舊存檔不回收。 */
 const unlockedList = (g: Game, kind: DishKind) =>
   kind === "sushi" ? g.unlockedTiers : kind === "drink" ? g.unlockedDrinks : g.unlockedSides;
 const isUnlocked = (g: Game, kind: DishKind, tier: number) =>
@@ -6885,7 +7009,11 @@ const nextLockedTier = (g: Game, kind: DishKind): number | null => {
   return null;
 };
 const unlockCost = (g: Game, kind: DishKind, tier: number) =>
-  Math.round((kind === "sushi" ? tierDef(tier).value * PRICE_MULT : dishPrice(g, kind, tier)) * 12);
+  Math.round(
+    (kind === "sushi" ? tierDef(tier).value * PRICE_MULT : dishPrice(g, kind, tier)) *
+      12 *
+      (kind === "sushi" ? 1 + tier / 6 : 1 + tier / 3),
+  );
 /* 往下找最近的已解鎖等級（舊存檔解鎖可能有跳號） */
 const nearestUnlockedDown = (g: Game, kind: DishKind, tier: number) => {
   let t = Math.max(1, tier);
@@ -7067,7 +7195,7 @@ const madeAtLeast = (g: Game, tier: number) =>
    沒有關卡失敗、沒有倒計時，就是這一關玩久一點、賺多一點）：
    ①服務 N 位客人（N 隨關卡漲）②升關費（stageUpCost，還差多少明示）。
    兩個都達成才能升。原輪換目標降為「本關小任務」，只給獎勵不擋升關。 */
-const stageServeNeed = (lv: number) => Math.min(120, 8 + 2 * lv); // 對齊微信版：第1關10位、每關+2、第50關108位
+const stageServeNeed = (lv: number) => Math.min(160, 10 + 3 * lv); // 對齊微信版：第1關13位、每關+3、第50關160位（封頂）；舊存檔已服務進度（served-served0）不清零，只是門檻變高
 function stageGoal(g: Game): { kind: number; need: number; have: number } {
   return { kind: 1, need: stageServeNeed(g.stage.level), have: Math.max(0, g.served - g.stage.served0) };
 }
@@ -7088,12 +7216,13 @@ const stageSideReward = (g: Game) =>
   Math.round(Math.max(1000 * Math.pow(1.12, g.stage.level), tierDef(stageTier(g)).value * 2) * Math.pow(1.6, g.prestige)); // 對齊微信版小目標獎勵
 const stageRewardCoins = (g: Game) =>
   Math.round(Math.max(2000 * Math.pow(1.12, g.stage.level), tierDef(stageTier(g)).value * 2) * Math.pow(1.6, g.prestige));
-/* 升關費（對齊微信版 stageUpFee）：本關菜品價值 x (35 + 5x關卡 + 關卡^2)，
-   後期帶平方項才一直有感；乘聲望倍率。 */
+/* 升關費（對齊微信版 stageUpFee）：本關菜品價值 x (35 + 5x關卡 + 關卡^2)
+   x (1 + 關卡/6) 放慢後期，乘聲望倍率。 */
 const stageUpCost = (g: Game) =>
   Math.round(
     tierDef(stageTier(g)).value *
       (35 + 5 * g.stage.level + g.stage.level * g.stage.level) *
+      (1 + g.stage.level / 6) *
       Math.pow(1.6, g.prestige),
   );
 const stageReady = (g: Game) =>
@@ -7271,6 +7400,7 @@ const comboMult = (g: Game) => 1 + Math.min(0.6, g.combo * (0.015 + buffCount(g,
 const prestigeAgainCost = (g: Game) =>
   Math.round(1_000_000 * Math.pow(4, Math.max(0, g.prestige - (BRANCHES.length - 1))));
 function prestigeReset(g: Game, targetBranch: number, cost: number): number {
+  recordRunOnPrestige(g); // 舊局收入先入本機榜，再重置
   const fund = Math.min(5000, Math.floor(Math.max(0, g.coins - cost) * 0.02));
   g.coins = 120 + fund;
   g.gates = [{ slot: 1, type: "coin", level: 1, cooldownUntil: 0 }];
@@ -10329,7 +10459,7 @@ function tickGame(g: Game, dt: number) {
 
 /* ============================== 主畫面 ============================== */
 
-type Panel = "none" | "batch" | "menu" | "menuItems" | "tasks" | "collection" | "branch" | "gateType" | "gateDetail" | "help" | "language" | "achievements" | "path" | "daily" | "guests" | "event" | "shop" | "special" | "reviews" | "chat" | "atelier" | "credits" | "auto" | "expand";
+type Panel = "none" | "batch" | "menu" | "menuItems" | "tasks" | "collection" | "branch" | "income" | "gateType" | "gateDetail" | "help" | "language" | "achievements" | "path" | "daily" | "guests" | "event" | "shop" | "special" | "reviews" | "chat" | "atelier" | "credits" | "auto" | "expand";
 
 function RecBadge() {
   return (
@@ -10619,6 +10749,7 @@ function GameApp() {
       gameRef.current = loaded;
       if (loaded.wipedNotice) {
         loaded.wipedNotice = false;
+        clearIncomeBoard(); // 舊存檔全清，收入榜一併清
         setWipeNotice(true);
         saveNow(true);
       } else if (loaded.rateEma > 0.05) {
@@ -11911,6 +12042,7 @@ function GameApp() {
     setPanel("none");
     // 本機鏡像也要清掉並寫入新局，避免下次載入把舊進度撿回來
     clearLocalSave();
+    clearIncomeBoard(); // 清除所有紀錄一併清收入榜
     writeLocalSave(serialize(gameRef.current));
     showToast(S().resetDone);
     bump();
@@ -13456,6 +13588,7 @@ function GameApp() {
               : panel === "menu" ? shopDisplayName
               : panel === "collection" ? t.collectionTitle(collectedCount)
               : panel === "branch" ? t.branchTitle
+              : panel === "income" ? t.incomeBoardTitle
               : panel === "gateType" ? t.gateTypeTitle
               : panel === "gateDetail" && selectedGate ? `${gateName(selectedGate.type)} Lv.${selectedGate.level}`
               : panel === "language" ? t.langTitle
@@ -13484,6 +13617,7 @@ function GameApp() {
                 {panel === "menu" && shopDisplayName}
                 {panel === "collection" && t.collectionTitle(collectedCount)}
                 {panel === "branch" && t.branchTitle}
+                {panel === "income" && t.incomeBoardTitle}
                 {panel === "gateType" && t.gateTypeTitle}
                 {panel === "gateDetail" && selectedGate && `${gateName(selectedGate.type)} Lv.${selectedGate.level}`}
                 {panel === "help" && t.helpTitle}
@@ -13538,6 +13672,13 @@ function GameApp() {
                       `${branchName(g.branch)} · ${t.income(globalMult(g).toFixed(2))}`,
                       0,
                       rec.action === "branch",
+                    ],
+                    [
+                      "income",
+                      t.incomeBoardTitle,
+                      t.incomeBoardSub(fmt(currentRunIncome(g))),
+                      0,
+                      false,
                     ],
                     [
                       "special",
@@ -14726,6 +14867,60 @@ function GameApp() {
                 </button>
               </div>
             )}
+
+            {panel === "income" && (() => {
+              const board = readIncomeBoard();
+              const rows = [
+                ...board.records.map((r) => ({ ...r, current: false })),
+                {
+                  name: g.shopName.trim(),
+                  income: currentRunIncome(g),
+                  stage: g.stage.level,
+                  date: todayKey(),
+                  current: true,
+                },
+              ]
+                .sort((a, b) => b.income - a.income || Number(b.current) - Number(a.current))
+                .slice(0, 20);
+              return (
+                <div className="space-y-2">
+                  <p className="rounded-2xl bg-[#24365e] px-3.5 py-2.5 text-sm font-bold leading-relaxed text-[#a3b3d6] ring-1 ring-[#33477a]/60">
+                    {t.incomeBoardIntro}
+                  </p>
+                  {board.records.length === 0 && (
+                    <p className="rounded-2xl bg-[#24365e] px-3.5 py-3 text-sm font-bold leading-relaxed text-[#a3b3d6] ring-1 ring-[#33477a]/60">
+                      {t.incomeBoardEmpty}
+                    </p>
+                  )}
+                  {rows.map((r, i) => (
+                    <div
+                      key={`${r.current ? "cur" : "rec"}-${r.date}-${r.income}-${i}`}
+                      className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 ring-1 ${
+                        r.current
+                          ? "bg-gradient-to-b from-[#3a2a5e] to-[#2a1f4d] ring-[#8e6cc8]/70"
+                          : "bg-[#24365e] ring-[#33477a]/60"
+                      }`}
+                    >
+                      <span className="w-8 shrink-0 text-center font-black text-[#f0b84a]">#{i + 1}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-black leading-tight">
+                          {r.name || t.shop}
+                          {r.current && (
+                            <span className="ml-1.5 rounded-full bg-[#8e6cc8] px-1.5 py-px align-middle text-[10px] font-black text-white">
+                              {t.incomeBoardCurrent}
+                            </span>
+                          )}
+                        </span>
+                        <span className="block text-xs font-bold text-[#a3b3d6]">
+                          {t.stageLevel(r.stage)}・{r.date}
+                        </span>
+                      </span>
+                      <span className="shrink-0 font-black text-[#f0b84a]">{fmt(r.income)}</span>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
 
             {panel === "tasks" && (
               <div className="mb-2 space-y-2">

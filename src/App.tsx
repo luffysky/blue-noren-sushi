@@ -6408,6 +6408,9 @@ function deserialize(raw: string): Game | null {
       g.unlockedDrinks = parseDishUnlocked(d.unlockedDrinks);
       g.unlockedSides = parseDishUnlocked(d.unlockedSides);
     }
+    // 舊帶上超解鎖存貨直接清除（沒花錢解鎖絕不出現）
+    g.sushi = g.sushi.filter((x) => isUnlocked(g, x.kind ?? "sushi", x.tier));
+    if (g.sushi.length === 0) g.sushi.push({ id: g.nextId++, tier: 1, t: 0.1, fresh: 100, boostUntil: 0, boostMult: 1, bornAt: 0 });
     g.claimed = Array.isArray(d.claimed)
       ? d.claimed.filter((id) => ACHIEVEMENTS.some((a) => a.id === id))
       : [];
@@ -7311,7 +7314,14 @@ function servePoolTiers(g: Game): number[] {
   if (listed.length > 0) return listed;
   const unlocked: number[] = [];
   for (let t = lo; t <= hi; t++) if (isUnlocked(g, "sushi", t)) unlocked.push(t);
-  return unlocked.length > 0 ? unlocked : [nearestUnlockedDown(g, "sushi", hi)];
+  if (unlocked.length > 0) return unlocked;
+  // 解鎖跟不上本關（如第4關只解鎖Lv1~3）：退回已解鎖多級分佈，不單一、不未解鎖
+  const listedBelow = menuTiersOf(g, "sushi").filter((t) => t <= hi && isUnlocked(g, "sushi", t));
+  if (listedBelow.length > 0) return listedBelow.slice(-5);
+  const max = maxUnlockedTier(g);
+  const below: number[] = [];
+  for (let t = Math.max(1, max - 4); t <= max; t++) if (isUnlocked(g, "sushi", t)) below.push(t);
+  return below.length > 0 ? below : [nearestUnlockedDown(g, "sushi", hi)];
 }
 /* 飲料小菜對應下限：第10關擴建開放 Lv.1 起，每升一關 +1，到 Lv.8 封頂（Lv.8~12 都有人點） */
 const addonFloorLv = (g: Game) => Math.min(8, Math.max(1, g.stage.level - 9));
@@ -7332,13 +7342,14 @@ const menuTierWeight = (g: Game, tier: number, kind?: string) => {
 };
 function rollMenuTier(g: Game, kind?: string, exclude?: number, pool?: number[]): number {
   let tiers = pool && pool.length > 0
-    ? pool.filter((t) => inDemandRange(g, t))
+    ? pool.filter((t) => isUnlocked(g, "sushi", t))
     : servePoolTiers(g);
   if (tiers.length === 0) tiers = servePoolTiers(g);
   if (exclude !== undefined && tiers.length > 1) tiers = tiers.filter((t) => t !== exclude);
-  let roll = Math.random() * tiers.reduce((a, t) => a + (menuTierWeight(g, t, kind) || 1), 0);
-  for (const t of tiers) {
-    roll -= menuTierWeight(g, t, kind) || 1;
+  const w = stageWeights(kind); let roll = Math.random() * tiers.reduce((a, t, i) => a + (menuTierWeight(g, t, kind) || (w[Math.min(i, w.length - 1)] as number)), 0);
+  for (let i = 0; i < tiers.length; i++) {
+    const t = tiers[i] as number;
+    roll -= menuTierWeight(g, t, kind) || (w[Math.min(i, w.length - 1)] as number);
     if (roll < 0) return t;
   }
   return tiers[tiers.length - 1] as number;
@@ -9679,9 +9690,10 @@ function spawnCustomer(g: Game) {
     .sort((a, b) =>
       ((beltCount.get(b) ?? 0) - (demandCount.get(b) ?? 0)) - ((beltCount.get(a) ?? 0) - (demandCount.get(a) ?? 0)) ||
       (oldestAge.get(b) ?? 0) - (oldestAge.get(a) ?? 0));
-  if (surplusTiers.length > 0 && Math.random() < 0.85) {
+  const laggingUnlock = (pool[pool.length - 1] as number) < demandFloorTier(g);
+  if (!laggingUnlock && surplusTiers.length > 0 && Math.random() < 0.85) {
     order = surplusTiers[0] as number;
-  } else if (beltTiers.length > 0 && Math.random() < 0.7) {
+  } else if (!laggingUnlock && beltTiers.length > 0 && Math.random() < 0.7) {
     // 客人多半點帶上已經有的上架菜，餐才有人吃
     order = beltTiers[Math.floor(Math.random() * beltTiers.length)] as number;
   } else if (specialCandidates.length > 0 && Math.random() < SPECIAL_ORDER_CHANCE * 0.5) {

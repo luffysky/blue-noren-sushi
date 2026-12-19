@@ -6797,7 +6797,7 @@ function rollDishSpawn(g: Game): { kind: "drink" | "side"; lv: number } | null {
   }
   const dishCount = g.sushi.filter((x) => x.kind).length;
   // 對齊微信版：有人等飲料小菜 22%、沒人等 5% 出餐出飲料小菜；有人等時 80% 出等的
-  if (Math.random() >= (waiting.length > 0 ? 0.22 : 0.05)) return null;
+  if (Math.random() >= (waiting.length > 0 ? 0.22 : 0.10)) return null;
   if (waiting.length > 0 && Math.random() < 0.8)
     return waiting[Math.floor(Math.random() * waiting.length)] as { kind: "drink" | "side"; lv: number };
   if (dishCount >= 5) return null;
@@ -6998,13 +6998,12 @@ function servePoolTiers(g: Game): number[] {
 const addonFloorLv = (g: Game) => Math.min(8, Math.max(1, g.stage.level - 9));
 function addonServePool(g: Game, kind: "drink" | "side"): number[] {
   const floor = addonFloorLv(g);
-  const listed = menuTiersOf(g, kind).filter(
-    (lv) => lv >= floor && isUnlocked(g, kind, lv),
-  );
+  const listedAll = menuTiersOf(g, kind).filter((lv) => isUnlocked(g, kind, lv));
+  const listed = listedAll.filter((lv) => lv >= floor);
   if (listed.length > 0) return listed;
-  const unlocked: number[] = [];
-  for (let lv = floor; lv <= DISH_MAX_LV; lv++) if (isUnlocked(g, kind, lv)) unlocked.push(lv);
-  return unlocked.length > 0 ? unlocked : [floor];
+  // 解鎖/上架跟不上下限（如17關下限Lv8、只上架Lv3小菜）：退回已上架最高級，上架就有人點，不點未解鎖等級
+  if (listedAll.length > 0) return [listedAll[listedAll.length - 1] as number];
+  return [];
 }
 /* 客人/出餐抽池內壽司：本關 5 級照老闆娘分布 30/30/20/10/10，範圍外權重 0 */
 const menuTierWeight = (g: Game, tier: number, kind?: string) => {
@@ -9345,7 +9344,13 @@ function spawnCustomer(g: Game) {
         )
       : [];
   const beltTiers = [...new Set(g.sushi.filter((x) => !x.kind && pool.includes(x.tier)).map((x) => x.tier))];
-  if (beltTiers.length > 0 && Math.random() < 0.7) {
+  // 帶上有本關菜卻沒人點（如18級轉一圈沒人吃）：新客人優先點沒人點的帶上菜
+  const orderedTiers = new Set<number>();
+  g.customers.forEach((c) => { orderedTiers.add(c.order); if (c.order2 !== undefined) orderedTiers.add(c.order2); });
+  const uncovered = beltTiers.filter((t) => !orderedTiers.has(t));
+  if (uncovered.length > 0 && Math.random() < 0.65) {
+    order = uncovered[Math.floor(Math.random() * uncovered.length)] as number;
+  } else if (beltTiers.length > 0 && Math.random() < 0.7) {
     // 客人多半點帶上已經有的上架菜，餐才有人吃
     order = beltTiers[Math.floor(Math.random() * beltTiers.length)] as number;
   } else if (specialCandidates.length > 0 && Math.random() < SPECIAL_ORDER_CHANCE * 0.5) {
@@ -9360,14 +9365,14 @@ function spawnCustomer(g: Game) {
     order2 = rollMenuTier(g, kind, order);
     if (order2 === order) order2 = undefined;
   }
-  // 第10關起、擴建解鎖後，客人另外點一份上架的飲料或小菜（對齊微信版：單種 35%、兩種都有 42%，只點一份）
+  // 第10關起、擴建解鎖後，客人另外點一份上架的飲料或小菜（對齊微信版：單種 55%、兩種都有 70%（飲料/小菜各約35%），只點一份）
   let drinkOrder: number | undefined;
   let sideOrder: number | undefined;
   {
     const addonKinds = (["drink", "side"] as const).filter(
       (k) => addonUnlocked(g, k) && menuTiersOf(g, k).length > 0,
     );
-    if (addonKinds.length > 0 && Math.random() < (addonKinds.length > 1 ? 0.42 : 0.35)) {
+    if (addonKinds.length > 0 && Math.random() < (addonKinds.length > 1 ? 0.70 : 0.55)) {
       const beltAddons = g.sushi.filter(
         (x) => (x.kind === "drink" || x.kind === "side") && addonKinds.includes(x.kind) && addonServePool(g, x.kind).includes(x.tier),
       );

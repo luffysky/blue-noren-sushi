@@ -1010,10 +1010,10 @@ const STR_ZH_TW = {
   spawnCrit: (name: string) => `出餐暴擊！${name}`,
   spawnFee: (fee: string) => `食材費 -${fee}`,
   buyTitle: "進貨",
-  buyIntro: "出餐多半會出客人正在等的菜（自動出餐一定先補沒被覆蓋的需求），其餘隨機出上架食材；飲料小菜不上軌道，由服務員從茶水間專送；所有新餐都從頂部的出餐口出現；也可以在圖鑑直接進貨指定等級，貴一點但不用等合成。拼盤合成有 8% 暴擊跳兩級。出餐要買食材，每份約售價 35%，賣不掉的餐不會被回收、會留在帶上越來越不新鮮；圖鑑直接進貨指定菜價格明示、比出餐貴。",
+  buyIntro: "圖鑑進貨只進菜單最低等級（基礎菜），高級菜一律靠合成；飲料小菜由服務員專送，圖鑑只看不進貨上帶。",
   buyBtn: (cost: string) => `進貨 ${cost}`,
   mergeCrit: (name: string) => `暴擊合成！${name}`,
-  pathAltNote: "不想慢慢合成？出餐有機會隨機出到，或到圖鑑直接進貨這一貫。",
+  pathAltNote: "替代：出餐只出菜單最低等級{base}，高級菜靠兩兩合成往上疊（可經未上架中間等級，上限菜單最高級）。",
   autoTitle: "自動化",
   autoIntro: "自動出餐與自動拼盤都只靠廣告：服務滿 60 位客人後，每天看一次廣告，當天全天自動出餐（每 1.2 秒一次）與自動拼盤（約每 3.2 秒一次），兩邊都沒有站點可以買；底部左邊按鈕只管自動出餐、右邊只管自動拼盤，各自點一下暫停、再點恢復，互不影響，暫停只是先停手、今日廣告權益保留、不用重看廣告。軌道達上限就不出餐，自動合成沒東西合就暫停等待。成本照常扣金幣，手動增設/升級站點、擴建、特餐仍由你決定。自動合成有節制：同級 3 貫才合 2 留 1、客人正在等的等級不合、剛出餐先轉一圈。自動出餐有客人等的菜沒被覆蓋就一定先出那份；需求夠了或占用太高就停，不浪費食材錢。",
   autoLocked: (n: number) => `尚未解鎖：再服務 ${n} 位客人`,
@@ -1039,7 +1039,7 @@ const STR_ZH_TW = {
   autoUnlockedToast: "自動化解鎖！看廣告開啟今天全天自動出餐與自動拼盤",
   autoNoCoins: "金幣不足，自動化暫停",
   autoPopup: "自動",
-  helpAuto: "自動化：自動出餐與自動拼盤都只靠廣告（服務滿60位後，每天看一次廣告，當天全天自動出餐每1.2秒一次、自動拼盤約每3.2秒一次，兩邊都沒有站點可買，底部按鈕各自點一下暫停／恢復、不用重看廣告）。出餐保底就是本關起始菜品等級，還有小機率暴擊跳級。",
+  helpAuto: "自動出餐只補菜單最低等級基礎菜（需求不足才補、帶上夠就不亂出）；自動拼盤只在同級多到有富餘時合成（客人等的那份不合、剛出餐先轉一圈），上限菜單最高級。",
   expandTitle: "軌道擴建",
   expandIntro: "就一條軌道，簡單一個樂趣：擴建不開新頁面，全部升級都在軌道上。加寬軌道座位、飲料專送、小菜專送、軌道旁座位、裝飾升級、旗艦裝潢，逐階讓同一屏變豐富。飲料小菜是正式菜品：客人會點、服務員專送、不上軌道也不拼盤、進圖鑑。擴建與服務員開新店後保留。",
   expandStage: (lv: number) => `擴建 ${lv}/6`,
@@ -1066,8 +1066,8 @@ const STR_ZH_TW = {
   stageGoalFive: (n: number) => `拿到 ${n} 則五星好評`,
   stageGoalMerge: (n: number, tier: number) => `做出 ${n} 貫 ${tier} 級以上菜品`,
   stageReward: (n: string) => `獎勵 ${n} 金幣`,
-  stageDone: (n: number, amt: string, tier: number, name: string) => `第 ${n} 關完成！+${amt} 金幣，下一關從 ${tier} 級菜 ${name} 開始`,
-  stageIntro: "升關雙條件：①服務本關指定人數的客人 ②付升關費，兩個都達成才能升；沒有失敗、沒有倒計時，錢不夠就留在本關繼續賺。本關小任務只給獎勵、不擋升關。客人點本關需求窗口 5 級菜（本關~本關+4，30/30/20/10/10%）；這一版先開放 50 關。第 5 關起客人可能要兩種菜；第 10 關開啟擴建，擴建 Lv2 開飲料、Lv3 開小菜，雇服務員專送副單（飲料小菜都有上架 70%、只有一種 55%）。壽司與飲料小菜 1~3 級免費、4 級以上在圖鑑花金幣逐級解鎖，升關不免費解鎖，未解鎖的菜不會產出。客人只點菜單上上架的菜，預設 6 格自動上架窗口壽司（飲料小菜開放後各加一種）。",
+  stageDone: (n: number, amt: string, tier: number, name: string) => `第 ${n} 關完成！+${amt} 金幣，出餐基礎菜 ${tier} 級 ${name}`,
+  stageIntro: "升關雙條件：服務人數達標＋付升關費。升關後跳出下一道菜解鎖彈窗（付開發費、自己決定）；客人只點菜單已上架已解鎖的菜，關卡不再限制點菜等級。",
   sfxLabel: "音效",
   volumeLabel: "音量",
   soundOn: "開",
@@ -1211,28 +1211,37 @@ const STR_ZH_TW = {
   closePanel: "關閉面板",
   collectionTitle: (n: number) => `壽司圖鑑 ${n}/99`,
   drinkDexTitle: (n: number) => `飲料圖鑑 ${n}/12`,
-  unlockIntro: "壽司與飲料小菜 1~3 級免費，4 級以上花金幣逐級解鎖（價格明示），升關和讀檔都不免費補齊。需求窗口是本關~本關+4；未解鎖的菜：出餐不出、客人暫不點、合成拼不上去，先在這裡解鎖。",
+  unlockIntro: "高級菜花金幣逐級解鎖（依序、最高到本關+7級），解鎖後自己選要不要上架菜單；客人只點已上架且已解鎖的菜。升關時也會跳彈窗問要不要解鎖下一道。",
   unlockBtn: (cost: string) => `解鎖 ${cost}`,
   unlockFirst: (name: string) => `先去圖鑑解鎖 ${name}`,
   unlockSequential: "要逐級解鎖，先解鎖前一級",
   unlockStageCap: (n: number) => `最多解鎖到本關+7（第 ${n} 級），先升關再解鎖`,
   unlockDone: (name: string, tier: number) => `已解鎖 ${name} Lv.${tier}！`,
+  buyBaseOnly: (name: string) => `圖鑑只能進貨基礎菜 ${name}，高級菜請靠合成`,
+  buyMergeOnly: "合成取得",
+  stageUnlockTitle: (level: number) => `升到第 ${level} 關！`,
+  stageUnlockBody: (name: string, tier: number, cost: string) => `升級更高級菜品：${name}（Lv.${tier}）需花 ${cost} 金幣開發費，是否解鎖？`,
+  stageUnlockHint: "解鎖後自己決定要不要上架菜單；自動菜單會自動跟換。",
+  stageUnlockShort: (short: string) => `金幣還差 ${short}，先賺夠再解鎖`,
+  stageUnlockYes: (cost: string) => `是 · 解鎖（${cost}）`,
+  stageUnlockNo: "否 · 稍後再說",
+  stageUnlockLater: (name: string) => `好，${name} 之後去圖鑑自行解鎖`,
   stageUpBtn: (next: number, cost: string) => `升到第 ${next} 關・${cost}`,
   stageUpShort: (short: string) => `升關還差 ${short}`,
   menuListBtn: "菜單上架",
-  menuIntro: "店家自己選上架哪些菜：預設 6 格，花金幣買格最多 12 格。出餐和客人點單只在需求窗口（本關~本關+4）已上架的菜裡選；服務員只送上架的飲料小菜、特餐只能選窗口內的菜，合成也只在上架菜之間且不超過已解鎖最高級（產出沒上架就不合、不吞菜）。預設自動上架窗口壽司（飲料小菜擴建 Lv2/Lv3 開放後各加一種），新手不用選；自己改過升關會保留，想跟換按一鍵上架。",
+  menuIntro: "菜單預設 3 個菜位，可花金幣買到 12 格。客人只點已上架且已解鎖的壽司，低級多、高級少、最高級也有人點；特餐／急單／熟客／第二道都只認菜單。出餐只出最低等級，合成可經未上架中間等級、上限最高等級。飲料小菜也占菜位，只點已上架的、服務員專送。",
   menuSlots: (x: number, y: number) => `上架 ${x}/${y} 格`,
   menuBuySlot: (cost: string) => `買一格 ${cost}`,
   menuSlotMax: "菜單格已滿（12 格）",
-  menuOneClick: "一鍵上架本關菜",
-  menuOneClickDone: "已上架本關菜，升關自動跟換",
+  menuOneClick: "一鍵上架：已解鎖最高幾道填滿菜位（回到自動菜單，之後解鎖／升關自動跟換）",
+  menuOneClickDone: "已一鍵上架最高幾道，自動菜單跟換中",
   menuAutoNote: "目前是預設上架：升關、解鎖新菜時自動跟換",
   menuCustomNote: "目前是自選上架：升關保留你的選擇，不會自動換",
   menuFull: (n: number) => `菜單格滿了（${n} 格），先下架一種或買格`,
   menuLastSushi: "最後一貫上架壽司不能下架，客人會沒菜可點",
-  menuMergeFirst: (name: string) => `${name}還沒上架，先到菜單上架才能出餐/合成`,
+  menuMergeFirst: (name: string) => `${name}還沒上架，先到菜單上架拉高合成上限`,
   menuSpecialFirst: (name: string) => `特餐只能選上架菜，${name}先上架`,
-  menuKeepHint: "菜單是自選的，升關保留；想換本關菜按一鍵上架",
+  menuKeepHint: "沒改過的菜單會自動上架已解鎖最高 3 道壽司（買更多菜位後補飲料／小菜與更多壽司），解鎖／升關自動跟換；自己改過就保留你的選擇。",
   menuSlotDone: (n: number) => `菜單擴到 ${n} 格`,
   menuSushiSec: "壽司",
   menuDrinkSec: "飲料",
@@ -1241,9 +1250,9 @@ const STR_ZH_TW = {
   stageServeLine: (have: number, need: number) => `①服務客人 ${have}/${need} 位`,
   stageSideLabel: "本關小任務（不擋升關）",
   stageSideDone: (amt: string) => `本關小任務完成 +${amt} 金幣`,
-  autoMergeRule: "自動合成有節制：同級至少 3 貫才合 2 留 1、客人正在等的等級不合、剛出餐先轉一圈、約 2~3 秒合一次，不會把客人要的菜合掉；沒東西合就暫停等待，不扣錢也不硬合。手動合成不限制（只受上架規則）。",
+  autoMergeRule: "自動拼盤節制：同級多到有富餘才合（客人等的那份不合、剛出餐先轉一圈），可經未上架中間等級，上限菜單最高級。",
   spawnNoCoins: (short: string) => `錢不夠買食材，還差 ${short} 才能出餐`,
-  spawnCostNote: "出餐要買食材：每份約售價 35%（按鈕上是約數，實際依抽到的菜），錢不夠不能出餐。賣不掉的餐不會被回收，會留在帶上越來越不新鮮、佔位置，亂出沒人要的菜會虧。自動出餐有未滿足需求就一定先補那份，需求夠了或占用太高就停。",
+  spawnCostNote: "出餐只出菜單最低等級（基礎菜），食材費是售價 35%；高級菜靠合成。出餐暴擊不跳級：多一份基礎菜，帶上滿了改給金幣。",
   stageUpFee: (cost: string) => `②升關費用 ${cost}：服務達標後付費才升關，還差多少會顯示，錢不夠留在本關繼續賺`,
   recStageUp: (next: number, cost: string) => `服務達標！花 ${cost} 升到第 ${next} 關`,
   recStageSave: (short: string) => `服務達標！再賺 ${short} 就能付升關費`,
@@ -1261,16 +1270,16 @@ const STR_ZH_TW = {
   helpIntro: "歡迎來到壽司疊疊疊！你經營一間深夜迴轉壽司店：把壽司放上輸送帶，滿足客人點的餐，賺金幣把店越做越大。這份說明照順序看完，就知道每個按鈕和系統在做什麼；也可以只看你想查的那一段。",
   helpClose: "關閉說明",
   helpSections: [
-    ["先懂目標：怎麼賺錢", "客人坐在輸送帶旁，頭上泡泡是他想吃的壽司，下面是耐心條。壽司轉到他面前，他就會吃掉並付一大筆錢；連續滿足客人會累積連擊，收益越來越高。壽司在帶上每經過一個站點，也會入帳或得到效果。耐心條歸零客人就離開、連擊減半，所以優先做客人正在等的餐。同一道菜好幾位客人在點時，帶上的菜會按心情值預留給心情最低的那位（心情條低於一半會變色提醒），新客人心情滿排後面、不會搶吃，他吃到或離開後自動輪到下一位。壽司繞圈會慢慢不新鮮、售價下降，快不新鮮時畫面會先提醒你；雙擊快不新鮮的壽司會彈確認要不要丟垃圾桶（丟棄不退金幣、騰出軌道位置，取消保留；新鮮壽司雙擊不會誤丟）。客人點本關需求窗口 5 級（本關~本關+4，30/30/20/10/10%）：Lv4 起要花金幣逐級解鎖，未解鎖的菜不會產出，也不會全點同一級。壽司新鮮度低於 65% 時，畫面會在最不新鮮的那貫旁邊顯示手指提示，跟著它移動，雙擊那貫就能丟垃圾桶。"],
-    ["四個操作按鈕", "出餐：花金幣放一貫壽司上帶，食材隨機，玩越後期越容易出高級食材。拼盤升級：把兩貫同級拼成一貫更高級，有 12% 機會暴擊直接跳兩級；在圖鑑裡也能直接進貨指定等級，貴一點但不用等合成。增設站點：在輸送帶內圈的空位放新站點。強化站點：把現有站點升級，效果更強。後期可以批次 ×10 一次做十次；金額很大時會先跳確認，不會誤花。"],
-    ["點客人泡泡看合成路徑", "不知道客人點的壽司怎麼做，點他頭上的餐點泡泡：會顯示從玉子燒一路拼到目標的路徑、帶上還差多少材料、預估花費，還能直接出餐或拼盤。貓客人會給小費，VIP 點高級壽司付更多但耐心最短；美食評論家和熟客招待好，有額外好處。"],
-    ["站點與自動化", "站點放在輸送帶內圈，壽司經過就觸發。收銀站：經過入帳約售價 5.4% 起、每級 +2.2 個百分點。急行站：加速 x2.4 起、持續秒數隨等級增加。冷藏站：新鮮度 +15 起，已很新鮮改給小費。主廚站：合成機率 28% 起、冷卻隨等級縮短。茶水站：每 6 秒奉茶回復等候客人心情（只補到一半），沒人需要改收茶資。點任一站點可看目前與下一級的實際數值，站點圖也會隨等級變大、光圈變亮。自動出餐與自動拼盤都沒有站點可買：服務滿 60 位後每天看一次廣告，當天全天自動出餐（每 1.2 秒一次）與自動拼盤（約每 3.2 秒一次），底部兩顆按鈕各自點一下暫停／恢復、不用重看廣告。出餐保底就是本關起始菜品等級，還有小機率暴擊跳級，不用永遠從 1 級開始合。8 字型分店的中央交會點放站點，每圈觸發兩次。"],
+    ["先懂目標：怎麼賺錢", "客人坐在輸送帶旁，頭上泡泡是他想吃的壽司，下面是耐心條。壽司轉到他面前，他就會吃掉並付一大筆錢；連續滿足客人會累積連擊，收益越來越高。壽司在帶上每經過一個站點，也會入帳或得到效果。耐心條歸零客人就離開、連擊減半，所以優先做客人正在等的餐。同一道菜好幾位客人在點時，帶上的菜會按心情值預留給心情最低的那位（心情條低於一半會變色提醒），新客人心情滿排後面、不會搶吃，他吃到或離開後自動輪到下一位。壽司繞圈會慢慢不新鮮、售價下降，快不新鮮時畫面會先提醒你；雙擊快不新鮮的壽司會彈確認要不要丟垃圾桶（丟棄不退金幣、騰出軌道位置，取消保留；新鮮壽司雙擊不會誤丟）。客人只點菜單已上架且已解鎖的壽司，低級多、高級少、最高級也有人點（不會全點同一級）。Lv4 起花金幣逐級解鎖，解鎖後自己選上架（例如先上 2~4 級，之後換 10~15 級）。壽司新鮮度低於 65% 時，畫面會在最不新鮮的那貫旁邊顯示手指提示，跟著它移動，雙擊那貫就能丟垃圾桶。"],
+    ["四個操作按鈕", "出餐：花金幣放一貫壽司上帶，只出菜單最低等級（基礎菜），絕不直接出高級；出餐暴擊不跳級，多一份基礎菜（帶上滿了改給金幣）。拼盤升級：把兩貫同級拼成一貫更高級，有 12% 機會暴擊直接跳兩級，可經未上架中間等級、上限菜單最高級。圖鑑進貨只能進基礎菜，高級菜靠合成。增設站點：在輸送帶內圈的空位放新站點。強化站點：把現有站點升級，效果更強。後期可以批次 ×10 一次做十次；金額很大時會先跳確認，不會誤花。"],
+    ["點客人泡泡看合成路徑", "不知道客人點的壽司怎麼做，點他頭上的餐點泡泡：會顯示從菜單最低等級一路拼到目標的路徑、帶上還差多少材料、預估花費，還能直接出餐或拼盤。貓客人會給小費，VIP 點高級壽司付更多但耐心最短；美食評論家和熟客招待好，有額外好處。"],
+    ["站點與自動化", "站點放在輸送帶內圈，壽司經過就觸發。收銀站：經過入帳約售價 5.4% 起、每級 +2.2 個百分點。急行站：加速 x2.4 起、持續秒數隨等級增加。冷藏站：新鮮度 +15 起，已很新鮮改給小費。主廚站：合成機率 28% 起、冷卻隨等級縮短。茶水站：每 6 秒奉茶回復等候客人心情（只補到一半），沒人需要改收茶資。點任一站點可看目前與下一級的實際數值，站點圖也會隨等級變大、光圈變亮。自動出餐與自動拼盤都沒有站點可買：服務滿 60 位後每天看一次廣告，當天全天自動出餐（每 1.2 秒一次）與自動拼盤（約每 3.2 秒一次），底部兩顆按鈕各自點一下暫停／恢復、不用重看廣告。出餐只出菜單最低等級基礎菜，高級菜全靠合成往上疊；出餐暴擊不跳級，多一份基礎菜或金幣。8 字型分店的中央交會點放站點，每圈觸發兩次。"],
     ["茶水間和服務員", "服務員只做一件事：客人點飲料或小菜時，空閒的服務員從軌道內圈中央的茶水間拿一份，端著托盤走過去遞給那位客人，送到付款、客人耐心回補，再走回茶水間待命。一個服務員一次送一份，人數就是同時送餐的人數，客人多就多雇幾位；升級讓他們走更快。飲料小菜一律由服務員專送、不上軌道。沒雇服務員也不會卡住：客人暫時不會點飲料小菜，雇了才開始點。出餐與合成靠每日廣告自動、客人耐心靠茶水站。老闆縮小站在內圈左上看店，不用點。"],
     ["今日特餐、稀有金盤、限時急單", "每天選 3 種今日特餐（從頂欄或選單進入）：客人更常點、售價 +40%，跟普通菜沒區別，客人吃普通的那貫就成交。輸送帶上偶爾出現金光閃閃的稀有金盤，點到拿一大筆金幣和 5 壽司幣，客人吃掉也三倍價，沒吃到收銀台補一半。限時急單出現時，在時間內讓客人吃到指定壽司有額外獎勵，點急單也能看合成路徑。"],
     ["任務、成就和領獎", "經營任務鏈有 12 步，照著做就懂遊戲節奏，完成領金幣。每日任務每天 3 個、午夜重置，全部領完再送一張加速券。成就達成里程碑領金幣，進度一直累積。選單頂部有「一鍵領取」，把所有能領的獎勵一次領完；紅點數字就是待領的數量。"],
     ["客人點評、口碑和熟客聊天", "客人吃完或等太久離開後會留下點評，星等看等待時間、新鮮度、特餐和服務；平均星等影響收益和客人耐心。選單「客人點評牆」可以接評語任務、回覆低星評語挽回星等、累積口碑點數換壽司幣、加速券和免費生成外觀；口碑等級越高，收益越高、VIP 和評論家越常來，星等掉太多會降級。好評多次提到的壽司會認證成招牌菜，售價和點餐率永久提升；好評偶爾爆紅，限時客流暴增、收益加倍。在「客人故事」點熟客聊天，推薦特餐或他的最愛能提升好感、拿到小費，還可能接到專屬訂單，他會記得你上次推薦什麼。"],
-    ["軌道擴建、商城和外觀", "後期金幣可以花在軌道的六階擴建：就一條軌道一屏，不開新頁面——加寬軌道座位、飲料專送、小菜專送、軌道旁座位、裝飾升級、旗艦裝潢（全店收益 +15%）。飲料小菜是正式菜品：客人會點、服務員專送不上軌道、不拼盤、圖鑑只看不進貨上帶。還能雇最多 5 位服務員，多位同時各送一份，從內圈中央的茶水間把飲料小菜遞給客人。選單「商店與裝潢」用金幣和活動壽司幣換老闆、壽司、客人、貓客人和店面外觀，也能取自己的店名，會顯示在頂欄和招牌上。「外觀工坊」輸入一句描述就能生成專屬外觀，同一句永遠同一款，預覽免費、保存才收費，裝備後畫面真的會變。外觀只賣可愛、不賣強度。"],
-    ["圖鑑、關卡和增益", "食材共 99 級，從玉子燒一路拼到最高級；圖鑑集滿套裝（例如經典三貫、傳說三貫）有永久收益加成。關卡一關接一關、本版先封頂 50 關，升關雙條件：服務指定人數＋付升關費，沒有失敗倒計時；原輪換目標變成本關小任務，只給獎勵不擋升關。菜單上架位預設 6 格、花金幣買到 12 格，客人只點需求窗口（本關~本關+4）的菜、出餐也只出窗口菜、合成只在上架菜之間且不超過已解鎖最高級。每過 5 關可以三選一本店增益（收益、耐心、新鮮度、暴擊率、茶水效果），開新店時重置、之後再重新選。"],
+    ["軌道擴建、商城和外觀", "後期金幣可以花在軌道的六階擴建：就一條軌道一屏，不開新頁面——加寬軌道座位、飲料專送、小菜專送、軌道旁座位、裝飾升級、旗艦裝潢（全店收益 +15%）。飲料小菜是正式菜品、也占菜單菜位：只點已上架的，服務員專送不上軌道、不拼盤、圖鑑只看不進貨上帶。還能雇最多 5 位服務員，多位同時各送一份，從內圈中央的茶水間把飲料小菜遞給客人。選單「商店與裝潢」用金幣和活動壽司幣換老闆、壽司、客人、貓客人和店面外觀，也能取自己的店名，會顯示在頂欄和招牌上。「外觀工坊」輸入一句描述就能生成專屬外觀，同一句永遠同一款，預覽免費、保存才收費，裝備後畫面真的會變。外觀只賣可愛、不賣強度。"],
+    ["圖鑑、關卡和增益", "食材共 99 級，從玉子燒一路拼到最高級；圖鑑集滿套裝（例如經典三貫、傳說三貫）有永久收益加成。關卡一關接一關、本版先封頂 50 關，升關雙條件：服務指定人數＋付升關費，沒有失敗倒計時；原輪換目標變成本關小任務，只給獎勵不擋升關。菜單上架位預設 3 格、花金幣買到 12 格，客人只點已上架且已解鎖的菜（低級多、高級少、最高級也有人點），出餐只出菜單最低等級，合成可經未上架中間等級、上限菜單最高級。升關後會跳彈窗問要不要付開發費解鎖下一道菜，選否就稍後去圖鑑自行解鎖。每過 5 關可以三選一本店增益（收益、耐心、新鮮度、暴擊率、茶水效果），開新店時重置、之後再重新選。"],
     ["廣告和付費說明", "目前版本不收真錢。每天看一次廣告，當天全天自動出餐加自動合成，第二天要重新看一次；自動出餐與自動拼盤都固定廣告速度，沒有站點可買；底部按鈕可各自暫停／恢復自動出餐與自動拼盤，暫停不用重看廣告。現在的廣告是遊戲內模擬短片，不用付錢。商店裡的新手禮包、店長月卡、去廣告也都是遊戲內模擬，用金幣或壽司幣運作，不會扣真錢。加速券讓 10 分鐘收益 x2，也能讓離線收益翻倍領。"],
     ["開新店重新挑戰（可選）", "存夠錢可以開分店，輸送帶形狀會變（橢圓、U 型、六邊形、8 字型）。開新店是自願的重新挑戰：金幣、站點、帶上壽司和連擊重新算，從小店做起；圖鑑、成就、已開分店、客人故事、外觀、擴建和服務員都保留，還多 1 顆聲望星，全店收益永久 x1.6。不想開也可以，繼續把這間店做大完全沒問題。切換已開的分店只是換輸送帶形狀，不會重置。"],
     ["離線收益、存檔和設定", "離線時店裡自動營業 15 分鐘就暫停，下次開啟時領收益；重新進入又啟動，一天可以進很多次。進度自動存檔；選單裡的存檔備份可以產生備份碼，換裝置或搬到網站版時貼上就能帶走進度。語言（五種）、音樂曲目、音效、音量、低效能模式都在選單裡調整，設定會記住。整條軌道固定一屏看完，不用拖曳縮放；直式橫式都能玩。"],
@@ -1351,7 +1360,7 @@ const STR_ZH_TW = {
   pathEquiv: (have: number, need: number, name: string) =>
     `材料進度 ${have}/${need}（換算成${name}的份量）`,
   pathEstCost: (cost: string) => `預估還要花約 ${cost} 金幣（出餐＋拼盤）`,
-  pathTier1Note: "玉子燒不用合成，出餐就直接上帶了。",
+  pathTier1Note: "基礎菜是菜單最低等級；出餐只出基礎菜，高級菜靠兩兩合成往上疊（可經未上架中間等級）。",
   pathMergeOther: (from: string, to: string) => `可拼${from}→${to}，與目標無關`,
   dailyBtn: "每日任務",
   guestsBtn: "客人故事",
@@ -1457,12 +1466,12 @@ const STR_ZH_TW = {
   adFreeOwned: "已去廣告，獎勵直接領",
   specialBtn: "今日特餐",
   specialTitle: "今日特餐",
-  specialIntro: "今日特餐就是今天主推的 3 種普通菜，不是另一道菜：客人吃普通的那貫就成交，只是更常被點、賣出價格 +40%。每天自動選好本關菜品，也可以自己換。特餐只能選菜單上上架的壽司。",
+  specialIntro: "今日特餐從菜單已上架壽司裡選（預設自動選低／中／高），客人更常點、售價 +40%。",
   specialNone: "尚未選特餐",
   specialSelected: (n: number) => `已選 ${n}/3`,
   specialFull: "特餐最多選 3 種，先取消一種",
   specialClear: "清除特餐",
-  specialAuto: "推薦組合（本關菜品）",
+  specialAuto: "自動特餐：菜單低／中／高各一道",
   specialTag: "特",
   specialAria: (name: string, selected: boolean) =>
     selected ? `${name}（今日特餐，點了取消）` : `${name}（點了設為今日特餐）`,
@@ -1720,10 +1729,10 @@ const STR_ZH_CN: Strings = {
   spawnCrit: (name) => `出餐暴击！${name}`,
   spawnFee: (fee) => `食材费 -${fee}`,
   buyTitle: "进货",
-  buyIntro: "出餐大多会出客人正在等的菜（自动出餐一定先补没被覆盖的需求），其余随机出上架食材；饮料小菜不上轨道，由服务员从茶水间专送；所有新餐都从顶部的出餐口出现；也可以在图鉴直接进货指定等级，贵一点但不用等合成。拼盘合成有 8% 暴击跳两级。出餐要买食材，每份约售价 35%，卖不掉的餐不会被回收、会留在轨道上越来越不新鲜；图鉴直接进货指定菜价格明示、比出餐贵。",
+  buyIntro: "图鉴进货只进菜单最低等级（基础菜），高级菜一律靠合成；饮料小菜由服务员专送，图鉴只看不进货上带。",
   buyBtn: (cost) => `进货 ${cost}`,
   mergeCrit: (name) => `暴击合成！${name}`,
-  pathAltNote: "不想慢慢合成？出餐有机会随机出到，或到图鉴直接进货这一贯。",
+  pathAltNote: "替代：出餐只出菜单最低等级{base}，高级菜靠两两合成往上叠（可经未上架中间等级，上限菜单最高级）。",
   autoTitle: "自动化",
   autoIntro: "自动出餐与自动拼盘都只靠广告：服务满 60 位客人后，每天看一次广告，当天全天自动出餐（每 1.2 秒一次）与自动拼盘（约每 3.2 秒一次），两边都没有站点可以买；底部左边按钮只管自动出餐、右边只管自动拼盘，各自点一下暂停、再点恢复，互不影响，暂停只是先停手、今日广告权益保留、不用重看广告。轨道达上限就不出餐，自动合成没东西合就暂停等待。成本照常扣金币，手动增设/升级站点、扩建、特餐仍由你决定。自动合成有节制：同级 3 贯才合 2 留 1、客人正在等的等级不合、刚出餐先转一圈。自动出餐有客人等的菜没被覆盖就一定先出那份；需求够了或占用太高就停，不浪费食材钱。",
   autoLocked: (n) => `尚未解锁：再服务 ${n} 位客人`,
@@ -1749,7 +1758,7 @@ const STR_ZH_CN: Strings = {
   autoUnlockedToast: "自动化解锁！看广告开启今天全天自动出餐与自动拼盘",
   autoNoCoins: "金币不足，自动化暂停",
   autoPopup: "自动",
-  helpAuto: "自动化：自动出餐与自动拼盘都只靠广告（服务满60位后，每天看一次广告，当天全天自动出餐每1.2秒一次、自动拼盘约每3.2秒一次，两边都没有站点可买，底部按钮各自点一下暂停／恢复、不用重看广告）。出餐保底就是本关起始菜品等级，还有小机会暴击跳级。",
+  helpAuto: "自动出餐只补菜单最低等级基础菜（需求不足才补、带上够就不乱出）；自动拼盘只在同级多到有富余时合成（客人等的那份不合、刚出餐先转一圈），上限菜单最高级。",
   expandTitle: "轨道扩建",
   expandIntro: "就一条轨道，简单一个乐趣：扩建不开新页面，全部升级都在轨道上。加宽轨道座位、饮料专送、小菜专送、轨道旁座位、装饰升级、旗舰店装潢，逐级让同一屏变丰富。饮料小菜是正式菜品：客人会点、服务员专送、不上轨道也不拼盘、进图鉴。扩建与服务员开新店后保留。",
   expandStage: (lv) => `扩建 ${lv}/6`,
@@ -1776,8 +1785,8 @@ const STR_ZH_CN: Strings = {
   stageGoalFive: (n) => `拿到 ${n} 则五星好评`,
   stageGoalMerge: (n, tier) => `做出 ${n} 贯 ${tier} 级以上菜品`,
   stageReward: (n) => `奖励 ${n} 金币`,
-  stageDone: (n, amt, tier, name) => `第 ${n} 关完成！+${amt} 金币，下一关从 ${tier} 级菜 ${name} 开始`,
-  stageIntro: "升关双条件：①服务本关指定人数的客人 ②付升关费，两个都达成才能升；没有失败、没有倒计时，钱不够就留在本关继续赚。本关小任务只给奖励、不挡升关。客人点本关需求窗口 5 级菜（本关~本关+4，30/30/20/10/10%）；这一版先开放 50 关。第 5 关起客人可能要两种菜；第 10 关开启扩建，扩建 Lv2 开饮料、Lv3 开小菜，雇服务员专送副单（饮料小菜都有上架 70%、只有一种 55%）。寿司与饮料小菜 1~3 级免费、4 级以上在图鉴花金币逐级解锁，升关不免费解锁，未解锁的菜不会产出。客人只点菜单上上架的菜，默认 6 格自动上架窗口寿司（饮料小菜开放后各加一种）。",
+  stageDone: (n: number, amt: string, tier: number, name: string) => `第 ${n} 关完成！+${amt} 金币，出餐基础菜 ${tier} 级 ${name}`,
+  stageIntro: "升关双条件：服务人数达标＋付升关费。升关后弹出下一道菜解锁弹窗（付开发费、自己决定）；客人只点菜单已上架已解锁的菜，关卡不再限制点菜等级。",
   sfxLabel: "音效",
   volumeLabel: "音量",
   soundOn: "开",
@@ -1908,16 +1917,16 @@ const STR_ZH_CN: Strings = {
   helpIntro: "欢迎来到寿司叠叠叠！你经营一家深夜回转寿司店：把寿司放到输送带上，满足客人点的餐，赚金币把店越做越大。这份说明按顺序看完，就知道每个按钮和系统是干什么的；也可以只看你想查的那一段。",
   helpClose: "关闭说明",
   helpSections: [
-    ["先懂目标：怎么赚钱", "客人坐在输送带旁，头上的气泡是他想吃的寿司，下面是耐心条。寿司转到他面前，他就会吃掉并付一大笔钱；连续满足客人会积累连击，收益越来越高。寿司在带上每经过一个站点，也会入账或得到效果。耐心条归零客人就离开、连击减半，所以优先做客人正在等的餐。同一道菜好几位客人在点时，带上的菜会按心情值预留给心情最低的那位（心情条低于一半会变色提醒），新客人心情满排后面、不会抢吃，他吃到或离开后自动轮到下一位。寿司绕圈会慢慢不新鲜、售价下降，快不新鲜时画面会先提醒你；双击快不新鲜的寿司会弹确认要不要丢垃圾桶（丢弃不退金币、腾出轨道位置，取消保留；新鲜寿司双击不会误丢）。客人点本关需求窗口 5 级（本关~本关+4，30/30/20/10/10%）：Lv4 起要花金币逐级解锁，未解锁的菜不会产出，也不会全点同一级。寿司新鲜度低于 65% 时，画面会在最不新鲜的那贯旁边显示手指提示，跟着它移动，双击那贯就能丢垃圾桶。"],
-    ["四个操作按钮", "出餐：花金币放一贯寿司上带，食材随机，玩越后期越容易出高级食材。拼盘升级：把两贯同级拼成一贯更高级，有 12% 机会暴击直接跳两级；在图鉴里也能直接进货指定等级，贵一点但不用等合成。增设站点：在输送带内圈的空位放新站点。强化站点：把现有站点升级，效果更强。后期可以批量 ×10 一次做十次；金额很大时会先跳确认，不会误花。"],
-    ["点客人气泡看合成路径", "不知道客人点的寿司怎么做，点他头上的餐点气泡：会显示从玉子烧一路拼到目标的路径、带上还差多少材料、预估花费，还能直接出餐或拼盘。猫客人会给小费，VIP 点高级寿司付更多但耐心最短；美食评论家和熟客招待好，有额外好处。"],
-    ["站点与自动化", "站点放在输送带内圈，寿司经过就触发。收银站：经过入账约售价 5.4% 起、每级 +2.2 个百分点。急行站：加速 x2.4 起、持续秒数随等级增加。冷藏站：新鲜度 +15 起，已很新鲜改给小费。主厨站：合成机率 28% 起、冷却随等级缩短。茶水站：每 6 秒奉茶回复等候客人心情（只补到一半），没人需要改收茶资。点任一站点可看目前与下一级的实际数值，站点图也会随等级变大、光圈变亮。自动出餐与自动拼盘都没有站点可买：服务满 60 位后每天看一次广告，当天全天自动出餐（每 1.2 秒一次）与自动拼盘（约每 3.2 秒一次），底部两颗按钮各自点一下暂停／恢复、不用重看广告。出餐保底就是本关起始菜品等级，还有小机会暴击跳级，不用永远从1级开始合。8 字型分店的中央交会点放站点，每圈触发两次。"],
+    ["先懂目标：怎么赚钱", "客人坐在输送带旁，头上的气泡是他想吃的寿司，下面是耐心条。寿司转到他面前，他就会吃掉并付一大笔钱；连续满足客人会积累连击，收益越来越高。寿司在带上每经过一个站点，也会入账或得到效果。耐心条归零客人就离开、连击减半，所以优先做客人正在等的餐。同一道菜好几位客人在点时，带上的菜会按心情值预留给心情最低的那位（心情条低于一半会变色提醒），新客人心情满排后面、不会抢吃，他吃到或离开后自动轮到下一位。寿司绕圈会慢慢不新鲜、售价下降，快不新鲜时画面会先提醒你；双击快不新鲜的寿司会弹确认要不要丢垃圾桶（丢弃不退金币、腾出轨道位置，取消保留；新鲜寿司双击不会误丢）。客人只点菜单已上架且已解锁的寿司，低级多、高级少、最高级也有人点（不会全点同一级）。Lv4 起花金币逐级解锁，解锁后自己选上架（例如先上 2~4 级，之后换 10~15 级）。寿司新鲜度低于 65% 时，画面会在最不新鲜的那贯旁边显示手指提示，跟着它移动，双击那贯就能丢垃圾桶。"],
+    ["四个操作按钮", "出餐：花金币放一贯寿司上带，只出菜单最低等级（基础菜），绝不直接出高级；出餐暴击不跳级，多一份基础菜（带上满了改给金币）。拼盘升级：把两贯同级拼成一贯更高级，有 12% 机会暴击直接跳两级，可经未上架中间等级、上限菜单最高级。图鉴进货只能进基础菜，高级菜靠合成。增设站点：在输送带内圈的空位放新站点。强化站点：把现有站点升级，效果更强。后期可以批量 ×10 一次做十次；金额很大时会先跳确认，不会误花。"],
+    ["点客人气泡看合成路径", "不知道客人点的寿司怎么做，点他头上的餐点气泡：会显示从菜单最低等级一路拼到目标的路径、带上还差多少材料、预估花费，还能直接出餐或拼盘。猫客人会给小费，VIP 点高级寿司付更多但耐心最短；美食评论家和熟客招待好，有额外好处。"],
+    ["站点与自动化", "站点放在输送带内圈，寿司经过就触发。收银站：经过入账约售价 5.4% 起、每级 +2.2 个百分点。急行站：加速 x2.4 起、持续秒数随等级增加。冷藏站：新鲜度 +15 起，已很新鲜改给小费。主厨站：合成机率 28% 起、冷却随等级缩短。茶水站：每 6 秒奉茶回复等候客人心情（只补到一半），没人需要改收茶资。点任一站点可看目前与下一级的实际数值，站点图也会随等级变大、光圈变亮。自动出餐与自动拼盘都没有站点可买：服务满 60 位后每天看一次广告，当天全天自动出餐（每 1.2 秒一次）与自动拼盘（约每 3.2 秒一次），底部两颗按钮各自点一下暂停／恢复、不用重看广告。出餐只出菜单最低等级基础菜，高级菜全靠合成往上叠；出餐暴击不跳级，多一份基础菜或金币。8 字型分店的中央交会点放站点，每圈触发两次。"],
     ["茶水间和服务员", "服务员只做一件事：客人点饮料或小菜时，空闲的服务员从轨道内圈中央的茶水间拿一份，端着托盘走过去递给那位客人，送到付款、客人耐心回补，再走回茶水间待命。一个服务员一次送一份，人数就是同时送餐的人数，客人多就多雇几位；升级让他们走更快。饮料小菜一律由服务员专送、不上轨道。没雇服务员也不会卡住：客人暂时不会点饮料小菜，雇了才开始点。出餐与合成靠每日广告自动、客人耐心靠茶水站。老板缩小站在内圈左上看店，不用点。"],
     ["今日特餐、稀有金盘、限时急单", "每天选 3 种今日特餐（从顶栏或菜单进入）：客人更常点、售价 +40%，跟普通菜没区别，客人吃普通的那贯就成交。输送带上偶尔出现金光闪闪的稀有金盘，点到拿一大笔金币和 5 寿司币，客人吃掉也三倍价，没吃到收银台补一半。限时急单出现时，在时间内让客人吃到指定寿司有额外奖励，点急单也能看合成路径。"],
     ["任务、成就和领奖", "经营任务链有 12 步，照着做就懂游戏节奏，完成领金币。每日任务每天 3 个、午夜重置，全部领完再送一张加速券。成就达成里程碑领金币，进度一直积累。菜单顶部有「一键领取」，把所有能领的奖励一次领完；红点数字就是待领的数量。"],
     ["客人点评、口碑和熟客聊天", "客人吃完或等太久离开后会留下点评，星等看等待时间、新鲜度、特餐和服务；平均星等影响收益和客人耐心。菜单「客人点评墙」可以接评语任务、回复低星评语挽回星等、积累口碑点数换寿司币、加速券和免费生成外观；口碑等级越高，收益越高、VIP 和评论家越常来，星等掉太多会降级。好评多次提到的寿司会认证成招牌菜，售价和点餐率永久提升；好评偶尔爆红，限时客流暴增、收益加倍。在「客人故事」点熟客聊天，推荐特餐或他的最爱能提升好感、拿到小费，还可能接到专属订单，他会记得你上次推荐什么。"],
-    ["轨道扩建、商城和外观", "后期金币可以花在轨道的六阶扩建：就一条轨道一屏，不开新页面——加宽轨道座位、饮料专送、小菜专送、轨道旁座位、装饰升级、旗舰店装潢（全店收益 +15%）。饮料小菜是正式菜品：客人会点、服务员专送不上轨道、不拼盘、图鉴只看不进货上带。还能雇最多 5 位服务员，多位同时各送一份，从内圈中央的茶水间把饮料小菜递给客人。菜单「商店与装潢」用金币和活动寿司币换老板、寿司、客人、猫客人和店面外观，也能取自己的店名，会显示在顶栏和招牌上。「外观工坊」输入一句话就能生成专属外观，同一句话永远同一款，预览免费、保存才收费，装备后画面真的会变。外观只卖可爱、不卖强度。"],
-    ["图鉴、关卡和增益", "食材共 99 级，从玉子烧一路拼到最高级；图鉴集满套装（比如经典三贯、传说三贯）有永久收益加成。关卡一关接一关、本版先封顶 50 关，升关双条件：服务指定人数＋付升关费，没有失败倒计时；原轮换目标变成本关小任务，只给奖励不挡升关。菜单上架位默认 6 格、花金币买到 12 格，客人只点本关范围（本关到本关+4级）的菜、出餐也只出本关范围、合成只在上架菜之间。每过 5 关可以三选一本店增益（收益、耐心、新鲜度、暴击率、茶水效果），开新店时重置、之后再重新选。"],
+    ["轨道扩建、商城和外观", "后期金币可以花在轨道的六阶扩建：就一条轨道一屏，不开新页面——加宽轨道座位、饮料专送、小菜专送、轨道旁座位、装饰升级、旗舰店装潢（全店收益 +15%）。饮料小菜是正式菜品、也占菜单菜位：只点已上架的，服务员专送不上轨道、不拼盘、图鉴只看不进货上带。还能雇最多 5 位服务员，多位同时各送一份，从内圈中央的茶水间把饮料小菜递给客人。菜单「商店与装潢」用金币和活动寿司币换老板、寿司、客人、猫客人和店面外观，也能取自己的店名，会显示在顶栏和招牌上。「外观工坊」输入一句话就能生成专属外观，同一句话永远同一款，预览免费、保存才收费，装备后画面真的会变。外观只卖可爱、不卖强度。"],
+    ["图鉴、关卡和增益", "食材共 99 级，从玉子烧一路拼到最高级；图鉴集满套装（比如经典三贯、传说三贯）有永久收益加成。关卡一关接一关、本版先封顶 50 关，升关双条件：服务指定人数＋付升关费，没有失败倒计时；原轮换目标变成本关小任务，只给奖励不挡升关。菜单上架位默认 3 格、花金币买到 12 格，客人只点已上架且已解锁的菜（低级多、高级少、最高级也有人点），出餐只出菜单最低等级，合成可经未上架中间等级、上限菜单最高级。升关后会弹弹窗问要不要付开发费解锁下一道菜，选否就稍后去图鉴自行解锁。每过 5 关可以三选一本店增益（收益、耐心、新鲜度、暴击率、茶水效果），开新店时重置、之后再重新选。"],
     ["广告和付费说明", "目前版本不收真钱。每天看一次广告，当天全天自动出餐加自动合成，第二天要重新看一次；自动出餐与自动拼盘都固定广告速度，没有站点可买；底部按钮可各自暂停／恢复自动出餐与自动拼盘，暂停不用重看广告。现在的广告是游戏内模拟短片，不用付钱。商店里的新手礼包、店长月卡、去广告也都是游戏内模拟，用金币或寿司币运作，不会扣真钱。加速券让 10 分钟收益 x2，也能让离线收益翻倍领。"],
     ["开新店重新挑战（可选）", "存够钱可以开分店，输送带形状会变（椭圆、U 型、六边形、8 字型）。开新店是自愿的重新挑战：金币、站点、带上寿司和连击重新算，从小店做起；图鉴、成就、已开分店、客人故事、外观、扩建和服务员都保留，还多 1 颗声望星，全店收益永久 x1.6。不想开也可以，继续把这家店做大完全没问题。切换已开的分店只是换输送带形状，不会重置。"],
     ["离线收益、存档和设置", "离线时店里自动营业15分钟就暂停，下次打开就能领；重新进入又启动，一天可以进很多次。进度自动存档；菜单里的存档备份可以生成备份码，换设备或搬到网站版时粘贴就能带走进度。语言（五种）、音乐曲目、音效、音量、低性能模式都在菜单里调整，设置会记住。整条轨道固定一屏看完，不用拖动缩放；竖屏横屏都能玩。"],
@@ -1939,28 +1948,37 @@ const STR_ZH_CN: Strings = {
   achProgress: (cur, target) => `${cur} / ${target}`,
   collectionTitle: (n) => `寿司图鉴 ${n}/99`,
   drinkDexTitle: (n) => `饮料图鉴 ${n}/12`,
-  unlockIntro: "寿司与饮料小菜 1~3 级免费，4 级以上花金币逐级解锁（价格明示），升关和读档都不免费补齐。需求窗口是本关~本关+4；未解锁的菜：出餐不出、客人暂不点、合成拼不上去，先在这里解锁。",
+  unlockIntro: "高级菜花金币逐级解锁（依序、最高到本关+7级），解锁后自己选要不要上架菜单；客人只点已上架且已解锁的菜。升关时也会弹弹窗问要不要解锁下一道。",
   unlockBtn: (cost) => `解锁 ${cost}`,
   unlockFirst: (name) => `先去图鉴解锁 ${name}`,
   unlockSequential: "要逐级解锁，先解锁前一级",
   unlockStageCap: (n) => `最多解锁到本关+7（第 ${n} 级），先升关再解锁`,
   unlockDone: (name, tier) => `已解锁 ${name} Lv.${tier}！`,
+  buyBaseOnly: (name: string) => `图鉴只能进货基础菜 ${name}，高级菜请靠合成`,
+  buyMergeOnly: "合成取得",
+  stageUnlockTitle: (level: number) => `升到第 ${level} 关！`,
+  stageUnlockBody: (name: string, tier: number, cost: string) => `升级更高级菜品：${name}（Lv.${tier}）需花 ${cost} 金币开发费，是否解锁？`,
+  stageUnlockHint: "解锁后自己决定要不要上架菜单；自动菜单会自动跟换。",
+  stageUnlockShort: (short: string) => `金币还差 ${short}，先赚够再解锁`,
+  stageUnlockYes: (cost: string) => `是 · 解锁（${cost}）`,
+  stageUnlockNo: "否 · 稍后再说",
+  stageUnlockLater: (name: string) => `好，${name} 之后去图鉴自行解锁`,
   stageUpBtn: (next, cost) => `升到第 ${next} 关・${cost}`,
   stageUpShort: (short) => `升关还差 ${short}`,
   menuListBtn: "菜单上架",
-  menuIntro: "店家自己选上架哪些菜：默认 6 格，花金币买格最多 12 格。出餐和客人点单只在需求窗口（本关~本关+4）已上架的菜里选；服务员只送上架的饮料小菜、特餐只能选窗口内的菜，合成也只在上架菜之间且不超过已解锁最高级（产出没上架就不合、不吞菜）。默认自动上架窗口寿司（饮料小菜扩建 Lv2/Lv3 开放后各加一种），新手不用选；自己改过升关会保留，想跟换按一键上架。",
+  menuIntro: "菜单默认 3 个菜位，可花金币买到 12 格。客人只点已上架且已解锁的寿司，低级多、高级少、最高级也有人点；特餐／急单／熟客／第二道都只认菜单。出餐只出最低等级，合成可经未上架中间等级、上限最高等级。饮料小菜也占菜位，只点已上架的、服务员专送。",
   menuSlots: (x, y) => `上架 ${x}/${y} 格`,
   menuBuySlot: (cost) => `买一格 ${cost}`,
   menuSlotMax: "菜单格已满（12 格）",
-  menuOneClick: "一键上架本关菜",
-  menuOneClickDone: "已上架本关菜，升关自动跟换",
+  menuOneClick: "一键上架：已解锁最高几道填满菜位（回到自动菜单，之后解锁／升关自动跟换）",
+  menuOneClickDone: "已一键上架最高几道，自动菜单跟换中",
   menuAutoNote: "目前是默认上架：升关、解锁新菜时自动跟换",
   menuCustomNote: "目前是自选上架：升关保留你的选择，不会自动换",
   menuFull: (n) => `菜单格满了（${n} 格），先下架一种或买格`,
   menuLastSushi: "最后一贯上架寿司不能下架，客人会没菜可点",
-  menuMergeFirst: (name) => `${name}还没上架，先到菜单上架才能出餐/合成`,
+  menuMergeFirst: (name: string) => `${name}还没上架，先到菜单上架拉高合成上限`,
   menuSpecialFirst: (name) => `特餐只能选上架菜，${name}先上架`,
-  menuKeepHint: "菜单是自选的，升关保留；想换本关菜按一键上架",
+  menuKeepHint: "没改过的菜单会自动上架已解锁最高 3 道寿司（买更多菜位后补饮料／小菜与更多寿司），解锁／升关自动跟换；自己改过就保留你的选择。",
   menuSlotDone: (n) => `菜单扩到 ${n} 格`,
   menuSushiSec: "寿司",
   menuDrinkSec: "饮料",
@@ -1969,9 +1987,9 @@ const STR_ZH_CN: Strings = {
   stageServeLine: (have, need) => `①服务客人 ${have}/${need} 位`,
   stageSideLabel: "本关小任务（不挡升关）",
   stageSideDone: (amt) => `本关小任务完成 +${amt} 金币`,
-  autoMergeRule: "自动合成有节制：同级至少 3 贯才合 2 留 1、客人正在等的等级不合、刚出餐先转一圈、约 2~3 秒合一次，不会把客人要的菜合掉；没东西合就暂停等待，不扣钱也不硬合。手动合成不限制（只受上架规则）。",
+  autoMergeRule: "自动拼盘节制：同级多到有富余才合（客人等的那份不合、刚出餐先转一圈），可经未上架中间等级，上限菜单最高级。",
   spawnNoCoins: (short) => `钱不够买食材，还差 ${short} 才能出餐`,
-  spawnCostNote: "出餐要买食材：每份约售价 35%（按钮上是约数，实际依抽到的菜），钱不够不能出餐。卖不掉的餐不会被回收，会留在轨道上越来越不新鲜、占位置，乱出没人要的菜会亏。自动出餐有未满足需求就一定先补那份，需求够了或占用太高就停。",
+  spawnCostNote: "出餐只出菜单最低等级（基础菜），食材费是售价 35%；高级菜靠合成。出餐暴击不跳级：多一份基础菜，带上满了改给金币。",
   stageUpFee: (cost) => `②升关费用 ${cost}：服务达标后付费才升关，还差多少会显示，钱不够留在本关继续赚`,
   recStageUp: (next, cost) => `服务达标！花 ${cost} 升到第 ${next} 关`,
   recStageSave: (short) => `服务达标！再赚 ${short} 就能付升关费`,
@@ -2054,7 +2072,7 @@ const STR_ZH_CN: Strings = {
   pathTargetBadge: "目标",
   pathEquiv: (have, need, name) => `材料进度 ${have}/${need}（换算成${name}的份量）`,
   pathEstCost: (cost) => `预估还要花约 ${cost} 金币（出餐＋拼盘）`,
-  pathTier1Note: "玉子烧不用合成，出餐就直接上带了。",
+  pathTier1Note: "基础菜是菜单最低等级；出餐只出基础菜，高级菜靠两两合成往上叠（可经未上架中间等级）。",
   pathMergeOther: (from, to) => `可拼${from}→${to}，与目标无关`,
   dailyBtn: "每日任务",
   guestsBtn: "客人故事",
@@ -2160,12 +2178,12 @@ const STR_ZH_CN: Strings = {
   adFreeOwned: "已去广告，奖励直接领",
   specialBtn: "今日特餐",
   specialTitle: "今日特餐",
-  specialIntro: "今日特餐就是今天主推的 3 种普通菜，不是另一道菜：客人吃普通的那贯就成交，只是更常被点、卖出价格 +40%。每天自动选好本关菜品，也可以自己换。特餐只能选菜单上上架的寿司。",
+  specialIntro: "今日特餐从菜单已上架寿司里选（默认自动选低／中／高），客人更常点、售价 +40%。",
   specialNone: "尚未选特餐",
   specialSelected: (n: number) => `已选 ${n}/3`,
   specialFull: "特餐最多选 3 种，先取消一种",
   specialClear: "清除特餐",
-  specialAuto: "推荐组合（本关菜品）",
+  specialAuto: "自动特餐：菜单低／中／高各一道",
   specialTag: "特",
   specialAria: (name: string, selected: boolean) =>
     selected ? `${name}（今日特餐，点了取消）` : `${name}（点了设为今日特餐）`,
@@ -2417,10 +2435,10 @@ const STR_EN: Strings = {
   spawnCrit: (name) => `Serve crit! ${name}`,
   spawnFee: (fee) => `Ingredient fee -${fee}`,
   buyTitle: "Buy ingredients",
-  buyIntro: "Serving mostly produces what guests are waiting for (auto-serve always fills uncovered demand first); otherwise it rolls a listed ingredient; drinks and sides never ride the belt — waiters deliver them from the tea room. Every new plate appears at the serve hatch at the top. Or buy a specific tier in the collection — pricier, but no merging. Merges have an 8% crit chance to jump two tiers. Serving buys ingredients at about 35% of sale price; unsold plates are never recycled and keep going stale on the belt. Buying a specific dish in the dex is pricier than serving, with the price shown.",
+  buyIntro: "The dex only stocks your menu\u2019s lowest tier (the base dish); higher dishes come from merging. Drinks and sides are waiter-delivered; the dex is view-only for them.",
   buyBtn: (cost) => `Buy ${cost}`,
   mergeCrit: (name) => `Crit merge! ${name}`,
-  pathAltNote: "Don't want to merge slowly? Serving may roll it, or buy this piece in the collection.",
+  pathAltNote: "Alternative: serving only makes your menu\u2019s lowest tier ({base}); higher dishes come from merging pairs upward (through unlisted tiers, capped at your menu top).",
   autoTitle: "Automation",
   autoIntro: "Auto-serve and auto-merge are both ad-only: after serving 60 guests, watch one ad a day for all-day auto-serve (every 1.2s) and auto-merge (about every 3.2s) — neither has a station to buy; the bottom-left button controls only auto-serve and the bottom-right only auto-merge — tap either to pause it, tap again to resume, independently. Pausing just holds it: today's ad pass is kept and no new ad is needed. Serving stops at the belt limit, and auto-merge waits when there is nothing to merge. Costs still apply. Auto-merge is restrained: 3 of a tier to merge 2 and keep 1, never a tier a guest waits for, fresh plates ride a lap first. Auto-serve always fills uncovered guest demand first, and stops when demand is covered or the belt is crowded, so ingredient money is not wasted.",
   autoLocked: (n) => `Locked: serve ${n} more guests`,
@@ -2446,7 +2464,7 @@ const STR_EN: Strings = {
   autoUnlockedToast: "Automation unlocked! Watch an ad for all-day auto-serve and auto-merge",
   autoNoCoins: "Not enough coins — automation paused",
   autoPopup: "Auto",
-  helpAuto: "Automation: auto-serve and auto-merge are both ad-only (after 60 guests, one ad a day gives all-day auto-serve every 1.2s and auto-merge about every 3.2s; neither has a station to buy; tap each bottom button to pause/resume it, no new ad needed). Serve floor rises with progress and serves can crit to higher tiers.",
+  helpAuto: "Auto-serve only restocks your menu\u2019s lowest tier when demand is unmet; auto-merge only merges surplus pairs (never a dish a guest is waiting for; fresh plates ride a lap first), capped at your menu top.",
   expandTitle: "Belt expansion",
   expandIntro: "One belt, one screen, simple fun: expansion adds no new pages — every upgrade happens on the belt. Wider belt and seats, drink delivery, side delivery, seats beside the belt, decor upgrades, flagship decor. Drinks and sides are real dishes: guests order them, waiters deliver them (never on the belt, no merging), and they enter the dex. Expansion and waiters are kept after prestige.",
   expandStage: (lv) => `Expansion ${lv}/6`,
@@ -2473,8 +2491,8 @@ const STR_EN: Strings = {
   stageGoalFive: (n) => `Get ${n} five-star reviews`,
   stageGoalMerge: (n, tier) => `Make ${n} tier-${tier}+ sushi`,
   stageReward: (n) => `Reward ${n} coins`,
-  stageDone: (n, amt, tier, name) => `Stage ${n} clear! +${amt} coins, next stage starts at tier ${tier} ${name}`,
-  stageIntro: "Stage-up has two conditions: 1) serve the required number of guests this stage, 2) pay the stage-up fee. No failing, no timer — if you are short, stay and keep earning. The stage side quest only pays a reward and never blocks you. Guests order from this stage's 5-tier demand window (stage to stage+4, 30/30/20/10/10%); this version opens 50 stages. From stage 5 guests may want two dishes; expansion opens at stage 10 — expansion Lv2 opens drinks, Lv3 opens sides, and hired waiters deliver those side orders (70% when both drink and side are listed, 55% with only one). Sushi and drinks/sides tiers 1-3 are free, tier 4+ unlock one by one with coins in the dex — stage-ups never unlock for free, and locked dishes are never produced. Guests only order listed dishes (default 6 slots: window sushi, plus a drink and a side once they open).",
+  stageDone: (n: number, amt: string, tier: number, name: string) => `Stage ${n} clear! +${amt} coins; base dish is tier ${tier} ${name}`,
+  stageIntro: "Two conditions to stage up: serve enough guests and pay the fee. Then a popup offers the next dish to unlock (development fee, your choice). Guests only order listed, unlocked menu dishes — stages no longer limit order tiers.",
   sfxLabel: "Sound effects",
   volumeLabel: "Volume",
   soundOn: "On",
@@ -2615,28 +2633,37 @@ const STR_EN: Strings = {
   closePanel: "Close panel",
   collectionTitle: (n) => `Sushi Dex ${n}/99`,
   drinkDexTitle: (n) => `Drink Dex ${n}/12`,
-  unlockIntro: "Sushi and drinks/sides tiers 1-3 are free; tier 4+ unlock one by one with coins (prices shown) — stage-ups and loading never unlock for free. The demand window is this stage to stage+4. Locked tiers do not come out, guests do not order them, and merges cannot reach them — unlock them here first.",
+  unlockIntro: "Unlock higher dishes one by one with coins (in order, up to stage+7), then choose what to list. Guests only order listed, unlocked dishes. Staging up also pops up the next unlock offer.",
   unlockBtn: (cost) => `Unlock ${cost}`,
   unlockFirst: (name) => `Unlock ${name} in the dex first`,
   unlockSequential: "Unlock in order — unlock the previous tier first",
   unlockStageCap: (n) => `Unlock up to stage+7 only (tier ${n}) — clear more stages first`,
   unlockDone: (name, tier) => `Unlocked ${name} Lv.${tier}!`,
+  buyBaseOnly: (name: string) => `The dex only stocks the base dish ${name}; merge for higher dishes`,
+  buyMergeOnly: "Merge only",
+  stageUnlockTitle: (level: number) => `Stage ${level} reached!`,
+  stageUnlockBody: (name: string, tier: number, cost: string) => `Upgrade to a higher dish: ${name} (Lv.${tier}) costs ${cost} coins in development fees. Unlock it?`,
+  stageUnlockHint: "After unlocking, you choose whether to list it; the auto menu follows automatically.",
+  stageUnlockShort: (short: string) => `You are ${short} coins short — earn a bit more first`,
+  stageUnlockYes: (cost: string) => `Yes · Unlock (${cost})`,
+  stageUnlockNo: "No · Later",
+  stageUnlockLater: (name: string) => `OK — unlock ${name} yourself later in the dex`,
   stageUpBtn: (next, cost) => `Stage ${next} · ${cost}`,
   stageUpShort: (short) => `${short} more to level up`,
   menuListBtn: "Menu",
-  menuIntro: "Choose which dishes your shop serves: 6 slots by default, buy more with coins up to 12. Serving and orders only use listed dishes inside the demand window (this stage to stage+4); waiters only deliver listed drinks/sides, specials must be in the window, and merging only happens between listed dishes and never above your highest unlocked tier. By default the window sushi are listed for you, plus a drink and a side once expansion Lv2/Lv3 opens them; if you customize, stage-ups keep your picks — tap One-tap to follow again.",
+  menuIntro: "Your menu starts with 3 slots; buy up to 12 with coins. Guests only order listed, unlocked sushi — more low tiers, fewer high ones, but the top tier still gets orders. Specials, rush orders, regulars and second dishes all follow the menu. Serving only makes the lowest tier; merging may pass through unlisted tiers up to your menu top. Drinks and sides take slots too, are ordered only when listed, and are waiter-delivered.",
   menuSlots: (x, y) => `Listed ${x}/${y} slots`,
   menuBuySlot: (cost) => `Buy a slot ${cost}`,
   menuSlotMax: "Menu full (12 slots)",
-  menuOneClick: "One-tap: list this stage's dishes",
-  menuOneClickDone: "Stage dishes listed; follows stage-ups",
+  menuOneClick: "One-tap listing: fill slots with your highest unlocked dishes (back to auto menu; follows future unlocks/stage-ups)",
+  menuOneClickDone: "Listed your highest dishes; auto menu will keep following",
   menuAutoNote: "Default listing: follows stage-ups and new unlocks",
   menuCustomNote: "Custom listing: kept across stage-ups",
   menuFull: (n) => `Menu slots full (${n}) — unlist something or buy a slot`,
   menuLastSushi: "Your last listed sushi must stay, or guests have nothing to order",
-  menuMergeFirst: (name) => `${name} is not on the menu yet — list it first to serve/merge`,
+  menuMergeFirst: (name: string) => `${name} is not listed yet — list it to raise the merge cap`,
   menuSpecialFirst: (name) => `Specials must be listed dishes — list ${name} first`,
-  menuKeepHint: "Custom menu kept; one-tap to list this stage's dishes",
+  menuKeepHint: "An untouched menu auto-lists your highest 3 unlocked sushi (extra bought slots add a drink/side, then more sushi) and follows unlocks/stage-ups. Once you customize it, your choices are kept.",
   menuSlotDone: (n) => `Menu expanded to ${n} slots`,
   menuSushiSec: "Sushi",
   menuDrinkSec: "Drinks",
@@ -2645,9 +2672,9 @@ const STR_EN: Strings = {
   stageServeLine: (have, need) => `1) Serve guests ${have}/${need}`,
   stageSideLabel: "Stage side quest (does not block stage-up)",
   stageSideDone: (amt) => `Side quest done +${amt} coins`,
-  autoMergeRule: "Auto-merge is restrained: needs 3 of a tier to merge 2 and keep 1, never merges a tier a guest is waiting for, fresh plates ride a full lap first, and it merges about every 2-3 seconds; with nothing to merge it simply waits, costing nothing. Manual merging is unrestricted (menu rules still apply).",
+  autoMergeRule: "Auto-merge restraint: merges only surplus pairs (never a dish a guest waits for; fresh plates ride a lap first), through unlisted tiers, capped at your menu top.",
   spawnNoCoins: (short) => `Not enough for ingredients — ${short} more to serve`,
-  spawnCostNote: "Serving buys ingredients: about 35% of the sale price per plate (the button shows an estimate; actual cost depends on the dish rolled). If you cannot afford ingredients, you cannot serve. Unsold plates are never recycled; they keep riding and going stale, so serving dishes nobody wants wastes coins and belt space. Auto-serve always fills uncovered demand first, and stops when demand is covered or the belt is crowded.",
+  spawnCostNote: "Serving only makes your menu\u2019s lowest tier (the base dish); ingredients cost 35% of its price. Higher dishes come from merging. Serve crits never jump tiers: one extra base dish, or coins if the belt is full.",
   stageUpFee: (cost) => `2) Stage-up fee ${cost}: pay after serving enough guests; shortfall is shown, stay and keep earning if short`,
   recStageUp: (next, cost) => `Guests served! Pay ${cost} to reach stage ${next}`,
   recStageSave: (short) => `Guests served! Earn ${short} more for the stage-up fee`,
@@ -2665,16 +2692,16 @@ const STR_EN: Strings = {
   helpIntro: "Welcome to Sushi Stack Stack Stack! You run a late-night conveyor-belt sushi shop: put sushi on the belt, serve what guests order, and earn coins to grow the shop. Read this guide in order to learn every button and system, or jump to the part you need.",
   helpClose: "Close guide",
   helpSections: [
-    ["The goal: how you earn", "Guests sit by the belt with the sushi they want in a bubble overhead and a patience bar below it. When that plate reaches them, they eat it and pay a lot; serving guests in a row builds a combo that raises earnings. Plates also earn coins or effects each time they pass a station. If patience runs out, the guest leaves and your combo is halved, so make what guests are waiting for first. When several guests order the same dish, belt plates are reserved by mood for the guest whose mood bar is lowest (the bar changes color below half), so newcomers at full mood queue behind and cannot snatch it; once they eat or leave, the next guest in line gets it. Plates slowly go stale as they loop and their price drops; the game warns you before that happens. Guests order from this stage's 5-tier demand window (stage to stage+4, 30/30/20/10/10%): tier 4+ unlock with coins one by one, locked dishes are never produced — and never all the same tier. When a plate drops below 65% freshness, a finger hint appears beside the stalest plate and follows it — double-tap that plate to trash it."],
-    ["The four action buttons", "Serve: spend coins to put a plate on the belt. The ingredient is random, with better odds of premium ingredients later on. Merge: combine two same-tier plates into one higher tier, with a 12% crit chance to jump two tiers. You can also buy a specific tier directly in the collection — pricier, but no merging. Add Station: place a new station on an empty slot inside the belt. Upgrade Station: level up a station to strengthen its effect. Later you can batch ×10 to do ten at once; large amounts ask for confirmation first, so you won't overspend by accident."],
-    ["Tap a guest bubble for the merge path", "Not sure how to make what a guest ordered? Tap the dish bubble over their head to see the full merge path from Tamago to the target, how much material is still missing, and the estimated cost — you can serve or merge right from there. Cat guests leave tips, VIPs order premium sushi and pay more but have the shortest patience, and food critics and regulars reward good service."],
-    ["Stations and automation", "Stations sit inside the belt and trigger when a plate passes. Cashier: pays about 5.4% of the plate price, +2.2 points per level. Express: boosts plates from x2.4, longer at higher levels. Chiller: freshness +15 and up, or a tip if already fresh. Chef: merge chance from 28%, cooldown shrinks per level. Tea House: tea every 6s restores waiting guests' mood (up to half), or earns a tea tip. Tap any station to see its current and next-level numbers; stations also grow and glow as they level up. Auto-serve and auto-merge have no station to buy: after serving 60 guests, watch one ad a day for all-day auto-serve (every 1.2s) and auto-merge (about every 3.2s); tap each bottom button to pause/resume it independently, no new ad needed. Serve floor rises with progress and serves can crit upward. On the figure-8 shop, a station on the center crossing triggers twice per loop."],
+    ["The goal: how you earn", "Guests sit by the belt with the sushi they want in a bubble overhead and a patience bar below it. When that plate reaches them, they eat it and pay a lot; serving guests in a row builds a combo that raises earnings. Plates also earn coins or effects each time they pass a station. If patience runs out, the guest leaves and your combo is halved, so make what guests are waiting for first. When several guests order the same dish, belt plates are reserved by mood for the guest whose mood bar is lowest (the bar changes color below half), so newcomers at full mood queue behind and cannot snatch it; once they eat or leave, the next guest in line gets it. Plates slowly go stale as they loop and their price drops; the game warns you before that happens. Guests only order listed, unlocked menu sushi — more low tiers, fewer high ones, but the top tier still gets orders (never all the same tier). Tier 4+ unlock with coins one by one; then you choose what to list (e.g. tiers 2-4 now, 10-15 later). When a plate drops below 65% freshness, a finger hint appears beside the stalest plate and follows it — double-tap that plate to trash it."],
+    ["The four action buttons", "Serve: spend coins to put a plate on the belt — always your menu\u2019s lowest tier (the base dish), never a high tier directly; serve crits never jump tiers, they add an extra base dish (or coins if the belt is full). Merge: combine two same-tier plates into one higher tier, with a 12% crit chance to jump two tiers, through unlisted tiers up to your menu top. The dex only stocks the base dish; higher dishes come from merging. Add Station: place a new station on an empty slot inside the belt. Upgrade Station: level up a station to strengthen its effect. Later you can batch ×10 to do ten at once; large amounts ask for confirmation first, so you won't overspend by accident."],
+    ["Tap a guest bubble for the merge path", "Not sure how to make what a guest ordered? Tap the dish bubble over their head to see the full merge path from your menu\u2019s lowest tier to the target, how much material is still missing, and the estimated cost — you can serve or merge right from there. Cat guests leave tips, VIPs order premium sushi and pay more but have the shortest patience, and food critics and regulars reward good service."],
+    ["Stations and automation", "Stations sit inside the belt and trigger when a plate passes. Cashier: pays about 5.4% of the plate price, +2.2 points per level. Express: boosts plates from x2.4, longer at higher levels. Chiller: freshness +15 and up, or a tip if already fresh. Chef: merge chance from 28%, cooldown shrinks per level. Tea House: tea every 6s restores waiting guests' mood (up to half), or earns a tea tip. Tap any station to see its current and next-level numbers; stations also grow and glow as they level up. Auto-serve and auto-merge have no station to buy: after serving 60 guests, watch one ad a day for all-day auto-serve (every 1.2s) and auto-merge (about every 3.2s); tap each bottom button to pause/resume it independently, no new ad needed. Serving only makes your menu\u2019s lowest tier; higher dishes are merged upward, and serve crits add an extra base dish or coins instead of jumping tiers. On the figure-8 shop, a station on the center crossing triggers twice per loop."],
     ["Tea room and waiters", "Waiters do one job only: when a guest orders a drink or a side, a free waiter picks one up at the tea room in the middle of the belt, carries it over on a tray, hands it to that guest (they pay and regain patience), then walks back to wait. One waiter carries one item at a time, so headcount is how many deliveries happen at once — hire more when guests pile up. Upgrades make them walk faster. Drinks and sides are always waiter-delivered, never on the belt. With no waiters you are not stuck: guests simply do not order them until you hire one. Daily ads handle auto-serving and auto-merging, and the tea station looks after patience. The boss stands small at the inner upper-left — no tapping needed."],
     ["Daily specials, golden plates, rush orders", "Pick 3 daily specials each day (from the top bar or the menu): guests order them more often and they sell for +40%, marked with a special tag. A glittering golden plate sometimes rides the belt — tap it within 30 seconds for a big coin reward and 5 sushi coins. Guests can't eat it in the first 15 seconds; after that, a guest may eat it first at triple price. Rush orders appear without warning: get the named sushi eaten in time for a bonus, and tap the order to see its merge path."],
     ["Quests, achievements and claiming", "The 12-step management quest chain teaches the game's rhythm and pays coins as you go. Daily tasks give 3 goals a day, reset at midnight, and award a boost ticket when all are claimed. Achievements pay coins at milestones and keep accumulating. The Claim All button at the top of the menu collects every ready reward at once; the red badge shows how many are waiting."],
     ["Reviews, reputation and regulars", "Guests leave reviews after eating or leaving, based on wait time, freshness, specials and service; your average stars affect earnings and guest patience. On the Review Wall you can take review quests, reply to low-star reviews to win stars back, and spend reputation points on sushi coins, boost tickets and free atelier looks. Higher reputation levels raise earnings and bring more VIPs and critics; dropping stars demotes you. Sushi praised again and again becomes a signature dish with permanently higher price and order rate, and a glowing review may go viral for a timed crowd rush at double earnings. In Guest Stories, chat with regulars: recommending a special or their favorite raises affinity, earns tips and may bring an exclusive order — and they remember what you recommended last time."],
-    ["Belt expansion, the store and looks", "Late-game coins go into six stages of belt expansion: one belt, one screen, no new pages — wider belt and seats, drink delivery, side delivery, seats beside the belt, decor upgrades, flagship decor (+15% earnings). Drinks and sides are real dishes: guests order them and waiters deliver them — never on the belt, no merging, and the dex is for viewing, not stocking the belt. Plus up to 5 waiters delivering drinks and sides in parallel from the tea room in the middle of the belt. In Menu → Shop & Decor, spend coins and event sushi coins on boss, sushi, guest, cat and shop looks, and set your own shop name, shown in the top bar and on the sign. The Look Atelier generates a custom look from one sentence you type — the same sentence always makes the same look, preview is free, saving costs coins or sushi coins, and equipping really changes the scene. Looks are cosmetic only, never power."],
-    ["Collection, stages and buffs", "There are 99 ingredient tiers, from Tamago all the way to the top. Completing collection sets (such as the Classic Trio or Legendary Trio) grants permanent earnings bonuses. Stages run one after another for hundreds of levels, two stage-up conditions: serve the required guests and pay the fee, with no failing or timer; the old rotating goals are now a side quest that only pays a reward. Your menu has 6 slots by default (buy up to 12): guests only order listed dishes in the demand window, serving only produces window dishes, and merging only happens between listed dishes, never above your highest unlocked tier. Every 5 stages you pick 1 of 3 shop buffs (earnings, patience, freshness, crit rate, tea effect); they reset when you open a new shop and can be picked again."],
+    ["Belt expansion, the store and looks", "Late-game coins go into six stages of belt expansion: one belt, one screen, no new pages — wider belt and seats, drink delivery, side delivery, seats beside the belt, decor upgrades, flagship decor (+15% earnings). Drinks and sides are real dishes that take menu slots: ordered only when listed, waiter-delivered, never on the belt, no merging, and the dex is for viewing, not stocking. Plus up to 5 waiters delivering drinks and sides in parallel from the tea room in the middle of the belt. In Menu → Shop & Decor, spend coins and event sushi coins on boss, sushi, guest, cat and shop looks, and set your own shop name, shown in the top bar and on the sign. The Look Atelier generates a custom look from one sentence you type — the same sentence always makes the same look, preview is free, saving costs coins or sushi coins, and equipping really changes the scene. Looks are cosmetic only, never power."],
+    ["Collection, stages and buffs", "There are 99 ingredient tiers, from Tamago all the way to the top. Completing collection sets (such as the Classic Trio or Legendary Trio) grants permanent earnings bonuses. Stages run one after another for hundreds of levels, two stage-up conditions: serve the required guests and pay the fee, with no failing or timer; the old rotating goals are now a side quest that only pays a reward. Your menu has 3 slots by default (buy up to 12): guests only order listed, unlocked dishes (more low tiers, fewer high, top tier included), serving only makes the lowest tier, and merging may pass through unlisted tiers up to your menu top. Staging up pops up an offer to unlock the next dish for its development fee; choose No and unlock it later in the dex. Every 5 stages you pick 1 of 3 shop buffs (earnings, patience, freshness, crit rate, tea effect); they reset when you open a new shop and can be picked again."],
     ["Ads and payments", "This version charges no real money. Watch one ad a day for all-day auto-serve plus auto-merge; the next day you watch again. Auto-serve and auto-merge always run at ad speed; there is no station to buy; tap each bottom button to pause/resume auto-serve or auto-merge independently, with no new ad needed to resume. The current ads are simulated clips inside the game and cost nothing. The starter pack, monthly card and ad-free option in the shop are also in-game simulations that run on coins or sushi coins — no real money is ever charged. A boost ticket doubles earnings for 10 minutes and can double your offline earnings when you claim them."],
     ["Opening a new shop (optional)", "Save enough to open branch shops with different belt shapes (oval, U shape, hexagon, figure-8). Opening a new shop is a voluntary fresh challenge: coins, stations, belt sushi and combo start over from a small shop, while your collection, achievements, opened shops, guest stories, looks, expansion and waiters all stay — plus a prestige star that permanently multiplies earnings by 1.6. You never have to: growing this shop instead is completely fine. Switching between opened shops only changes the belt shape and resets nothing."],
     ["Offline earnings, saves and settings", "The shop keeps running while you're away; claim the earnings next time you open the game; the shop auto-runs for 15 minutes then pauses, and re-entering restarts it, as many times a day as you like. Progress saves automatically, and the save backup in the menu creates a backup code you can paste on another device or the web version to carry your progress over. Language (five options), music track, sound effects, volume and low-performance mode are all in the menu and are remembered. The whole belt fits on one fixed screen — no dragging or zooming needed. Portrait and landscape both work."],
@@ -2753,7 +2780,7 @@ const STR_EN: Strings = {
   pathTargetBadge: "Target",
   pathEquiv: (have, need, name) => `Material progress ${have}/${need} (in ${name} equivalents)`,
   pathEstCost: (cost) => `About ${cost} more coins to make it (serving + merging)`,
-  pathTier1Note: "Tamago needs no merging — serving puts it straight on the belt.",
+  pathTier1Note: "The base dish is your menu\u2019s lowest tier; serving only makes base dishes, higher ones come from merging pairs upward (through unlisted tiers).",
   pathMergeOther: (from, to) => `Can merge ${from}→${to}, unrelated to this target`,
   dailyBtn: "Daily Tasks",
   guestsBtn: "Guest Stories",
@@ -2859,12 +2886,12 @@ const STR_EN: Strings = {
   adFreeOwned: "Ads removed — instant rewards",
   specialBtn: "Today's Specials",
   specialTitle: "Today's Specials",
-  specialIntro: "Today's specials are just 3 regular dishes pushed today, not different dishes: guests eat the normal plate, it just gets ordered more and sells for +40%. Auto-picked from this stage daily; change anytime. Specials can only be sushi listed on your menu.",
+  specialIntro: "Daily specials are picked from listed menu sushi (auto-picked low/mid/high by default): ordered more often, +40% price.",
   specialNone: "No specials picked",
   specialSelected: (n: number) => `${n}/3 picked`,
   specialFull: "At most 3 specials — remove one first",
   specialClear: "Clear specials",
-  specialAuto: "Suggested combo (this stage)",
+  specialAuto: "Auto specials: menu low / mid / high",
   specialTag: "★",
   specialAria: (name: string, selected: boolean) =>
     selected ? `${name} (today's special, tap to remove)` : `${name} (tap to make it a special)`,
@@ -3115,10 +3142,10 @@ const STR_JA: Strings = {
   spawnCrit: (name) => `配膳クリティカル！${name}`,
   spawnFee: (fee) => `食材費 -${fee}`,
   buyTitle: "仕入れ",
-  buyIntro: "配膳は客が待っている料理が多めに出ます（自動配膳は不足分を必ず先に補います）。それ以外は掲載中の食材がランダムで、拡張後は飲み物/小鉢も出ます。新しい皿はすべて上部の配膳口から出ます。図鑑で指定ランクを直接仕入れることもできます。合成は8%で2ランク跳ぶクリティカルがあります。配膳は食材費が売値の約35%、売れ残った皿は回収されず鮮度が落ち続けます。図鑑で指定料理を買う価格は表示され、配膳より高めです。",
+  buyIntro: "図鑑で仕入れられるのはメニュー最低ランク（基礎皿）だけ。高ランクは合体で作ります。飲み物・小鉢は店員配達で、図鑑は閲覧のみです。",
   buyBtn: (cost) => `仕入れ ${cost}`,
   mergeCrit: (name) => `クリティカル合成！${name}`,
-  pathAltNote: "合成が面倒なら、配膳のランダムか図鑑の仕入れでも手に入ります。",
+  pathAltNote: "代替：配膳はメニュー最低ランク{base}だけ。高ランクは2枚合体で積み上げます（未掲載の中間ランク経由可、上限はメニュー最高ランク）。",
   autoTitle: "自動化",
   autoIntro: "自動配膳も自動合成も広告のみ：客60人接客後、1日1回広告を見るとその日ずっと自動配膳（1.2秒ごと）と自動合成（約3.2秒ごと）が動きます。どちらも買えるステーションはなく、下部左ボタンは自動配膳だけ、右ボタンは自動合成だけを担当し、それぞれタップで一時停止・再タップで再開でき、互いに影響しません。一時停止しても今日の広告特典は残り、広告の見直しは不要です。ベルト上限に達したら配膳せず、合体できるものがなければ自動合成は待機します。自動合体は控えめ：同ランク3貫で2貫合体し1貫残す、客が待つランクは合体しない、出したては1周回ってから。自動配膳は客が待つ不足分を必ず先に補い、需要が足りているかベルトが混んでいれば止まります。",
   autoLocked: (n) => `未解放：あと${n}人接客`,
@@ -3144,7 +3171,7 @@ const STR_JA: Strings = {
   autoUnlockedToast: "自動化解放！広告で今日ずっと自動配膳と自動合成をオンに",
   autoNoCoins: "コイン不足で自動化停止",
   autoPopup: "自動",
-  helpAuto: "自動化：自動配膳も自動合成も広告のみ（60人接客後、1日1回広告でその日ずっと自動配膳1.2秒ごと・自動合成約3.2秒ごと、どちらも買えるステーションはなく、下部ボタンでそれぞれ一時停止／再開でき、広告の見直しは不要）。",
+  helpAuto: "自動配膳はメニュー最低ランクだけを不足時に補充。自動合体は余った同ランクだけ（客が待つ皿は合体せず、新皿は1周してから）、上限はメニュー最高ランクです。",
   expandTitle: "ベルト拡張",
   expandIntro: "ベルトは一本、一画面でシンプルに。拡張で新しいページは増えず、全部ベルトの上でアップグレード：ベルトと席を広く、飲み物配達、小鉢配達、ベルト脇の席、内装アップグレード、旗艦店の内装。飲み物と小鉢は正式な料理で、客が注文し店員が配達します（ベルトに乗らず合体もなし）、図鑑に入ります。拡張と店員は転生後も保持。",
   expandStage: (lv) => `拡張 ${lv}/6`,
@@ -3171,8 +3198,8 @@ const STR_JA: Strings = {
   stageGoalFive: (n) => `星5口コミ${n}件`,
   stageGoalMerge: (n, tier) => `${tier}ランク以上の寿司を${n}貫作る`,
   stageReward: (n) => `報酬 ${n}コイン`,
-  stageDone: (n, amt, tier, name) => `第${n}ステージ完了！+${amt}、次は${tier}ランク ${name} から`,
-  stageIntro: "ステージアップは2条件：①指定人数を接客 ②費用を支払う。失敗も制限時間もなく、お金が足りなければ稼ぎ続けるだけ。小任務は報酬のみで進行を止めません。客は今ステージの需要ウィンドウ5ランク（今ステージ〜+4、30/30/20/10/10%）を注文します。このバージョンは50ステージまで。5から2品注文、10から拡張（拡張Lv2で飲み物、Lv3で小鉢が開放され、雇った店員が追加注文を配達。両方掲載で70%、片方で55%）。寿司と飲み物・小鉢は1〜3無料、4以上は図鑑でコイン解放し、ステージアップでは無料解放されず、未解放の料理は出ません。初期メニューは6枠でウィンドウ寿司を自動掲載します（飲み物・小鉢の開放後は各1種追加）。",
+  stageDone: (n: number, amt: string, tier: number, name: string) => `第${n}ステージ完了！+${amt}、基礎皿は${tier}ランク ${name}`,
+  stageIntro: "ステージアップは接客人数＋費用の2条件。次の料理を開発費で解放できるポップアップが出ます。客は掲載済み・解放済みの料理だけ注文し、ステージで注文ランクは制限されません。",
   sfxLabel: "効果音",
   volumeLabel: "音量",
   soundOn: "オン",
@@ -3313,28 +3340,37 @@ const STR_JA: Strings = {
   closePanel: "パネルを閉じる",
   collectionTitle: (n) => `寿司図鑑 ${n}/99`,
   drinkDexTitle: (n) => `飲み物図鑑 ${n}/12`,
-  unlockIntro: "寿司と飲み物・小鉢は1〜3無料、4以上はコインで順に解放します（価格表示）。ステージアップやロードで無料解放はされません。需要ウィンドウは今ステージ〜+4。未解放は出ず、客も注文せず、合体も届きません。まずここで解放してください。",
+  unlockIntro: "高ランクはコインで順に解放（上限は今ステージ+7）。解放後は掲載するか自由に選べます。客は掲載済み・解放済みだけ注文。ステージアップ時も解放ポップアップが出ます。",
   unlockBtn: (cost) => `解放 ${cost}`,
   unlockFirst: (name) => `先に図鑑で ${name} を解放`,
   unlockSequential: "順番に解放してください",
   unlockStageCap: (n) => `解放はステージ+7（${n}級）まで。先に進んでください`,
   unlockDone: (name, tier) => `${name} Lv.${tier} を解放！`,
+  buyBaseOnly: (name: string) => `図鑑で仕入れられるのは基礎皿 ${name} だけ。高ランクは合体で`,
+  buyMergeOnly: "合体で入手",
+  stageUnlockTitle: (level: number) => `ステージ${level}到達！`,
+  stageUnlockBody: (name: string, tier: number, cost: string) => `もっと高級な料理へ：${name}（Lv.${tier}）は開発費 ${cost} コイン。解放しますか？`,
+  stageUnlockHint: "解放後は掲載するか自由に選べます。自動メニューは自動で追従します。",
+  stageUnlockShort: (short: string) => `コインがあと ${short} 足りません。先に稼ぎましょう`,
+  stageUnlockYes: (cost: string) => `はい · 解放（${cost}）`,
+  stageUnlockNo: "いいえ · 後で",
+  stageUnlockLater: (name: string) => `${name} は後で図鑑から自分で解放してください`,
   stageUpBtn: (next, cost) => `ステージ${next}へ・${cost}`,
   stageUpShort: (short) => `あと ${short} でステージアップ`,
   menuListBtn: "メニュー掲載",
-  menuIntro: "店に出す料理を自分で選べます：初期6枠、コインで最大12枠まで購入。配膳・注文は需要ウィンドウ（今ステージ〜+4）内の掲載料理だけ、店員の配達は掲載の飲み物・小鉢だけ、おすすめはウィンドウ内だけ、合体も掲載料理の間で解放済み最高ランクを超えません。初期はウィンドウ寿司を自動掲載（飲み物・小鉢は拡張Lv2/Lv3で開放後に各1種追加）。自分で変えたらステージアップでも保持され、ワンタップで今ステージの料理に戻せます。",
+  menuIntro: "メニューは初期3枠、コインで12枠まで購入できます。客は掲載済み・解放済み寿司だけ注文し、低ランクが多く高ランクは少ないものの最高ランクにも注文が入ります。おすすめ・急ぎ・常連・2皿目もメニュー通り。配膳は最低ランクだけ、合体は未掲載の中間ランクを経由して最高ランクまで。飲み物・小鉢も枠を使い、掲載時のみ注文され店員が配達します。",
   menuSlots: (x, y) => `掲載 ${x}/${y} 枠`,
   menuBuySlot: (cost) => `枠を買う ${cost}`,
   menuSlotMax: "メニュー満枠（12枠）",
-  menuOneClick: "ワンタップで今ステージの料理",
-  menuOneClickDone: "今ステージの料理を掲載、以後自動で追従",
+  menuOneClick: "一括掲載：解放済み最高ランクで枠を埋める（自動メニューに戻り、解放／ステージアップに追従）",
+  menuOneClickDone: "最高ランクを掲載しました。自動メニューが追従します",
   menuAutoNote: "自動掲載中：ステージアップと新規解放に追従",
   menuCustomNote: "自分で選んだ掲載：ステージアップでも保持",
   menuFull: (n) => `メニュー満枠（${n}枠）。外すか枠を買ってください`,
   menuLastSushi: "最後の掲載寿司は外せません（客の注文がなくなります）",
-  menuMergeFirst: (name) => `${name}は未掲載です。先にメニューへ載せてください`,
+  menuMergeFirst: (name: string) => `${name}は未掲載です。掲載して合体上限を上げてください`,
   menuSpecialFirst: (name) => `おすすめは掲載料理だけ。${name}を先に載せてください`,
-  menuKeepHint: "自分で選んだメニューを保持中。ワンタップで今ステージの料理へ",
+  menuKeepHint: "未変更のメニューは解放済み最高3種の寿司を自動掲載し（枠を買うと飲み物・小鉢と寿司を追加）、解放／ステージアップに追従します。自分で変えたら選択が保持されます。",
   menuSlotDone: (n) => `メニューが${n}枠になりました`,
   menuSushiSec: "寿司",
   menuDrinkSec: "飲み物",
@@ -3343,9 +3379,9 @@ const STR_JA: Strings = {
   stageServeLine: (have, need) => `①接客 ${have}/${need} 人`,
   stageSideLabel: "ステージ小任務（進行を止めません）",
   stageSideDone: (amt) => `小任務達成 +${amt} コイン`,
-  autoMergeRule: "自動合体は控えめ：同ランク3貫で2貫合体し1貫残す、客が待つランクは合体しない、出したては1周回ってから、約2〜3秒に1回。合体できるものがなければ待機し、料金もかかりません。手動合体は制限なし（掲載ルールのみ）。",
+  autoMergeRule: "自動合体は余った同ランクだけ（客が待つ皿は合体せず、新皿は1周してから）。未掲載の中間ランク経由可、上限はメニュー最高ランクです。",
   spawnNoCoins: (short) => `食材費が足りません。あと ${short} で配膳できます`,
-  spawnCostNote: "配膳は食材を買います：1貫あたり売値の約35%（ボタンは目安、実際は出た料理次第）。お金が足りなければ配膳できません。売れ残った皿は回収されず、鮮度が落ちながら場所を取り続けるので、誰も要らない料理を出すと損します。自動配膳は不足分を必ず先に補い、需要が足りているかベルトが混んでいれば止まります。",
+  spawnCostNote: "配膳はメニュー最低ランク（基礎皿）だけ。食材費は売値の35%。高ランクは合体で。配膳クリティカルはランクを跳ばず、基礎皿もう1枚、ベルト満杯ならコインになります。",
   stageUpFee: (cost) => `②ステージアップ費用 ${cost}：接客達成後に支払い。不足分を表示、足りなければ稼ぎ続けましょう`,
   recStageUp: (next, cost) => `接客達成！${cost} でステージ${next}へ`,
   recStageSave: (short) => `接客達成！あと ${short} 稼げば支払えます`,
@@ -3363,16 +3399,16 @@ const STR_JA: Strings = {
   helpIntro: "寿司畳畳畳へようこそ！深夜の回転寿司店を経営し、寿司をベルトに乗せて客の注文に応え、コインを稼いで店を大きくしていくゲームです。順番に読めば全てのボタンとシステムが分かります。知りたい部分だけ読んでも大丈夫です。",
   helpClose: "説明を閉じる",
   helpSections: [
-    ["目標：どう稼ぐか", "客はベルトの横に座り、頭上の吹き出しに食べたい寿司、下に忍耐バーが表示されます。その皿が客の前に来ると食べて大金を払います。連続で客を満足させるとコンボが伸びて収益が上がります。皿はステーションを通るたびにも入金や効果があります。忍耐が尽きると客は帰り、コンボは半分になるので、待っている客の注文を優先しましょう。皿は周回で少しずつ鮮度が落ちて売値も下がりますが、事前に警告が出ます。注文は需要ウィンドウ5ランク（上限＝今ステージ+4と解放済み最高ランクの小さい方から下5ランク、30/30/20/10/10%）。4ランク以上はコインで順に解放し、解放が遅れるとウィンドウが下がるので、作れないものを注文されることはありません。鮮度が65%を切ると、一番鮮度の落ちた皿の横に指のヒントが付いて一緒に動き、その皿をダブルタップで捨てられます。"],
-    ["4つの操作ボタン", "配膳：コインを使って皿をベルトに乗せます。食材はランダムで、進むほど高級食材が出やすくなります。合体：同じ級の皿2枚を1級上に合体し、12%の確率でクリティカルして2級跳びます。図鑑で指定ランクを直接仕入れることもでき、少し高い代わりに合体待ちがありません。ステーション追加：ベルト内側の空きに新しいステーションを置きます。ステーション強化：既存のステーションを上げて効果を強くします。後半は×10の一括操作もでき、大きな金額では確認が出るので誤って使いすぎる心配はありません。"],
-    ["客の吹き出しで合体ルートを見る", "客の注文の作り方が分からないときは、頭上の料理吹き出しをタップしてください。玉子から目標までの合体ルート、不足している材料、予想費用が表示され、その場で配膳や合体もできます。猫の客はチップをくれ、VIPは高級寿司を注文して多く払いますが忍耐は最短です。美食評論家と常連を大切にすると特典があります。"],
+    ["目標：どう稼ぐか", "客はベルトの横に座り、頭上の吹き出しに食べたい寿司、下に忍耐バーが表示されます。その皿が客の前に来ると食べて大金を払います。連続で客を満足させるとコンボが伸びて収益が上がります。皿はステーションを通るたびにも入金や効果があります。忍耐が尽きると客は帰り、コンボは半分になるので、待っている客の注文を優先しましょう。皿は周回で少しずつ鮮度が落ちて売値も下がりますが、事前に警告が出ます。客はメニューに掲載された解放済み寿司だけ注文し、低ランクほど多く、高ランクほど少なく、最高ランクにも注文が入ります。4ランク以上はコインで順に解放し、掲載は自由に選べます（例：Lv2〜4、のちにLv10〜15）。鮮度が65%を切ると、一番鮮度の落ちた皿の横に指のヒントが付いて一緒に動き、その皿をダブルタップで捨てられます。"],
+    ["4つの操作ボタン", "配膳：コインを使って、メニュー最低ランクの皿だけをベルトに乗せます。高ランクは直接出ません。配膳クリティカルでもランクは跳ばず、基礎皿がもう1枚かコインになります。合体：同じ級の皿2枚を1級上に合体し、12%の確率でクリティカルして2級跳びます。未掲載の中間ランクを経由でき、上限はメニュー最高ランクです。図鑑で仕入れられるのは基礎皿だけです。ステーション追加：ベルト内側の空きに新しいステーションを置きます。ステーション強化：既存のステーションを上げて効果を強くします。後半は×10の一括操作もでき、大きな金額では確認が出るので誤って使いすぎる心配はありません。"],
+    ["客の吹き出しで合体ルートを見る", "客の注文の作り方が分からないときは、頭上の料理吹き出しをタップしてください。メニュー最低ランクから目標までの合体ルート、不足している材料、予想費用が表示され、その場で配膳や合体もできます。猫の客はチップをくれ、VIPは高級寿司を注文して多く払いますが忍耐は最短です。美食評論家と常連を大切にすると特典があります。"],
     ["ステーションと自動化", "ステーションはベルトの内側に置き、皿が通るたびに発動します。レジ：売値の約5.4%から入金し、1レベルごとに+2.2ポイント。急行：x2.4から加速し、時間も延びます。冷蔵：鮮度+15から、新鮮ならチップ。職人：合体確率28%から、クールダウンも短縮。お茶処：6秒ごとにお茶で待つ客の気分を回復（半分まで）、不要なら茶代。駅をタップすると現在と次のレベルの数値が見え、駅もレベルで大きく光ります。自動配膳にも自動合成にも買えるステーションはなく、客60人接客後に1日1回広告を見ると、その日ずっと自動配膳（1.2秒ごと）と自動合成（約3.2秒ごと）が動き、下部の2つのボタンでそれぞれ一時停止／再開でき、広告の見直しは不要です。8字型店舗の中央交差点に置くと1周で2回発動します。"],
     ["お茶処とホール店員", "店員の仕事は一つだけ。客が飲み物や小鉢を注文すると、手の空いた店員がベルト中央のお茶処で一つ受け取り、トレイで運んでその客へ渡します。渡すと支払いと忍耐回復があり、店員はお茶処へ戻って待機します。一人が一度に運べるのは一つだけなので、人数が同時配達数です。客が多いときは増やしましょう。強化で歩く速度が上がります。飲み物と小鉢はすべて店員配達で、ベルトには乗りません。店員がいなくても詰みません。雇うまで客は飲み物・小鉢を注文しません。配膳と合体は毎日の広告自動、忍耐はお茶処ステーションが担当します。店主は内側左上に小さく立っています。タップ不要です。"],
     ["今日のおすすめ、金皿、急ぎ注文", "毎日3種の今日のおすすめを選べます（上部バーかメニューから）。客が注文しやすくなり売値+40%で、目印が付きます。ベルトには時々金色のレア皿が現れます。30秒以内にタップすると大量のコインと寿司コイン5個がもらえます。最初の15秒は客が食べられず、それを過ぎると客に食べられてしまうことがあります（売値は3倍）。急ぎ注文が出たら、時間内に指定の寿司を食べてもらうとボーナスがあり、注文をタップすると合体ルートも見られます。"],
     ["任務、実績、受け取り", "経営任務は12ステップあり、順に進めるとゲームのリズムが分かり、コインももらえます。デイリー任務は毎日3つで深夜にリセットされ、全て受け取ると加速券がもらえます。実績はマイルストーンごとにコインがもらえ、進捗は累積します。メニュー上部の「一括受け取り」で受け取れる報酬をまとめて回収でき、赤い数字が待機中の数です。"],
     ["口コミ、評判、常連トーク", "客は食べた後や待ちきれず帰った後に口コミを残します。星は待ち時間、鮮度、おすすめ、接客で決まり、平均星が収益と客の忍耐に影響します。メニュー「口コミ掲示板」では口コミ任務、低い星への返信での挽回、評判ポイントと寿司コイン・加速券・無料の見た目生成との交換ができます。評判レベルが上がると収益が増え、VIPと評論家が来やすくなり、星が下がりすぎると降格します。何度も褒められた寿司は看板メニューに認定され、売値と注文率が永久に上がります。高評価がバズると限時で客が殺到し収益が2倍になります。「客の物語」で常連と話し、おすすめや好物を勧めると好感度が上がり、チップや特別注文がもらえます。前回のおすすめも覚えています。"],
-    ["ベルト拡張、ショップ、見た目", "後半のコインはベルトの6段階拡張に使えます。ベルト一本一画面、新しいページは増えません：ベルトと席を広く、飲み物配達、小鉢配達、ベルト脇の席、内装アップグレード、旗艦店の内装（収益+15%）。飲み物と小鉢は正式な料理で、配膳で出て、客が注文し、同じ種類同じランク2つで合体でき、図鑑で仕入れもできます。ベルト中央のお茶処から飲み物と小鉢を運ぶ店員も最大3人雇えます。メニュー「ショップと内装」ではコインとイベント寿司コインで店主・寿司・客・猫客・店内の見た目を交換でき、自分の店名も付けられます（上部バーと看板に表示）。「見た目工房」では一文入力するだけで専用の見た目を生成でき、同じ文はいつも同じ見た目、プレビュー無料、保存は有料、装備すると画面が本当に変わります。見た目は可愛さだけで、強さは売りません。"],
-    ["図鑑、ステージ、バフ", "食材は全99ランクで、玉子から最高ランクまで合体していきます。図鑑のセット（定番三貫、伝説三貫など）を揃えると永久の収益ボーナスがあります。ステージは何百も続き、目標は客の接客、コイン稼ぎ、飲み物・小鉢の販売、星5口コミ、新食材作りと入れ替わります。5ステージごとに店のバフを3つから1つ選べます（収益、忍耐、鮮度、クリティカル率、お茶効果）。新店舗ではリセットされ、また選び直せます。ステージアップは接客人数と費用の2条件で、失敗も制限時間もありません。旧目標は小任務になり報酬のみ。メニューは初期6枠から12枠まで購入でき、客は需要ウィンドウ内の掲載料理だけ注文します。"],
+    ["ベルト拡張、ショップ、見た目", "後半のコインはベルトの6段階拡張に使えます。ベルト一本一画面、新しいページは増えません：ベルトと席を広く、飲み物配達、小鉢配達、ベルト脇の席、内装アップグレード、旗艦店の内装（収益+15%）。飲み物と小鉢は正式な料理で、メニュー枠を使い、掲載したものだけ客が注文し、店員が配達します（ベルトには乗りません）。ベルト中央のお茶処から飲み物と小鉢を運ぶ店員も最大3人雇えます。メニュー「ショップと内装」ではコインとイベント寿司コインで店主・寿司・客・猫客・店内の見た目を交換でき、自分の店名も付けられます（上部バーと看板に表示）。「見た目工房」では一文入力するだけで専用の見た目を生成でき、同じ文はいつも同じ見た目、プレビュー無料、保存は有料、装備すると画面が本当に変わります。見た目は可愛さだけで、強さは売りません。"],
+    ["図鑑、ステージ、バフ", "食材は全99ランクで、玉子から最高ランクまで合体していきます。図鑑のセット（定番三貫、伝説三貫など）を揃えると永久の収益ボーナスがあります。ステージは何百も続き、目標は客の接客、コイン稼ぎ、飲み物・小鉢の販売、星5口コミ、新食材作りと入れ替わります。5ステージごとに店のバフを3つから1つ選べます（収益、忍耐、鮮度、クリティカル率、お茶効果）。新店舗ではリセットされ、また選び直せます。ステージアップは接客人数と費用の2条件で、失敗も制限時間もありません。旧目標は小任務になり報酬のみ。メニューは初期3枠から12枠まで購入でき、客は掲載された解放済み料理だけ注文します。配膳は最低ランクだけ、高ランクは合体で作ります。ステージアップ時は次の料理をその場で解放できるポップアップが出ます。"],
     ["広告と課金について", "現在のバージョンでは本物のお金はかかりません。広告を1日1回見ると、その日ずっと自動配膳と自動合成が有効になり、翌日また見る必要があります。自動配膳も自動合成も広告速度固定で、買えるステーションはなく、下部ボタンで自動配膳と自動合成をそれぞれ一時停止／再開でき、再開に広告は不要です。現在の広告はゲーム内の模擬短編で無料です。ショップのスターターパック、月額カード、広告なしもゲーム内の模擬で、コインや寿司コインで動くため本物のお金が引かれることはありません。加速券は10分間収益2倍で、オフライン収益の受け取りも2倍にできます。"],
     ["新店舗で再挑戦（任意）", "お金が貯まるとベルトの形が違う分店（楕円、U字、六角形、8字型）を開けます。新店舗は任意の再挑戦で、コイン、ステーション、ベルトの寿司、コンボは小さな店からやり直しになりますが、図鑑、実績、開いた店舗、客の物語、見た目、拡張、店員は保持され、名声の星で収益が永久にx1.6になります。開かずにこの店を大きくし続けても全く問題ありません。開いた店舗同士の切り替えはベルトの形が変わるだけで、何もリセットされません。"],
     ["オフライン収益、セーブ、設定", "離れている間も店は営業し、次に開いたときに自動営業は15分で止まり、再入店で再開します（1日に何度でも）。進捗は自動保存され、メニューのセーブバックアップでバックアップコードを作れば、別の端末やWeb版に貼って進捗を持ち運べます。言語（5種類）、音楽の曲、効果音、音量、低パフォーマンスモードはメニューで変更でき、設定は記憶されます。ベルト全体が固定の一画面に収まるので、ドラッグや拡大は不要です。縦でも横でも遊べます。"],
@@ -3451,7 +3487,7 @@ const STR_JA: Strings = {
   pathTargetBadge: "目標",
   pathEquiv: (have, need, name) => `材料の進み具合 ${have}/${need}（${name}換算）`,
   pathEstCost: (cost) => `あと約 ${cost} コインかかります（提供＋合体）`,
-  pathTier1Note: "玉子は合体不要。提供すればすぐベルトに乗ります。",
+  pathTier1Note: "基礎皿はメニュー最低ランクです。配膳は基礎皿だけ、高ランクは2枚合体で積み上げます（未掲載の中間ランク経由可）。",
   pathMergeOther: (from, to) => `${from}→${to}に合体可能。目標とは無関係`,
   dailyBtn: "デイリー任務",
   guestsBtn: "お客さんの物語",
@@ -3557,12 +3593,12 @@ const STR_JA: Strings = {
   adFreeOwned: "広告除去済み、即受け取り",
   specialBtn: "今日のおすすめ",
   specialTitle: "今日のおすすめ",
-  specialIntro: "今日推す寿司を3種選ぶと、客が注文しやすくなり売値が +40% になります。安く回すか高級で稼ぐかはあなた次第。いつでも変更でき、明日また選び直します。おすすめはメニュー掲載の寿司だけ選べます。",
+  specialIntro: "今日のおすすめは掲載中の寿司から選びます（初期は低・中・高を自動選択）。注文が増え、売値+40%です。",
   specialNone: "まだ選んでいません",
   specialSelected: (n: number) => `${n}/3 選択中`,
   specialFull: "おすすめは最大3種です。先に1種外してください",
   specialClear: "おすすめを消す",
-  specialAuto: "おすすめ編成（上位3種）",
+  specialAuto: "自動おすすめ：メニューの低・中・高",
   specialTag: "推",
   specialAria: (name: string, selected: boolean) =>
     selected ? `${name}（今日のおすすめ、タップで解除）` : `${name}（タップでおすすめにする）`,
@@ -3813,10 +3849,10 @@ const STR_KO: Strings = {
   spawnCrit: (name) => `서빙 크리티컬! ${name}`,
   spawnFee: (fee) => `재료비 -${fee}`,
   buyTitle: "재료 구매",
-  buyIntro: "서빙하면 손님이 기다리는 메뉴가 주로 나와요(자동 서빙은 부족한 수요를 꼭 먼저 채워요). 그 외에는 등록된 재료가 무작위로 나오고, 확장 후에는 음료/사이드도 나와요. 새 접시는 모두 위쪽 서빙구에서 나와요. 도감에서 원하는 등급을 바로 살 수도 있습니다. 합성은 8% 확률로 두 등급 점프합니다. 서빙 재료비는 판매가의 약 35%, 안 팔린 접시는 회수되지 않고 신선도만 떨어져요. 도감에서 지정 메뉴를 사는 가격은 표시되며 서빙보다 비싸요.",
+  buyIntro: "도감에서는 메뉴 최저 등급(기본 접시)만 살 수 있어요. 높은 등급은 합체로 만듭니다. 음료·사이드는 직원 배달이라 도감은 보기만 해요.",
   buyBtn: (cost) => `구매 ${cost}`,
   mergeCrit: (name) => `크리티컬 합성! ${name}`,
-  pathAltNote: "합성이 느리다면 서빙 랜덤이나 도감 구매로도 얻을 수 있습니다.",
+  pathAltNote: "대안: 서빙은 메뉴 최저 등급 {base}만 나와요. 높은 등급은 두 개씩 합쳐 쌓아요(미등록 중간 등급 경유 가능, 상한은 메뉴 최고 등급).",
   autoTitle: "자동화",
   autoIntro: "자동 서빙과 자동 합성은 모두 광고로만 켜져요: 손님 60명 서빙 후 하루에 한 번 광고를 보면 그날 하루 자동 서빙(1.2초마다)과 자동 합성(약 3.2초마다)이 켜지고, 둘 다 살 수 있는 스테이션은 없고, 아래 왼쪽 버튼은 자동 서빙만, 오른쪽 버튼은 자동 합성만 맡아 각각 눌러서 일시정지하고 다시 눌러 재개할 수 있으며 서로 영향을 주지 않아요. 일시정지해도 오늘 광고 혜택은 유지되고 광고를 다시 보지 않아도 돼요. 벨트 상한에 닿으면 서빙하지 않고, 합칠 것이 없으면 자동 합성은 기다려요. 자동 합치기는 절제돼요: 같은 등급 3개일 때 2개를 합치고 1개를 남기고, 손님이 기다리는 등급은 합치지 않고, 갓 나온 접시는 한 바퀴 돈 뒤에 합쳐요. 자동 서빙은 손님이 기다리는 부족한 메뉴를 꼭 먼저 채우고, 수요가 충분하거나 벨트가 붐비면 멈춰 재료비를 낭비하지 않아요.",
   autoLocked: (n) => `잠김: 손님 ${n}명 더 서빙`,
@@ -3842,7 +3878,7 @@ const STR_KO: Strings = {
   autoUnlockedToast: "자동화 해제! 광고 보고 오늘 하루 자동 서빙과 자동 합성을 켜세요",
   autoNoCoins: "코인 부족으로 자동화 일시정지",
   autoPopup: "자동",
-  helpAuto: "자동화: 자동 서빙과 자동 합성은 모두 광고 전용(60명 서빙 후 하루 1번 광고로 그날 하루 자동 서빙 1.2초마다·자동 합성 약 3.2초마다, 둘 다 살 수 있는 스테이션은 없고, 아래 버튼으로 각각 일시정지／재개할 수 있으며 광고를 다시 보지 않아도 됨).",
+  helpAuto: "자동 서빙은 메뉴 최저 등급만 부족할 때 채워요. 자동 합성은 남은 같은 등급만 합쳐요(손님이 기다리는 접시는 합치지 않고, 새 접시는 한 바퀴 돈 뒤), 상한은 메뉴 최고 등급이에요.",
   expandTitle: "벨트 확장",
   expandIntro: "벨트는 하나, 한 화면으로 간단하게. 확장해도 새 페이지는 없고 전부 벨트 위에서 업그레이드: 벨트와 좌석 넓히기, 음료 배달, 사이드 배달, 벨트 옆 좌석, 인테리어 업그레이드, 플래그십 인테리어. 음료와 사이드는 정식 메뉴로 손님이 주문하고 직원이 배달해요(벨트에 올리지 않고 합성도 없음), 도감에 들어갑니다. 확장과 직원은 전생 후에도 유지됩니다.",
   expandStage: (lv) => `확장 ${lv}/6`,
@@ -3869,8 +3905,8 @@ const STR_KO: Strings = {
   stageGoalFive: (n) => `별5 리뷰 ${n}개`,
   stageGoalMerge: (n, tier) => `${tier}등급 이상 초밥 ${n}개 만들기`,
   stageReward: (n) => `보상 ${n}코인`,
-  stageDone: (n, amt, tier, name) => `${n}단계 완료! +${amt}, 다음은 ${tier}등급 ${name}부터`,
-  stageIntro: "단계 상승은 두 가지 조건: ①지정 인원 접대 ②단계 업 비용 지불. 실패도 제한 시간도 없고, 돈이 부족하면 계속 벌면 돼요. 작은 임무는 보상만 주고 막지 않아요. 손님은 이번 단계 수요 윈도우 5등급(이번 단계~+4, 30/30/20/10/10%)을 주문해요. 이번 버전은 50단계까지. 5단계부터 두 가지 주문, 10단계부터 확장(확장 Lv2에서 음료, Lv3에서 사이드가 열리고 고용한 직원이 추가 주문을 배달해요. 둘 다 등록 시 70%, 하나만 55%). 초밥과 음료·사이드는 1~3등급 무료, 4등급부터 도감에서 코인으로 차례로 해금하며 단계 업으로 무료 해금되지 않고, 해금 전 메뉴는 나오지 않아요. 기본 메뉴는 6칸으로 윈도우 초밥을 자동 등록해요(음료·사이드 개방 후 각 1종 추가).",
+  stageDone: (n: number, amt: string, tier: number, name: string) => `${n}단계 완료! +${amt}, 기본 접시는 ${tier}등급 ${name}`,
+  stageIntro: "단계 상승 조건은 접대 인원＋비용 두 가지예요. 다음 요리를 개발비로 해금하는 팝업이 떠요. 손님은 등록·해금된 메뉴만 주문하고, 단계가 주문 등급을 제한하지 않아요.",
   sfxLabel: "효과음",
   volumeLabel: "음량",
   soundOn: "켜기",
@@ -4011,28 +4047,37 @@ const STR_KO: Strings = {
   closePanel: "패널 닫기",
   collectionTitle: (n) => `초밥 도감 ${n}/99`,
   drinkDexTitle: (n) => `음료 도감 ${n}/12`,
-  unlockIntro: "초밥과 음료·사이드는 1~3등급 무료, 4등급부터 코인으로 차례로 해금해요(가격 표시). 단계 업이나 불러오기로 무료 해금되지 않아요. 수요 윈도우는 이번 단계~+4예요. 해금 전 등급은 나오지 않고, 손님도 주문하지 않고, 합체도 안 돼요. 먼저 여기서 해금하세요.",
+  unlockIntro: "높은 등급은 코인으로 차례로 해금해요(상한은 이번 단계+7). 해금 후 등록 여부는 자유롭게 골라요. 손님은 등록·해금된 메뉴만 주문하고, 단계 상승 때도 해금 팝업이 떠요.",
   unlockBtn: (cost) => `해금 ${cost}`,
   unlockFirst: (name) => `먼저 도감에서 ${name} 해금`,
   unlockSequential: "차례로 해금해 주세요",
   unlockStageCap: (n) => `해금은 스테이지+7(${n}등급)까지예요. 먼저 진행해 주세요`,
   unlockDone: (name, tier) => `${name} Lv.${tier} 해금!`,
+  buyBaseOnly: (name: string) => `도감에서는 기본 접시 ${name}만 살 수 있어요. 높은 등급은 합성으로`,
+  buyMergeOnly: "합성으로 획득",
+  stageUnlockTitle: (level: number) => `${level}단계 도달!`,
+  stageUnlockBody: (name: string, tier: number, cost: string) => `더 고급 요리로 업그레이드: ${name}(Lv.${tier}) 개발비 ${cost} 코인이 필요해요. 해금할까요?`,
+  stageUnlockHint: "해금 후 등록 여부는 자유롭게 골라요. 자동 메뉴는 자동으로 따라 교체돼요.",
+  stageUnlockShort: (short: string) => `코인이 ${short} 부족해요. 먼저 더 벌어 오세요`,
+  stageUnlockYes: (cost: string) => `예 · 해금 (${cost})`,
+  stageUnlockNo: "아니요 · 나중에",
+  stageUnlockLater: (name: string) => `좋아요, ${name}은(는) 나중에 도감에서 직접 해금하세요`,
   stageUpBtn: (next, cost) => `${next}단계로・${cost}`,
   stageUpShort: (short) => `단계 업까지 ${short} 부족`,
   menuListBtn: "메뉴 등록",
-  menuIntro: "가게에 올릴 메뉴를 직접 고르세요: 기본 6칸, 코인으로 최대 12칸까지 구매. 서빙·주문은 수요 윈도우(이번 단계~+4) 안 등록 메뉴만, 직원 배달은 등록된 음료·사이드만, 특선은 윈도우 안만, 합치기도 등록 메뉴끼리만 되며 해금한 최고 등급을 넘지 않아요. 기본으로는 윈도우 초밥이 자동 등록됩니다(음료·사이드는 확장 Lv2/Lv3 개방 후 각 1종 추가). 직접 바꾸면 단계가 올라도 유지되고, 원탭으로 이번 단계 메뉴로 되돌릴 수 있어요.",
+  menuIntro: "메뉴는 기본 3칸, 코인으로 12칸까지 살 수 있어요. 손님은 등록·해금된 초밥만 주문하고, 낮은 등급이 많고 높은 등급은 적지만 최고 등급도 주문받아요. 특선·긴급·단골·두 번째 접시도 메뉴를 따라요. 서빙은 최저 등급만, 합성은 미등록 중간 등급을 거쳐 최고 등급까지 가능해요. 음료·사이드도 칸을 차지하고 등록했을 때만 주문되며 직원이 배달해요.",
   menuSlots: (x, y) => `등록 ${x}/${y}칸`,
   menuBuySlot: (cost) => `칸 구매 ${cost}`,
   menuSlotMax: "메뉴 칸 가득 참(12칸)",
-  menuOneClick: "원탭: 이번 단계 메뉴 등록",
-  menuOneClickDone: "이번 단계 메뉴 등록 완료, 단계 상승 시 자동 교체",
+  menuOneClick: "한 번에 등록: 해금한 최고 등급으로 칸 채우기(자동 메뉴로 복귀, 이후 해금/단계 상승에 따라 교체)",
+  menuOneClickDone: "최고 등급을 등록했어요. 자동 메뉴가 따라 교체돼요",
   menuAutoNote: "기본 등록 중: 단계 상승·새 해금 시 자동 교체",
   menuCustomNote: "직접 고른 등록: 단계가 올라도 유지",
   menuFull: (n) => `메뉴 칸이 가득 찼어요(${n}칸). 내리거나 칸을 사세요`,
   menuLastSushi: "마지막 등록 초밥은 내릴 수 없어요(손님이 주문할 게 없어요)",
-  menuMergeFirst: (name) => `${name}은(는) 아직 미등록이에요. 먼저 메뉴에 올리세요`,
+  menuMergeFirst: (name: string) => `${name}은(는) 아직 미등록이에요. 등록해서 합성 상한을 올리세요`,
   menuSpecialFirst: (name) => `특선은 등록 메뉴만 가능해요. ${name} 먼저 올리세요`,
-  menuKeepHint: "직접 고른 메뉴 유지 중. 원탭으로 이번 단계 메뉴로",
+  menuKeepHint: "바꾸지 않은 메뉴는 해금한 최고 초밥 3종을 자동 등록하고(칸을 사면 음료·사이드와 초밥 추가), 해금/단계 상승에 따라 교체돼요. 직접 바꾸면 선택이 유지돼요.",
   menuSlotDone: (n) => `메뉴가 ${n}칸으로 늘었어요`,
   menuSushiSec: "초밥",
   menuDrinkSec: "음료",
@@ -4041,9 +4086,9 @@ const STR_KO: Strings = {
   stageServeLine: (have, need) => `①손님 접대 ${have}/${need}명`,
   stageSideLabel: "단계 작은 임무(단계 상승을 막지 않아요)",
   stageSideDone: (amt) => `작은 임무 완료 +${amt}코인`,
-  autoMergeRule: "자동 합치기는 절제돼요: 같은 등급 3개일 때 2개를 합치고 1개를 남기고, 손님이 기다리는 등급은 합치지 않고, 갓 나온 접시는 한 바퀴 돈 뒤에, 약 2~3초에 한 번 합쳐요. 합칠 것이 없으면 기다리며 비용도 들지 않아요. 수동 합치기는 제한 없어요(등록 규칙만 적용).",
+  autoMergeRule: "자동 합성은 남은 같은 등급만 합쳐요(손님이 기다리는 접시는 제외, 새 접시는 한 바퀴 돈 뒤). 미등록 중간 등급 경유 가능, 상한은 메뉴 최고 등급이에요.",
   spawnNoCoins: (short) => `재료비가 부족해요. ${short} 더 있어야 서빙할 수 있어요`,
-  spawnCostNote: "서빙은 재료를 사요: 한 개당 판매가의 약 35%(버튼은 예상치, 실제는 나온 메뉴에 따라 달라요). 돈이 부족하면 서빙할 수 없어요. 안 팔린 접시는 회수되지 않고 신선도가 떨어지며 자리만 차지하니, 아무도 원하지 않는 메뉴를 내면 손해예요. 자동 서빙은 부족한 수요를 꼭 먼저 채우고, 수요가 충분하거나 벨트가 붐비면 멈춰요.",
+  spawnCostNote: "서빙은 메뉴 최저 등급(기본 접시)만 나와요. 재료비는 가격의 35%예요. 높은 등급은 합성으로 만들어요. 서빙 치명타는 등급을 뛰지 않고 기본 접시 하나 더, 벨트가 가득하면 코인이 돼요.",
   stageUpFee: (cost) => `②단계 업 비용 ${cost}: 접대 달성 후 지불, 부족분 표시, 부족하면 계속 벌어요`,
   recStageUp: (next, cost) => `접대 달성! ${cost} 내고 ${next}단계로`,
   recStageSave: (short) => `접대 달성! ${short} 더 벌면 단계 업 비용을 낼 수 있어요`,
@@ -4061,16 +4106,16 @@ const STR_KO: Strings = {
   helpIntro: "블루 노렌 스시에 오신 것을 환영합니다! 심야 회전초밥집을 운영하며 초밥을 벨트에 올리고 손님 주문을 만족시켜 코인을 벌고 가게를 키워 나가는 게임입니다. 순서대로 읽으면 모든 버튼과 시스템을 알 수 있고, 필요한 부분만 봐도 됩니다.",
   helpClose: "설명 닫기",
   helpSections: [
-    ["목표: 어떻게 버나요", "손님은 벨트 옆에 앉아 있고, 머리 위 말풍선에는 먹고 싶은 초밥, 아래에는 인내심 바가 표시됩니다. 그 접시가 손님 앞에 오면 먹고 큰돈을 냅니다. 손님을 연속으로 만족시키면 콤보가 쌓여 수익이 오릅니다. 접시는 스테이션을 지날 때마다 입금이나 효과를 받습니다. 인내심이 다하면 손님이 떠나고 콤보가 절반이 되니, 기다리는 손님의 주문을 먼저 만드세요. 접시는 돌수록 조금씩 신선도가 떨어지고 가격도 내려가지만, 미리 경고가 나옵니다. 주문은 수요 윈도우 5등급(상한＝이번 단계+4와 해금한 최고 등급 중 작은 쪽에서 아래 5등급, 30/30/20/10/10%)이에요. 4등급부터 코인으로 차례로 해금하고, 해금이 늦으면 윈도우가 내려가 만들 수 없는 것을 주문하지 않아요. 신선도가 65% 아래로 떨어지면 가장 덜 신선한 접시 옆에 손가락 힌트가 따라다니고, 그 접시를 두 번 눌러 버릴 수 있어요."],
-    ["네 가지 조작 버튼", "서빙: 코인을 써서 접시를 벨트에 올립니다. 재료는 무작위이며 진행할수록 고급 재료가 잘 나옵니다. 합체: 같은 등급 접시 두 개를 한 등급 위로 합치고, 12% 확률로 치명타가 터져 두 등급을 뜁니다. 도감에서 원하는 등급을 바로 살 수도 있는데, 조금 비싼 대신 합체를 기다리지 않아도 됩니다. 스테이션 추가: 벨트 안쪽 빈자리에 새 스테이션을 놓습니다. 스테이션 강화: 기존 스테이션을 올려 효과를 강하게 합니다. 후반에는 ×10 일괄 작업도 가능하고, 큰 금액은 먼저 확인 창이 떠서 실수로 많이 쓰는 일이 없습니다."],
-    ["손님 말풍선으로 합체 경로 보기", "손님이 주문한 초밥을 어떻게 만드는지 모르겠다면 머리 위 음식 말풍선을 누르세요. 계란말이부터 목표까지의 합체 경로, 부족한 재료, 예상 비용이 표시되고 그 자리에서 서빙이나 합체도 할 수 있습니다. 고양이 손님은 팁을 주고, VIP는 고급 초밥을 주문하며 더 많이 내지만 인내심이 가장 짧습니다. 음식 평론가와 단골을 잘 대접하면 추가 혜택이 있습니다."],
+    ["목표: 어떻게 버나요", "손님은 벨트 옆에 앉아 있고, 머리 위 말풍선에는 먹고 싶은 초밥, 아래에는 인내심 바가 표시됩니다. 그 접시가 손님 앞에 오면 먹고 큰돈을 냅니다. 손님을 연속으로 만족시키면 콤보가 쌓여 수익이 오릅니다. 접시는 스테이션을 지날 때마다 입금이나 효과를 받습니다. 인내심이 다하면 손님이 떠나고 콤보가 절반이 되니, 기다리는 손님의 주문을 먼저 만드세요. 접시는 돌수록 조금씩 신선도가 떨어지고 가격도 내려가지만, 미리 경고가 나옵니다. 손님은 메뉴에 등록된 해금 초밥만 주문하고, 낮은 등급일수록 많고 높은 등급일수록 적지만 최고 등급도 주문받아요. 4등급부터 코인으로 차례로 해금하고, 등록은 자유롭게 골라요(예: 2~4등급, 나중에 10~15등급). 신선도가 65% 아래로 떨어지면 가장 덜 신선한 접시 옆에 손가락 힌트가 따라다니고, 그 접시를 두 번 눌러 버릴 수 있어요."],
+    ["네 가지 조작 버튼", "서빙: 코인을 써서 메뉴 최저 등급 접시만 벨트에 올립니다. 높은 등급은 바로 나오지 않아요. 서빙 치명타도 등급을 뛰지 않고 기본 접시 한 개 더 또는 코인이 됩니다. 합체: 같은 등급 접시 두 개를 한 등급 위로 합치고, 12% 확률로 치명타가 터져 두 등급을 뜁니다. 미등록 중간 등급을 거쳐도 되고, 상한은 메뉴 최고 등록 등급입니다. 도감에서는 기본 접시만 살 수 있어요. 스테이션 추가: 벨트 안쪽 빈자리에 새 스테이션을 놓습니다. 스테이션 강화: 기존 스테이션을 올려 효과를 강하게 합니다. 후반에는 ×10 일괄 작업도 가능하고, 큰 금액은 먼저 확인 창이 떠서 실수로 많이 쓰는 일이 없습니다."],
+    ["손님 말풍선으로 합체 경로 보기", "손님이 주문한 초밥을 어떻게 만드는지 모르겠다면 머리 위 음식 말풍선을 누르세요. 메뉴 최저 등급부터 목표까지의 합체 경로, 부족한 재료, 예상 비용이 표시되고 그 자리에서 서빙이나 합체도 할 수 있습니다. 고양이 손님은 팁을 주고, VIP는 고급 초밥을 주문하며 더 많이 내지만 인내심이 가장 짧습니다. 음식 평론가와 단골을 잘 대접하면 추가 혜택이 있습니다."],
     ["스테이션과 자동화", "스테이션은 벨트 안쪽에 놓고 접시가 지날 때마다 발동합니다. 계산대: 판매가의 약 5.4%부터 입금, 레벨마다 +2.2포인트. 급행: x2.4부터 가속, 시간도 늘어납니다. 냉장: 신선도 +15부터, 이미 신선하면 팁. 셰프: 합체 확률 28%부터, 쿨다운도 짧아집니다. 찻집: 6초마다 차로 기다리는 손님 기분 회복(절반까지), 필요 없으면 찻값. 스테이션을 누르면 현재와 다음 레벨 수치를 볼 수 있고, 레벨이 오르면 스테이션도 커지고 빛납니다. 자동 서빙과 자동 합성은 살 수 있는 스테이션이 없고, 손님 60명 서빙 후 하루에 한 번 광고를 보면 그날 하루 자동 서빙(1.2초마다)과 자동 합성(약 3.2초마다)이 켜지며, 아래 두 버튼으로 각각 일시정지／재개할 수 있고 광고를 다시 보지 않아도 돼요. 8자형 가게의 중앙 교차점에 놓으면 한 바퀴에 두 번 발동합니다."],
     ["찻집과 서빙 직원", "직원은 한 가지 일만 해요. 손님이 음료나 사이드를 주문하면 한가한 직원이 벨트 중앙 찻집에서 하나를 받아 트레이로 그 손님에게 가져다줍니다. 건네면 손님이 돈을 내고 인내심이 회복되며, 직원은 찻집으로 돌아가 대기해요. 한 명이 한 번에 하나만 나르므로 인원수가 동시 배달 수예요. 손님이 많으면 더 고용하세요. 업그레이드하면 더 빨리 걸어요. 음료와 사이드는 모두 직원 배달이며 벨트에 올리지 않아요. 직원이 없어도 막히지 않아요. 고용하기 전에는 손님이 음료·사이드를 주문하지 않아요. 서빙과 합성은 매일 광고 자동, 인내심은 찻집 스테이션이 맡아요. 사장님은 안쪽 왼쪽 위에 작게 서 있어요. 누를 필요 없어요."],
     ["오늘의 특선, 황금 접시, 긴급 주문", "매일 오늘의 특선 3종을 고를 수 있습니다(상단 바나 메뉴에서). 손님이 더 자주 주문하고 가격이 +40%이며 표시가 붙습니다. 벨트에는 가끔 반짝이는 황금 접시가 나타납니다. 30초 안에 누르면 큰 코인과 스시 코인 5개를 받습니다. 처음 15초는 손님이 먹을 수 없고, 그 뒤에는 손님이 먼저 먹어 버릴 수 있습니다(가격은 3배). 긴급 주문이 나타나면 시간 안에 지정 초밥을 먹이면 보너스를 받고, 주문을 누르면 합체 경로도 볼 수 있습니다."],
     ["임무, 업적, 보상 받기", "경영 임무는 12단계로, 순서대로 하면 게임 흐름을 익히고 코인도 받습니다. 일일 임무는 매일 3개, 자정에 초기화되며 모두 받으면 가속권을 줍니다. 업적은 이정표마다 코인을 주고 진행도가 계속 쌓입니다. 메뉴 상단의 '한 번에 받기'로 받을 수 있는 보상을 한꺼번에 회수할 수 있고, 빨간 숫자가 대기 중인 개수입니다."],
     ["손님 리뷰, 입소문, 단골 대화", "손님은 먹은 뒤나 너무 기다려 떠난 뒤 리뷰를 남깁니다. 별점은 대기 시간, 신선도, 특선, 서비스로 정해지고 평균 별점이 수익과 손님 인내심에 영향을 줍니다. 메뉴 '손님 리뷰 벽'에서는 리뷰 임무, 낮은 별점에 답글로 만회하기, 입소문 포인트를 스시 코인·가속권·무료 외관 생성으로 바꾸기가 가능합니다. 입소문 등급이 오르면 수익이 늘고 VIP와 평론가가 자주 오며, 별점이 너무 떨어지면 강등됩니다. 여러 번 칭찬받은 초밥은 대표 메뉴로 인증되어 가격과 주문률이 영구히 오릅니다. 호평이 폭발하면 한동안 손님이 몰리고 수익이 두 배가 됩니다. '손님 이야기'에서 단골과 대화해 특선이나 좋아하는 메뉴를 추천하면 호감도가 오르고 팁과 전용 주문을 받을 수 있으며, 지난 추천도 기억합니다."],
-    ["벨트 확장, 상점, 외관", "후반 코인은 벨트 6단계 확장에 쓸 수 있습니다. 벨트 하나 한 화면, 새 페이지는 없습니다: 벨트와 좌석 넓히기, 음료 배달, 사이드 배달, 벨트 옆 좌석, 인테리어 업그레이드, 플래그십 인테리어(수익 +15%). 음료와 사이드는 정식 메뉴라 서빙으로 나오고, 손님이 주문하고, 같은 종류 같은 등급 두 개를 합칠 수 있고, 도감에서 살 수도 있습니다. 벨트 중앙 찻집에서 음료와 사이드를 배달하는 직원도 최대 3명 고용할 수 있습니다. 메뉴 '상점과 인테리어'에서는 코인과 이벤트 스시 코인으로 사장님·초밥·손님·고양이 손님·가게 외관을 바꾸고, 자기 가게 이름도 지을 수 있습니다(상단 바와 간판에 표시). '외관 공방'에서는 한 문장만 입력하면 전용 외관을 생성하는데, 같은 문장은 언제나 같은 외관이고 미리보기는 무료, 저장은 유료이며 장착하면 화면이 실제로 바뀝니다. 외관은 귀여움만 팔고 강함은 팔지 않습니다."],
-    ["도감, 스테이지, 부스트", "재료는 총 99등급으로 계란말이부터 최고 등급까지 합쳐 나갑니다. 도감 세트(클래식 3종, 전설 3종 등)를 모으면 영구 수익 보너스가 있습니다. 스테이지는 수백 개가 이어지고 목표는 손님 서빙, 코인 벌기, 음료·사이드 판매, 별 5개 리뷰, 새 재료 만들기로 바뀝니다. 5스테이지마다 가게 부스트를 3개 중 1개 고를 수 있습니다(수익, 인내심, 신선도, 치명타율, 차 효과). 새 가게를 열면 초기화되고 다시 고를 수 있습니다.단계 상승은 접대 인원과 비용 두 가지 조건이며 실패도 제한 시간도 없어요. 옛 목표는 작은 임무가 되어 보상만 줘요. 메뉴는 기본 6칸에서 12칸까지 살 수 있고 손님은 수요 윈도우 안 등록 메뉴만 주문해요."],
+    ["벨트 확장, 상점, 외관", "후반 코인은 벨트 6단계 확장에 쓸 수 있습니다. 벨트 하나 한 화면, 새 페이지는 없습니다: 벨트와 좌석 넓히기, 음료 배달, 사이드 배달, 벨트 옆 좌석, 인테리어 업그레이드, 플래그십 인테리어(수익 +15%). 음료와 사이드는 정식 메뉴라 메뉴 칸을 차지하고, 등록한 것만 손님이 주문하며 직원이 배달합니다(벨트에는 올리지 않아요). 벨트 중앙 찻집에서 음료와 사이드를 배달하는 직원도 최대 3명 고용할 수 있습니다. 메뉴 '상점과 인테리어'에서는 코인과 이벤트 스시 코인으로 사장님·초밥·손님·고양이 손님·가게 외관을 바꾸고, 자기 가게 이름도 지을 수 있습니다(상단 바와 간판에 표시). '외관 공방'에서는 한 문장만 입력하면 전용 외관을 생성하는데, 같은 문장은 언제나 같은 외관이고 미리보기는 무료, 저장은 유료이며 장착하면 화면이 실제로 바뀝니다. 외관은 귀여움만 팔고 강함은 팔지 않습니다."],
+    ["도감, 스테이지, 부스트", "재료는 총 99등급으로 계란말이부터 최고 등급까지 합쳐 나갑니다. 도감 세트(클래식 3종, 전설 3종 등)를 모으면 영구 수익 보너스가 있습니다. 스테이지는 수백 개가 이어지고 목표는 손님 서빙, 코인 벌기, 음료·사이드 판매, 별 5개 리뷰, 새 재료 만들기로 바뀝니다. 5스테이지마다 가게 부스트를 3개 중 1개 고를 수 있습니다(수익, 인내심, 신선도, 치명타율, 차 효과). 새 가게를 열면 초기화되고 다시 고를 수 있습니다.단계 상승은 접대 인원과 비용 두 가지 조건이며 실패도 제한 시간도 없어요. 옛 목표는 작은 임무가 되어 보상만 줘요. 메뉴는 기본 3칸에서 12칸까지 살 수 있고 손님은 등록된 해금 메뉴만 주문해요. 서빙은 최저 등급만, 높은 등급은 합체로 만들어요. 단계 상승 때 다음 요리를 바로 해금하는 팝업이 떠요."],
     ["광고와 결제 안내", "현재 버전은 실제 돈을 받지 않습니다. 하루에 한 번 광고를 보면 그날 하루 자동 서빙과 자동 합성이 켜지고, 다음 날 다시 봐야 합니다. 자동 서빙과 자동 합성은 광고 속도 고정이며 살 수 있는 스테이션은 없고, 아래 버튼으로 자동 서빙과 자동 합성을 각각 일시정지／재개할 수 있으며 재개할 때 광고를 다시 보지 않아도 돼요. 현재 광고는 게임 안의 모의 영상으로 무료입니다. 상점의 스타터 팩, 월정액 카드, 광고 제거도 게임 안 모의로 코인이나 스시 코인으로 작동해 실제 돈이 빠져나가지 않습니다. 가속권은 10분 동안 수익을 두 배로 하고, 오프라인 수익을 받을 때도 두 배로 만들 수 있습니다."],
     ["새 가게로 다시 도전(선택)", "돈이 모이면 벨트 모양이 다른 지점(타원형, U자형, 육각형, 8자형)을 열 수 있습니다. 새 가게는 자발적인 재도전으로, 코인·스테이션·벨트 위 초밥·콤보는 작은 가게부터 다시 시작하지만 도감, 업적, 연 지점, 손님 이야기, 외관, 확장, 서빙 직원은 유지되고 명성 별로 수익이 영구히 x1.6 됩니다. 열지 않고 이 가게를 계속 키워도 전혀 문제없습니다. 연 지점끼리 전환하면 벨트 모양만 바뀌고 아무것도 초기화되지 않습니다."],
     ["오프라인 수익, 저장, 설정", "자리를 비운 동안에도 가게는 영업하고, 다음에 열 때 자동 영업은 15분 뒤 멈추고, 다시 들어오면 재시작됩니다(하루에 몇 번이든). 진행도는 자동 저장되며, 메뉴의 저장 백업으로 백업 코드를 만들면 다른 기기나 웹 버전에 붙여 넣어 진행도를 옮길 수 있습니다. 언어(다섯 가지), 음악 곡, 효과음, 음량, 저성능 모드는 메뉴에서 바꿀 수 있고 설정은 기억됩니다. 벨트 전체가 고정된 한 화면에 들어와 드래그나 확대가 필요 없습니다. 세로와 가로 모두 플레이할 수 있습니다."],
@@ -4149,7 +4194,7 @@ const STR_KO: Strings = {
   pathTargetBadge: "목표",
   pathEquiv: (have, need, name) => `재료 진행도 ${have}/${need} (${name} 환산)`,
   pathEstCost: (cost) => `약 ${cost}코인이 더 듭니다 (서빙＋합체)`,
-  pathTier1Note: "계란말이는 합체가 필요 없습니다. 서빙하면 바로 벨트에 올라갑니다.",
+  pathTier1Note: "기본 접시는 메뉴 최저 등급이에요. 서빙은 기본 접시만, 높은 등급은 두 개씩 합쳐 쌓아요(미등록 중간 등급 경유 가능).",
   pathMergeOther: (from, to) => `${from}→${to} 합체 가능, 목표와 무관`,
   dailyBtn: "일일 임무",
   guestsBtn: "손님 이야기",
@@ -4255,12 +4300,12 @@ const STR_KO: Strings = {
   adFreeOwned: "광고 제거됨, 바로 받기",
   specialBtn: "오늘의 특선",
   specialTitle: "오늘의 특선",
-  specialIntro: "오늘 밀 초밥 3종을 고르면 손님이 더 자주 주문하고 가격이 +40% 됩니다. 저렴하게 많이 팔지, 고급으로 크게 벌지는 당신의 선택. 언제든 바꿀 수 있고 내일 다시 고릅니다. 특선은 메뉴에 등록된 초밥만 고를 수 있어요.",
+  specialIntro: "오늘의 특선은 등록된 초밥 중에서 골라요(기본은 낮음/중간/높음 자동 선택). 주문이 늘고 가격이 +40%예요.",
   specialNone: "아직 특선 없음",
   specialSelected: (n: number) => `${n}/3 선택`,
   specialFull: "특선은 최대 3종입니다. 먼저 하나를 빼세요",
   specialClear: "특선 지우기",
-  specialAuto: "추천 조합 (최상위 3종)",
+  specialAuto: "자동 특선: 메뉴 낮음/중간/높음",
   specialTag: "특",
   specialAria: (name: string, selected: boolean) =>
     selected ? `${name} (오늘의 특선, 눌러서 해제)` : `${name} (눌러서 특선으로)`,
@@ -5541,7 +5586,7 @@ interface Game {
   autoSpawnRefunded?: number; // 舊自動出餐站移除退款通知（不存檔）
   autoMergeRefunded?: number; // 舊自動拼盤站移除退款通知（不存檔）
   stage: { level: number; served0: number; earned0: number; addons0: number; five0: number; made0: number; high0: number; v2: number; cappedDone: number; sideDone: number };
-  menu: { slots: number; items: string[]; custom: boolean }; // 菜單上架位：items 為 "sushi:5"/"drink:3"/"side:2"，custom=玩家改過（升關不自動換）
+  menu: { slots: number; items: string[]; custom: boolean; v?: number }; // 菜單上架位：items 為 "sushi:5"/"drink:3"/"side:2"，custom=玩家改過（升關不自動換），v=2 為默認3格版（舊存檔一次性遷移標記）
   settings: { beltLimit: number; hideRank: boolean }; // 玩家設定：軌道餐品上限（預設30）+隱藏我的店鋪資訊（排行榜不上榜，預設關=公開）；清除紀錄保留
   genLooks: GeneratedLook[]; // 外觀工坊「我的生成」收藏
   genEquipped: Partial<Record<GenSlot, string>>; // 各部位裝備的生成外觀 id
@@ -5604,7 +5649,7 @@ function freshGame(): Game {
     expand: { level: 0, waiters: 0, waiterLv: 1, addons: 0 },
     waiters: [],
     stage: { level: 1, served0: 0, earned0: 0, addons0: 0, five0: 0, made0: 0, high0: 0, v2: 1, cappedDone: 0, sideDone: 0 },
-    menu: { slots: 6, items: [], custom: false }, // freshGame 結尾自動上架窗口菜（飲料小菜擴建後）
+    menu: { slots: 3, items: [], custom: false, v: 2 }, // freshGame 結尾自動上架已解鎖最高3道壽司
     settings: { beltLimit: BELT_LIMIT_DEFAULT, hideRank: false },
     specials: { date: todayKey(), tiers: [] },
     specialsSold: 0,
@@ -5629,7 +5674,7 @@ function freshGame(): Game {
       boostUntil: 0, boostMult: 1, bornAt: 0,
     });
   }
-  // 開局只免費解鎖 Lv1~3（第 1 關需求 Lv1~5，未解鎖的 Lv4~5 不產出），Lv4 起花金幣解鎖
+  // 開局只免費解鎖 Lv1~3，自動菜單上架最高3道（1~3級）；Lv4 起花金幣逐級解鎖
   g.menu.items = defaultMenuItems(g);
   return g;
 }
@@ -6558,7 +6603,7 @@ function deserialize(raw: string): Game | null {
     g.stage.v2 = 1;
     stageMigrated = true;
   }
-    // 老存檔解鎖跟不上關卡也不免費補齊：需求窗口本關 N~N+4，未解鎖菜不產出
+    // 老存檔解鎖跟不上關卡也不免費補齊：客人只點菜單已上架已解鎖，未解鎖菜不產出
     g.cheers = Math.max(0, Math.floor(fin(d.cheers, 0)));
     /* 舊員工換算（不懲罰）：總等級每 5 級換 1 位服務員（1~5 級=1 位、
        6~10 級=2 位、11~15 級=3 位）；已雇滿服務員時，溢出的每位
@@ -6687,13 +6732,20 @@ function deserialize(raw: string): Game | null {
       };
     }
     if (stageMigrated) snapshotStage(g);
-    /* 菜單上架位：舊存檔沒有 menu = 6 格自動上架窗口菜，不懲罰；
-       有存檔就逐項驗證（已解鎖、去重、不超格數），壞掉自動補預設 */
+    /* 菜單上架位：默認 3 格（老板定版）。舊存檔（無 v=2 標記）一次性遷移：
+       新格數 = max(3, 舊格數-3)（舊默認6→3、舊買滿12→9），寫回 v=2 後
+       之後讀檔不再縮格；上架菜超出新格數時 ensureMenu 保留等級最高的。
+       舊存檔沒有 menu = 3 格自動上架，不懲罰。 */
     if (d.menu && typeof d.menu === "object") {
+      const oldSlots = Math.floor(fin(d.menu.slots, 6));
+      const migrated = (d.menu as { v?: number }).v !== 2;
       g.menu = {
-        slots: Math.min(MENU_MAX_SLOTS, Math.max(MENU_BASE_SLOTS, Math.floor(fin(d.menu.slots, MENU_BASE_SLOTS)))),
+        slots: migrated
+          ? Math.max(MENU_BASE_SLOTS, Math.min(MENU_MAX_SLOTS, oldSlots) - 3)
+          : Math.min(MENU_MAX_SLOTS, Math.max(MENU_BASE_SLOTS, oldSlots)),
         items: Array.isArray(d.menu.items) ? d.menu.items.filter((x) => typeof x === "string").slice(0, MENU_MAX_SLOTS) : [],
         custom: d.menu.custom === true,
+        v: 2,
       };
     }
     ensureMenu(g);
@@ -6895,19 +6947,9 @@ const spawnCostOf = (g: Game, kind: DishKind, tier: number) =>
   Math.max(1, Math.round(
     (kind === "sushi" ? sushiPrice(tier) : dishPrice(g, kind, tier)) * SPAWN_COST_RATE,
   ));
-/* 出餐按鈕明示的約數：上架壽司照出餐分布加權的期望食材費 */
-const addCost = (g: Game) => {
-  const tiers = servePoolTiers(g); // 出餐池只在本關範圍，期望成本照池子算
-  if (tiers.length === 0) return spawnCostOf(g, "sushi", 1);
-  const wSum = tiers.reduce((a, t) => a + menuTierWeight(g, t), 0);
-  return Math.max(1, Math.round(
-    tiers.reduce((a, t) => a + menuTierWeight(g, t) * spawnCostOf(g, "sushi", t), 0) / wSum,
-  ));
-};
-const cheapestSpawnCost = (g: Game) => {
-  const tiers = servePoolTiers(g);
-  return tiers.length ? Math.min(...tiers.map((t) => spawnCostOf(g, "sushi", t))) : spawnCostOf(g, "sushi", 1);
-};
+/* 出餐只出菜單最低等級壽司（基礎菜），出餐費就是基礎菜食材費，明示不約算 */
+const addCost = (g: Game) => spawnCostOf(g, "sushi", menuBaseTier(g));
+const cheapestSpawnCost = (g: Game) => addCost(g);
 /* 自動出餐節制：需求夠了或占用達上限 75% 就停，不浪費食材錢；
    但有未滿足需求（客人等的菜帶上不夠覆蓋）時不受 75% 擋，只受軌道上限擋。 */
 const autoSpawnWanted = (g: Game): boolean => {
@@ -6922,7 +6964,9 @@ const autoSpawnWanted = (g: Game): boolean => {
 /* 客人正在等的等級：自動/批量拼盤保留至少一貫，別把玉子燒一出來就合掉 */
 const waitingTiers = (g: Game) => new Set(g.customers.filter((c) => c.state === "waiting").flatMap((c) => [c.order, c.order2]).filter((t): t is number => t !== undefined));
 interface MergePair { kind: DishKind; tier: number; a: Sushi; b: Sushi; blockedBy?: "locked" | "menu"; unlockTier?: number }
-/* 合成只在上架菜之間：原料與產出都要上架，產出沒上架就不合（不吞菜）。
+/* 合成意義（老板定版）：出餐只出基礎菜，高級菜靠一級級合成；
+   合成可經未上架的中間等級，上限 = 菜單最高已上架已解鎖等級，
+   超過上限不合（不吞菜），中間等級本身仍須已解鎖（逐級解鎖保證）。
    protect（批量）時客人正在等的等級保留一份給他，要 3 貫才合 2 留 1。 */
 const mergePair = (g: Game, protect = false): MergePair | null => {
   const waitingCount = new Map<number, number>();
@@ -6932,12 +6976,9 @@ const mergePair = (g: Game, protect = false): MergePair | null => {
     if (c.order2 !== undefined) waitingCount.set(c.order2, (waitingCount.get(c.order2) ?? 0) + 1);
   }
   for (let tier = 1; tier < MAX_TIER; tier++) {
-    // 合成產出不得超過已解鎖最高級（belowFloor 例外也一樣）：合到上限就停、提示先解鎖
-    if (tier + 1 > maxUnlockedTier(g)) continue;
-    // 低於窗口下限的舊菜客人永遠不點：往窗口合不看上架，合上去才有人吃（但不超解鎖上限）
-    const belowFloor = tier < demandFloorTier(g);
-    if (!belowFloor && !isUnlocked(g, "sushi", tier + 1)) continue;
-    if (!belowFloor && (!isOnMenu(g, "sushi", tier) || !isOnMenu(g, "sushi", tier + 1))) continue;
+    // 合成產出夾上限：不超過菜單最高已上架已解鎖等級，中間等級未上架也可合
+    if (tier + 1 > menuCapTier(g)) continue;
+    if (!isUnlocked(g, "sushi", tier + 1)) continue;
     const same = g.sushi
       .filter((s) => !s.kind && s.tier === tier && !s.golden)
       .sort((a, b) => Number(a.reservedFor !== undefined) - Number(b.reservedFor !== undefined) || a.bornAt - b.bornAt);
@@ -6949,9 +6990,10 @@ const mergePair = (g: Game, protect = false): MergePair | null => {
 };
 /* 自動合成節制（老闆：不要一級菜一出來就合掉，客人還沒需求就合高級了）：
    ①同級至少 3 貫才合 2 留 1 ②客人正在等的等級整級不自動合
-   ③剛出餐先轉一圈（age >= 一圈秒數）才可自動合 ④只合上架菜。
+   ③剛出餐先轉一圈（age >= 一圈秒數）才可自動合
+   ④產出不超過菜單最高已上架已解鎖等級（可經未上架中間等級）。
    冷卻在 autoMergeInterval（約 2~3 秒一次，廣告也不狂合）。
-   手動合成不限制（只受上架規則），批量保留客人等的那份。 */
+   手動合成不限制節制（只受合成上限），批量保留客人等的那份。 */
 const lapSecondsOf = (g: Game) =>
   BELTS[(BRANCHES[g.branch] as BranchDef).shape].length / BELT_SPEED;
 const autoMergePair = (g: Game): MergePair | null => {
@@ -6969,10 +7011,9 @@ const autoMergePair = (g: Game): MergePair | null => {
   ]);
   let best: MergePair | null = null;
   for (let tier = 1; tier < MAX_TIER; tier++) {
-    if (tier + 1 > maxUnlockedTier(g)) continue; // 自動合成產出同樣不超已解鎖最高級
-    const belowFloor = tier < demandFloorTier(g);
-    if (!belowFloor && !isUnlocked(g, "sushi", tier + 1)) continue;
-    if (!belowFloor && (!isOnMenu(g, "sushi", tier) || !isOnMenu(g, "sushi", tier + 1))) continue;
+    if (tier + 1 > menuCapTier(g)) continue; // 自動合成產出同樣夾菜單上限
+    if (!isUnlocked(g, "sushi", tier + 1)) continue;
+    const belowFloor = tier < menuBaseTier(g); // 低於基礎菜的舊菜：死菜往上合，2份就合
     const same = g.sushi
       .filter((x) => !x.kind && x.tier === tier && !x.golden && g.time - x.bornAt >= lap)
       .sort((a, b) => Number(a.reservedFor !== undefined) - Number(b.reservedFor !== undefined) || a.bornAt - b.bornAt);
@@ -6986,29 +7027,26 @@ const autoMergePair = (g: Game): MergePair | null => {
   }
   return best; // 飲料小菜不上軌道，自動合成只合壽司
 };
-/* 合成暴擊只跳已解鎖＋上架菜：+2 級超過已解鎖最高級（或沒上架）就只 +1；
-   +1 本身由 mergePair/autoMergePair/主廚站保證不超過已解鎖最高級。 */
+/* 合成暴擊 +2 級同樣夾上限：超過菜單最高已上架已解鎖等級（或未解鎖）就只 +1；
+   可跳經未上架中間等級。+1 本身由 mergePair/autoMergePair/主廚站保證不超上限。 */
 const mergeResultTier = (g: Game, kind: DishKind, tier: number, crit: boolean): number => {
-  const cap = kind === "sushi" ? MAX_TIER : DISH_MAX_LV;
-  if (crit && tier + 2 <= cap && tier + 2 <= unlockedCap(g, kind) &&
-      isUnlocked(g, kind, tier + 2) && isOnMenu(g, kind, tier + 2))
+  const cap = kind === "sushi" ? menuCapTier(g) : DISH_MAX_LV;
+  if (crit && tier + 2 <= cap && isUnlocked(g, kind, tier + 2))
     return tier + 2;
   return Math.min(cap, tier + 1);
 };
-/* 有同級一對但合不了：下一級未解鎖（去圖鑑解鎖）或未上架（去菜單上架），
-   拼盤鈕提示對應去處，不吞菜 */
+/* 有同級一對但合不了：產出超過菜單上限（去菜單上架更高級菜拉高上限）
+   或下一級未解鎖（去圖鑑解鎖），拼盤鈕提示對應去處，不吞菜 */
 const blockedMergePair = (g: Game): MergePair | null => {
   for (let tier = 1; tier < MAX_TIER; tier++) {
-    // 低於窗口下限且產出不超解鎖上限的舊菜本來就能往上合，不算被擋
-    if (tier < demandFloorTier(g) && tier + 1 <= maxUnlockedTier(g)) continue;
-    const locked = tier + 1 > maxUnlockedTier(g) || !isUnlocked(g, "sushi", tier + 1);
-    const offMenu = !isOnMenu(g, "sushi", tier) || !isOnMenu(g, "sushi", tier + 1);
+    const offMenu = tier + 1 > menuCapTier(g);
+    const locked = !offMenu && !isUnlocked(g, "sushi", tier + 1);
     if (!locked && !offMenu) continue;
     const same = g.sushi.filter((x) => !x.kind && x.tier === tier && !x.golden);
     if (same.length >= 2)
       return {
         kind: "sushi", tier, a: same[0] as Sushi, b: same[1] as Sushi,
-        blockedBy: locked ? "locked" : "menu",
+        blockedBy: offMenu ? "menu" : "locked",
         // 帶上超解鎖菜（舊 bug 產出）合不上去時，提示逐級解鎖的下一級，不是 tier+1
         unlockTier: nextLockedTier(g, "sushi") ?? tier + 1,
       };
@@ -7016,25 +7054,20 @@ const blockedMergePair = (g: Game): MergePair | null => {
   return null; // 飲料小菜不合成，不擋拼盤提示
 };
 const mergeCost = (tier: number) => tier <= 20 ? Math.round(45 * Math.pow(1.55, tier - 1)) : Math.round(tierDef(tier).value * 0.25); // 對齊微信版 mergeCost
-/* 出餐隨機食材：進度越後（分店/聲望/圖鑑）機率與上限越高；
-   高級食材另收食材費，期望值不讓刷出餐取代經營與合成 */
+/* 圖鑑曾做出過的壽司種類數（成就/任務用） */
 const unlockedTierCount = (g: Game) =>
   TIERS.filter((_, i) => (g.collection[i + 1] ?? 0) > 0).length;
-/* 關卡綁定菜品等級：第N關起始菜品=N級，99級封頂後關卡繼續 */
-/* 關卡架構做到99關（目標/獎勵/需求51~99關完整），本版先封頂50關；下版改 STAGE_CAP 數字解鎖 */
+/* 關卡只管進程（升關雙條件/擴建門檻/解鎖上限/經濟錨點），不再綁需求窗口：
+   客人只點菜單已上架已解鎖的菜（老板定版）。
+   關卡架構做到99關，本版先封頂50關；下版改 STAGE_CAP 數字解鎖 */
 const STAGE_MAX = 99;
 const STAGE_CAP = 50;
 const stageTier = (g: Game) => Math.min(MAX_TIER, Math.min(STAGE_MAX, Math.max(1, g.stage.level)));
-/* 需求/出餐窗口恢復原版：第 N 關需求 N~N+4 級，照 30/30/20/10/10 分布，
-   不錨定解鎖進度（老闆：之前挺好的，問題只是關卡太便宜+離線 15 分鐘）。
-   未解鎖的菜仍不產出：出餐/點單池只取窗口內已解鎖已上架菜（見 servePoolTiers），
-   合成產出不超過已解鎖最高級，collection 紀錄不反推免費解鎖。 */
+/* 未解鎖的菜不產出：點單池只取菜單已上架已解鎖菜（見 servePoolTiers），
+   出餐只出菜單最低級，合成上限=菜單最高級，collection 不反推免費解鎖。 */
 const maxUnlockedTier = (g: Game) => Math.max(3, ...g.unlockedTiers);
-const demandCapTier = (g: Game) => Math.min(MAX_TIER, stageTier(g) + 4);
-const demandFloorTier = (g: Game) => Math.min(stageTier(g), Math.max(1, demandCapTier(g) - 4));
-/* 本關期望菜品價值 = 需求分布 30/30/20/10/10 下本關~本關+4 級加權價值。
-   只保留升關費放大（老闆：之前挺好的，問題只是關卡太便宜）；解鎖/站點/
-   上架/擴建/服務員都恢復舊量級，不跟著放大。 */
+/* 本關期望菜品價值（經濟錨點，非需求）：本關~本關+4 級 30/30/20/10/10 加權，
+   只供升關費/買格/小任務獎勵等既有經濟公式錨定量級，公式本身不動。 */
 const stageExpectedValue = (g: Game, lv?: number) => {
   const base = Math.min(MAX_TIER, Math.max(1, lv ?? g.stage.level));
   const w = [0.3, 0.3, 0.2, 0.1, 0.1];
@@ -7042,35 +7075,34 @@ const stageExpectedValue = (g: Game, lv?: number) => {
   for (let i = 0; i < 5; i++) sum += (w[i] as number) * tierDef(Math.min(MAX_TIER, base + i)).value;
   return sum;
 };
-const spawnTierCap = (g: Game) => demandCapTier(g); // 出餐窗口上限：本關+4
-/* 老闆分布：第N關需求N~N+4級，30/30/20/10/10；貴客/美食家偏高但不超N+4 */
-/* 窗口內 5 級分布（lo~hi 對應 30/30/20/10/10，貴客/美食家偏高）；
-   窗口不足 5 級或菜單只上架子集時，rollMenuTier 以權重和正規化。 */
-const stageWeights = (kind?: string) =>
-  kind === "critic" ? [10, 20, 25, 20, 25] : kind === "vip" || kind === "regular" ? [20, 25, 25, 15, 15] : [30, 30, 20, 10, 10];
-const rollStageTier = (g: Game, kind?: string) => rollMenuTier(g, kind); // 只從出餐池（本關範圍）抽
 const expansionUnlocked = (g: Game) => g.stage.level >= 10 || g.expand.level > 0;
-/* 出餐保底＝本關起始級（硬規則下限，菜單上架低級菜不拉低） */
-const spawnTierFloor = (g: Game) => demandFloorTier(g); // 出餐窗口下限：本關起始級
+/* 出餐（手動+自動）只出菜單最低等級壽司，絕不直接出高級菜；
+   出餐暴擊不跳級：多出一份基礎菜，帶滿改金幣獎勵（applyServeCrit）。 */
+const SPAWN_CRIT_CHANCE = 0.02;
 function rollSpawn(g: Game, luckBonus = 0): { tier: number; crit: number } {
-  /* 照常隨機出餐：只抽買得起的出餐池壽司（本關 N~N+4，菜單低級菜不出）；
-     暴擊只跳池內菜。需求導向在 rollServeDish 先處理。 */
   void luckBonus;
-  const affordable = servePoolTiers(g).filter((t) => spawnCostOf(g, "sushi", t) <= g.coins);
-  let tier = rollMenuTier(g, undefined, undefined, affordable);
-  let crit = 0;
-  const cr = Math.random();
-  if (cr < 0.004 && affordable.includes(tier + 2)) {
-    tier += 2; crit = 2;
-  } else if (cr < 0.02 && affordable.includes(tier + 1)) {
-    tier += 1; crit = 1;
+  return { tier: menuBaseTier(g), crit: Math.random() < SPAWN_CRIT_CHANCE ? 1 : 0 };
+}
+/* 出餐暴擊結算：帶上有位多一份基礎菜（免費），帶滿改給基礎菜售價金幣 */
+function applyServeCrit(g: Game, tier: number, tPos: number, pos: Pt) {
+  if (g.sushi.length < beltCap(g)) {
+    g.sushi.push({
+      id: g.nextId++, tier, t: tPos, fresh: 100,
+      boostUntil: 0, boostMult: 1, bornAt: g.time,
+    });
+    g.collection[tier] = (g.collection[tier] ?? 0) + 1;
+    addPopup(g, pos.x, pos.y - 7, S().spawnCrit(tierName(tier)), "#f0b84a", true);
+  } else {
+    const amt = Math.round(sushiPrice(tier) * globalMult(g));
+    earn(g, amt);
+    addPopup(g, pos.x, pos.y - 7, `${S().spawnCrit(tierName(tier))} +${fmt(amt)}`, "#f0b84a", true);
   }
-  return { tier, crit };
+  playSfx("golden");
 }
 function rollSpawnTier(g: Game, luckBonus = 0): number {
   return rollSpawn(g, luckBonus).tier;
 }
-/* 圖鑑直接進貨指定菜：對齊微信版 buyCost（20 級內 90*2.05^(級-1)，之後價值 x2.2） */
+/* 圖鑑進貨只限基礎菜（菜單最低級），不能買高級菜繞過合成；價格公式保留 */
 const buyCost = (tier: number) => tier <= 20 ? Math.round(90 * Math.pow(2.05, tier - 1)) : Math.round(tierDef(tier).value * 2.2);
 /* 自動化：自動出餐與自動拼盤都只靠每日廣告（服務 60 位解鎖廣告入口，
    無站點；站點只剩收銀/急行/冷藏/主廚/茶水五種）。
@@ -7121,7 +7153,7 @@ const pairMergeCost = (g: Game, pair: MergePair) =>
   pair.kind === "sushi" ? mergeCost(pair.tier) : dishMergeCost(g, pair.kind, pair.tier);
 const itemValue = (g: Game, s: Sushi) =>
   s.kind === "drink" || s.kind === "side" ? dishPrice(g, s.kind, s.tier) : sushiPrice(s.tier);
-/* 菜品等級分布：低級常見、高級稀有（客人點的與出餐出的同一套） */
+/* 飲料小菜舊等級權重（保留給 rollDishLv 既有呼叫；副單點單改照菜單順位遞減，見 rollMenuDishLv） */
 const DISH_LV_WEIGHTS = [22, 18, 15, 12, 10, 8, 5, 4, 3, 1.5, 1, 0.5];
 function rollDishLv(cap: number = DISH_MAX_LV): number {
   let roll = Math.random() * 100;
@@ -7151,7 +7183,7 @@ function unmetDemands(g: Game, affordableOnly = false): ServeDemand[] {
     const wants: ServeDemand[] = [{ kind: "sushi", tier: c.order }];
     if (c.order2 !== undefined) wants.push({ kind: "sushi", tier: c.order2 });
     for (const want of wants) {
-      // 硬規則：低於本關下限的舊需求不補餐（refreshCustomerOrders 會刷新成合規等級）
+      // 只算菜單上的需求（下架的舊需求 refreshCustomerOrders 會刷新）
       if (!servePoolTiers(g).includes(want.tier)) continue;
       const key = `${want.kind}:${want.tier}`;
       const covered = cover.get(key) ?? 0;
@@ -7159,31 +7191,27 @@ function unmetDemands(g: Game, affordableOnly = false): ServeDemand[] {
         cover.set(key, covered - 1);
         continue;
       }
-      if (affordableOnly && spawnCostOf(g, want.kind, want.tier) > g.coins) continue;
+      // 出餐只出基礎菜當合成材料，買得起基礎菜就算能補需求
+      if (affordableOnly && addCost(g) > g.coins) continue;
       out.push(want);
     }
   }
   return out;
 }
-/* 出餐需求導向（只出壽司）：有未滿足需求時，自動出餐必出其中一份
-   （心情值最低的客人優先），手動出餐（單次/批量）60% 出未滿足需求、
-   40% 照常隨機壽司分布。需求菜買不起時不硬出，退回照常隨機抽買得起的菜。
-   飲料小菜永遠不出餐上軌道，副單由服務員專送。 */
+/* 出餐一律只出基礎菜（菜單最低級壽司）：客人要的高級菜靠合成一級級拼，
+   出餐不直接補需求菜。是否出餐由 autoSpawnWanted 節制判斷（需求未滿足
+   或帶上太少才自動出）。飲料小菜永遠不出餐上軌道，副單由服務員專送。 */
 interface ServeRoll { kind: DishKind; tier: number; crit: number }
 function rollServeDish(g: Game, mode: "manual" | "auto"): ServeRoll {
-  const unmet = unmetDemands(g, true);
-  if (unmet.length > 0 && (mode === "auto" || Math.random() < 0.6)) {
-    const demand = unmet[0] as ServeDemand;
-    return { kind: demand.kind, tier: demand.tier, crit: 0 };
-  }
+  void mode;
   const { tier, crit } = rollSpawn(g);
   return { kind: "sushi", tier, crit };
 }
 const dishCollectionOf = (g: Game, kind: "drink" | "side") =>
   kind === "drink" ? g.drinkCollection : g.sideCollection;
 
-/* 菜品解鎖：Lv1~3 免費，壽司與飲料小菜 4 級以上每級首次解鎖花金幣（圖鑑裡點），
-   升關/讀檔都不免費補齊；需求窗口本關 N~N+4，未解鎖菜不產出。
+/* 菜品解鎖：Lv1~3 免費，壽司與飲料小菜 4 級以上每級首次解鎖花金幣
+   （圖鑑或升關彈窗點），升關/讀檔都不免費補齊；未解鎖菜不產出。
    解鎖費 = 該級售價 x12 再乘等級放慢係數（對齊微信版同一曲線）：
    壽司 x(1+級/6)、飲料小菜 x(1+級/3)。tier 參數是目標等級（1 起算，
    呼叫處傳 nextLockedTier／圖鑑 lv／blocked.tier+1），不是 0 起算索引。
@@ -7214,13 +7242,17 @@ const nearestUnlockedDown = (g: Game, kind: DishKind, tier: number) => {
 };
 
 /* ============================== 菜單上架位 ==============================
-   老闆設計：解鎖了那麼多菜，店家自己選上架哪些。預設 6 格，
-   花金幣買格（上限 12 格）。
-   出餐只出上架菜、客人只點上架菜、服務員只送上架飲料小菜、
-   特餐只能選上架菜、合成只在上架菜之間（產出未上架就不合）。
-   預設自動上架本關窗口壽司（飲料小菜擴建 Lv2/Lv3 開放後各加一種），
-   新手不用選；玩家改過（custom）就保留，升關只提示不強換。 */
-const MENU_BASE_SLOTS = 6;
+   老闆定版：菜單默認 3 個菜位，花金幣買格最多 12 格。
+   高級菜花錢逐級解鎖，解鎖後自己選上架（如 2~4 級、之後 10~15 級）；
+   客人只根據菜單已上架且已解鎖的壽司點菜（無本關 N~N+4 硬窗口），
+   需求多道分佈、由低到高遞減權重、最高級也有人點。
+   特餐/急單/熟客/第二道只認菜單；飲料小菜佔菜位、只認上架、服務員送。
+   出餐只出菜單最低級（基礎菜），合成可經未上架中間等級，
+   上限 = 菜單最高已上架已解鎖等級。
+   自動菜單（沒改過）：自動上架已解鎖最高 3 道壽司，解鎖/升關自動跟換；
+   買到第 4/5 格起自動菜單依序加飲料/小菜（佔菜位），更多格再往下加壽司。
+   改過（custom）保留選擇；一鍵上架 = 已解鎖最高幾道填滿並回到自動跟換。 */
+const MENU_BASE_SLOTS = 3;
 const MENU_MAX_SLOTS = 12;
 const menuKey = (kind: DishKind, tier: number) => `${kind}:${tier}`;
 const parseMenuKey = (key: string): { kind: DishKind; tier: number } | null => {
@@ -7238,59 +7270,75 @@ const menuTiersOf = (g: Game, kind: DishKind): number[] =>
     .filter((x): x is { kind: DishKind; tier: number } => x !== null && x.kind === kind)
     .map((x) => x.tier)
     .sort((a, b) => a - b);
-/* 預設飲料/小菜等級：解鎖到哪上到哪（對齊微信版最高已解鎖級） */
+/* 菜單壽司（已上架且已解鎖，低→高）：需求池/基礎菜/合成上限都看它 */
+const menuSushiTiers = (g: Game): number[] =>
+  menuTiersOf(g, "sushi").filter((t) => isUnlocked(g, "sushi", t));
+const menuBaseTier = (g: Game): number => servePoolTiers(g)[0] as number;
+const menuCapTier = (g: Game): number => {
+  const pool = servePoolTiers(g);
+  return pool[pool.length - 1] as number;
+};
+/* 預設飲料/小菜等級：最高已解鎖級 */
 const defaultDishLv = (g: Game, kind: "drink" | "side") =>
   Math.min(DISH_MAX_LV, unlockedCap(g, kind));
 function defaultMenuItems(g: Game): string[] {
-  const lo = demandFloorTier(g); // 需求窗口 lo~hi = 本關 N~N+4
-  const hi = demandCapTier(g);
-  const drinkLv = defaultDishLv(g, "drink");
-  const sideLv = defaultDishLv(g, "side");
-  const cand: { kind: DishKind; tier: number }[] = [];
-  /* 預設 6 格：飲料小菜都開放時放窗口 4 級壽司（低 3 級＋窗口最高級，
-     最高已解鎖菜也要有人點）＋飲料＋小菜；只開飲料時窗口 5 級壽司＋飲料。 */
-  const bothAddons = addonUnlocked(g, "drink") && addonUnlocked(g, "side");
-  const sushiTiers = bothAddons ? [lo, lo + 1, lo + 2, hi] : [lo, lo + 1, lo + 2, lo + 3, lo + 4];
-  for (const t of sushiTiers) if (t >= lo && t <= hi) cand.push({ kind: "sushi", tier: t });
-  cand.push({ kind: "drink", tier: drinkLv }); // +1 飲料（擴建 Lv2 起）
-  cand.push({ kind: "side", tier: sideLv }); // +1 小菜（擴建 Lv3 起）
-  for (let d = 1; d <= 12; d++) { // 未解鎖/格子多時往外補已解鎖菜
-    cand.push({ kind: "sushi", tier: hi + d });
-    cand.push({ kind: "sushi", tier: lo - d });
-    cand.push({ kind: "drink", tier: drinkLv + d });
-    cand.push({ kind: "side", tier: sideLv + d });
-    cand.push({ kind: "drink", tier: drinkLv - d });
-    cand.push({ kind: "side", tier: sideLv - d });
+  const slots = Math.min(MENU_MAX_SLOTS, Math.max(MENU_BASE_SLOTS, Math.floor(g.menu.slots || MENU_BASE_SLOTS)));
+  const addons = (["drink", "side"] as const).filter((k) => addonUnlocked(g, k));
+  /* 默認 3 格全放已解鎖最高 3 道壽司；買格後多出的格先給飲料/小菜
+     （各一種最高已解鎖級，佔菜位），再多才往下加壽司。 */
+  const addonReserve = Math.min(addons.length, Math.max(0, slots - MENU_BASE_SLOTS));
+  const sushiDesc: number[] = [];
+  for (let t = MAX_TIER; t >= 1; t--) if (isUnlocked(g, "sushi", t)) sushiDesc.push(t);
+  const sushiPicks = sushiDesc.slice(0, Math.max(1, slots - addonReserve)).sort((a, b) => a - b);
+  const out: string[] = sushiPicks.map((t) => menuKey("sushi", t));
+  for (const kind of addons.slice(0, addonReserve)) {
+    out.push(menuKey(kind, defaultDishLv(g, kind)));
   }
-  const out: string[] = [];
-  for (const c of cand) {
-    if (out.length >= g.menu.slots) break;
-    const max = c.kind === "sushi" ? MAX_TIER : DISH_MAX_LV;
-    if (c.tier < 1 || c.tier > max || !isUnlocked(g, c.kind, c.tier) || !addonUnlocked(g, c.kind)) continue;
-    const key = menuKey(c.kind, c.tier);
-    if (!out.includes(key)) out.push(key);
+  /* 格子比已解鎖壽司+飲料小菜種類還多時，用次高飲料/小菜等級填滿 */
+  for (let lv = DISH_MAX_LV; lv >= 1 && out.length < slots; lv--) {
+    for (const kind of addons) {
+      if (out.length >= slots) break;
+      if (!isUnlocked(g, kind, lv)) continue;
+      const key = menuKey(kind, lv);
+      if (!out.includes(key)) out.push(key);
+    }
   }
-  return out;
+  return out.slice(0, slots);
 }
-/* 存檔/異常修復：去重、丟未解鎖與壞 key、不超格數；
-   全空或沒有壽司就補預設，保證客人永遠有菜可點、不卡死 */
+/* 存檔/異常修復：去重、丟未解鎖與壞 key；超出格數保留等級最高的
+   （同級壽司優先，保證有壽司可點）；沒有壽司就補自動菜單，不卡死 */
 function ensureMenu(g: Game) {
   g.menu.slots = Math.min(MENU_MAX_SLOTS, Math.max(MENU_BASE_SLOTS, Math.floor(g.menu.slots || MENU_BASE_SLOTS)));
+  g.menu.v = 2;
   const seen = new Set<string>();
-  g.menu.items = g.menu.items.filter((key) => {
+  let items = g.menu.items.filter((key) => {
     const parsed = parseMenuKey(key);
     if (!parsed || seen.has(key) || !isUnlocked(g, parsed.kind, parsed.tier) || !addonUnlocked(g, parsed.kind)) return false;
     seen.add(key);
     return true;
-  }).slice(0, g.menu.slots);
-  if (menuTiersOf(g, "sushi").length === 0) {
+  });
+  if (items.length > g.menu.slots) {
+    const keep = new Set(
+      [...items]
+        .sort((a, b) => {
+          const pa = parseMenuKey(a) as { kind: DishKind; tier: number };
+          const pb = parseMenuKey(b) as { kind: DishKind; tier: number };
+          return pb.tier - pa.tier || (pa.kind === "sushi" ? -1 : pb.kind === "sushi" ? 1 : 0);
+        })
+        .slice(0, g.menu.slots),
+    );
+    items = items.filter((key) => keep.has(key));
+  }
+  g.menu.items = items;
+  if (menuSushiTiers(g).length === 0) {
     const fill = defaultMenuItems(g);
-    g.menu.items = [...new Set([...g.menu.items, ...fill])].slice(0, g.menu.slots);
-    if (menuTiersOf(g, "sushi").length === 0) g.menu.items = fill;
+    const fillSushi = fill.filter((key) => key.startsWith("sushi:"));
+    g.menu.items = [...new Set([...fillSushi, ...g.menu.items, ...fill])].slice(0, g.menu.slots);
+    if (menuSushiTiers(g).length === 0) g.menu.items = fill;
     g.menu.custom = false;
   }
 }
-/* 買格價格恢復舊量級：本關期望菜價 x40 起（第 7 格），每格翻倍。 */
+/* 買格價格以 3 格為起點：本關期望菜價 x40 起（買第 4 格），每格翻倍，上限 12 格 */
 const menuSlotCost = (g: Game): number | null =>
   g.menu.slots >= MENU_MAX_SLOTS
     ? null
@@ -7299,79 +7347,67 @@ const menuSlotCost = (g: Game): number | null =>
           Math.pow(2, g.menu.slots - MENU_BASE_SLOTS) *
           Math.pow(1.6, g.prestige),
       );
-/* 硬規則：客人需求與出餐池只在需求窗口 lo~hi 級（本關 N~N+4），
-   不點/不出未解鎖菜。
-   池子優先取「已上架∩窗口∩已解鎖」；菜單沒有窗口菜時退回窗口已解鎖菜，
-   再沒有保底窗口內往下最近的已解鎖菜，不卡死也不產未解鎖菜。 */
-const inDemandRange = (g: Game, tier: number) =>
-  tier >= demandFloorTier(g) && tier <= demandCapTier(g);
+/* 客人需求池 = 菜單已上架且已解鎖的壽司（無關卡窗口限制）；
+   菜單異常全空時保底已解鎖最高 3 道，不卡死也不產未解鎖菜。 */
 function servePoolTiers(g: Game): number[] {
-  const lo = demandFloorTier(g);
-  const hi = demandCapTier(g);
-  const listed = menuTiersOf(g, "sushi").filter(
-    (t) => t >= lo && t <= hi && isUnlocked(g, "sushi", t),
-  );
+  const listed = menuSushiTiers(g);
   if (listed.length > 0) return listed;
   const unlocked: number[] = [];
-  for (let t = lo; t <= hi; t++) if (isUnlocked(g, "sushi", t)) unlocked.push(t);
-  if (unlocked.length > 0) return unlocked;
-  // 解鎖跟不上本關（如第4關只解鎖Lv1~3）：退回已解鎖多級分佈，不單一、不未解鎖
-  const listedBelow = menuTiersOf(g, "sushi").filter((t) => t <= hi && isUnlocked(g, "sushi", t));
-  if (listedBelow.length > 0) return listedBelow.slice(-5);
-  const max = maxUnlockedTier(g);
-  const below: number[] = [];
-  for (let t = Math.max(1, max - 4); t <= max; t++) if (isUnlocked(g, "sushi", t)) below.push(t);
-  return below.length > 0 ? below : [nearestUnlockedDown(g, "sushi", hi)];
+  for (let t = MAX_TIER; t >= 1 && unlocked.length < 3; t--) {
+    if (isUnlocked(g, "sushi", t)) unlocked.push(t);
+  }
+  return unlocked.length > 0 ? unlocked.sort((a, b) => a - b) : [1];
 }
-/* 飲料小菜對應下限：第10關擴建開放 Lv.1 起，每升一關 +1，到 Lv.8 封頂（Lv.8~12 都有人點） */
-const addonFloorLv = (g: Game) => Math.min(8, Math.max(1, g.stage.level - 9));
+/* 飲料小菜副單池 = 菜單已上架且已解鎖的該種等級（無關卡下限） */
 function addonServePool(g: Game, kind: "drink" | "side"): number[] {
-  const floor = addonFloorLv(g);
-  const listedAll = menuTiersOf(g, kind).filter((lv) => isUnlocked(g, kind, lv));
-  const listed = listedAll.filter((lv) => lv >= floor);
-  if (listed.length > 0) return listed;
-  // 解鎖/上架跟不上下限（如17關下限Lv8、只上架Lv3小菜）：退回已上架最高級，上架就有人點，不點未解鎖等級
-  if (listedAll.length > 0) return [listedAll[listedAll.length - 1] as number];
-  return [];
+  return menuTiersOf(g, kind).filter((lv) => isUnlocked(g, kind, lv));
 }
-/* 客人/出餐抽池內壽司：窗口 lo~hi 照分布 30/30/20/10/10（lo 對 30），
-   窗口外權重 0；池子不足 5 級時 rollMenuTier 以權重和正規化。 */
-const menuTierWeight = (g: Game, tier: number, kind?: string) => {
-  const off = tier - demandFloorTier(g);
-  return off >= 0 && off <= 4 ? (stageWeights(kind)[off] as number) : 0;
+/* 需求權重：照菜單順位由低到高遞減，最高級仍有份額；
+   貴客/熟客/美食家略偏高級但仍遞減。特餐/招牌菜再加權。 */
+const MENU_TIER_WEIGHTS = [30, 24, 19, 15, 12, 10, 8, 7, 6, 5, 4, 4];
+const menuTierWeight = (g: Game, tier: number, kind?: string, pool?: number[]) => {
+  const tiers = pool && pool.length > 0 ? pool : servePoolTiers(g);
+  const rank = tiers.indexOf(tier);
+  if (rank < 0) return 0;
+  const base = MENU_TIER_WEIGHTS[Math.min(rank, MENU_TIER_WEIGHTS.length - 1)] as number;
+  const kindMult = kind === "critic" ? 1 + rank * 0.12
+    : kind === "vip" || kind === "regular" ? 1 + rank * 0.08
+    : 1;
+  const specialMult = (isSpecial(g, tier) ? 1.5 : 1) * (g.rep.signature.includes(tier) ? 1.3 : 1);
+  return base * kindMult * specialMult;
 };
 function rollMenuTier(g: Game, kind?: string, exclude?: number, pool?: number[]): number {
+  const fullPool = servePoolTiers(g);
   let tiers = pool && pool.length > 0
     ? pool.filter((t) => isUnlocked(g, "sushi", t))
-    : servePoolTiers(g);
-  if (tiers.length === 0) tiers = servePoolTiers(g);
+    : fullPool;
+  if (tiers.length === 0) tiers = fullPool;
   if (exclude !== undefined && tiers.length > 1) tiers = tiers.filter((t) => t !== exclude);
-  const w = stageWeights(kind); let roll = Math.random() * tiers.reduce((a, t, i) => a + (menuTierWeight(g, t, kind) || (w[Math.min(i, w.length - 1)] as number)), 0);
-  for (let i = 0; i < tiers.length; i++) {
-    const t = tiers[i] as number;
-    roll -= menuTierWeight(g, t, kind) || (w[Math.min(i, w.length - 1)] as number);
+  let roll = Math.random() * tiers.reduce((a, t) => a + menuTierWeight(g, t, kind, fullPool), 0);
+  for (const t of tiers) {
+    roll -= menuTierWeight(g, t, kind, fullPool);
     if (roll < 0) return t;
   }
   return tiers[tiers.length - 1] as number;
 }
-/* 客人點飲料/小菜：只點對應下限以上的池內等級 */
+/* 客人點飲料/小菜：只點菜單上架的等級，照順位由低到高遞減 */
 function rollMenuDishLv(g: Game, kind: "drink" | "side", affordableOnly = false): number | null {
-  if (menuTiersOf(g, kind).length === 0) return null; // 店裡沒上架這種就不點
   const lvs = addonServePool(g, kind).filter(
     (lv) => !affordableOnly || spawnCostOf(g, kind, lv) <= g.coins,
   );
   if (lvs.length === 0) return null;
-  let roll = Math.random() * lvs.reduce((a, lv) => a + (DISH_LV_WEIGHTS[lv - 1] as number), 0);
+  const weightOf = (lv: number) =>
+    MENU_TIER_WEIGHTS[Math.min(lvs.indexOf(lv), MENU_TIER_WEIGHTS.length - 1)] as number;
+  let roll = Math.random() * lvs.reduce((a, lv) => a + weightOf(lv), 0);
   for (const lv of lvs) {
-    roll -= DISH_LV_WEIGHTS[lv - 1] as number;
+    roll -= weightOf(lv);
     if (roll < 0) return lv;
   }
   return lvs[lvs.length - 1] as number;
 }
 
-/* 升關/改菜單後刷新現有訂單：低於本關下限（或高於上限/已下架）的舊訂單
-   一律刷新成本關範圍內的菜；飲料小菜低於對應下限也刷新，店裡沒上架該種才取消。
-   特餐有不合規的也重選。 */
+/* 升關/改菜單/解鎖後刷新現有訂單：不在菜單上的舊訂單刷新成菜單菜；
+   飲料小菜下架就改點上架的、沒上架該種就取消。特餐不合規也重選。 */
 function refreshCustomerOrders(g: Game) {
   const pool = servePoolTiers(g);
   for (const c of g.customers) {
@@ -7451,7 +7487,7 @@ function applyStageUp(g: Game): boolean {
   g.stage.level += 1;
   // 升關不免費解鎖：未解鎖的新菜要花金幣逐級解鎖；服務員不免費配，擴建 Lv2 後自己雇
   snapshotStage(g);
-  /* 菜單：沒改過預設就自動跟換成本關菜；改過就保留，只提示 */
+  /* 菜單：沒改過就自動跟換已解鎖最高幾道；改過就保留，只提示 */
   if (!g.menu.custom) {
     g.menu.items = defaultMenuItems(g);
   } else {
@@ -7473,7 +7509,7 @@ function applyStageUp(g: Game): boolean {
     }
     c.wantsDrink = undefined;
   }
-  addPopup(g, 50, 30, S().stageDone(g.stage.level - 1, fmt(reward), orderFloorTier(g), tierName(orderFloorTier(g))), "#f0b84a", true);
+  addPopup(g, 50, 30, S().stageDone(g.stage.level - 1, fmt(reward), menuBaseTier(g), tierName(menuBaseTier(g))), "#f0b84a", true);
   return true;
 }
 function snapshotStage(g: Game) {
@@ -7505,12 +7541,13 @@ const isSpecial = (g: Game, tier: number) =>
   g.specials.date === todayKey() && g.specials.tiers.includes(tier);
 
 /* 合成路徑：客人點的餐點要怎麼拼出來。
-   need 是「從零做一貫目標」在每一級需要的貫數（目標級 1、下一級 2、再下一級 4…），
-   have 是目前帶上該級的貫數。材料進度用玉子燒份量換算（第 i 級 = 2^(i-1) 份），
-   預估花費照實際按鈕行為模擬：有同級一對就拼最低級那對（跟拼盤按鈕一致），
-   沒有就出餐玉子燒，直到拼出目標；帶子滿了又沒得拼就標 blocked。 */
+   出餐只出基礎菜（菜單最低級），need 從基礎菜起算每一級需要的貫數
+   （目標級 1、下一級 2、再下一級 4…），可經未上架中間等級。
+   材料進度用基礎菜份量換算，預估花費照批量合成模擬（同級成對往上合、
+   不夠就出基礎菜），帶子滿了又沒得拼就標 blocked。 */
 interface MergePlan {
   target: number;
+  base: number;
   rows: { tier: number; need: number; have: number }[];
   onBelt: boolean;
   canMergeTier: number | null;
@@ -7521,56 +7558,64 @@ interface MergePlan {
   blocked: boolean;
 }
 function mergePlan(g: Game, target: number): MergePlan {
+  const base = Math.min(menuBaseTier(g), target);
   const counts: Record<number, number> = {};
   for (const s of g.sushi) if (!s.kind) counts[s.tier] = (counts[s.tier] ?? 0) + 1;
-  const rows = Array.from({ length: target }, (_, i) => {
-    const tier = i + 1;
+  const rows = Array.from({ length: target - base + 1 }, (_, i) => {
+    const tier = base + i;
     return { tier, need: 2 ** (target - tier), have: counts[tier] ?? 0 };
   });
   const onBelt = (counts[target] ?? 0) >= 1;
-  const equivNeed = 2 ** (target - 1);
+  const equivNeed = 2 ** (target - base);
   let equivRaw = 0;
-  for (let tier = 1; tier < target; tier++) equivRaw += (counts[tier] ?? 0) * 2 ** (tier - 1);
-  const equivHave = onBelt ? equivNeed : Math.min(equivNeed, equivRaw);
-  const missingEquiv = onBelt ? 0 : Math.max(0, equivNeed - equivRaw);
+  for (let tier = 1; tier < target; tier++) equivRaw += (counts[tier] ?? 0) * 2 ** (tier - base);
+  const equivHave = onBelt ? equivNeed : Math.min(equivNeed, Math.floor(equivRaw));
+  const missingEquiv = onBelt ? 0 : Math.max(0, Math.ceil(equivNeed - equivRaw));
+  const canMergeUp = (tier: number) =>
+    tier + 1 <= menuCapTier(g) && isUnlocked(g, "sushi", tier + 1);
   // 拼盤按鈕拼的是全帶最低級的一對；那對低於目標級才對這條路徑有幫助
   let canMergeTier: number | null = null;
-  for (let tier = 1; tier < MAX_TIER; tier++) {
-    if (!isUnlocked(g, "sushi", tier + 1)) continue;
-    if (!isOnMenu(g, "sushi", tier) || !isOnMenu(g, "sushi", tier + 1)) continue;
-    if ((counts[tier] ?? 0) >= 2) {
-      if (tier < target) canMergeTier = tier;
-      break;
-    }
+  for (let tier = 1; tier < target; tier++) {
+    if (!canMergeUp(tier)) continue;
+    if ((counts[tier] ?? 0) >= 2) { canMergeTier = tier; break; }
   }
   let estCost = 0;
   let blocked = false;
   if (!onBelt) {
     const sim: Record<number, number> = { ...counts };
     let beltCount = g.sushi.length;
-    for (let guard = 0; guard < 600 && (sim[target] ?? 0) < 1; guard++) {
-      let pairTier = 0;
+    for (let guard = 0; guard < 400 && (sim[target] ?? 0) < 1; guard++) {
+      let merged = false;
       for (let tier = 1; tier < target; tier++) {
-        if (!isUnlocked(g, "sushi", tier + 1)) continue;
-        if (!isOnMenu(g, "sushi", tier) || !isOnMenu(g, "sushi", tier + 1)) continue;
-        if ((sim[tier] ?? 0) >= 2) { pairTier = tier; break; }
+        if (!canMergeUp(tier)) continue;
+        const pairs = Math.floor((sim[tier] ?? 0) / 2);
+        if (pairs > 0) {
+          estCost += pairs * mergeCost(tier);
+          sim[tier] = (sim[tier] ?? 0) - pairs * 2;
+          sim[tier + 1] = (sim[tier + 1] ?? 0) + pairs;
+          beltCount -= pairs;
+          merged = true;
+        }
       }
-      if (pairTier > 0) {
-        estCost += mergeCost(pairTier);
-        sim[pairTier] = (sim[pairTier] ?? 0) - 2;
-        sim[pairTier + 1] = (sim[pairTier + 1] ?? 0) + 1;
-        beltCount -= 1;
-      } else if (beltCount < beltCap(g)) {
-        estCost += addCost(g); // 每份出餐的期望食材費
-        sim[1] = (sim[1] ?? 0) + 1;
-        beltCount += 1;
+      if (merged) continue;
+      if (beltCount < beltCap(g)) {
+        let simEquiv = 0;
+        for (let tier = 1; tier < target; tier++) simEquiv += (sim[tier] ?? 0) * 2 ** (tier - base);
+        const spawnN = Math.min(
+          beltCap(g) - beltCount,
+          Math.max(1, Math.ceil(equivNeed - simEquiv)),
+        );
+        estCost += spawnN * addCost(g); // 出基礎菜的食材費
+        sim[base] = (sim[base] ?? 0) + spawnN;
+        beltCount += spawnN;
       } else {
         blocked = true;
         break;
       }
     }
+    if ((sim[target] ?? 0) < 1 && !blocked) blocked = true; // 中間等級未解鎖等原因拼不上去
   }
-  return { target, rows, onBelt, canMergeTier, equivNeed, equivHave, missingEquiv, estCost, blocked };
+  return { target, base, rows, onBelt, canMergeTier, equivNeed, equivHave, missingEquiv, estCost, blocked };
 }
 
 /* 點餐泡泡位置：客人頭上。頂排座位頭上沒空間（會出界或蓋住臉），
@@ -7710,7 +7755,7 @@ function recommend(g: Game): Rec {
     if (pair && pair.kind === "sushi" && pair.tier + 1 === missing.order) {
       return { action: "merge", text: S().recWaitMerge(who, name) };
     }
-    if (missing.order === 1) {
+    if (missing.order === menuBaseTier(g)) {
       return { action: "add", text: S().recWaitAdd(who, name) };
     }
     if (pair && pair.kind === "sushi" && pair.tier < missing.order) {
@@ -8055,7 +8100,7 @@ function batchPlan(g: Game, kind: BatchKind): BatchPlan {
   if (kind === "add") {
     const space = Math.max(0, beltCap(g) - g.sushi.length);
     const tryN = Math.min(wanted, space);
-    const perPlate = addCost(g); // 期望食材費（實際依抽到的菜）
+    const perPlate = addCost(g); // 基礎菜食材費（出餐只出基礎菜）
     let spent = 0;
     for (let i = 0; i < tryN; i++) {
       fullCost += perPlate;
@@ -8078,10 +8123,8 @@ function batchPlan(g: Game, kind: BatchKind): BatchPlan {
     for (let i = 0; i < wanted; i++) {
       let tier = 0;
       for (let t = 1; t < MAX_TIER; t++) {
-        if (t + 1 > maxUnlockedTier(g)) continue; // 批量預覽同樣不超已解鎖最高級
-        const belowFloor = t < demandFloorTier(g);
-        if (!belowFloor && !isUnlocked(g, "sushi", t + 1)) continue;
-        if (!belowFloor && (!isOnMenu(g, "sushi", t) || !isOnMenu(g, "sushi", t + 1))) continue;
+        if (t + 1 > menuCapTier(g)) continue; // 批量預覽同樣夾菜單上限，可經未上架中間等級
+        if (!isUnlocked(g, "sushi", t + 1)) continue;
         if ((counts[t] ?? 0) >= (waiting.has(t) ? 3 : 2)) { tier = t; break; }
       }
       let cost = 0;
@@ -9604,28 +9647,18 @@ function chatGreeting(g: Game, guest: GuestDef): string {
 }
 
 
-/* 訂單硬規則：只點需求窗口 lo~hi 級（本關 N~N+4） */
-const orderFloorTier = (g: Game) => demandFloorTier(g);
-function orderTierCap(g: Game, kind?: CustomerKind): number {
-  void kind;
-  return demandCapTier(g);
-}
-function centeredOrderTier(g: Game, kind?: CustomerKind): number {
-  return rollStageTier(g, kind);
-}
-/* 特餐只能選需求窗口池內菜：優先窗口 lo/+2/+4 級 */
+/* 訂單硬規則：只點菜單已上架已解鎖的壽司 */
+const orderTierCap = (g: Game) => menuCapTier(g);
+/* 特餐只能選菜單菜：推薦組合取菜單低/中/高各一道（最高級也主推得到） */
 const recommendedSpecials = (g: Game): number[] => {
-  const base = demandFloorTier(g);
   const pool = servePoolTiers(g);
-  const picks: number[] = [];
-  for (const t of [base, base + 2, base + 4, base + 1, base + 3]) {
-    if (picks.length < 3 && pool.includes(t) && !picks.includes(t)) picks.push(t);
-  }
-  for (const t of pool) {
-    if (picks.length >= 3) break;
-    if (!picks.includes(t)) picks.push(t);
-  }
-  return picks.sort((a, b) => a - b);
+  if (pool.length <= 3) return [...pool];
+  const picks = [
+    pool[0] as number,
+    pool[Math.floor((pool.length - 1) / 2)] as number,
+    pool[pool.length - 1] as number,
+  ];
+  return [...new Set(picks)].sort((a, b) => a - b);
 };
 
 function spawnCustomer(g: Game) {
@@ -9661,7 +9694,7 @@ function spawnCustomer(g: Game) {
       guestId = pick.id;
     } else kind = "normal";
   }
-  // 點餐硬規則：客人只點需求窗口 lo~hi 池內菜（本關 N~N+4），窗口外舊菜不點
+  // 點餐硬規則：客人只點菜單已上架已解鎖的壽司，多道分佈由低到高遞減
   let order = rollMenuTier(g, kind);
   const pool = servePoolTiers(g);
   const specialCandidates =
@@ -9671,8 +9704,8 @@ function spawnCustomer(g: Game) {
         )
       : [];
   const beltTiers = [...new Set(g.sushi.filter((x) => !x.kind && pool.includes(x.tier)).map((x) => x.tier))];
-  // 新客人優先點帶上富余的菜（富余=帶上份數-已有人點的份數，越多/越久越優先；
-  // 舊版只看有沒有人點過該等級，同級堆很多份也沒人接，一直轉沒人吃）
+  // 帶上富余（份數>已有人點）只作小幅偏好：需求主體仍是菜單遞減分佈，
+  // 不讓基礎菜堆滿帶子就把高級菜需求擠掉（合成意義）。
   const demandCount = new Map<number, number>();
   g.customers.forEach((c) => {
     demandCount.set(c.order, (demandCount.get(c.order) ?? 0) + 1);
@@ -9690,24 +9723,19 @@ function spawnCustomer(g: Game) {
     .sort((a, b) =>
       ((beltCount.get(b) ?? 0) - (demandCount.get(b) ?? 0)) - ((beltCount.get(a) ?? 0) - (demandCount.get(a) ?? 0)) ||
       (oldestAge.get(b) ?? 0) - (oldestAge.get(a) ?? 0));
-  const laggingUnlock = (pool[pool.length - 1] as number) < demandFloorTier(g);
-  if (!laggingUnlock && surplusTiers.length > 0 && Math.random() < 0.85) {
-    order = surplusTiers[0] as number;
-  } else if (!laggingUnlock && beltTiers.length > 0 && Math.random() < 0.7) {
-    // 客人多半點帶上已經有的上架菜，餐才有人吃
-    order = beltTiers[Math.floor(Math.random() * beltTiers.length)] as number;
-  } else if (specialCandidates.length > 0 && Math.random() < SPECIAL_ORDER_CHANCE * 0.5) {
+  if (specialCandidates.length > 0 && Math.random() < SPECIAL_ORDER_CHANCE * 0.5) {
     order = specialCandidates[Math.floor(Math.random() * specialCandidates.length)] as number;
-  } else if (kind === "regular" && guestId) {
-    const fav = (guestDef(guestId) as GuestDef).favorite;
-    if (pool.includes(fav) && Math.random() < 0.45) order = fav; // 熟客最愛低於下限不點
+  } else if (kind === "regular" && guestId && pool.includes((guestDef(guestId) as GuestDef).favorite) && Math.random() < 0.45) {
+    order = (guestDef(guestId) as GuestDef).favorite; // 熟客最愛只在菜單上才點
+  } else if (surplusTiers.length > 0 && Math.random() < 0.2) {
+    order = rollMenuTier(g, kind, undefined, surplusTiers);
   }
   // 第5關起可能要兩種菜品（都是上架菜），也可能既要壽司又要飲料小菜副單
   let order2: number | undefined;
   if (g.stage.level >= 5 && Math.random() < 0.35 && pool.length > 1) {
     const surplus2 = surplusTiers.filter((tier) => tier !== order);
-    order2 = surplus2.length > 0 && Math.random() < 0.85
-      ? surplus2[0]
+    order2 = surplus2.length > 0 && Math.random() < 0.2
+      ? rollMenuTier(g, kind, order, surplus2)
       : rollMenuTier(g, kind, order);
     if (order2 === order) order2 = undefined;
   }
@@ -9756,7 +9784,7 @@ function seatReturnCustomer(
   orderIn: number,
   guestId?: string,
 ): boolean {
-  // 回來再吃的客人也只點本關範圍池內菜（最愛/舊評語菜低於下限就改點池內菜）
+  // 回來再吃的客人也只點菜單菜（最愛/舊評語菜不在菜單就改點菜單菜）
   const order = servePoolTiers(g).includes(orderIn) ? orderIn : rollMenuTier(g, kind);
   const taken = new Set(g.customers.map((c) => c.seat));
   const freeSeat = [0, 1, 2, 3, 4, 5].find((seat) => !taken.has(seat));
@@ -10084,9 +10112,9 @@ function tickGame(g: Game, dt: number) {
     g.daily = { date: todayKey(), served: 0, earned: 0, merges: 0, cats: 0, high: 0, combo: 0, reviews: 0, addons: 0, claimed: [] };
   }
   ensureWeekBase(g); // 本週收入基線：開局建立、跨週（週一）自動重置，不等開榜才算
-  if (g.specials.date !== todayKey() || g.specials.tiers.length < 3 ||
+  if (g.specials.date !== todayKey() ||
       g.specials.tiers.some((t) => !servePoolTiers(g).includes(t))) {
-    // 每日特餐自動選好上架菜（特餐只能選上架菜），玩家可自己換
+    // 每日特餐自動選好菜單菜（特餐只能選菜單菜），玩家可自己換
     g.specials = { date: todayKey(), tiers: recommendedSpecials(g) };
   }
   ensureRepDay(g);
@@ -10115,8 +10143,8 @@ function tickGame(g: Game, dt: number) {
       addPopup(g, 50, 26, S().viralFail, "#a3b3d6", true);
     }
   }
-  // 限時急單：偶爾出現，限時內賣出指定壽司拿額外獎勵；急單也不得低於本關下限
-  if (g.rush && !inDemandRange(g, g.rush.tier)) g.rush = null;
+  // 限時急單：偶爾出現，限時內賣出指定壽司拿額外獎勵；急單只認菜單菜
+  if (g.rush && !servePoolTiers(g).includes(g.rush.tier)) g.rush = null;
   if (g.rush && g.time > g.rush.until) {
     addPopup(g, 50, 40, S().rushExpired, "#a3b3d6", true);
     g.rush = null;
@@ -10172,7 +10200,7 @@ function tickGame(g: Game, dt: number) {
      已有一份保底菜在帶上就等客人點它，不重複免費補。 */
   {
     const broke = g.coins < cheapestSpawnCost(g);
-    const chefTier = servePoolTiers(g)[0] ?? stageTier(g); // 保底菜也守本關下限
+    const chefTier = menuBaseTier(g); // 保底菜 = 菜單最低級基礎菜
     const sellable = g.sushi.some(
       (x) => x.golden || g.customers.some(
         (c) => c.state === "waiting" &&
@@ -10219,7 +10247,7 @@ function tickGame(g: Game, dt: number) {
               addPopup(g, 50, 40, S().autoNoCoins, "#e4572e", true);
             }
           } else {
-            // 自動出餐必出未滿足需求（rollServeDish auto）；一律從固定出餐口出現
+            // 自動出餐只出基礎菜當合成材料；一律從固定出餐口出現
             const roll = rollServeDish(g, "auto");
             const cost = spawnCostOf(g, roll.kind, roll.tier);
             if (g.coins >= cost) {
@@ -10232,23 +10260,10 @@ function tickGame(g: Game, dt: number) {
                 tier: roll.tier, t: tPos, fresh: 100,
                 boostUntil: 0, boostMult: 1, bornAt: g.time,
               });
-              if (roll.kind === "sushi") {
-                g.collection[roll.tier] = (g.collection[roll.tier] ?? 0) + 1;
-                if (roll.crit) {
-                  playSfx("golden");
-                  unlockTier(g, roll.tier, pos.x, pos.y);
-                  servePopup(g, pos, "sushi", roll.tier, "#f0b84a", { big: true, prefix: S().spawnCrit(tierName(roll.tier)), fee: cost });
-                } else if (roll.tier >= 4) {
-                  playSfx("golden");
-                  unlockTier(g, roll.tier, pos.x, pos.y);
-                  servePopup(g, pos, "sushi", roll.tier, "#f0b84a", { big: true, prefix: S().spawnRare(tierName(roll.tier)), fee: cost });
-                } else {
-                  servePopup(g, pos, "sushi", roll.tier, "#3ec6a7", { prefix: S().autoPopup, fee: cost });
-                }
-              } else {
-                recordDish(g, roll.kind, roll.tier, pos.x, pos.y);
-                servePopup(g, pos, roll.kind, roll.tier, roll.kind === "drink" ? "#2a7fa8" : "#e0aa6e", { prefix: S().autoPopup, fee: cost });
-              }
+              g.collection[roll.tier] = (g.collection[roll.tier] ?? 0) + 1;
+              unlockTier(g, roll.tier, pos.x, pos.y);
+              servePopup(g, pos, "sushi", roll.tier, "#3ec6a7", { prefix: S().autoPopup, fee: cost });
+              if (roll.crit) applyServeCrit(g, roll.tier, tPos, pos); // 暴擊不跳級：多一份基礎菜/金幣
             }
           }
         }
@@ -10258,7 +10273,7 @@ function tickGame(g: Game, dt: number) {
       g.autoTimers.merge -= dt;
       if (g.autoTimers.merge <= 0) {
         /* 自動合成節制：同級至少 3 貫合 2 留 1、客人正在等的等級不合、
-           剛出餐先轉一圈、只合上架菜、冷卻約 2~3 秒（見 autoMergePair）。
+           剛出餐先轉一圈、產出夾菜單上限、冷卻約 2~3 秒（見 autoMergePair）。
            沒東西合就暫停等待：短間隔重查、不扣錢不硬合，有得合才走完整冷卻 */
         const best = autoMergePair(g);
         g.autoTimers.merge = best ? autoMergeInterval() : 0.8;
@@ -10346,7 +10361,7 @@ function tickGame(g: Game, dt: number) {
   if (goldGone.length > 0) {
     for (const x of goldGone) {
       const pos = posAt(belt, x.t);
-      const cons = Math.max(500, sushiPrice(Math.min(x.tier, orderTierCap(g) + 2)) * 1.5 * mult); // 對齊微信版：金盤離場補售價 x1.5
+      const cons = Math.max(500, sushiPrice(Math.min(x.tier, menuCapTier(g))) * 1.5 * mult); // 對齊微信版：金盤離場補售價 x1.5
       earn(g, cons);
       addPopup(g, pos.x, pos.y - 5, `${S().goldGone} +${fmt(cons)}`, "#c98a1b", true);
     }
@@ -10492,12 +10507,11 @@ function tickGame(g: Game, dt: number) {
           addPopup(g, gatePos.x, gatePos.y - 4, S().keepFresh(Math.round(s.fresh - before)), "#3ec6a7");
         }
       } else if (gate.type === "merge") {
-        /* 合成站也是自動合成，照節制規則：只合富余（留夠等該級的客人份數+1）、
-           剛出餐先轉一圈、只合上架菜；低於本關下限的舊菜往上合不看上架，
-           放久的單份舊菜主廚順手升級一等（對齊微信版），不再永遠占軌道。 */
-        const cap = s.kind ? DISH_MAX_LV : MAX_TIER;
-        const belowFloor = !s.kind && s.tier < demandFloorTier(g);
-        if (!s.golden && belowFloor && s.tier + 1 <= maxUnlockedTier(g) &&
+        /* 主廚站也是自動合成，照節制規則：只合富余（留夠等該級的客人份數+1）、
+           剛出餐先轉一圈、產出夾菜單上限（可經未上架中間等級）；
+           低於基礎菜的舊菜放久了主廚順手升級一等（同樣夾上限），不再占軌道。 */
+        const belowFloor = !s.kind && s.tier < menuBaseTier(g);
+        if (!s.golden && belowFloor && s.tier + 1 <= menuCapTier(g) && isUnlocked(g, "sushi", s.tier + 1) &&
             g.time - s.bornAt > lapSecondsOf(g) * 3 &&
             g.time >= gate.cooldownUntil) {
           s.tier += 1;
@@ -10511,10 +10525,8 @@ function tickGame(g: Game, dt: number) {
           !s.golden &&
           !s.kind && // 舊飲料小菜不合成，只等客人拿走或清除退款
           g.time - s.bornAt >= lapSecondsOf(g) &&
-          s.tier < cap &&
-          s.tier + 1 <= maxUnlockedTier(g) && // 主廚站合成產出不超已解鎖最高級
-          (belowFloor || (isUnlocked(g, "sushi", s.tier + 1) &&
-            isOnMenu(g, "sushi", s.tier) && isOnMenu(g, "sushi", s.tier + 1))) &&
+          s.tier + 1 <= menuCapTier(g) && // 主廚站合成產出夾菜單上限
+          isUnlocked(g, "sushi", s.tier + 1) &&
           g.time >= gate.cooldownUntil &&
           Math.random() < mergeGateChance(gate.level)
         ) {
@@ -10913,6 +10925,7 @@ function GameApp() {
   const [batchArmed, setBatchArmed] = useState(false);
   const [claimSummary, setClaimSummary] = useState<string[] | null>(null);
   const [pendingDiscardId, setPendingDiscardId] = useState<number | null>(null); // 待確認丟棄的壽司 id
+  const [stageUnlockTier, setStageUnlockTier] = useState<number | null>(null); // 升關後彈窗待解鎖的下一道壽司等級
   const lastSushiTapRef = useRef<{ id: number | null; at: number }>({ id: null, at: 0 });
   const [analyticsCode, setAnalyticsCode] = useState("");
   const [analyticsClearArmed, setAnalyticsClearArmed] = useState(false);
@@ -11357,19 +11370,25 @@ function GameApp() {
     bump();
   }
 
-  /* 付費升關：目標達成後點升關按鈕，錢不夠顯示還差多少 */
+  /* 付費升關：目標達成後點升關按鈕，錢不夠顯示還差多少。
+     升關後畫面中間彈窗問是否付開發費解鎖下一道更高級菜品，
+     玩家手動點「是」解鎖、點「否」關閉稍後去圖鑑自行解鎖，不用回圖鑑。 */
   function doStageUp() {
     if (!stageReady(g)) return;
     const cost = stageUpCost(g);
     if (g.coins < cost) return errToast(S().stageUpShort(fmt(cost - g.coins)));
     if (applyStageUp(g)) {
       showToast(S().stageLevel(g.stage.level));
+      setPanel("none");
+      const next = nextLockedTier(g, "sushi");
+      // 下一道在解鎖上限內才彈窗（超過 stage+7 上限的還不能解鎖，不彈）
+      setStageUnlockTier(next !== null && next <= stageTier(g) + 7 ? next : null);
       saveNow();
       bump();
     }
   }
 
-  /* 菜品解鎖：Lv4 起壽司與飲料小菜在圖鑑花金幣逐級解鎖（升關不免費解鎖） */
+  /* 菜品解鎖：Lv4 起壽司與飲料小菜花金幣逐級解鎖（圖鑑或升關彈窗，升關不免費解鎖） */
   function doUnlock(kind: DishKind, tier: number) {
     if (!addonUnlocked(g, kind)) return errToast(S().addonLocked);
     if (isUnlocked(g, kind, tier)) return;
@@ -11381,7 +11400,7 @@ function GameApp() {
     unlockedList(g, kind).push(tier);
     unlockedList(g, kind).sort((a, b) => a - b);
     if (!g.menu.custom) g.menu.items = defaultMenuItems(g);
-    // 解鎖後現有訂單/特餐刷新，池內多了新解鎖的菜
+    // 解鎖後自動菜單跟換最高幾道；現有訂單/特餐刷新成菜單菜
     if (kind === "sushi") refreshCustomerOrders(g);
     playSfx("unlock");
     addPopup(g, 50, 36, S().unlock(itemName(kind, tier)), "#f0b84a", true);
@@ -11964,7 +11983,7 @@ function GameApp() {
     } else {
       if (!addonUnlocked(g, kind)) return errToast(S().addonLocked);
       if (!isUnlocked(g, kind, tier)) return errToast(S().unlockFirst(itemName(kind, tier)));
-      if (kind === "sushi" && tier > stageTier(g) + 7) return errToast(S().unlockStageCap(stageTier(g) + 7));
+      // 已解鎖的菜都能自己選上架（解鎖本身仍受逐級+關卡上限，見 doUnlock）
       if (g.menu.items.length >= g.menu.slots) return errToast(S().menuFull(g.menu.slots));
       g.menu.items = [...g.menu.items, key];
     }
@@ -11974,7 +11993,7 @@ function GameApp() {
     bump();
   }
 
-  /* 一鍵上架本關菜：回到預設（本關 5 級 + 1 飲料），之後升關自動跟換 */
+  /* 一鍵上架：已解鎖最高幾道填滿菜位，回到自動菜單（解鎖/升關自動跟換） */
   function doOneClickMenu() {
     g.menu.custom = false;
     g.menu.items = defaultMenuItems(g);
@@ -12007,7 +12026,7 @@ function GameApp() {
     const plate = g.sushi[idx] as Sushi;
     g.sushi.splice(idx, 1);
     const reward = Math.max(1000, Math.round(
-      sushiPrice(Math.min(plate.tier, orderTierCap(g) + 2)) * GOLD_REWARD_MULT * globalMult(g),
+      sushiPrice(Math.min(plate.tier, menuCapTier(g))) * GOLD_REWARD_MULT * globalMult(g),
     ));
     earn(g, reward);
     g.tokens += GOLD_TOKENS;
@@ -12053,9 +12072,9 @@ function GameApp() {
     bump();
   }
 
-  /* 出餐一貫（單次與批量共用）：買食材花錢（售價 35%），只抽買得起的上架菜；
-     有未滿足需求時 60% 出需求菜、40% 照常隨機。一律從固定出餐口出現，
-     帶滿直接擋下不回收舊菜。錢不夠買最便宜的就失敗。回傳實際花費 */
+  /* 出餐一貫（單次與批量共用）：買食材花錢（售價 35%），只出菜單最低級
+     基礎菜，高級菜靠合成；暴擊不跳級（多一份基礎菜/金幣）。
+     一律從固定出餐口出現，帶滿直接擋下不回收舊菜。回傳實際花費 */
   function addOneSushi(): number | null {
     if (g.sushi.length >= beltCap(g) || g.coins < cheapestSpawnCost(g)) return null;
     recordFirstEvent("first_add");
@@ -12071,25 +12090,11 @@ function GameApp() {
       tier: roll.tier, t: tPos, fresh: 100,
       boostUntil: 0, boostMult: 1, bornAt: g.time,
     });
-    if (roll.kind === "sushi") {
-      g.collection[roll.tier] = (g.collection[roll.tier] ?? 0) + 1;
-      if (roll.crit) {
-        playSfx("golden");
-        unlockTier(g, roll.tier, pos.x, pos.y);
-        servePopup(g, pos, "sushi", roll.tier, "#f0b84a", { big: true, prefix: S().spawnCrit(tierName(roll.tier)), fee: cost });
-      } else if (roll.tier >= 4) {
-        playSfx("golden");
-        unlockTier(g, roll.tier, pos.x, pos.y);
-        servePopup(g, pos, "sushi", roll.tier, "#f0b84a", { big: true, prefix: S().spawnRare(tierName(roll.tier)), fee: cost });
-      } else {
-        playSfx("pop");
-        servePopup(g, pos, "sushi", roll.tier, "#3ec6a7", { fee: cost });
-      }
-    } else {
-      playSfx(roll.kind === "drink" ? "tea" : "pop");
-      recordDish(g, roll.kind, roll.tier, pos.x, pos.y);
-      servePopup(g, pos, roll.kind, roll.tier, roll.kind === "drink" ? "#2a7fa8" : "#e0aa6e", { big: roll.tier >= 6, fee: cost });
-    }
+    g.collection[roll.tier] = (g.collection[roll.tier] ?? 0) + 1;
+    playSfx("pop");
+    unlockTier(g, roll.tier, pos.x, pos.y);
+    servePopup(g, pos, "sushi", roll.tier, "#3ec6a7", { fee: cost });
+    if (roll.crit) applyServeCrit(g, roll.tier, tPos, pos);
     return cost;
   }
 
@@ -12137,9 +12142,8 @@ function GameApp() {
     if (!pair) {
       const blocked = blockedMergePair(g);
       if (blocked && blocked.blockedBy === "menu") {
-        // 產出（或原料）沒上架：提示先上架，不吞菜
-        const offTier = isOnMenu(g, blocked.kind, blocked.tier) ? blocked.tier + 1 : blocked.tier;
-        showToast(S().menuMergeFirst(itemName(blocked.kind, offTier)));
+        // 產出超過菜單上限：提示上架更高級菜拉高上限，不吞菜
+        showToast(S().menuMergeFirst(itemName(blocked.kind, blocked.tier + 1)));
         setPanel("menuItems");
         return;
       }
@@ -12155,13 +12159,10 @@ function GameApp() {
     bump();
   }
 
+  /* 圖鑑進貨只限基礎菜（菜單最低級）：高級菜不能買、靠合成拼出來 */
   function doBuyTier(tier: number) {
     if (!isUnlocked(g, "sushi", tier)) return errToast(S().unlockFirst(tierName(tier)));
-    if (!isOnMenu(g, "sushi", tier)) {
-      showToast(S().menuMergeFirst(tierName(tier)));
-      setPanel("menuItems");
-      return;
-    }
+    if (tier !== menuBaseTier(g)) return errToast(S().buyBaseOnly(tierName(menuBaseTier(g))));
     if (g.sushi.length >= beltCap(g)) return errToast(S().beltFull);
     const cost = buyCost(tier);
     if (g.coins < cost) return errToast(S().notEnough(fmt(cost)));
@@ -12172,7 +12173,7 @@ function GameApp() {
     const pos = posAt(belt, tPos);
     playSfx("claim");
     unlockTier(g, tier, pos.x, pos.y);
-    servePopup(g, pos, "sushi", tier, "#3ec6a7", { big: tier >= 4 });
+    servePopup(g, pos, "sushi", tier, "#3ec6a7", {});
     saveNow();
     bump();
   }
@@ -13675,7 +13676,7 @@ function GameApp() {
               <span className={navPriceClass}>~{fmt(aCost)}</span>
             </span>
             <span className={navTitleClass}>{t.addTitle}</span>
-            <span className={navSubClass}>{t.addSub(`${tierName(spawnTierFloor(g))}~${tierName(spawnTierCap(g))}`, g.sushi.length, beltCap(g))}</span>
+            <span className={navSubClass}>{t.addSub(tierName(menuBaseTier(g)), g.sushi.length, beltCap(g))}</span>
           </button>
             <button
               type="button"
@@ -13784,8 +13785,63 @@ function GameApp() {
         </div>
       </div>
 
+      {/* 升關後解鎖彈窗（畫面中間）：升級更高級菜品需花多少錢、是否解鎖；
+          是=付開發費解鎖，否=關閉並提醒去圖鑑自行解鎖 */}
+      {stageUnlockTier !== null && panel === "none" && !wipeNotice && offlineGain === 0 && (() => {
+        const tier = stageUnlockTier;
+        if (isUnlocked(g, "sushi", tier)) return null;
+        const cost = unlockCost(g, "sushi", tier);
+        const short = Math.max(0, cost - g.coins);
+        return (
+          <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-6">
+            <div
+              role="dialog"
+              aria-label={t.stageUnlockTitle(g.stage.level)}
+              className="game-panel sheet-up w-full max-w-xs rounded-3xl bg-[#1e2c4d] p-5 text-center shadow-xl ring-1 ring-[#f0b84a]/60"
+            >
+              <p className="text-lg font-black text-[#f0b84a]">{t.stageUnlockTitle(g.stage.level)}</p>
+              <svg viewBox="-8 -8 16 16" className="mx-auto mt-2 h-20 w-20" aria-hidden="true">
+                <SushiShape tier={tier} />
+              </svg>
+              <p className="mt-1 text-sm font-bold leading-relaxed text-[#c9d6f2]">
+                {t.stageUnlockBody(tierName(tier), tier, fmt(cost))}
+              </p>
+              <p className="mt-1 text-xs font-bold leading-relaxed text-[#a3b3d6]">{t.stageUnlockHint}</p>
+              {short > 0 && (
+                <p className="mt-2 text-sm font-black text-[#ff8a5c]">{t.stageUnlockShort(fmt(short))}</p>
+              )}
+              <div className="mt-4 flex gap-2">
+                <button
+                  type="button"
+                  aria-label={t.stageUnlockYes(fmt(cost))}
+                  disabled={short > 0}
+                  onClick={() => {
+                    doUnlock("sushi", tier);
+                    if (isUnlocked(g, "sushi", tier)) setStageUnlockTier(null);
+                  }}
+                  className="chunky flex-1 rounded-full bg-gradient-to-b from-[#ffd97a] to-[#f0b84a] py-2.5 font-black text-[#4a3419] disabled:opacity-50"
+                >
+                  {t.stageUnlockYes(fmt(cost))}
+                </button>
+                <button
+                  type="button"
+                  aria-label={t.stageUnlockNo}
+                  onClick={() => {
+                    setStageUnlockTier(null);
+                    showToast(t.stageUnlockLater(tierName(tier)));
+                  }}
+                  className="chunky flex-1 rounded-full bg-[#33477a] py-2.5 font-black text-white"
+                >
+                  {t.stageUnlockNo}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* 每5關三選一增益（本店永久，開新店重置） */}
-      {buffPendingStage !== null && panel === "none" && !wipeNotice && offlineGain === 0 && (
+      {buffPendingStage !== null && stageUnlockTier === null && panel === "none" && !wipeNotice && offlineGain === 0 && (
         <div className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] landscape:inset-0 landscape:items-center">
           <div
             role="dialog"
@@ -14589,7 +14645,6 @@ function GameApp() {
                   {TIERS.map((def, i) => {
                     const tier = i + 1;
                     const unlocked = isUnlocked(g, "sushi", tier);
-                    const collected = (g.collection[tier] ?? 0) > 0;
                     const selected = g.specials.tiers.includes(tier);
                     return (
                       <button
@@ -14600,7 +14655,7 @@ function GameApp() {
                           selected,
                         )}
                         aria-pressed={selected}
-                        onClick={() => (collected ? doToggleSpecial(tier) : errToast(S().unlockFirst(tierName(tier))))}
+                        onClick={() => (unlocked ? doToggleSpecial(tier) : errToast(S().unlockFirst(tierName(tier))))}
                         className={`chunky relative rounded-2xl p-2 text-center ring-2 ${
                           selected
                             ? "bg-gradient-to-b from-[#fdf6e3] to-[#f3e3bc] text-[#4a3419] ring-[#f0b84a]"
@@ -14623,7 +14678,7 @@ function GameApp() {
                           {t.tierPrice(tier, fmt(sushiPrice(tier)))}
                           {unlocked && isOnMenu(g, "sushi", tier) ? ` · ${t.menuOnTag}` : ""}
                         </span>
-                        {unlocked ? (
+                        {unlocked && tier === menuBaseTier(g) ? (
                           <button
                             type="button"
                             aria-label={`${t.buyTitle} ${tierName(tier)} ${fmt(buyCost(tier))}`}
@@ -14632,6 +14687,10 @@ function GameApp() {
                           >
                             {t.buyBtn(fmt(buyCost(tier)))}
                           </button>
+                        ) : unlocked ? (
+                          <span className="mt-1.5 block w-full rounded-lg bg-[#24365e] px-1 py-1 text-[11px] font-black text-[#a3b3d6]">
+                            {t.buyMergeOnly}
+                          </span>
                         ) : (
                           <button
                             type="button"
@@ -15066,7 +15125,7 @@ function GameApp() {
                           {t.tierPrice(tier, fmt(sushiPrice(tier)))}
                           {unlocked ? t.madeCount(count) : ""}
                         </p>
-                        {unlocked ? (
+                        {unlocked && tier === menuBaseTier(g) ? (
                           <button
                             type="button"
                             aria-label={`${t.buyTitle} ${tierName(tier)} ${fmt(buyCost(tier))}`}
@@ -15075,6 +15134,10 @@ function GameApp() {
                           >
                             {t.buyBtn(fmt(buyCost(tier)))}
                           </button>
+                        ) : unlocked ? (
+                          <p className="mt-1.5 w-full rounded-lg bg-[#24365e] px-1 py-1 text-[11px] font-black leading-snug text-[#a3b3d6]">
+                            {t.buyMergeOnly}
+                          </p>
                         ) : (
                           <button
                             type="button"
@@ -16040,13 +16103,13 @@ function GameApp() {
                           ? t.pathOnBelt
                           : plan.canMergeTier !== null
                             ? t.pathCanMerge(tierName(plan.canMergeTier), tierName(plan.canMergeTier + 1))
-                            : t.pathNeedAdd(plan.missingEquiv, tierName(1))}
+                            : t.pathNeedAdd(plan.missingEquiv, tierName(plan.base))}
                     </p>
                   </div>
                 </div>
 
                 <p className="text-xs font-bold leading-relaxed text-[#a3b3d6]">
-                  {plan.target === 1 ? t.pathTier1Note : `${t.pathChainNote} ${t.pathAltNote}`}
+                  {plan.target === plan.base ? t.pathTier1Note : `${t.pathChainNote} ${t.pathAltNote}`}
                 </p>
 
                 <div>
@@ -16091,10 +16154,10 @@ function GameApp() {
                   ))}
                 </div>
 
-                {!plan.onBelt && plan.target > 1 && (
+                {!plan.onBelt && plan.target > plan.base && (
                   <div className="rounded-2xl bg-[#24365e] px-3 py-2.5 ring-1 ring-[#33477a]/60">
                     <div className="flex items-baseline justify-between gap-2 text-sm font-black">
-                      <span>{t.pathEquiv(plan.equivHave, plan.equivNeed, tierName(1))}</span>
+                      <span>{t.pathEquiv(plan.equivHave, plan.equivNeed, tierName(plan.base))}</span>
                       <span className="shrink-0 text-[#f0b84a]">
                         {plan.blocked ? t.beltFull : t.pathEstCost(fmt(plan.estCost))}
                       </span>
@@ -16126,7 +16189,7 @@ function GameApp() {
                         </span>
                       </span>
                       <span className="mt-0.5 block text-[11px] font-bold text-white/85">
-                        {g.sushi.length >= beltCap(g) ? t.beltFull : t.addSub(tierName(1), g.sushi.length, beltCap(g))}
+                        {g.sushi.length >= beltCap(g) ? t.beltFull : t.addSub(tierName(menuBaseTier(g)), g.sushi.length, beltCap(g))}
                       </span>
                     </button>
                     <button

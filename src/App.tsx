@@ -1311,6 +1311,9 @@ const STR_ZH_TW = {
   incomeWeekTitle: "本週收入",
   incomeWeekNote: "每週一重置：只算本週（週一起）賺到的收入，退遊期間與舊紀錄不會灌進本週。",
   incomeHistoryTitle: "歷次紀錄",
+  hideRank: "隱藏我的店鋪資訊",
+  hideRankDesc: "開啟後收入榜不顯示你的店名、本週收入與本局紀錄，像微信步數一樣自己選要不要公開。預設關閉（公開）。",
+  hideRankNote: "已隱藏我的店鋪資訊：榜上不顯示你的店名與收入。關掉隱藏才會重新顯示。",
   resetBtn: "清除所有紀錄，重新開始",
   resetConfirm: "金幣關卡圖鑑裝備全清，無法復原，確認清除？",
   resetAria: "重新開店",
@@ -2003,6 +2006,9 @@ const STR_ZH_CN: Strings = {
   incomeWeekTitle: "本周收入",
   incomeWeekNote: "每周一重置：只算本周（周一起）赚到的收入，退游期间与旧记录不会灌进本周。",
   incomeHistoryTitle: "历次记录",
+  hideRank: "隐藏我的店铺信息",
+  hideRankDesc: "开启后收入榜不显示你的店名、本周收入与本局记录，像微信步数一样自己选要不要公开。默认关闭（公开）。",
+  hideRankNote: "已隐藏我的店铺信息：榜上不显示你的店名与收入。关掉隐藏才会重新显示。",
   resetBtn: "清除所有记录，重新开始",
   resetConfirm: "金币关卡图鉴装备全清，无法恢复，确认清除？",
   resetAria: "重新开店",
@@ -2688,6 +2694,9 @@ const STR_EN: Strings = {
   incomeWeekTitle: "This week",
   incomeWeekNote: "Resets every Monday: only income earned this week (from Monday) counts — time away and past records don't inflate it.",
   incomeHistoryTitle: "Past records",
+  hideRank: "Hide my shop info",
+  hideRankDesc: "When on, the income board hides your shop name, weekly income and current run — like WeChat steps, you choose whether to be visible. Off (visible) by default.",
+  hideRankNote: "Your shop info is hidden: your name and income are not shown on the board. Turn hiding off to show them again.",
   resetBtn: "Erase all records and start over",
   resetConfirm: "Coins, stages, dex and gear all erased, cannot undo. Confirm?",
   resetAria: "Start over",
@@ -3373,6 +3382,9 @@ const STR_JA: Strings = {
   incomeWeekTitle: "今週の収益",
   incomeWeekNote: "毎週月曜日にリセット：今週（月曜から）稼いだ分だけを数え、離れていた期間や過去の記録は含みません。",
   incomeHistoryTitle: "過去の記録",
+  hideRank: "店舗情報を隠す",
+  hideRankDesc: "オンにすると収益ランキングに店名・今週の収益・進行中の記録を表示しません。公開するかどうか自分で選べます。デフォルトはオフ（公開）。",
+  hideRankNote: "店舗情報を隠しています：店名と収益はランキングに表示されません。オフにすると再び表示されます。",
   resetBtn: "全記録を消去して最初から",
   resetConfirm: "コイン・ステージ・図鑑・装備を全消去、復元不可。確認？",
   resetAria: "最初から始める",
@@ -4058,6 +4070,9 @@ const STR_KO: Strings = {
   incomeWeekTitle: "이번 주 수익",
   incomeWeekNote: "매주 월요일 초기화: 이번 주(월요일부터) 번 수익만 세며, 쉬는 동안의 기간과 지난 기록은 포함되지 않아요.",
   incomeHistoryTitle: "지난 기록",
+  hideRank: "내 가게 정보 숨기기",
+  hideRankDesc: "켜면 수익 순위에 가게 이름·이번 주 수익·진행 중인 기록이 표시되지 않아요. 공개 여부는 직접 선택하세요. 기본값은 꺼짐(공개).",
+  hideRankNote: "가게 정보를 숨겼어요: 이름과 수익이 순위에 표시되지 않아요. 숨기기를 끄면 다시 표시돼요.",
   resetBtn: "모든 기록 삭제하고 처음부터",
   resetConfirm: "코인·스테이지·도감·장비 전부 삭제, 복구 불가. 확인?",
   resetAria: "처음부터 시작",
@@ -5438,7 +5453,7 @@ interface Game {
   autoMergeRefunded?: number; // 舊自動拼盤站移除退款通知（不存檔）
   stage: { level: number; served0: number; earned0: number; addons0: number; five0: number; made0: number; high0: number; v2: number; cappedDone: number; sideDone: number };
   menu: { slots: number; items: string[]; custom: boolean }; // 菜單上架位：items 為 "sushi:5"/"drink:3"/"side:2"，custom=玩家改過（升關不自動換）
-  settings: { beltLimit: number }; // 玩家設定：軌道餐品上限（15/20/25/30/40，預設 30）；清除紀錄保留
+  settings: { beltLimit: number; hideRank: boolean }; // 玩家設定：軌道餐品上限（預設30）+隱藏我的店鋪資訊（排行榜不上榜，預設關=公開）；清除紀錄保留
   genLooks: GeneratedLook[]; // 外觀工坊「我的生成」收藏
   genEquipped: Partial<Record<GenSlot, string>>; // 各部位裝備的生成外觀 id
   genCount: number; // 累計生成次數（成就用）
@@ -5501,7 +5516,7 @@ function freshGame(): Game {
     waiters: [],
     stage: { level: 1, served0: 0, earned0: 0, addons0: 0, five0: 0, made0: 0, high0: 0, v2: 1, cappedDone: 0, sideDone: 0 },
     menu: { slots: 6, items: [], custom: false }, // freshGame 結尾自動上架本關菜
-    settings: { beltLimit: BELT_LIMIT_DEFAULT },
+    settings: { beltLimit: BELT_LIMIT_DEFAULT, hideRank: false },
     specials: { date: todayKey(), tiers: [] },
     specialsSold: 0,
     goldTimer: 45,
@@ -6218,7 +6233,7 @@ function deserialize(raw: string): Game | null {
     if (d.saveVersion !== SAVE_VERSION) {
       // 舊世代存檔：全部清掉重來，只保留語言與軌道上限設定
       const fresh = freshGame();
-      fresh.settings = { beltLimit: normalizeBeltLimit(d.settings?.beltLimit) };
+      fresh.settings = { beltLimit: normalizeBeltLimit(d.settings?.beltLimit), hideRank: d.settings?.hideRank === true };
       fresh.wipedNotice = true;
       if (isLang(d.lang)) LANG = d.lang;
       PLATE_SKIN = "";
@@ -6595,7 +6610,7 @@ function deserialize(raw: string): Game | null {
     ensureMenu(g);
     if (!g.menu.custom) g.menu.items = defaultMenuItems(g);
     // 設定：舊存檔沒有 settings 就補預設 30；非法值夾回合法選項
-    g.settings = { beltLimit: normalizeBeltLimit(d.settings?.beltLimit) };
+    g.settings = { beltLimit: normalizeBeltLimit(d.settings?.beltLimit), hideRank: d.settings?.hideRank === true };
     syncGenLooks(g);
     PLATE_SKIN = g.cosmeticsEquipped.plate ?? "";
     CAT_SKIN = g.cosmeticsEquipped.cat ?? "";
@@ -12265,7 +12280,14 @@ function GameApp() {
   }
 
   function doSetBeltLimit(limit: number) {
-    g.settings = { beltLimit: normalizeBeltLimit(limit) };
+    g.settings = { ...g.settings, beltLimit: normalizeBeltLimit(limit) };
+    playSfx("click");
+    saveNow();
+    bump();
+  }
+
+  function doSetHideRank(on: boolean) {
+    g.settings = { ...g.settings, hideRank: on };
     playSfx("click");
     saveNow();
     bump();
@@ -14097,6 +14119,32 @@ function GameApp() {
                       </span>
                     </button>
                   </div>
+                  <div className="mt-3.5 flex items-center gap-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-black leading-tight">{t.hideRank}</span>
+                      <span className="block text-xs font-bold text-[#a3b3d6]">{t.hideRankDesc}</span>
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={!!g.settings.hideRank}
+                      aria-label={t.hideRank}
+                      onClick={() => doSetHideRank(!g.settings.hideRank)}
+                      className={`chunky relative h-7 w-14 shrink-0 rounded-full ring-1 transition-colors ${
+                        g.settings.hideRank
+                          ? "bg-gradient-to-b from-[#2fae9c] to-[#1e7d6f] ring-[#3ec6a7]/60"
+                          : "bg-[#16213a] ring-[#33477a]"
+                      }`}
+                    >
+                      <span
+                        className={`absolute top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#fdf6e3] text-[9px] font-black text-[#4a3419] shadow transition-all ${
+                          g.settings.hideRank ? "left-[26px]" : "left-0.5"
+                        }`}
+                      >
+                        {g.settings.hideRank ? t.soundOn : t.soundOff}
+                      </span>
+                    </button>
+                  </div>
                   <p className="mt-3 font-black leading-tight">{t.analyticsTitle}</p>
                   <p className="mt-0.5 text-xs font-bold text-[#a3b3d6]">{t.analyticsDesc}</p>
                   <p className="mt-1.5 text-xs font-bold leading-relaxed text-[#c9d6f2]">
@@ -14934,15 +14982,20 @@ function GameApp() {
 
             {panel === "income" && (() => {
               const board = readIncomeBoard();
+              const hideRank = !!g.settings.hideRank;
               const rows = [
                 ...board.records.map((r) => ({ ...r, current: false })),
-                {
-                  name: g.shopName.trim(),
-                  income: currentRunIncome(g),
-                  stage: g.stage.level,
-                  date: todayKey(),
-                  current: true,
-                },
+                ...(hideRank
+                  ? []
+                  : [
+                      {
+                        name: g.shopName.trim(),
+                        income: currentRunIncome(g),
+                        stage: g.stage.level,
+                        date: todayKey(),
+                        current: true,
+                      },
+                    ]),
               ]
                 .sort((a, b) => b.income - a.income || Number(b.current) - Number(a.current))
                 .slice(0, 20);
@@ -14951,9 +15004,35 @@ function GameApp() {
                   <div className="rounded-2xl bg-gradient-to-b from-[#3a2a5e] to-[#2a1f4d] px-3.5 py-3 ring-1 ring-[#8e6cc8]/70">
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="font-black">{t.incomeWeekTitle}</span>
-                      <span className="text-xl font-black text-[#f0b84a]">{fmt(currentWeekIncome(g))}</span>
+                      <span className="text-xl font-black text-[#f0b84a]">{hideRank ? "—" : fmt(currentWeekIncome(g))}</span>
                     </div>
-                    <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#c9b8ec]">{t.incomeWeekNote}</p>
+                    <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#c9b8ec]">{hideRank ? t.hideRankNote : t.incomeWeekNote}</p>
+                    <div className="mt-2.5 flex items-center gap-3">
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-black leading-tight">{t.hideRank}</span>
+                        <span className="block text-xs font-bold text-[#c9b8ec]">{t.hideRankDesc}</span>
+                      </span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={hideRank}
+                        aria-label={t.hideRank}
+                        onClick={() => doSetHideRank(!hideRank)}
+                        className={`chunky relative h-7 w-14 shrink-0 rounded-full ring-1 transition-colors ${
+                          hideRank
+                            ? "bg-gradient-to-b from-[#2fae9c] to-[#1e7d6f] ring-[#3ec6a7]/60"
+                            : "bg-[#16213a] ring-[#33477a]"
+                        }`}
+                      >
+                        <span
+                          className={`absolute top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#fdf6e3] text-[9px] font-black text-[#4a3419] shadow transition-all ${
+                            hideRank ? "left-[26px]" : "left-0.5"
+                          }`}
+                        >
+                          {hideRank ? t.soundOn : t.soundOff}
+                        </span>
+                      </button>
+                    </div>
                   </div>
                   <p className="pt-1 font-black">{t.incomeHistoryTitle}</p>
                   <p className="rounded-2xl bg-[#24365e] px-3.5 py-2.5 text-sm font-bold leading-relaxed text-[#a3b3d6] ring-1 ring-[#33477a]/60">

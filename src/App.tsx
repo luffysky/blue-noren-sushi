@@ -1308,6 +1308,9 @@ const STR_ZH_TW = {
   incomeBoardIntro: "這是這台裝置的本機紀錄，不是全服排行。開新店（轉生）時，舊店的本局總收入會入榜；目前進行中的一局即時列入排名。",
   incomeBoardCurrent: "本局",
   incomeBoardEmpty: "還沒有入榜紀錄。開新店轉生後，舊店紀錄會出現在這裡；本局收入會即時排名。",
+  incomeWeekTitle: "本週收入",
+  incomeWeekNote: "每週一重置：只算本週（週一起）賺到的收入，退遊期間與舊紀錄不會灌進本週。",
+  incomeHistoryTitle: "歷次紀錄",
   resetBtn: "清除所有紀錄，重新開始",
   resetConfirm: "金幣關卡圖鑑裝備全清，無法復原，確認清除？",
   resetAria: "重新開店",
@@ -1997,6 +2000,9 @@ const STR_ZH_CN: Strings = {
   incomeBoardIntro: "这是这台设备的本机记录，不是全服排行榜。开新店时，旧店的本局总收入会入榜；当前进行中的一局实时列入排名。",
   incomeBoardCurrent: "本局",
   incomeBoardEmpty: "还没有入榜记录。开新店后，旧店记录会出现在这里；本局收入会实时排名。",
+  incomeWeekTitle: "本周收入",
+  incomeWeekNote: "每周一重置：只算本周（周一起）赚到的收入，退游期间与旧记录不会灌进本周。",
+  incomeHistoryTitle: "历次记录",
   resetBtn: "清除所有记录，重新开始",
   resetConfirm: "金币关卡图鉴装备全清，无法恢复，确认清除？",
   resetAria: "重新开店",
@@ -2679,6 +2685,9 @@ const STR_EN: Strings = {
   incomeBoardIntro: "Local records on this device only — not a global leaderboard. When you open a new shop (prestige), the old shop's run income is recorded here; your current run is ranked live.",
   incomeBoardCurrent: "Current run",
   incomeBoardEmpty: "No past records yet. Prestige into a new shop and the old shop's record will appear here; your current run is ranked live.",
+  incomeWeekTitle: "This week",
+  incomeWeekNote: "Resets every Monday: only income earned this week (from Monday) counts — time away and past records don't inflate it.",
+  incomeHistoryTitle: "Past records",
   resetBtn: "Erase all records and start over",
   resetConfirm: "Coins, stages, dex and gear all erased, cannot undo. Confirm?",
   resetAria: "Start over",
@@ -3361,6 +3370,9 @@ const STR_JA: Strings = {
   incomeBoardIntro: "これはこの端末だけのローカル記録で、全プレイヤーのランキングではありません。新店舗（転生）時に旧店舗の今回収益が記録され、進行中の店舗もリアルタイムで順位に入ります。",
   incomeBoardCurrent: "進行中",
   incomeBoardEmpty: "過去の記録はまだありません。新店舗へ転生すると旧店舗の記録がここに表示されます。進行中の収益はリアルタイムで順位に入ります。",
+  incomeWeekTitle: "今週の収益",
+  incomeWeekNote: "毎週月曜日にリセット：今週（月曜から）稼いだ分だけを数え、離れていた期間や過去の記録は含みません。",
+  incomeHistoryTitle: "過去の記録",
   resetBtn: "全記録を消去して最初から",
   resetConfirm: "コイン・ステージ・図鑑・装備を全消去、復元不可。確認？",
   resetAria: "最初から始める",
@@ -4043,6 +4055,9 @@ const STR_KO: Strings = {
   incomeBoardIntro: "이 기기에만 저장되는 로컬 기록이며 전체 서버 순위가 아닙니다. 새 지점을 열면(환생) 이전 가게의 이번 판 수익이 기록되고, 진행 중인 판도 실시간으로 순위에 들어갑니다.",
   incomeBoardCurrent: "진행 중",
   incomeBoardEmpty: "아직 지난 기록이 없어요. 새 지점을 열면 이전 가게 기록이 여기에 표시되고, 진행 중인 수익은 실시간으로 순위에 들어갑니다.",
+  incomeWeekTitle: "이번 주 수익",
+  incomeWeekNote: "매주 월요일 초기화: 이번 주(월요일부터) 번 수익만 세며, 쉬는 동안의 기간과 지난 기록은 포함되지 않아요.",
+  incomeHistoryTitle: "지난 기록",
   resetBtn: "모든 기록 삭제하고 처음부터",
   resetConfirm: "코인·스테이지·도감·장비 전부 삭제, 복구 불가. 확인?",
   resetAria: "처음부터 시작",
@@ -6622,7 +6637,11 @@ function clearLocalSave() {
    totalEarned 是生涯累計、轉生不清，所以另外記本局起點 runStartEarned，
    本局收入 = totalEarned - runStartEarned。開新店（轉生）時把舊局入榜並重設起點；
    進行中的一局即時列入排名。舊存檔首次啟用：從未轉生者起點 0（本局=生涯，精確）；
-   已轉生者無從得知本局起點，起點設為當下累計、從現在起算，不灌水。 */
+   已轉生者無從得知本局起點，起點設為當下累計、從現在起算，不灌水。
+   本週收入同口徑（與微信一致）：存本週基線 week（weekId=本週週一日期、
+   base=基線當下生涯 totalEarned），本週收入 = totalEarned - base；
+   自然週週一起算、跨週自動重置基線，退遊/舊紀錄不占本週；
+   舊存檔首次以當下累計為基線，不把過去收入灌進本週。 */
 const INCOME_BOARD_KEY = "ao-noren-income-board-v1";
 const INCOME_BOARD_MAX = 50;
 interface IncomeRecord {
@@ -6634,11 +6653,12 @@ interface IncomeRecord {
 interface IncomeBoard {
   runStartEarned: number | null;
   records: IncomeRecord[];
+  week: { weekId: string; base: number } | null; // 本週基線（weekId=週一日期）
 }
 function readIncomeBoard(): IncomeBoard {
   try {
     const raw = platform.storage.get(INCOME_BOARD_KEY);
-    if (!raw) return { runStartEarned: null, records: [] };
+    if (!raw) return { runStartEarned: null, records: [], week: null };
     const parsed = JSON.parse(raw) as Partial<IncomeBoard>;
     const records = Array.isArray(parsed.records)
       ? parsed.records
@@ -6666,17 +6686,49 @@ function readIncomeBoard(): IncomeBoard {
           ? Math.max(0, Math.floor(parsed.runStartEarned))
           : null,
       records,
+      week:
+        parsed.week &&
+        typeof parsed.week.weekId === "string" &&
+        typeof parsed.week.base === "number" &&
+        Number.isFinite(parsed.week.base)
+          ? { weekId: parsed.week.weekId, base: Math.max(0, Math.floor(parsed.week.base)) }
+          : null,
     };
   } catch {
-    return { runStartEarned: null, records: [] };
+    return { runStartEarned: null, records: [], week: null };
   }
 }
 function writeIncomeBoard(board: IncomeBoard) {
   platform.storage.set(INCOME_BOARD_KEY, JSON.stringify(board));
 }
+let weekBaseCache: { weekId: string; base: number } | null = null;
 function clearIncomeBoard() {
   platform.storage.remove(INCOME_BOARD_KEY);
+  weekBaseCache = null;
 }
+/* 本週週一日期（自然週週一起算，格式同 todayKey） */
+const weekIdOf = (d = new Date()) => {
+  const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+  return `${mon.getFullYear()}-${mon.getMonth() + 1}-${mon.getDate()}`;
+};
+/* 確保本週基線存在且屬本週：跨週/首次啟用/基線高於生涯累計（匯入較舊存檔）
+   都以當下累計重設基線，從現在起算、不灌水。tick 每幀呼叫，靠快取免讀 storage。 */
+function ensureWeekBase(g: Game): number {
+  const weekId = weekIdOf();
+  const total = Math.max(0, Math.floor(g.totalEarned));
+  if (weekBaseCache && weekBaseCache.weekId === weekId && weekBaseCache.base <= total) {
+    return weekBaseCache.base;
+  }
+  const board = readIncomeBoard();
+  if (!board.week || board.week.weekId !== weekId || board.week.base > total) {
+    board.week = { weekId, base: total };
+    writeIncomeBoard(board);
+  }
+  weekBaseCache = board.week;
+  return board.week.base;
+}
+const currentWeekIncome = (g: Game) =>
+  Math.max(0, Math.floor(g.totalEarned) - ensureWeekBase(g));
 /* 確保本局起點存在且不超過生涯累計（匯入較舊存檔時修正），回傳起點 */
 function ensureRunStart(g: Game): number {
   const board = readIncomeBoard();
@@ -9863,6 +9915,7 @@ function tickGame(g: Game, dt: number) {
   if (g.daily.date !== todayKey()) {
     g.daily = { date: todayKey(), served: 0, earned: 0, merges: 0, cats: 0, high: 0, combo: 0, reviews: 0, addons: 0, claimed: [] };
   }
+  ensureWeekBase(g); // 本週收入基線：開局建立、跨週（週一）自動重置，不等開榜才算
   if (g.specials.date !== todayKey() || g.specials.tiers.length < 3 ||
       g.specials.tiers.some((t) => !servePoolTiers(g).includes(t))) {
     // 每日特餐自動選好上架菜（特餐只能選上架菜），玩家可自己換
@@ -14895,6 +14948,14 @@ function GameApp() {
                 .slice(0, 20);
               return (
                 <div className="space-y-2">
+                  <div className="rounded-2xl bg-gradient-to-b from-[#3a2a5e] to-[#2a1f4d] px-3.5 py-3 ring-1 ring-[#8e6cc8]/70">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="font-black">{t.incomeWeekTitle}</span>
+                      <span className="text-xl font-black text-[#f0b84a]">{fmt(currentWeekIncome(g))}</span>
+                    </div>
+                    <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#c9b8ec]">{t.incomeWeekNote}</p>
+                  </div>
+                  <p className="pt-1 font-black">{t.incomeHistoryTitle}</p>
                   <p className="rounded-2xl bg-[#24365e] px-3.5 py-2.5 text-sm font-bold leading-relaxed text-[#a3b3d6] ring-1 ring-[#33477a]/60">
                     {t.incomeBoardIntro}
                   </p>

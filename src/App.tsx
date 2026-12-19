@@ -1260,7 +1260,7 @@ const STR_ZH_TW = {
     ["圖鑑、關卡和增益", "食材共 99 級，從玉子燒一路拼到最高級；圖鑑集滿套裝（例如經典三貫、傳說三貫）有永久收益加成。關卡一關接一關、本版先封頂 50 關，升關雙條件：服務指定人數＋付升關費，沒有失敗倒計時；原輪換目標變成本關小任務，只給獎勵不擋升關。菜單上架位預設 6 格、花金幣買到 12 格，客人只點本關範圍（本關到本關+4級）的菜、出餐也只出本關範圍、合成只在上架菜之間。每過 5 關可以三選一本店增益（收益、耐心、新鮮度、暴擊率、茶水效果），開新店時重置、之後再重新選。"],
     ["廣告和付費說明", "目前版本不收真錢。每天看一次廣告，當天全天自動出餐加自動合成，第二天要重新看一次；自動出餐與自動拼盤都固定廣告速度，沒有站點可買；底部按鈕可各自暫停／恢復自動出餐與自動拼盤，暫停不用重看廣告。現在的廣告是遊戲內模擬短片，不用付錢。商店裡的新手禮包、店長月卡、去廣告也都是遊戲內模擬，用金幣或壽司幣運作，不會扣真錢。加速券讓 10 分鐘收益 x2，也能讓離線收益翻倍領。"],
     ["開新店重新挑戰（可選）", "存夠錢可以開分店，輸送帶形狀會變（橢圓、U 型、六邊形、8 字型）。開新店是自願的重新挑戰：金幣、站點、帶上壽司和連擊重新算，從小店做起；圖鑑、成就、已開分店、客人故事、外觀、擴建和服務員都保留，還多 1 顆聲望星，全店收益永久 x1.6。不想開也可以，繼續把這間店做大完全沒問題。切換已開的分店只是換輸送帶形狀，不會重置。"],
-    ["離線收益、存檔和設定", "離線時店裡照常營業，下次開啟時領收益，最多計算 8 小時。進度自動存檔；選單裡的存檔備份可以產生備份碼，換裝置或搬到網站版時貼上就能帶走進度。語言（五種）、音樂曲目、音效、音量、低效能模式都在選單裡調整，設定會記住。整條軌道固定一屏看完，不用拖曳縮放；直式橫式都能玩。"],
+    ["離線收益、存檔和設定", "離線時店裡自動營業 15 分鐘就暫停，下次開啟時領收益；重新進入又啟動，一天可以進很多次。進度自動存檔；選單裡的存檔備份可以產生備份碼，換裝置或搬到網站版時貼上就能帶走進度。語言（五種）、音樂曲目、音效、音量、低效能模式都在選單裡調整，設定會記住。整條軌道固定一屏看完，不用拖曳縮放；直式橫式都能玩。"],
     ["新手小提示", "先跟著畫面上方的「下一步」提示走，發光的按鈕就是現在最值得按的。優先滿足客人正在等的餐，連擊不要斷。錢先花在出餐補貨和拼盤升級，帶上熱鬧起來再增設站點；站點放客人前面或長路段效果更好。今日主推每天自動選好，記得領每日任務和店長禮包。卡關時看經營任務鏈的下一步目標，通常就是最划算的投資。"],
   ],
   achievementsTitle: "成就",
@@ -1891,7 +1891,7 @@ const STR_ZH_CN: Strings = {
     ["图鉴、关卡和增益", "食材共 99 级，从玉子烧一路拼到最高级；图鉴集满套装（比如经典三贯、传说三贯）有永久收益加成。关卡一关接一关、本版先封顶 50 关，升关双条件：服务指定人数＋付升关费，没有失败倒计时；原轮换目标变成本关小任务，只给奖励不挡升关。菜单上架位默认 6 格、花金币买到 12 格，客人只点本关范围（本关到本关+4级）的菜、出餐也只出本关范围、合成只在上架菜之间。每过 5 关可以三选一本店增益（收益、耐心、新鲜度、暴击率、茶水效果），开新店时重置、之后再重新选。"],
     ["广告和付费说明", "目前版本不收真钱。每天看一次广告，当天全天自动出餐加自动合成，第二天要重新看一次；自动出餐与自动拼盘都固定广告速度，没有站点可买；底部按钮可各自暂停／恢复自动出餐与自动拼盘，暂停不用重看广告。现在的广告是游戏内模拟短片，不用付钱。商店里的新手礼包、店长月卡、去广告也都是游戏内模拟，用金币或寿司币运作，不会扣真钱。加速券让 10 分钟收益 x2，也能让离线收益翻倍领。"],
     ["开新店重新挑战（可选）", "存够钱可以开分店，输送带形状会变（椭圆、U 型、六边形、8 字型）。开新店是自愿的重新挑战：金币、站点、带上寿司和连击重新算，从小店做起；图鉴、成就、已开分店、客人故事、外观、扩建和服务员都保留，还多 1 颗声望星，全店收益永久 x1.6。不想开也可以，继续把这家店做大完全没问题。切换已开的分店只是换输送带形状，不会重置。"],
-    ["离线收益、存档和设置", "离线时店里照常营业（挂机收益），下次打开就能领，最多计算 8 小时。进度自动存档；菜单里的存档备份可以生成备份码，换设备或搬到网站版时粘贴就能带走进度。语言（五种）、音乐曲目、音效、音量、低性能模式都在菜单里调整，设置会记住。整条轨道固定一屏看完，不用拖动缩放；竖屏横屏都能玩。"],
+    ["离线收益、存档和设置", "离线时店里自动营业15分钟就暂停，下次打开就能领；重新进入又启动，一天可以进很多次。进度自动存档；菜单里的存档备份可以生成备份码，换设备或搬到网站版时粘贴就能带走进度。语言（五种）、音乐曲目、音效、音量、低性能模式都在菜单里调整，设置会记住。整条轨道固定一屏看完，不用拖动缩放；竖屏横屏都能玩。"],
     ["新手小提示", "先跟着画面上方的「下一步」提示走，发光的按钮就是现在最值得按的。优先满足客人正在等的餐，连击不要断。钱先花在出餐补货和拼盘升级，带上热闹起来再增设站点；站点放客人前面或长路段效果更好。今日主推每天自动选好，记得领每日任务和店长礼包。卡关时看经营任务链的下一步目标，通常就是最划算的投资。"],
   ],
   branchBtn: "分店",
@@ -2632,7 +2632,7 @@ const STR_EN: Strings = {
     ["Collection, stages and buffs", "There are 99 ingredient tiers, from Tamago all the way to the top. Completing collection sets (such as the Classic Trio or Legendary Trio) grants permanent earnings bonuses. Stages run one after another for hundreds of levels, two stage-up conditions: serve the required guests and pay the fee, with no failing or timer; the old rotating goals are now a side quest that only pays a reward. Your menu has 6 slots by default (buy up to 12): guests only order listed dishes, serving only produces listed dishes, and merging only happens between listed dishes. Every 5 stages you pick 1 of 3 shop buffs (earnings, patience, freshness, crit rate, tea effect); they reset when you open a new shop and can be picked again."],
     ["Ads and payments", "This version charges no real money. Watch one ad a day for all-day auto-serve plus auto-merge; the next day you watch again. Auto-serve and auto-merge always run at ad speed; there is no station to buy; tap each bottom button to pause/resume auto-serve or auto-merge independently, with no new ad needed to resume. The current ads are simulated clips inside the game and cost nothing. The starter pack, monthly card and ad-free option in the shop are also in-game simulations that run on coins or sushi coins — no real money is ever charged. A boost ticket doubles earnings for 10 minutes and can double your offline earnings when you claim them."],
     ["Opening a new shop (optional)", "Save enough to open branch shops with different belt shapes (oval, U shape, hexagon, figure-8). Opening a new shop is a voluntary fresh challenge: coins, stations, belt sushi and combo start over from a small shop, while your collection, achievements, opened shops, guest stories, looks, expansion and waiters all stay — plus a prestige star that permanently multiplies earnings by 1.6. You never have to: growing this shop instead is completely fine. Switching between opened shops only changes the belt shape and resets nothing."],
-    ["Offline earnings, saves and settings", "The shop keeps running while you're away; claim the earnings next time you open the game, counted for up to 8 hours. Progress saves automatically, and the save backup in the menu creates a backup code you can paste on another device or the web version to carry your progress over. Language (five options), music track, sound effects, volume and low-performance mode are all in the menu and are remembered. The whole belt fits on one fixed screen — no dragging or zooming needed. Portrait and landscape both work."],
+    ["Offline earnings, saves and settings", "The shop keeps running while you're away; claim the earnings next time you open the game; the shop auto-runs for 15 minutes then pauses, and re-entering restarts it, as many times a day as you like. Progress saves automatically, and the save backup in the menu creates a backup code you can paste on another device or the web version to carry your progress over. Language (five options), music track, sound effects, volume and low-performance mode are all in the menu and are remembered. The whole belt fits on one fixed screen — no dragging or zooming needed. Portrait and landscape both work."],
     ["Tips for new players", "Follow the Next hint at the top of the screen — the glowing button is the best move right now. Serve what guests are waiting for first and keep the combo alive. Spend early coins on serving and merging; add stations once the belt is busy, and place them in front of guests or on long stretches for the best effect. Each day, pick your specials and claim daily tasks and the manager's gift. When stuck, check the next management quest goal — it is usually the best investment."],
   ],
   achievementsTitle: "Goals",
@@ -3314,7 +3314,7 @@ const STR_JA: Strings = {
     ["図鑑、ステージ、バフ", "食材は全99ランクで、玉子から最高ランクまで合体していきます。図鑑のセット（定番三貫、伝説三貫など）を揃えると永久の収益ボーナスがあります。ステージは何百も続き、目標は客の接客、コイン稼ぎ、飲み物・小鉢の販売、星5口コミ、新食材作りと入れ替わります。5ステージごとに店のバフを3つから1つ選べます（収益、忍耐、鮮度、クリティカル率、お茶効果）。新店舗ではリセットされ、また選び直せます。ステージアップは接客人数と費用の2条件で、失敗も制限時間もありません。旧目標は小任務になり報酬のみ。メニューは初期6枠から12枠まで購入でき、客は掲載料理だけ注文します。"],
     ["広告と課金について", "現在のバージョンでは本物のお金はかかりません。広告を1日1回見ると、その日ずっと自動配膳と自動合成が有効になり、翌日また見る必要があります。自動配膳も自動合成も広告速度固定で、買えるステーションはなく、下部ボタンで自動配膳と自動合成をそれぞれ一時停止／再開でき、再開に広告は不要です。現在の広告はゲーム内の模擬短編で無料です。ショップのスターターパック、月額カード、広告なしもゲーム内の模擬で、コインや寿司コインで動くため本物のお金が引かれることはありません。加速券は10分間収益2倍で、オフライン収益の受け取りも2倍にできます。"],
     ["新店舗で再挑戦（任意）", "お金が貯まるとベルトの形が違う分店（楕円、U字、六角形、8字型）を開けます。新店舗は任意の再挑戦で、コイン、ステーション、ベルトの寿司、コンボは小さな店からやり直しになりますが、図鑑、実績、開いた店舗、客の物語、見た目、拡張、店員は保持され、名声の星で収益が永久にx1.6になります。開かずにこの店を大きくし続けても全く問題ありません。開いた店舗同士の切り替えはベルトの形が変わるだけで、何もリセットされません。"],
-    ["オフライン収益、セーブ、設定", "離れている間も店は営業し、次に開いたときに最大8時間分の収益を受け取れます。進捗は自動保存され、メニューのセーブバックアップでバックアップコードを作れば、別の端末やWeb版に貼って進捗を持ち運べます。言語（5種類）、音楽の曲、効果音、音量、低パフォーマンスモードはメニューで変更でき、設定は記憶されます。ベルト全体が固定の一画面に収まるので、ドラッグや拡大は不要です。縦でも横でも遊べます。"],
+    ["オフライン収益、セーブ、設定", "離れている間も店は営業し、次に開いたときに自動営業は15分で止まり、再入店で再開します（1日に何度でも）。進捗は自動保存され、メニューのセーブバックアップでバックアップコードを作れば、別の端末やWeb版に貼って進捗を持ち運べます。言語（5種類）、音楽の曲、効果音、音量、低パフォーマンスモードはメニューで変更でき、設定は記憶されます。ベルト全体が固定の一画面に収まるので、ドラッグや拡大は不要です。縦でも横でも遊べます。"],
     ["初心者へのヒント", "まずは画面上部の「次の一手」に従いましょう。光っているボタンが今いちばん価値のある操作です。待っている客の注文を優先し、コンボを切らさないようにしましょう。序盤のコインは配膳と合体に使い、ベルトが賑わってきたらステーションを追加します。ステーションは客の前や長い区間に置くと効果的です。毎日おすすめを選び、デイリー任務と店長ギフトを受け取りましょう。行き詰まったら経営任務の次の目標を見てください。たいていそれが一番割のいい投資です。"],
   ],
   achievementsTitle: "実績",
@@ -3996,7 +3996,7 @@ const STR_KO: Strings = {
     ["도감, 스테이지, 부스트", "재료는 총 99등급으로 계란말이부터 최고 등급까지 합쳐 나갑니다. 도감 세트(클래식 3종, 전설 3종 등)를 모으면 영구 수익 보너스가 있습니다. 스테이지는 수백 개가 이어지고 목표는 손님 서빙, 코인 벌기, 음료·사이드 판매, 별 5개 리뷰, 새 재료 만들기로 바뀝니다. 5스테이지마다 가게 부스트를 3개 중 1개 고를 수 있습니다(수익, 인내심, 신선도, 치명타율, 차 효과). 새 가게를 열면 초기화되고 다시 고를 수 있습니다.단계 상승은 접대 인원과 비용 두 가지 조건이며 실패도 제한 시간도 없어요. 옛 목표는 작은 임무가 되어 보상만 줘요. 메뉴는 기본 6칸에서 12칸까지 살 수 있고 손님은 등록 메뉴만 주문해요."],
     ["광고와 결제 안내", "현재 버전은 실제 돈을 받지 않습니다. 하루에 한 번 광고를 보면 그날 하루 자동 서빙과 자동 합성이 켜지고, 다음 날 다시 봐야 합니다. 자동 서빙과 자동 합성은 광고 속도 고정이며 살 수 있는 스테이션은 없고, 아래 버튼으로 자동 서빙과 자동 합성을 각각 일시정지／재개할 수 있으며 재개할 때 광고를 다시 보지 않아도 돼요. 현재 광고는 게임 안의 모의 영상으로 무료입니다. 상점의 스타터 팩, 월정액 카드, 광고 제거도 게임 안 모의로 코인이나 스시 코인으로 작동해 실제 돈이 빠져나가지 않습니다. 가속권은 10분 동안 수익을 두 배로 하고, 오프라인 수익을 받을 때도 두 배로 만들 수 있습니다."],
     ["새 가게로 다시 도전(선택)", "돈이 모이면 벨트 모양이 다른 지점(타원형, U자형, 육각형, 8자형)을 열 수 있습니다. 새 가게는 자발적인 재도전으로, 코인·스테이션·벨트 위 초밥·콤보는 작은 가게부터 다시 시작하지만 도감, 업적, 연 지점, 손님 이야기, 외관, 확장, 서빙 직원은 유지되고 명성 별로 수익이 영구히 x1.6 됩니다. 열지 않고 이 가게를 계속 키워도 전혀 문제없습니다. 연 지점끼리 전환하면 벨트 모양만 바뀌고 아무것도 초기화되지 않습니다."],
-    ["오프라인 수익, 저장, 설정", "자리를 비운 동안에도 가게는 영업하고, 다음에 열 때 최대 8시간분 수익을 받습니다. 진행도는 자동 저장되며, 메뉴의 저장 백업으로 백업 코드를 만들면 다른 기기나 웹 버전에 붙여 넣어 진행도를 옮길 수 있습니다. 언어(다섯 가지), 음악 곡, 효과음, 음량, 저성능 모드는 메뉴에서 바꿀 수 있고 설정은 기억됩니다. 벨트 전체가 고정된 한 화면에 들어와 드래그나 확대가 필요 없습니다. 세로와 가로 모두 플레이할 수 있습니다."],
+    ["오프라인 수익, 저장, 설정", "자리를 비운 동안에도 가게는 영업하고, 다음에 열 때 자동 영업은 15분 뒤 멈추고, 다시 들어오면 재시작됩니다(하루에 몇 번이든). 진행도는 자동 저장되며, 메뉴의 저장 백업으로 백업 코드를 만들면 다른 기기나 웹 버전에 붙여 넣어 진행도를 옮길 수 있습니다. 언어(다섯 가지), 음악 곡, 효과음, 음량, 저성능 모드는 메뉴에서 바꿀 수 있고 설정은 기억됩니다. 벨트 전체가 고정된 한 화면에 들어와 드래그나 확대가 필요 없습니다. 세로와 가로 모두 플레이할 수 있습니다."],
     ["초보자 팁", "먼저 화면 상단의 '다음 수' 안내를 따르세요. 빛나는 버튼이 지금 가장 가치 있는 조작입니다. 기다리는 손님의 주문을 먼저 만족시키고 콤보를 끊지 마세요. 초반 코인은 서빙과 합체에 쓰고, 벨트가 붐비기 시작하면 스테이션을 추가하세요. 스테이션은 손님 앞이나 긴 구간에 놓으면 효과적입니다. 매일 특선을 고르고 일일 임무와 점장 선물을 받으세요. 막히면 경영 임무의 다음 목표를 보세요. 보통 그게 가장 가성비 좋은 투자입니다."],
   ],
   achievementsTitle: "업적",
@@ -10693,6 +10693,7 @@ function GameApp() {
   const [analyticsClearArmed, setAnalyticsClearArmed] = useState(false);
   const lastSavedRef = useRef("");
   const lastInteractRef = useRef(Date.now());
+  const hiddenAtRef = useRef(0); // 切到後台的時刻：回來結算自動經營（每次最多15分鐘）
   const panelRef = useRef<Panel>("none");
   panelRef.current = panel;
   const [audioPrefs, setAudioPrefsState] = useState<AudioPrefs>(() => getAudioPrefs());
@@ -10754,7 +10755,7 @@ function GameApp() {
         saveNow(true);
       } else if (loaded.rateEma > 0.05) {
         const elapsed = (Date.now() - new Date(local.updatedAt).getTime()) / 1000;
-        const capped = Math.min(elapsed, 8 * 3600); // 對齊微信版：離線封頂 8 小時、收益 x0.5，無自動加成
+        const capped = Math.min(elapsed, 15 * 60); // 對齊微信版（老板拍板）：後台自動經營只算 15 分鐘就暫停，重新進入再啟動，一天可進很多次；收益 x0.5
         const gain = Math.floor(loaded.rateEma * capped * 0.5);
         if (elapsed > 120 && gain >= 50) setOfflineGain(gain);
       }
@@ -10845,8 +10846,18 @@ function GameApp() {
     if (!ready) return;
     const iv = setInterval(() => saveNow(), CONFIG.saveIntervalMs);
     const onVis = () => {
-      if (document.visibilityState === "hidden") saveNow(true);
-      else platform.audio.resume();
+      if (document.visibilityState === "hidden") { hiddenAtRef.current = Date.now(); saveNow(true); }
+      else {
+        platform.audio.resume();
+        // 後台自動經營15分鐘就暫停，重新進入又啟動：切回來結算這段（封頂15分鐘、x0.5），一天可進很多次
+        const g = gameRef.current;
+        if (hiddenAtRef.current && g.rateEma > 0.05) {
+          const elapsed = (Date.now() - hiddenAtRef.current) / 1000;
+          const gain = Math.floor(g.rateEma * Math.min(elapsed, 15 * 60) * 0.5);
+          if (elapsed > 120 && gain >= 50) setOfflineGain((prev) => prev + gain);
+        }
+        hiddenAtRef.current = 0;
+      }
     };
     document.addEventListener("visibilitychange", onVis);
     const onUnload = () => saveNow(true);
